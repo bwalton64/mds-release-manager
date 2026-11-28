@@ -276,16 +276,7 @@ final class Dashboard {
 			: __( 'Default (/release/)', 'mds-release-manager' );
 
 		$is_multisite = Sync::is_network_mode();
-		$spoke_count  = 0;
-		if ( $is_multisite && function_exists( 'get_sites' ) ) {
-			$sites       = get_sites(
-				array(
-					'fields' => 'ids',
-					'number' => 0,
-				)
-			);
-			$spoke_count = max( 0, count( $sites ) - 1 );
-		}
+		$spoke_count  = $is_multisite ? count( Sync::base_spoke_sites() ) : 0;
 
 		return array(
 			'version'        => MDS_RM_VERSION,
@@ -315,7 +306,7 @@ final class Dashboard {
 				'isHub'              => Sync::is_hub(),
 				'hubId'              => Sync::hub_id(),
 				'spokeCount'         => $spoke_count,
-				'networkSettingsUrl' => $is_multisite ? network_admin_url( 'settings.php?page=mds-release-network-settings' ) : '',
+				'networkSettingsUrl' => $is_multisite ? admin_url( 'admin.php?page=mds-release-settings' ) : '',
 			),
 			'urls'           => array(
 				'addRelease'   => admin_url( 'post-new.php?post_type=release' ),

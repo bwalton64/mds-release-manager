@@ -53,7 +53,6 @@ final class Plugin {
 		\MDS\ReleaseManager\Admin\Dashboard::register_hooks();
 		\MDS\ReleaseManager\Admin\AdminInterface::register_hooks();
 		\MDS\ReleaseManager\Admin\Editor::register_hooks();
-		\MDS\ReleaseManager\Admin\NetworkAdmin::register_hooks();
 		\MDS\ReleaseManager\Frontend\ThemeScheme::register_hooks();
 		\MDS\ReleaseManager\Frontend\FrontendTemplates::register_hooks();
 		\MDS\ReleaseManager\Frontend\BlockTemplates::register_hooks();

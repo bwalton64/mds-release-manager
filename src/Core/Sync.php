@@ -67,6 +67,20 @@ final class Sync {
 	private static bool $is_broadcasting = false;
 
 	/**
+	 * Site transient key for cached multisite topology discovery.
+	 *
+	 * @var string
+	 */
+	private const TOPOLOGY_TRANSIENT = 'mds_rm_network_topology_v1';
+
+	/**
+	 * Per-request memoized multisite topology map.
+	 *
+	 * @var array<int, array<string, mixed>>|null
+	 */
+	private static ?array $topology_cache = null;
+
+	/**
 	 * Registers Hub-to-Spoke lifecycle hooks and the background sync queue worker.
 	 *
 	 * @since 2.1.0
@@ -77,36 +91,168 @@ final class Sync {
 		add_action( 'wp_trash_post', array( self::class, 'on_hub_trash_post' ), 10, 1 );
 		add_action( 'untrash_post', array( self::class, 'on_hub_untrash_post' ), 10, 1 );
 		add_action( 'before_delete_post', array( self::class, 'on_hub_delete_post' ), 10, 1 );
+		add_action( 'activated_plugin', array( self::class, 'flush_topology_cache' ) );
+		add_action( 'deactivated_plugin', array( self::class, 'flush_topology_cache' ) );
+		add_action( 'wp_insert_site', array( self::class, 'flush_topology_cache' ) );
+		add_action( 'wp_delete_site', array( self::class, 'flush_topology_cache' ) );
 		SyncQueue::register_hooks();
+	}
+
+	/**
+	 * Clears the cached multisite topology map (in-memory and site transient).
+	 *
+	 * @since 2.3.0
+	 *
+	 * @return void
+	 */
+	public static function flush_topology_cache(): void {
+		self::$topology_cache = null;
+		if ( is_multisite() && function_exists( 'delete_site_transient' ) ) {
+			delete_site_transient( self::TOPOLOGY_TRANSIENT );
+		}
+	}
+
+	/**
+	 * Discovers all sites in a WordPress Multisite network and classifies each site's
+	 * MDS participation (`has_rm`, `has_woocommerce`, `has_mds_commerce`, `is_store`).
+	 *
+	 * Results are cached in a short site transient and automatically invalidated on
+	 * plugin activation/deactivation or site creation/deletion.
+	 *
+	 * @since 2.3.0
+	 *
+	 * @param bool $force_refresh Bypass caches and rescan network sites.
+	 * @return array<int, array<string, mixed>> Keyed by blog ID.
+	 */
+	public static function discover_network_sites( bool $force_refresh = false ): array {
+		if ( ! is_multisite() || ! function_exists( 'get_sites' ) ) {
+			return array();
+		}
+
+		if ( ! $force_refresh && null !== self::$topology_cache ) {
+			return self::$topology_cache;
+		}
+
+		if ( ! $force_refresh && function_exists( 'get_site_transient' ) ) {
+			$cached = get_site_transient( self::TOPOLOGY_TRANSIENT );
+			if ( is_array( $cached ) ) {
+				self::$topology_cache = $cached;
+				return $cached;
+			}
+		}
+
+		$rm_basename = defined( 'MDS_RM_BASENAME' ) ? MDS_RM_BASENAME : 'mds-release-manager/mds-release-manager.php';
+		$sitewide    = (array) get_site_option( 'active_sitewide_plugins', array() );
+		$rm_net      = array_key_exists( $rm_basename, $sitewide );
+		$wc_net      = array_key_exists( 'woocommerce/woocommerce.php', $sitewide );
+		$cm_net      = array_key_exists( 'mds-commerce/mds-commerce.php', $sitewide );
+
+		$sites = get_sites(
+			array(
+				'number'   => 200,
+				'archived' => 0,
+				'deleted'  => 0,
+				'spam'     => 0,
+			)
+		);
+
+		$topology = array();
+		foreach ( $sites as $site ) {
+			$blog_id = (int) $site->blog_id;
+			if ( $blog_id <= 0 ) {
+				continue;
+			}
+
+			$active_plugins = function_exists( 'get_blog_option' )
+				? (array) get_blog_option( $blog_id, 'active_plugins', array() )
+				: array();
+
+			$has_rm  = $rm_net || in_array( $rm_basename, $active_plugins, true );
+			$has_wc  = $wc_net || in_array( 'woocommerce/woocommerce.php', $active_plugins, true );
+			$has_cm  = $cm_net || in_array( 'mds-commerce/mds-commerce.php', $active_plugins, true );
+			$details = function_exists( 'get_blog_details' ) ? get_blog_details( $blog_id ) : null;
+
+			$topology[ $blog_id ] = array(
+				'blog_id'          => $blog_id,
+				'name'             => ( $details && ! empty( $details->blogname ) ) ? (string) $details->blogname : 'Site #' . $blog_id,
+				'url'              => trim( (string) $site->domain . (string) $site->path, '/' ),
+				'has_rm'           => $has_rm,
+				'has_woocommerce'  => $has_wc,
+				'has_mds_commerce' => $has_cm,
+				'is_store'         => $has_wc || $has_cm,
+			);
+		}
+
+		self::$topology_cache = $topology;
+		if ( function_exists( 'set_site_transient' ) ) {
+			set_site_transient( self::TOPOLOGY_TRANSIENT, $topology, 5 * MINUTE_IN_SECONDS );
+		}
+
+		return $topology;
+	}
+
+	/**
+	 * Returns blog IDs across the network where MDS Release Manager is active.
+	 *
+	 * @since 2.3.0
+	 *
+	 * @return int[]
+	 */
+	public static function rm_active_site_ids(): array {
+		$ids = array();
+		foreach ( self::discover_network_sites() as $blog_id => $info ) {
+			if ( ! empty( $info['has_rm'] ) ) {
+				$ids[] = (int) $blog_id;
+			}
+		}
+		sort( $ids, SORT_NUMERIC );
+		return $ids;
+	}
+
+	/**
+	 * Returns blog IDs across the network auto-detected as Commerce/Store sites
+	 * (WooCommerce or MDS Commerce active, regardless of whether Release Manager is active there).
+	 *
+	 * @since 2.3.0
+	 *
+	 * @return int[]
+	 */
+	public static function store_sites(): array {
+		if ( ! is_multisite() ) {
+			return array();
+		}
+		$ids = array();
+		foreach ( self::discover_network_sites() as $blog_id => $info ) {
+			if ( ! empty( $info['is_store'] ) ) {
+				$ids[] = (int) $blog_id;
+			}
+		}
+		sort( $ids, SORT_NUMERIC );
+		return $ids;
 	}
 
 	/**
 	 * Determines whether the plugin is running in Networked Multisite (Hub-and-Spoke) mode.
 	 *
-	 * Returns false on single-site installs and on Multisite sub-sites where the plugin
-	 * is activated standalone rather than Network Activated.
+	 * Automatically activates whenever WordPress Multisite has MDS Release Manager active
+	 * on 2 or more sites (per-site activation OR Network Activation), without forcing
+	 * activation on unrelated sites such as API gateways.
 	 *
 	 * @since 2.2.1
-	 * @return bool True when running Network Activated on WordPress Multisite.
+	 * @return bool True when Hub-and-Spoke sync is active across 2+ sites on Multisite.
 	 */
 	public static function is_network_mode(): bool {
 		if ( ! is_multisite() ) {
 			return false;
 		}
-		if ( ! defined( 'MDS_RM_BASENAME' ) ) {
-			return true;
-		}
-		if ( ! function_exists( 'is_plugin_active_for_network' ) && defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		}
-		if ( function_exists( 'is_plugin_active_for_network' ) ) {
-			return (bool) is_plugin_active_for_network( MDS_RM_BASENAME );
-		}
-		return true;
+		return count( self::rm_active_site_ids() ) > 1;
 	}
 
 	/**
 	 * Returns the hub (master) site ID for the network.
+	 *
+	 * Uses the configured `mds_rm_master_blog_id` when Release Manager is active on it,
+	 * otherwise defaults to the main site (if active) or the lowest active RM blog ID.
 	 *
 	 * @since 1.0.0
 	 * @return int The hub site ID, or the current site ID outside networked multisite.
@@ -116,7 +262,18 @@ final class Sync {
 			return (int) get_current_blog_id();
 		}
 
-		return (int) get_site_option( 'mds_rm_master_blog_id', get_main_site_id() );
+		$active_ids = self::rm_active_site_ids();
+		$stored_id  = (int) get_site_option( 'mds_rm_master_blog_id', 0 );
+		if ( $stored_id > 0 && in_array( $stored_id, $active_ids, true ) ) {
+			return $stored_id;
+		}
+
+		$main_id = (int) get_main_site_id();
+		if ( in_array( $main_id, $active_ids, true ) ) {
+			return $main_id;
+		}
+
+		return ! empty( $active_ids ) ? (int) $active_ids[0] : $main_id;
 	}
 
 	/**
@@ -132,7 +289,8 @@ final class Sync {
 	}
 
 	/**
-	 * Returns the configured Network Admin base Spoke site IDs (excluding the Hub).
+	 * Returns the auto-detected Spoke site IDs (all RM-active sites excluding the Hub
+	 * and any sites explicitly paused in `mds_rm_excluded_spokes`).
 	 *
 	 * @since 2.1.0
 	 *
@@ -143,18 +301,13 @@ final class Sync {
 			return array();
 		}
 
-		$stored = get_site_option( 'mds_rm_spoke_sites', null );
-		if ( null === $stored ) {
-			$stored = get_site_option( 'spoke_sites', array() );
-		}
-
 		$master_hub_id = self::hub_id();
+		$excluded      = array_map( 'intval', (array) get_site_option( 'mds_rm_excluded_spokes', array() ) );
+
 		return array_values(
-			array_unique(
-				array_filter(
-					array_map( 'intval', (array) $stored ),
-					static fn( int $id ): bool => $id > 0 && $id !== $master_hub_id
-				)
+			array_filter(
+				self::rm_active_site_ids(),
+				static fn( int $id ): bool => $id > 0 && $id !== $master_hub_id && ! in_array( $id, $excluded, true )
 			)
 		);
 	}

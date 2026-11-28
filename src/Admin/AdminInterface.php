@@ -1055,6 +1055,11 @@ final class AdminInterface {
 			'block_defaults'          => get_option( 'mds_rm_block_defaults', array() ),
 			'template_defaults'       => \MDS\ReleaseManager\Frontend\TemplateDefaults::get_all(),
 			'is_network_mode'         => \MDS\ReleaseManager\Core\Sync::is_network_mode(),
+			'is_multisite'            => is_multisite(),
+			'is_hub'                  => \MDS\ReleaseManager\Core\Sync::is_hub(),
+			'hub_id'                  => \MDS\ReleaseManager\Core\Sync::hub_id(),
+			'network_topology'        => is_multisite() ? \MDS\ReleaseManager\Core\Sync::discover_network_sites() : array(),
+			'excluded_spokes'         => is_multisite() ? array_map( 'intval', (array) get_site_option( 'mds_rm_excluded_spokes', array() ) ) : array(),
 			'wipe_on_uninstall'       => '1' === (string) get_site_option( 'mds_rm_wipe_on_uninstall', '0' ),
 			'settings'                => array(
 				'global_redirect' => '1' === (string) get_option( 'mds_rm_global_redirect', '0' ),

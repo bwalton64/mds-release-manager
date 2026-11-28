@@ -99,12 +99,79 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<button type="button" class="button button-secondary" id="mds-purge-cache-now-btn"><?php esc_html_e( 'Purge Cache Now', 'mds-release-manager' ); ?></button>
 					<span id="mds-purge-cache-status" role="status" style="margin-left:10px;font-weight:600;"></span>
 				</p>
-				<?php if ( ! empty( $args['is_network_mode'] ) ) : ?>
+				<?php if ( ! empty( $args['is_multisite'] ) && ! empty( $args['is_hub'] ) ) : ?>
 					<hr />
-					<h2><?php esc_html_e( 'Network Synchronization', 'mds-release-manager' ); ?></h2>
-					<p class="description"><?php esc_html_e( 'Manually force a broadcast of all Artists and Releases from this Hub site to all configured Spoke sites. This is useful if a Spoke site was added recently or if sync was interrupted.', 'mds-release-manager' ); ?></p>
-					<button type="button" class="button button-secondary" id="mds-run-manual-sync-btn"><?php esc_html_e( 'Run Manual Sync', 'mds-release-manager' ); ?></button>
-					<span id="mds-manual-sync-status"></span>
+					<h2><?php esc_html_e( 'Multisite Topology (Auto-Detected)', 'mds-release-manager' ); ?></h2>
+					<p class="description"><?php esc_html_e( 'Hub-and-Spoke synchronization activates automatically whenever MDS Release Manager is active on 2 or more sites — no Network Activation required. Unrelated sites (such as API gateways) remain untouched.', 'mds-release-manager' ); ?></p>
+					<input type="hidden" name="mds_rm_topology_present" value="1" />
+					<?php if ( ! empty( $args['network_topology'] ) ) : ?>
+						<table class="widefat striped" style="max-width:860px;margin:12px 0;">
+							<thead>
+								<tr>
+									<th scope="col"><?php esc_html_e( 'Site', 'mds-release-manager' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Detected Role', 'mds-release-manager' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Hub', 'mds-release-manager' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Pause Spoke Sync', 'mds-release-manager' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php
+								$current_hub_id  = (int) ( $args['hub_id'] ?? 0 );
+								$excluded_spokes = (array) ( $args['excluded_spokes'] ?? array() );
+								foreach ( $args['network_topology'] as $site_info ) :
+									$sid      = (int) ( $site_info['blog_id'] ?? 0 );
+									$has_rm   = ! empty( $site_info['has_rm'] );
+									$is_store = ! empty( $site_info['is_store'] );
+									if ( ! $has_rm && ! $is_store ) {
+										continue;
+									}
+									$is_current_hub = ( $sid === $current_hub_id );
+									$badges         = array();
+									if ( $is_current_hub ) {
+										$badges[] = __( 'Hub', 'mds-release-manager' );
+									} elseif ( $has_rm ) {
+										$badges[] = __( 'Spoke', 'mds-release-manager' );
+									}
+									if ( $is_store ) {
+										$badges[] = ! empty( $site_info['has_mds_commerce'] )
+											? __( 'Store (MDS Commerce)', 'mds-release-manager' )
+											: __( 'Store (WooCommerce)', 'mds-release-manager' );
+									}
+									?>
+									<tr>
+										<td>
+											<strong><?php echo esc_html( (string) ( $site_info['name'] ?? '' ) ); ?></strong><br />
+											<code><?php echo esc_html( (string) ( $site_info['url'] ?? '' ) ); ?></code>
+										</td>
+										<td><?php echo esc_html( implode( ' · ', $badges ) ); ?></td>
+										<td>
+											<?php if ( $has_rm ) : ?>
+												<input type="radio" name="mds_rm_master_blog_id" value="<?php echo esc_attr( (string) $sid ); ?>" <?php checked( $is_current_hub ); ?> />
+											<?php else : ?>
+												<span class="description">—</span>
+											<?php endif; ?>
+										</td>
+										<td>
+											<?php if ( $has_rm && ! $is_current_hub ) : ?>
+												<label>
+													<input type="checkbox" name="mds_rm_excluded_spokes[]" value="<?php echo esc_attr( (string) $sid ); ?>" <?php checked( in_array( $sid, $excluded_spokes, true ) ); ?> />
+													<?php esc_html_e( 'Pause', 'mds-release-manager' ); ?>
+												</label>
+											<?php else : ?>
+												<span class="description">—</span>
+											<?php endif; ?>
+										</td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					<?php endif; ?>
+					<?php if ( ! empty( $args['is_network_mode'] ) ) : ?>
+						<p>
+							<button type="button" class="button button-secondary" id="mds-run-manual-sync-btn"><?php esc_html_e( 'Run Manual Sync', 'mds-release-manager' ); ?></button>
+							<span id="mds-manual-sync-status"></span>
+						</p>
+					<?php endif; ?>
 				<?php endif; ?>
 				<hr />
 				<h2><?php esc_html_e( 'Font Awesome Integration', 'mds-release-manager' ); ?></h2>
@@ -128,7 +195,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<?php esc_html_e( 'Status: No Font Awesome plugin detected. Auto mode will load Font Awesome Free 6.7.2 from cdnjs.', 'mds-release-manager' ); ?>
 					<?php endif; ?>
 				</p>
-				<?php if ( empty( $args['is_network_mode'] ) ) : ?>
+				<?php if ( ! empty( $args['is_hub'] ) ) : ?>
 					<hr />
 					<h2><?php esc_html_e( 'Uninstall Data Cleanup', 'mds-release-manager' ); ?></h2>
 					<input type="hidden" name="mds_rm_wipe_on_uninstall_present" value="1" />

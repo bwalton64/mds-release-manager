@@ -485,7 +485,21 @@ final class RestApi {
 			update_option( 'mds_rm_fa_support', \MDS\ReleaseManager\Frontend\Assets::sanitize_font_awesome_source( wp_unslash( $params['mds_rm_fa_support'] ) ) );
 		}
 
-		if ( isset( $params['mds_rm_wipe_on_uninstall_present'] ) && ( ! method_exists( \MDS\ReleaseManager\Core\Sync::class, 'is_network_mode' ) || ! \MDS\ReleaseManager\Core\Sync::is_network_mode() ) ) {
+		if ( isset( $params['mds_rm_topology_present'] ) && is_multisite() && \MDS\ReleaseManager\Core\Sync::is_hub() ) {
+			if ( isset( $params['mds_rm_master_blog_id'] ) ) {
+				$master_id = absint( $params['mds_rm_master_blog_id'] );
+				if ( $master_id > 0 ) {
+					update_site_option( 'mds_rm_master_blog_id', $master_id );
+				}
+			}
+			$raw_excluded = isset( $params['mds_rm_excluded_spokes'] ) && is_array( $params['mds_rm_excluded_spokes'] )
+				? array_values( array_unique( array_filter( array_map( 'absint', $params['mds_rm_excluded_spokes'] ) ) ) )
+				: array();
+			update_site_option( 'mds_rm_excluded_spokes', $raw_excluded );
+			\MDS\ReleaseManager\Core\Sync::flush_topology_cache();
+		}
+
+		if ( isset( $params['mds_rm_wipe_on_uninstall_present'] ) && \MDS\ReleaseManager\Core\Sync::is_hub() ) {
 			update_site_option(
 				'mds_rm_wipe_on_uninstall',
 				! empty( $params['mds_rm_wipe_on_uninstall'] ) ? '1' : '0'

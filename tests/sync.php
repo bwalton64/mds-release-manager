@@ -109,6 +109,25 @@ function wp_schedule_single_event( $timestamp, $hook, $args = array() ) {
 	$GLOBALS['cron_events'][] = array( $hook, $args );
 	return true;
 }
+function get_sites( array $args = array() ): array {
+	unset( $args );
+	return array(
+		(object) array( 'blog_id' => 1, 'domain' => 'hub.local', 'path' => '/' ),
+		(object) array( 'blog_id' => 2, 'domain' => 'store1.local', 'path' => '/' ),
+		(object) array( 'blog_id' => 3, 'domain' => 'store2.local', 'path' => '/' ),
+		(object) array( 'blog_id' => 4, 'domain' => 'artist.local', 'path' => '/' ),
+		(object) array( 'blog_id' => 5, 'domain' => 'api.local', 'path' => '/' ),
+	);
+}
+function get_blog_option( int $blog_id, string $option, mixed $default = false ): mixed {
+	if ( 'active_plugins' === $option ) {
+		if ( in_array( $blog_id, array( 1, 2, 3, 4 ), true ) ) {
+			return array( 'mds-release-manager/mds-release-manager.php' );
+		}
+		return array( 'mds-cloud-gateway/mds-cloud-gateway.php' );
+	}
+	return $default;
+}
 
 require __DIR__ . '/../vendor/autoload.php';
 

@@ -7,8 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **Intelligent Multisite Auto-Detection (`src/Core/Sync.php`, `includes/admin/views/settings-page.php`):** Hub-and-Spoke sync now auto-enables whenever `mds-release-manager` is active on 2+ sites (no Network Activation required; unrelated sites untouched), with an AJAX **Multisite Topology (Auto-Detected)** table and **Uninstall Data Cleanup** moved directly into Hub `Release Manager -> Settings`.
 - **Artist Default Store URL (`artist_default_store_url`):** Added a clean, zero-config free-tier fallback Buy Now URL on the Artist CPT (`AdminInterface`, `js/artist-editor.js`, and `ReleaseModel::get_primary_buy_now_url()`) used automatically when a Release does not set its own Buy Now link.
 - **AJAX Catalog Export (`POST /mds/v1/csv/export`):** Converted CSV/JSON/XML catalog exports and blank template downloads in `ImportExportHandler` and `includes/admin/views/csv-page.php` to zero-postback REST Blob downloads.
+
+### Removed
+- **Network Admin Settings Page:** Removed `src/Admin/NetworkAdmin.php` and `includes/admin/views/network-settings-page.php` in favor of auto-detected per-site Hub topology management.
 
 ### Removed
 - **WordPress.org Hygiene:** Removed the external GitHub `Update URI` header from `mds-release-manager.php`, removed `GitHubUpdater::register()` from `src/Plugin.php`, and removed legacy `admin_post_mds_rm_export_csv` / `admin_post_mds_rm_import_csv` hooks.

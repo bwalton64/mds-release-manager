@@ -271,7 +271,7 @@ final class Assets {
 		$is_dashboard_screen = $screen && 'toplevel_page_' . \MDS\ReleaseManager\Admin\Dashboard::MENU_SLUG === $screen->id;
 		$is_settings_screen  = $screen && str_ends_with( (string) $screen->id, '_page_mds-release-settings' );
 		$is_csv_screen       = $screen && str_ends_with( (string) $screen->id, '_page_mds-release-csv' );
-		$is_network_screen   = $screen && 'settings_page_mds-release-network-settings-network' === $screen->id;
+		$is_network_screen   = false;
 
 		if ( $is_dashboard_screen ) {
 			wp_enqueue_style( 'wp-components' );
