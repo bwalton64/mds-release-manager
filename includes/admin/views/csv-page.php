@@ -12,18 +12,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <div class="wrap mds-settings-wrap mds-csv-wrap">
-	<h1><?php esc_html_e( 'Import / Export', 'mds-release-manager' ); ?></h1>
+	<div class="mds-spa">
+		<header class="mds-spa-header">
+			<div class="mds-spa-brand">
+				<span class="mds-brand-icon mds-spa-logo" aria-hidden="true"></span>
+				<div>
+					<h1 class="mds-spa-title"><?php esc_html_e( 'Import / Export', 'mds-release-manager' ); ?></h1>
+					<p class="mds-spa-subtitle"><?php esc_html_e( 'Catalog Data Tools — CSV, Lossless JSON Backups & Structured XML', 'mds-release-manager' ); ?></p>
+				</div>
+			</div>
+			<div class="mds-spa-meta">
+				<?php if ( defined( 'MDS_RM_VERSION' ) ) : ?>
+					<span class="mds-spa-badge"><?php echo esc_html( 'v' . MDS_RM_VERSION ); ?></span>
+				<?php endif; ?>
+				<a href="#mds-export-section" class="button button-secondary button-small mds-spa-header-btn"><?php esc_html_e( 'Export Catalog', 'mds-release-manager' ); ?></a>
+				<a href="#mds-import-section" class="button button-secondary button-small mds-spa-header-btn"><?php esc_html_e( 'Import & Purge', 'mds-release-manager' ); ?></a>
+			</div>
+		</header>
 
-	<div class="mds-accordion-toolbar mds-io-toolbar">
-		<span class="mds-accordion-toolbar__status">
-			<?php esc_html_e( 'Catalog Data Tools — CSV, Lossless JSON Backups & Structured XML', 'mds-release-manager' ); ?>
-		</span>
-		<div class="mds-accordion-toolbar__actions">
-			<a href="#mds-export-section" class="button button-secondary button-small"><?php esc_html_e( 'Export Catalog', 'mds-release-manager' ); ?></a>
-			<a href="#mds-import-section" class="button button-secondary button-small"><?php esc_html_e( 'Import & Purge', 'mds-release-manager' ); ?></a>
-		</div>
-	</div>
-
+		<div class="mds-spa-body">
 	<div id="mds-export-section" class="mds-panel">
 		<h2><?php esc_html_e( 'Export Catalog', 'mds-release-manager' ); ?></h2>
 		<div class="mds-section-info">
@@ -200,5 +207,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</p>
 			</form>
 		</noscript>
+	</div>
+		</div>
 	</div>
 </div>

@@ -660,7 +660,7 @@ final class AdminInterface {
 				&& current_user_can( 'edit_post', $post_id )
 			) {
 				\MDS\ReleaseManager\Core\Sync::broadcast_to_spokes( $post_id, 'artist' );
-				\MDS\ReleaseManager\Core\Sync::purge_cache( 'post_save' );
+				\MDS\ReleaseManager\Core\Cache::purge_post( $post_id, 'artist' );
 			}
 			return;
 		}
@@ -718,7 +718,7 @@ final class AdminInterface {
 
 		$sync_result = \MDS\ReleaseManager\Core\Sync::broadcast_to_spokes( $post_id, 'artist' );
 
-		\MDS\ReleaseManager\Core\Sync::purge_cache( 'post_save' );
+		\MDS\ReleaseManager\Core\Cache::purge_post( $post_id, 'artist' );
 		if ( is_wp_error( $sync_result ) ) {
 			wp_die(
 				esc_html(
@@ -758,7 +758,7 @@ final class AdminInterface {
 				&& current_user_can( 'edit_post', $post_id )
 			) {
 				\MDS\ReleaseManager\Core\Sync::broadcast_to_spokes( $post_id, 'release' );
-				\MDS\ReleaseManager\Core\Sync::purge_cache( 'post_save' );
+				\MDS\ReleaseManager\Core\Cache::purge_post( $post_id, 'release' );
 			}
 			return;
 		}
@@ -909,7 +909,7 @@ final class AdminInterface {
 
 		$sync_result = \MDS\ReleaseManager\Core\Sync::broadcast_to_spokes( $post_id, 'release' );
 
-		\MDS\ReleaseManager\Core\Sync::purge_cache( 'post_save' );
+		\MDS\ReleaseManager\Core\Cache::purge_post( $post_id, 'release' );
 		if ( is_wp_error( $sync_result ) ) {
 			wp_die(
 				esc_html(
@@ -1050,8 +1050,9 @@ final class AdminInterface {
 			'active_fa_source'        => \MDS\ReleaseManager\Frontend\Assets::sanitize_font_awesome_source( get_option( 'mds_rm_fa_support', 'auto' ) ),
 			'detected_fa_plugin'      => $detected_fa,
 			'cache_settings'          => \MDS\ReleaseManager\Core\Cache::get_settings(),
+			'cache_diagnostics'       => \MDS\ReleaseManager\Core\CachePolicy::diagnostics(),
 			'detected_cache_adapters' => \MDS\ReleaseManager\Core\Cache::detected_adapters(),
-			'extension_tabs'          => self::extension_tabs( 'mds_rm_site_settings_tabs', array( 'general-settings', 'default-templates', 'block-defaults', 'integrations' ) ),
+			'extension_tabs'          => self::extension_tabs( 'mds_rm_site_settings_tabs', array( 'general-settings', 'cache-management', 'default-templates', 'block-defaults', 'integrations' ) ),
 			'block_defaults'          => get_option( 'mds_rm_block_defaults', array() ),
 			'template_defaults'       => \MDS\ReleaseManager\Frontend\TemplateDefaults::get_all(),
 			'is_network_mode'         => \MDS\ReleaseManager\Core\Sync::is_network_mode(),

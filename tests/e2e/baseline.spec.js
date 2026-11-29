@@ -186,7 +186,7 @@ test('fallback blocks reflect site-wide settings saved in the admin', async ({ p
 		preg_match_all('/href="#tab-([^"]+)"/', $html, $matches);
 		echo 'MDS_RM_TEST_JSON:' . wp_json_encode($matches[1]);
 	`]);
-	expect(extensionOrder.slice(0, 4)).toEqual(['general-settings', 'default-templates', 'block-defaults', 'aa-extension']);
+	expect(extensionOrder.slice(0, 5)).toEqual(['general-settings', 'cache-management', 'default-templates', 'block-defaults', 'aa-extension']);
 
 	await page.getByRole('link', { name: 'Block Defaults', exact: true }).click();
 	const tab = page.locator('#tab-block-defaults');

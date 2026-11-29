@@ -41,34 +41,54 @@ jQuery(document).ready(function($) {
 
     
 
-    // Manual Purge Cache Now Handler
-    $('#mds-purge-cache-now-btn').on('click', function(e) {
-        e.preventDefault();
-        var $btn = $(this);
+    // Manual Purge Cache / Object Cache / Reset Cache Settings Handlers
+    function runCacheAction($btn, mode, workingText) {
         var $status = $('#mds-purge-cache-status');
         var originalText = $btn.text();
-        $btn.prop('disabled', true).text('Purging...');
+        $btn.prop('disabled', true).text(workingText);
         $status.text('').hide();
 
         var purgeUrl = mds_rm_data.rest_url.replace('/settings', '/purge-cache');
         $.ajax({
             url: purgeUrl,
             method: 'POST',
+            data: { mode: mode },
             beforeSend: function(xhr) { xhr.setRequestHeader('X-WP-Nonce', mds_rm_data.nonce); },
             success: function(res) {
                 $btn.prop('disabled', false).text(originalText);
-                var msg = res && res.message ? res.message : 'Cache purge completed.';
+                var msg = res && res.message ? res.message : 'Cache action completed.';
                 $status.css('color', '#007017').text(msg).fadeIn();
                 if (window.wp && window.wp.a11y && typeof window.wp.a11y.speak === 'function') {
                     window.wp.a11y.speak(msg, 'polite');
                 }
+                if (mode === 'reset') {
+                    window.setTimeout(function() { window.location.reload(); }, 600);
+                }
             },
             error: function(xhr) {
                 $btn.prop('disabled', false).text(originalText);
-                var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to purge cache.';
+                var msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Failed to execute cache action.';
                 $status.css('color', '#d63638').text(msg).fadeIn();
             }
         });
+    }
+
+    $('#mds-purge-cache-now-btn').on('click', function(e) {
+        e.preventDefault();
+        runCacheAction($(this), 'all', 'Purging...');
+    });
+
+    $('#mds-purge-object-cache-btn').on('click', function(e) {
+        e.preventDefault();
+        runCacheAction($(this), 'object', 'Clearing...');
+    });
+
+    $('#mds-reset-cache-settings-btn').on('click', function(e) {
+        e.preventDefault();
+        if (!window.confirm('Reset all MDS cache management settings back to defaults?')) {
+            return;
+        }
+        runCacheAction($(this), 'reset', 'Resetting...');
     });
 
     // Manual Sync Handler

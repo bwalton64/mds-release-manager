@@ -36,8 +36,6 @@ final class CredentialsAdmin {
 	 * @return void
 	 */
 	public static function register_hooks(): void {
-		add_filter( 'mds_rm_site_settings_tabs', array( self::class, 'register_settings_tab' ), 20 );
-		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_assets' ) );
 		add_action( 'rest_api_init', array( self::class, 'register_rest_routes' ) );
 		add_filter( 'site_status_tests', array( self::class, 'register_site_health_test' ) );
 		add_action( 'admin_notices', array( self::class, 'render_minimum_security_notice' ) );

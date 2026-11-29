@@ -71,7 +71,6 @@ final class GatewayBridge {
 	 * @return void
 	 */
 	public static function register_hooks(): void {
-		add_filter( 'mds_rm_site_settings_tabs', array( self::class, 'maybe_register_settings_tab' ), 90 );
 		add_action( 'rest_api_init', array( self::class, 'register_rest_routes' ) );
 	}
 

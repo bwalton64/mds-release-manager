@@ -47,20 +47,62 @@ final class RestApi {
 			'per_page' => $request->get_param( 'per_page' ) ?? 12,
 		);
 
-		$result = \MDS\ReleaseManager\Core\CatalogQuery::query( $params );
-
+		$result   = \MDS\ReleaseManager\Core\CatalogQuery::query( $params );
 		$response = new WP_REST_Response( $result, 200 );
-		$response->header( 'Cache-Control', 'public, max-age=60' );
 		return $response;
 	}
 
 	/**
-	 * Registers REST API initialization.
+	 * Registers REST API initialization and 3-tier Cache-Control header guardrails.
 	 *
 	 * @since 0.9.0
 	 */
 	public static function register_hooks(): void {
 		add_action( 'rest_api_init', array( self::class, 'register_rest_routes' ) );
+		add_filter( 'rest_post_dispatch', array( self::class, 'apply_cache_headers' ), 10, 3 );
+	}
+
+	/**
+	 * Applies 3-tier Cache-Control & OpenLiteSpeed tag headers to all `/mds/v1/*` REST responses.
+	 *
+	 * - Tier 1 (Private/Admin/Sync/Export/Mutation): ALWAYS `no-store, private` + `X-LiteSpeed-Cache-Control: no-cache`.
+	 * - Tier 2 (Public read-only `/mds/v1/releases`, `/artists`, `/catalog`): Policy-driven `public, max-age={ttl}` + `X-LiteSpeed-Tag: mds_catalog`.
+	 *
+	 * @since 2.3.0
+	 * @param \WP_HTTP_Response $result  REST response.
+	 * @param \WP_REST_Server   $server  REST server instance.
+	 * @param WP_REST_Request   $request Current REST request.
+	 * @return \WP_HTTP_Response
+	 */
+	public static function apply_cache_headers( \WP_HTTP_Response $result, \WP_REST_Server $server, WP_REST_Request $request ): \WP_HTTP_Response {
+		unset( $server );
+		$route = (string) $request->get_route();
+		if ( 0 !== strpos( $route, '/mds/v1/' ) ) {
+			return $result;
+		}
+
+		$public_routes = array( '/mds/v1/releases', '/mds/v1/artists', '/mds/v1/catalog' );
+		$is_public_get = 'GET' === strtoupper( $request->get_method() )
+			&& in_array( $route, $public_routes, true )
+			&& ! ( function_exists( 'is_user_logged_in' ) && is_user_logged_in() );
+
+		if ( $is_public_get && class_exists( \MDS\ReleaseManager\Core\CachePolicy::class ) ) {
+			$ttl = \MDS\ReleaseManager\Core\CachePolicy::public_api_ttl();
+			if ( $ttl > 0 ) {
+				$swr = \MDS\ReleaseManager\Core\CachePolicy::public_api_swr();
+				$cc  = 'public, max-age=' . $ttl . ( $swr > 0 ? ', stale-while-revalidate=' . $swr : '' );
+				$result->header( 'Cache-Control', $cc );
+				if ( \MDS\ReleaseManager\Core\CachePolicy::is_litespeed_tags_enabled() ) {
+					$result->header( 'X-LiteSpeed-Tag', 'mds_catalog' );
+				}
+				return $result;
+			}
+		}
+
+		$result->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, private' );
+		$result->header( 'Pragma', 'no-cache' );
+		$result->header( 'X-LiteSpeed-Cache-Control', 'no-cache' );
+		return $result;
 	}
 
 	/**
@@ -450,8 +492,13 @@ final class RestApi {
 				: ( $existing_cache['plugins'] ?? array() );
 			$validated_cache = \MDS\ReleaseManager\Core\Cache::validate_settings(
 				array(
-					'purge_on_post_save' => ! empty( $params['mds_rm_cache_purge_on_post_save'] ),
-					'plugins'            => $raw_plugins,
+					'safe_mode'                => ! empty( $params['mds_rm_cache_safe_mode'] ),
+					'purge_on_post_save'       => ! empty( $params['mds_rm_cache_purge_on_post_save'] ),
+					'object_cache_enabled'     => ! empty( $params['mds_rm_cache_object_enabled'] ),
+					'public_api_cache_enabled' => ! empty( $params['mds_rm_cache_public_api_enabled'] ),
+					'public_api_ttl'           => isset( $params['mds_rm_cache_public_api_ttl'] ) ? (int) $params['mds_rm_cache_public_api_ttl'] : 300,
+					'litespeed_tags_enabled'   => ! empty( $params['mds_rm_cache_litespeed_tags'] ),
+					'plugins'                  => $raw_plugins,
 				)
 			);
 			if ( is_wp_error( $validated_cache ) ) {
@@ -830,12 +877,39 @@ final class RestApi {
 	 * @since 1.1.0
 	 * @return WP_REST_Response
 	 */
-	public static function purge_cache_api(): WP_REST_Response {
+	public static function purge_cache_api( ?WP_REST_Request $request = null ): WP_REST_Response {
+		$mode = $request ? sanitize_key( (string) $request->get_param( 'mode' ) ) : 'all';
+
+		if ( 'object' === $mode ) {
+			\MDS\ReleaseManager\Core\Cache::flush_object_cache();
+			return rest_ensure_response(
+				array(
+					'success' => true,
+					'purged'  => array( 'MDS Object Cache' ),
+					'skipped' => array(),
+					'message' => __( 'MDS Object Cache salt rotated — all MDS object-cache entries invalidated.', 'mds-release-manager' ),
+				)
+			);
+		}
+
+		if ( 'reset' === $mode ) {
+			\MDS\ReleaseManager\Core\Cache::reset_settings();
+			return rest_ensure_response(
+				array(
+					'success' => true,
+					'purged'  => array(),
+					'skipped' => array(),
+					'message' => __( 'MDS cache settings reset to defaults. Reloading…', 'mds-release-manager' ),
+				)
+			);
+		}
+
 		$result = \MDS\ReleaseManager\Core\Cache::purge(
 			'manual',
 			array(
 				'immediate' => true,
 				'force'     => true,
+				'scope'     => 'all',
 			)
 		);
 
