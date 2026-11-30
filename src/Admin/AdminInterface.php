@@ -46,6 +46,8 @@ final class AdminInterface {
 		add_action( 'save_post_release', array( self::class, 'save_release_meta_data' ) );
 		add_action( 'admin_menu', array( self::class, 'register_settings_page' ) );
 		add_action( 'admin_menu', array( self::class, 'organize_releases_submenu' ), 999 );
+		add_action( 'in_admin_header', array( self::class, 'render_core_screen_header' ) );
+		add_filter( 'admin_body_class', array( self::class, 'add_catalog_body_class' ) );
 	}
 
 	/**
@@ -1021,6 +1023,157 @@ final class AdminInterface {
 
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Intentional submenu ordering for the plugin's own Releases top-level menu.
 		$submenu[ $parent ] = $ordered;
+	}
+
+	/**
+	 * Adds a scoped admin body class on Release Manager CPT list, taxonomy, and editor screens.
+	 *
+	 * @since 2.4.0
+	 * @param string $classes Existing space-separated admin body classes.
+	 * @return string
+	 */
+	public static function add_catalog_body_class( string $classes ): string {
+		$screen = get_current_screen();
+		if ( ! $screen ) {
+			return $classes;
+		}
+		if ( self::is_framed_catalog_screen( $screen ) ) {
+			$classes .= ' mds-rm-catalog-screen';
+		} elseif ( 'post' === $screen->base && in_array( $screen->post_type, array( 'release', 'artist' ), true ) ) {
+			$classes .= ' mds-rm-editor-screen';
+		}
+		return $classes;
+	}
+
+	/**
+	 * Renders a compact, white-label-aware MDS header & quick-nav bar above
+	 * core CPT list tables (Releases, Artists) and Taxonomy screens (Types, Formats, Tags).
+	 *
+	 * Intentionally skips the Gutenberg Block Editor (`post` / `post-new`) so core
+	 * fullscreen mode and editor chrome are never disturbed.
+	 *
+	 * @since 2.4.0
+	 * @return void
+	 */
+	public static function render_core_screen_header(): void {
+		$screen = get_current_screen();
+		if ( ! $screen || ! self::is_framed_catalog_screen( $screen ) ) {
+			return;
+		}
+
+		$active_key = '';
+		$title      = __( 'Release Manager', 'mds-release-manager' );
+		if ( 'edit' === $screen->base && 'release' === $screen->post_type ) {
+			$active_key = 'releases';
+			$title      = __( 'All Releases', 'mds-release-manager' );
+		} elseif ( 'edit' === $screen->base && 'artist' === $screen->post_type ) {
+			$active_key = 'artists';
+			$title      = __( 'All Artists', 'mds-release-manager' );
+		} elseif ( 'release_type' === $screen->taxonomy ) {
+			$active_key = 'release_type';
+			$title      = __( 'Release Types', 'mds-release-manager' );
+		} elseif ( 'release_media_format' === $screen->taxonomy ) {
+			$active_key = 'release_media_format';
+			$title      = __( 'Media Formats', 'mds-release-manager' );
+		} elseif ( 'release_tag' === $screen->taxonomy ) {
+			$active_key = 'release_tag';
+			$title      = __( 'Release Tags', 'mds-release-manager' );
+		}
+
+		$brand_cfg  = apply_filters( 'mds_admin_brand_config', array() );
+		$brand_logo = ( is_array( $brand_cfg ) && ! empty( $brand_cfg['logo_url'] ) ) ? esc_url( (string) $brand_cfg['logo_url'] ) : '';
+
+		$nav_items = array(
+			array(
+				'key'   => 'dashboard',
+				'label' => __( 'Dashboard', 'mds-release-manager' ),
+				'url'   => admin_url( 'admin.php?page=' . Dashboard::MENU_SLUG ),
+				'cap'   => 'edit_posts',
+			),
+			array(
+				'key'   => 'releases',
+				'label' => __( 'Releases', 'mds-release-manager' ),
+				'url'   => admin_url( 'edit.php?post_type=release' ),
+				'cap'   => 'edit_posts',
+			),
+			array(
+				'key'   => 'artists',
+				'label' => __( 'Artists', 'mds-release-manager' ),
+				'url'   => admin_url( 'edit.php?post_type=artist' ),
+				'cap'   => 'edit_posts',
+			),
+			array(
+				'key'   => 'release_type',
+				'label' => __( 'Types', 'mds-release-manager' ),
+				'url'   => admin_url( 'edit-tags.php?taxonomy=release_type&post_type=release' ),
+				'cap'   => 'manage_categories',
+			),
+			array(
+				'key'   => 'release_media_format',
+				'label' => __( 'Formats', 'mds-release-manager' ),
+				'url'   => admin_url( 'edit-tags.php?taxonomy=release_media_format&post_type=release' ),
+				'cap'   => 'manage_categories',
+			),
+			array(
+				'key'   => 'release_tag',
+				'label' => __( 'Tags', 'mds-release-manager' ),
+				'url'   => admin_url( 'edit-tags.php?taxonomy=release_tag&post_type=release' ),
+				'cap'   => 'manage_categories',
+			),
+			array(
+				'key'   => 'settings',
+				'label' => __( 'Settings', 'mds-release-manager' ),
+				'url'   => admin_url( 'admin.php?page=mds-release-settings' ),
+				'cap'   => 'manage_options',
+			),
+		);
+		?>
+		<div class="mds-core-header" role="region" aria-label="<?php esc_attr_e( 'Release Manager Navigation', 'mds-release-manager' ); ?>">
+			<div class="mds-core-header__inner">
+				<div class="mds-core-header__brand">
+					<?php if ( '' !== $brand_logo ) : ?>
+						<img src="<?php echo $brand_logo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped via esc_url() above. ?>" alt="" class="mds-core-header__logo-img" aria-hidden="true" />
+					<?php else : ?>
+						<span class="mds-brand-icon mds-core-header__logo" aria-hidden="true"></span>
+					<?php endif; ?>
+					<strong class="mds-core-header__title"><?php echo esc_html( $title ); ?></strong>
+					<?php if ( defined( 'MDS_RM_VERSION' ) ) : ?>
+						<span class="mds-core-header__ver"><?php echo esc_html( 'v' . MDS_RM_VERSION ); ?></span>
+					<?php endif; ?>
+				</div>
+				<nav class="mds-core-header__nav" aria-label="<?php esc_attr_e( 'Catalog Sections', 'mds-release-manager' ); ?>">
+					<?php foreach ( $nav_items as $item ) : ?>
+						<?php if ( ! current_user_can( $item['cap'] ) ) : ?>
+							<?php continue; ?>
+						<?php endif; ?>
+						<a
+							href="<?php echo esc_url( $item['url'] ); ?>"
+							class="mds-core-header__link<?php echo $active_key === $item['key'] ? ' is-active' : ''; ?>"
+							<?php echo $active_key === $item['key'] ? 'aria-current="page"' : ''; ?>
+						><?php echo esc_html( $item['label'] ); ?></a>
+					<?php endforeach; ?>
+				</nav>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Checks whether the current WP_Screen is one of Release Manager's framed CPT list or taxonomy screens.
+	 *
+	 * @since 2.4.0
+	 * @param \WP_Screen $screen Current admin screen.
+	 * @return bool
+	 */
+	private static function is_framed_catalog_screen( \WP_Screen $screen ): bool {
+		if ( 'edit' === $screen->base && in_array( $screen->post_type, array( 'release', 'artist' ), true ) ) {
+			return true;
+		}
+		if ( in_array( $screen->base, array( 'edit-tags', 'term' ), true )
+			&& in_array( $screen->taxonomy, array( 'release_type', 'release_media_format', 'release_tag' ), true ) ) {
+			return true;
+		}
+		return false;
 	}
 
 	/**

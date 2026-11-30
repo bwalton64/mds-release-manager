@@ -34,10 +34,15 @@
 		const modeLabel = scheme.isDark ? __('Dark', 'mds-release-manager') : __('Light', 'mds-release-manager');
 		const totalIssues = (health.missingCover || 0) + (health.missingUpc || 0) + (health.missingArtist || 0);
 
+		const brandCfg = window.mdsAdminBrand || {};
+		const brandLogo = brandCfg.logo_url || '';
+
 		return el('div', { className: 'mds-dash' },
 			el('header', { className: 'mds-dash-header' },
 				el('div', { className: 'mds-dash-header__brand' },
-					el('span', { className: 'mds-brand-icon mds-dash-header__logo', 'aria-hidden': true }),
+					brandLogo
+						? el('img', { src: brandLogo, alt: '', className: 'mds-dash-header__logo-img', 'aria-hidden': true })
+						: el('span', { className: 'mds-brand-icon mds-dash-header__logo', 'aria-hidden': true }),
 					el('div', null,
 						el('h1', { className: 'mds-dash-header__title' },
 							__('Release Manager', 'mds-release-manager'),

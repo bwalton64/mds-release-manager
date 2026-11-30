@@ -268,12 +268,15 @@ final class Assets {
 		$is_content_screen   = $screen
 			&& in_array( $screen->base, array( 'post', 'edit' ), true )
 			&& in_array( $screen->post_type, array( 'release', 'artist' ), true );
+		$is_taxonomy_screen  = $screen
+			&& in_array( $screen->base, array( 'edit-tags', 'term' ), true )
+			&& in_array( $screen->taxonomy, array( 'release_type', 'release_media_format', 'release_tag' ), true );
 		$is_dashboard_screen = $screen && 'toplevel_page_' . \MDS\ReleaseManager\Admin\Dashboard::MENU_SLUG === $screen->id;
 		$is_settings_screen  = $screen && str_ends_with( (string) $screen->id, '_page_mds-release-settings' );
 		$is_csv_screen       = $screen && str_ends_with( (string) $screen->id, '_page_mds-release-csv' );
 		$is_network_screen   = false;
 
-		if ( $is_dashboard_screen || $is_settings_screen || $is_csv_screen ) {
+		if ( $is_dashboard_screen || $is_settings_screen || $is_csv_screen || $is_content_screen || $is_taxonomy_screen ) {
 			$sdk_ui = MDS_RM_PATH . 'sdk/ui/AdminUiLoader.php';
 			if ( file_exists( $sdk_ui ) ) {
 				require_once $sdk_ui;
@@ -317,16 +320,14 @@ final class Assets {
 			wp_set_script_translations( 'mds-rm-icon-picker', 'mds-release-manager', MDS_RM_PATH . 'languages' );
 		}
 
-		$is_taxonomy_screen = $screen
-			&& in_array( $screen->base, array( 'edit-tags', 'term' ), true )
-			&& in_array( $screen->taxonomy, array( 'release_type', 'release_media_format' ), true );
-
 		if ( $is_taxonomy_screen ) {
 			wp_enqueue_style( 'wp-components' );
 			$stylesheet = 'css/admin-styles.css';
 			wp_enqueue_style( 'mds-admin-view-styles', MDS_RM_URL . $stylesheet, array(), filemtime( MDS_RM_PATH . $stylesheet ) );
-			wp_enqueue_script( 'mds-rm-icon-picker' );
-			self::enqueue_font_awesome();
+			if ( in_array( $screen->taxonomy, array( 'release_type', 'release_media_format' ), true ) ) {
+				wp_enqueue_script( 'mds-rm-icon-picker' );
+				self::enqueue_font_awesome();
+			}
 		}
 
 		if ( $is_content_screen || $is_settings_screen || $is_csv_screen || $is_network_screen ) {
