@@ -11,9 +11,193 @@
 		return;
 	}
 
-	const { createElement: el, Fragment } = wp.element;
+	const { createElement: el, Fragment, useState, useEffect, useRef } = wp.element;
 	const { Button } = wp.components || {};
 	const { __ } = wp.i18n || { __: ( s ) => s };
+
+	function hexLuminance( hex ) {
+		const c = String( hex || '#000000' ).replace( '#', '' ).trim();
+		const full = c.length === 3 ? c.split( '' ).map( ( x ) => x + x ).join( '' ) : c;
+		if ( full.length !== 6 ) {
+			return 0;
+		}
+		const rgb = [ 0, 2, 4 ].map( ( i ) => {
+			const v = parseInt( full.slice( i, i + 2 ), 16 ) / 255;
+			return v <= 0.03928 ? v / 12.92 : Math.pow( ( v + 0.055 ) / 1.055, 2.4 );
+		} );
+		return 0.2126 * rgb[ 0 ] + 0.7152 * rgb[ 1 ] + 0.0722 * rgb[ 2 ];
+	}
+
+	function contrastRatio( bg, fg ) {
+		const l1 = hexLuminance( bg );
+		const l2 = hexLuminance( fg );
+		return ( Math.max( l1, l2 ) + 0.05 ) / ( Math.min( l1, l2 ) + 0.05 );
+	}
+
+	function ContrastBadge( { bg, fg, label } ) {
+		const ratio = contrastRatio( bg, fg );
+		const grade = ratio >= 7.0 ? 'AAA' : ratio >= 4.5 ? 'AA' : 'FAIL';
+		const cls = 'mds-ui-wcag-badge ' + ( grade === 'AAA' ? 'is-aaa' : grade === 'AA' ? 'is-aa' : 'is-fail' );
+		return el(
+			'span',
+			{ className: cls, title: ( label ? label + ': ' : '' ) + ratio.toFixed( 2 ) + ':1' },
+			label && el( 'span', { style: { fontWeight: 500 } }, label + ':' ),
+			el( 'span', null, ratio.toFixed( 2 ) + ':1' ),
+			el( 'span', null, grade === 'FAIL' ? '⚠ Low' : grade + ' ✓' )
+		);
+	}
+
+	// 25 Mathematically Verified WCAG AA/AAA Theme Presets (Header & Accent pairs >= 4.5:1).
+	const THEME_PRESETS = [
+		// Dark Studio (7)
+		{ id: 'mds-classic', group: 'Dark Studio', label: 'MDS Classic Dark', header_bg: '#1d2327', header_text: '#ffffff', accent_color: '#2271b1', accent_hover: '#135e96', surface_bg: '#ffffff', border_color: '#dcdcde', border_radius: '6px' },
+		{ id: 'obsidian-cyan', group: 'Dark Studio', label: 'Obsidian Cyan', header_bg: '#0f172a', header_text: '#f8fafc', accent_color: '#0369a1', accent_hover: '#075985', surface_bg: '#ffffff', border_color: '#cbd5e1', border_radius: '6px' },
+		{ id: 'midnight-indigo', group: 'Dark Studio', label: 'Midnight Indigo', header_bg: '#18183a', header_text: '#ffffff', accent_color: '#5b21b6', accent_hover: '#4c1d95', surface_bg: '#ffffff', border_color: '#dcd7f0', border_radius: '12px' },
+		{ id: 'carbon-emerald', group: 'Dark Studio', label: 'Carbon Emerald', header_bg: '#111827', header_text: '#f9fafb', accent_color: '#047857', accent_hover: '#065f46', surface_bg: '#ffffff', border_color: '#d1d5db', border_radius: '6px' },
+		{ id: 'console-crimson', group: 'Dark Studio', label: 'Console Crimson', header_bg: '#1f1619', header_text: '#ffffff', accent_color: '#b91c1c', accent_hover: '#991b1b', surface_bg: '#ffffff', border_color: '#e5d5d8', border_radius: '4px' },
+		{ id: 'graphite-amber', group: 'Dark Studio', label: 'Graphite Amber', header_bg: '#212529', header_text: '#fffbeb', accent_color: '#92400e', accent_hover: '#78350f', surface_bg: '#ffffff', border_color: '#dee2e6', border_radius: '6px' },
+		{ id: 'deep-teal', group: 'Dark Studio', label: 'Deep Teal Console', header_bg: '#0d2b2e', header_text: '#f0fdfa', accent_color: '#0f766e', accent_hover: '#115e59', surface_bg: '#ffffff', border_color: '#cce3e1', border_radius: '6px' },
+
+		// Label & Vinyl (6)
+		{ id: 'vinyl-gold', group: 'Label & Vinyl', label: 'Vinyl Gold', header_bg: '#1c1917', header_text: '#fef3c7', accent_color: '#854d0e', accent_hover: '#713f12', surface_bg: '#fffdf7', border_color: '#e7dcc6', border_radius: '4px' },
+		{ id: 'analog-espresso', group: 'Label & Vinyl', label: 'Analog Espresso', header_bg: '#271a14', header_text: '#fdf6ec', accent_color: '#9a3412', accent_hover: '#7c2d12', surface_bg: '#ffffff', border_color: '#e6d8cf', border_radius: '6px' },
+		{ id: 'velvet-plum', group: 'Label & Vinyl', label: 'Velvet Plum', header_bg: '#2e1036', header_text: '#faf5ff', accent_color: '#7e22ce', accent_hover: '#6b21a8', surface_bg: '#ffffff', border_color: '#e4d4eb', border_radius: '12px' },
+		{ id: 'copper-tape', group: 'Label & Vinyl', label: 'Copper Tape', header_bg: '#241c17', header_text: '#ffedd5', accent_color: '#9a3412', accent_hover: '#7c2d12', surface_bg: '#fffcf9', border_color: '#e7d7cb', border_radius: '4px' },
+		{ id: 'forest-mastering', group: 'Label & Vinyl', label: 'Forest Mastering', header_bg: '#14261c', header_text: '#ecfdf5', accent_color: '#15803d', accent_hover: '#166534', surface_bg: '#ffffff', border_color: '#cfe3d5', border_radius: '6px' },
+		{ id: 'burgundy-press', group: 'Label & Vinyl', label: 'Burgundy Press', header_bg: '#3b0a18', header_text: '#fff1f2', accent_color: '#9f1239', accent_hover: '#881337', surface_bg: '#ffffff', border_color: '#ebd4da', border_radius: '6px' },
+
+		// Modern High-Contrast (6)
+		{ id: 'cobalt-pro', group: 'Modern High-Contrast', label: 'Cobalt Pro', header_bg: '#172554', header_text: '#ffffff', accent_color: '#1d4ed8', accent_hover: '#1e40af', surface_bg: '#ffffff', border_color: '#cbd5e1', border_radius: '6px' },
+		{ id: 'electric-violet', group: 'Modern High-Contrast', label: 'Electric Violet', header_bg: '#2e1065', header_text: '#ffffff', accent_color: '#6d28d9', accent_hover: '#5b21b6', surface_bg: '#ffffff', border_color: '#ddd6fe', border_radius: '12px' },
+		{ id: 'nordic-navy', group: 'Modern High-Contrast', label: 'Nordic Navy', header_bg: '#1e293b', header_text: '#f1f5f9', accent_color: '#1e40af', accent_hover: '#1e3a8a', surface_bg: '#f8fafc', border_color: '#cbd5e1', border_radius: '6px' },
+		{ id: 'synth-magenta', group: 'Modern High-Contrast', label: 'Synth Magenta', header_bg: '#3b0764', header_text: '#fdf4ff', accent_color: '#a21caf', accent_hover: '#86198f', surface_bg: '#ffffff', border_color: '#f0d4f5', border_radius: '12px' },
+		{ id: 'steel-sapphire', group: 'Modern High-Contrast', label: 'Steel Sapphire', header_bg: '#1e3a5f', header_text: '#ffffff', accent_color: '#0369a1', accent_hover: '#075985', surface_bg: '#ffffff', border_color: '#cddae8', border_radius: '4px' },
+		{ id: 'charcoal-coral', group: 'Modern High-Contrast', label: 'Charcoal Rose', header_bg: '#18181b', header_text: '#fafafa', accent_color: '#be123c', accent_hover: '#9f1239', surface_bg: '#ffffff', border_color: '#e4e4e7', border_radius: '6px' },
+
+		// Clean Light (6)
+		{ id: 'clean-light', group: 'Clean Light', label: 'Clean Light', header_bg: '#f8fafc', header_text: '#0f172a', accent_color: '#1d4ed8', accent_hover: '#1e40af', surface_bg: '#ffffff', border_color: '#cbd5e1', border_radius: '12px' },
+		{ id: 'paper-ink', group: 'Clean Light', label: 'Paper & Ink', header_bg: '#f5f5f4', header_text: '#1c1917', accent_color: '#292524', accent_hover: '#0c0a09', surface_bg: '#ffffff', border_color: '#d6d3d1', border_radius: '4px' },
+		{ id: 'warm-parchment', group: 'Clean Light', label: 'Warm Parchment', header_bg: '#fef9c3', header_text: '#422006', accent_color: '#854d0e', accent_hover: '#713f12', surface_bg: '#fffdf7', border_color: '#e7dcc6', border_radius: '6px' },
+		{ id: 'studio-frost', group: 'Clean Light', label: 'Studio Frost', header_bg: '#e0f2fe', header_text: '#0c4a6e', accent_color: '#0369a1', accent_hover: '#075985', surface_bg: '#ffffff', border_color: '#bae6fd', border_radius: '12px' },
+		{ id: 'mint-editorial', group: 'Clean Light', label: 'Mint Editorial', header_bg: '#ecfdf5', header_text: '#064e3b', accent_color: '#047857', accent_hover: '#065f46', surface_bg: '#ffffff', border_color: '#a7f3d0', border_radius: '6px' },
+		{ id: 'rose-quartz', group: 'Clean Light', label: 'Rose Quartz', header_bg: '#fff1f2', header_text: '#4c0519', accent_color: '#9f1239', accent_hover: '#881337', surface_bg: '#ffffff', border_color: '#fecdd3', border_radius: '12px' },
+	];
+
+	function PresetPicker( { value, presets, customPresets, disabled, onSelect, onDeleteCustom } ) {
+		const [ open, setOpen ] = useState( false );
+		const wrapRef = useRef( null );
+		const builtIn = Array.isArray( presets ) && presets.length ? presets : THEME_PRESETS;
+		const custom = Array.isArray( customPresets ) ? customPresets : [];
+		const all = custom.concat( builtIn );
+
+		useEffect( () => {
+			if ( ! open ) return undefined;
+			const onDocClick = ( e ) => {
+				if ( wrapRef.current && ! wrapRef.current.contains( e.target ) ) {
+					setOpen( false );
+				}
+			};
+			document.addEventListener( 'mousedown', onDocClick );
+			return () => document.removeEventListener( 'mousedown', onDocClick );
+		}, [ open ] );
+
+		const active = all.find( ( p ) => p.id === value ) || null;
+		const groups = [];
+		const byGroup = {};
+		if ( custom.length > 0 ) {
+			groups.push( 'My Saved Presets' );
+			byGroup[ 'My Saved Presets' ] = custom;
+		}
+		builtIn.forEach( ( p ) => {
+			const g = p.group || 'Presets';
+			if ( ! byGroup[ g ] ) {
+				groups.push( g );
+				byGroup[ g ] = [];
+			}
+			byGroup[ g ].push( p );
+		} );
+
+		const renderSwatches = ( p ) => el(
+			'span',
+			{ className: 'mds-ui-swatches', 'aria-hidden': 'true' },
+			el( 'span', { className: 'mds-ui-swatch', style: { background: p.header_bg || '#1d2327' } } ),
+			el( 'span', { className: 'mds-ui-swatch', style: { background: p.accent_color || '#2271b1' } } ),
+			el( 'span', { className: 'mds-ui-swatch', style: { background: p.surface_bg || '#ffffff' } } )
+		);
+
+		return el(
+			'div',
+			{ className: 'mds-ui-preset-picker', ref: wrapRef },
+			el(
+				'button',
+				{
+					type: 'button',
+					className: 'mds-ui-preset-trigger',
+					disabled: Boolean( disabled ),
+					'aria-expanded': open ? 'true' : 'false',
+					onClick: () => setOpen( ( o ) => ! o ),
+				},
+				el(
+					'span',
+					{ style: { display: 'inline-flex', alignItems: 'center', gap: '8px' } },
+					active && renderSwatches( active ),
+					el( 'span', null, active ? active.label : __( 'Choose a WCAG Theme Preset (25+)…', 'mds-admin-ui' ) )
+				),
+				el( 'span', { 'aria-hidden': 'true' }, open ? '▴' : '▾' )
+			),
+			open && el(
+				'div',
+				{ className: 'mds-ui-preset-menu', role: 'listbox' },
+				groups.map( ( grp ) => el(
+					Fragment,
+					{ key: grp },
+					el( 'div', { className: 'mds-ui-preset-group' }, grp ),
+					byGroup[ grp ].map( ( p ) => {
+						const r = contrastRatio( p.header_bg, p.header_text );
+						const grade = r >= 7.0 ? 'AAA' : r >= 4.5 ? 'AA' : 'LOW';
+						const isCustom = grp === 'My Saved Presets';
+						return el(
+							'div',
+							{
+								key: p.id,
+								role: 'option',
+								'aria-selected': value === p.id ? 'true' : 'false',
+								className: 'mds-ui-preset-row' + ( value === p.id ? ' is-selected' : '' ),
+								onClick: () => {
+									if ( onSelect ) onSelect( p );
+									setOpen( false );
+								},
+							},
+							el(
+								'span',
+								{ style: { display: 'inline-flex', alignItems: 'center', gap: '8px' } },
+								renderSwatches( p ),
+								el( 'span', null, p.label )
+							),
+							el(
+								'span',
+								{ style: { display: 'inline-flex', alignItems: 'center', gap: '6px' } },
+								el( 'span', { className: 'mds-ui-badge', style: { fontSize: '9.5px', padding: '1px 5px', background: grade === 'LOW' ? '#fcf0f1' : '#edfaef', color: grade === 'LOW' ? '#8a2424' : '#005c12' } }, grade ),
+								isCustom && onDeleteCustom && el(
+									'button',
+									{
+										type: 'button',
+										className: 'mds-ui-preset-del',
+										title: __( 'Delete preset', 'mds-admin-ui' ),
+										onClick: ( e ) => {
+											e.stopPropagation();
+											onDeleteCustom( p.id );
+										},
+									},
+									'×'
+								)
+							)
+						);
+					} )
+				) )
+			)
+		);
+	}
 
 	function TierBadge( { tier, unlocked, alwaysShow, label } ) {
 		if ( window.MdsTierBadge ) {
@@ -218,7 +402,7 @@
 	}
 
 	window.MdsAdminUi = {
-		version: '1.1.0',
+		version: '1.2.0',
 		PageShell,
 		SubTabs,
 		InfoBox,
@@ -228,5 +412,9 @@
 		KpiGrid,
 		TierBadge,
 		LockedBanner,
+		contrastRatio,
+		ContrastBadge,
+		THEME_PRESETS,
+		PresetPicker,
 	};
 } )( window.wp );
