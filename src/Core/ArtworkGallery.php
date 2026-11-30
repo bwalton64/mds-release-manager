@@ -144,27 +144,30 @@ final class ArtworkGallery {
 		if ( ! function_exists( 'is_multisite' ) || ! is_multisite() ) {
 			return;
 		}
+		$resolved = array();
 		switch_to_blog( $hub_blog_id );
-		$hub_gallery = self::get_gallery( $hub_post_id );
-		$resolved    = array();
-		foreach ( $hub_gallery as $item ) {
-			$hub_att_id = (int) ( $item['attachment_id'] ?? 0 );
-			$url        = $hub_att_id > 0 ? (string) wp_get_attachment_url( $hub_att_id ) : '';
-			if ( '' === $url ) {
-				continue;
+		try {
+			$hub_gallery = self::get_gallery( $hub_post_id );
+			foreach ( $hub_gallery as $item ) {
+				$hub_att_id = (int) ( $item['attachment_id'] ?? 0 );
+				$url        = $hub_att_id > 0 ? (string) wp_get_attachment_url( $hub_att_id ) : '';
+				if ( '' === $url ) {
+					continue;
+				}
+				$meta       = wp_get_attachment_metadata( $hub_att_id );
+				$resolved[] = array(
+					'hub_att_id' => $hub_att_id,
+					'url'        => $url,
+					'width'      => is_array( $meta ) ? (int) ( $meta['width'] ?? 1000 ) : 1000,
+					'height'     => is_array( $meta ) ? (int) ( $meta['height'] ?? 1000 ) : 1000,
+					'mime_type'  => (string) get_post_mime_type( $hub_att_id ),
+					'asset_type' => (string) ( $item['asset_type'] ?? 'other' ),
+					'provider'   => (string) ( $item['provider'] ?? 'local' ),
+				);
 			}
-			$meta       = wp_get_attachment_metadata( $hub_att_id );
-			$resolved[] = array(
-				'hub_att_id' => $hub_att_id,
-				'url'        => $url,
-				'width'      => is_array( $meta ) ? (int) ( $meta['width'] ?? 1000 ) : 1000,
-				'height'     => is_array( $meta ) ? (int) ( $meta['height'] ?? 1000 ) : 1000,
-				'mime_type'  => (string) get_post_mime_type( $hub_att_id ),
-				'asset_type' => (string) ( $item['asset_type'] ?? 'other' ),
-				'provider'   => (string) ( $item['provider'] ?? 'local' ),
-			);
+		} finally {
+			restore_current_blog();
 		}
-		restore_current_blog();
 
 		$spoke_gallery = array();
 		foreach ( $resolved as $r ) {
