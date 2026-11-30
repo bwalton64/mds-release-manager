@@ -1,0 +1,397 @@
+/**
+ * MDS Backstage — Shared Unified Admin UI Design System (v1.0.0)
+ *
+ * Enforces MDS Visual & Interaction Standards across all plugins:
+ * - White-Label CSS Custom Properties (--mds-admin-header-bg, --mds-admin-header-text, --mds-admin-accent)
+ * - Crisp currentColor brand SVG logo on dark headers
+ * - Unified horizontal SPA tabs & pill sub-tabs (zero <hr /> dividers)
+ * - Blue Info boxes & Amber Lightbulb Impact callouts
+ * - Accessible circular (?) field tooltips
+ * - Inline green Save feedback right next to the Save button
+ */
+
+:root {
+	--mds-ui-header-bg: var(--mds-admin-header-bg, #1d2327);
+	--mds-ui-header-text: var(--mds-admin-header-text, #ffffff);
+	--mds-ui-accent: var(--mds-admin-accent, #2271b1);
+	--mds-ui-accent-hover: var(--mds-admin-accent-hover, #135e96);
+	--mds-ui-surface: var(--mds-admin-surface, #ffffff);
+	--mds-ui-surface-alt: #f6f7f7;
+	--mds-ui-border: var(--mds-admin-border, #dcdcde);
+	--mds-ui-radius: var(--mds-admin-radius, 6px);
+	--mds-ui-text: #1d2327;
+	--mds-ui-muted: #50575e;
+}
+
+.mds-ui-wrap {
+	max-width: 1280px;
+	margin: 16px 20px 32px 0;
+}
+
+/* Dark Unified Header */
+.mds-ui-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+	background: var(--mds-ui-header-bg);
+	color: var(--mds-ui-header-text);
+	border: 1px solid var(--mds-ui-header-bg);
+	border-radius: 8px 8px 0 0;
+	padding: 18px 22px;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.mds-ui-header-brand {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.mds-ui-brand-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	flex-shrink: 0;
+	color: var(--mds-ui-header-text);
+}
+
+.mds-ui-brand-icon svg,
+.mds-ui-brand-icon img {
+	width: 36px;
+	height: 36px;
+	display: block;
+}
+
+.mds-ui-brand-icon svg path {
+	fill: currentColor;
+	stroke: currentColor;
+}
+
+.mds-ui-header-title {
+	margin: 0;
+	padding: 0;
+	font-size: 20px;
+	line-height: 1.2;
+	color: var(--mds-ui-header-text);
+}
+
+.mds-ui-header-sub {
+	margin: 4px 0 0 0;
+	font-size: 12.5px;
+	color: rgba(255, 255, 255, 0.78);
+}
+
+.mds-ui-header-meta {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+/* Primary Horizontal SPA Tabs */
+.mds-ui-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	background: var(--mds-ui-surface);
+	border: 1px solid var(--mds-ui-border);
+	border-top: 0;
+	border-radius: 0 0 6px 6px;
+	padding: 0 12px;
+	margin-bottom: 16px;
+}
+
+.mds-ui-tab {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: transparent;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	padding: 12px 14px;
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--mds-ui-muted);
+	cursor: pointer;
+	transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.mds-ui-tab:hover {
+	color: var(--mds-ui-accent);
+}
+
+.mds-ui-tab.is-active {
+	color: var(--mds-ui-accent);
+	border-bottom-color: var(--mds-ui-accent);
+}
+
+/* Pill Sub-Tabs (Replaces <hr /> section dividers) */
+.mds-ui-subtabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 16px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid #e5e7eb;
+}
+
+.mds-ui-subtab {
+	appearance: none;
+	background: var(--mds-ui-surface-alt);
+	border: 1px solid var(--mds-ui-border);
+	border-radius: 999px;
+	padding: 6px 14px;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--mds-ui-text);
+	cursor: pointer;
+}
+
+.mds-ui-subtab:hover {
+	border-color: var(--mds-ui-accent);
+	color: var(--mds-ui-accent);
+}
+
+.mds-ui-subtab.is-active {
+	background: var(--mds-ui-accent);
+	border-color: var(--mds-ui-accent);
+	color: #fff;
+}
+
+/* Content Cards & KPI Grid */
+.mds-ui-card {
+	background: var(--mds-ui-surface);
+	border: 1px solid var(--mds-ui-border);
+	border-radius: var(--mds-ui-radius);
+	padding: 18px 20px;
+	margin-bottom: 16px;
+}
+
+.mds-ui-kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 14px;
+	margin-bottom: 16px;
+}
+
+.mds-ui-kpi {
+	background: var(--mds-ui-surface);
+	border: 1px solid var(--mds-ui-border);
+	border-top: 3px solid var(--mds-ui-accent);
+	border-radius: var(--mds-ui-radius);
+	padding: 15px 17px;
+}
+
+.mds-ui-kpi-label {
+	font-size: 11.5px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	color: #646970;
+}
+
+.mds-ui-kpi-value {
+	display: block;
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1.2;
+	margin: 6px 0 4px;
+	color: var(--mds-ui-text);
+}
+
+.mds-ui-kpi-sub {
+	font-size: 12px;
+	color: var(--mds-ui-muted);
+}
+
+/* Blue Info Box */
+.mds-ui-info-box {
+	background: #f0f6fc;
+	border: 1px solid #c5d9ed;
+	border-left: 4px solid var(--mds-ui-accent);
+	border-radius: 5px;
+	padding: 12px 14px;
+	margin: 0 0 14px 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--mds-ui-text);
+}
+
+.mds-ui-info-box strong {
+	color: #0a4b78;
+}
+
+/* Amber Lightbulb Impact Callout */
+.mds-ui-impact-box {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	background: #fef8ee;
+	border: 1px solid #f0d5a8;
+	border-left: 4px solid #dba617;
+	border-radius: 5px;
+	padding: 11px 14px;
+	margin: 10px 0 14px 0;
+	font-size: 12.5px;
+	line-height: 1.5;
+	color: #3c2a00;
+}
+
+.mds-ui-impact-icon {
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	margin-top: 1px;
+	color: #b7791f;
+}
+
+/* Accessible Circular (?) Field Tooltips */
+.mds-ui-label-tip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.mds-ui-tip-wrap {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+}
+
+.mds-ui-tip-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	border: 1px solid #8c8f94;
+	background: var(--mds-ui-surface-alt);
+	color: var(--mds-ui-muted);
+	font-size: 10.5px;
+	font-weight: 700;
+	line-height: 1;
+	padding: 0;
+	cursor: help;
+}
+
+.mds-ui-tip-btn:hover,
+.mds-ui-tip-btn:focus {
+	background: var(--mds-ui-accent);
+	border-color: var(--mds-ui-accent);
+	color: #fff;
+	outline: 2px solid transparent;
+}
+
+.mds-ui-tip-pop {
+	position: absolute;
+	left: 50%;
+	bottom: calc(100% + 8px);
+	transform: translateX(-50%);
+	width: 240px;
+	padding: 8px 10px;
+	background: #1d2327;
+	color: #fff;
+	font-size: 11.5px;
+	font-weight: 400;
+	line-height: 1.45;
+	text-transform: none;
+	letter-spacing: 0;
+	border-radius: 5px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+	z-index: 9999;
+	pointer-events: none;
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 0.15s ease;
+}
+
+.mds-ui-tip-wrap:hover .mds-ui-tip-pop,
+.mds-ui-tip-wrap:focus-within .mds-ui-tip-pop {
+	opacity: 1;
+	visibility: visible;
+}
+
+/* Inline Green Save Bar */
+.mds-ui-save-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+	margin-top: 16px;
+}
+
+.mds-ui-save-ok {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	color: #007017;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.mds-ui-save-err {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	color: #b32d2e;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* Badges & Locked Banner */
+.mds-ui-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	background: #f0f0f1;
+	color: #2c3338;
+}
+
+.mds-ui-badge--dev { background: #d63638; color: #fff; }
+.mds-ui-badge--pro { background: #6b46c1; color: #fff; }
+.mds-ui-badge--label { background: #b7791f; color: #fff; }
+.mds-ui-badge--agency { background: #1d2327; color: #fff; }
+.mds-ui-badge--free { background: #2c3338; color: #f0f0f1; }
+
+.mds-ui-locked-banner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	background: #f8f5ff;
+	border: 1px solid #d6c8f5;
+	border-left: 4px solid #6b46c1;
+	border-radius: 5px;
+	padding: 10px 14px;
+	margin-bottom: 14px;
+	font-size: 13px;
+}
+
+.mds-ui-locked-surface {
+	opacity: 0.62;
+}
+
+.mds-ui-footer {
+	margin-top: 24px;
+	padding-top: 12px;
+	border-top: 1px solid var(--mds-ui-border);
+	color: #646970;
+	font-size: 12px;
+	display: flex;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px;
+}

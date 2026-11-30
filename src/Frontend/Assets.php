@@ -273,6 +273,17 @@ final class Assets {
 		$is_csv_screen       = $screen && str_ends_with( (string) $screen->id, '_page_mds-release-csv' );
 		$is_network_screen   = false;
 
+		if ( $is_dashboard_screen || $is_settings_screen || $is_csv_screen ) {
+			$sdk_ui = MDS_RM_PATH . 'sdk/ui/AdminUiLoader.php';
+			if ( file_exists( $sdk_ui ) ) {
+				require_once $sdk_ui;
+				if ( class_exists( '\MDS\AdminUi\AdminUiLoader' ) ) {
+					\MDS\AdminUi\AdminUiLoader::register( \MDS\AdminUi\AdminUiLoader::VERSION, MDS_RM_URL . 'sdk/ui/', MDS_RM_PATH . 'sdk/ui/' );
+					\MDS\AdminUi\AdminUiLoader::enqueue();
+				}
+			}
+		}
+
 		if ( $is_dashboard_screen ) {
 			wp_enqueue_style( 'wp-components' );
 			$stylesheet = 'css/admin-styles.css';
