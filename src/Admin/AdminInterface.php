@@ -1226,7 +1226,7 @@ final class AdminInterface {
 			'is_multisite'            => is_multisite(),
 			'is_hub'                  => \MDS\ReleaseManager\Core\Sync::is_hub(),
 			'hub_id'                  => \MDS\ReleaseManager\Core\Sync::hub_id(),
-			'network_topology'        => is_multisite() ? \MDS\ReleaseManager\Core\Sync::discover_network_sites() : array(),
+			'network_topology'        => is_multisite() ? \MDS\ReleaseManager\Core\Sync::discover_network_sites( true ) : array(),
 			'excluded_spokes'         => is_multisite() ? array_map( 'intval', (array) get_site_option( 'mds_rm_excluded_spokes', array() ) ) : array(),
 			'wipe_on_uninstall'       => '1' === (string) get_site_option( 'mds_rm_wipe_on_uninstall', '0' ),
 			'settings'                => array(

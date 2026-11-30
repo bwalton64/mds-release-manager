@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-11-30
+
+- Force live Multisite Topology refresh on Settings screen so Store spokes (MDS Commerce / WooCommerce) appear immediately.
+
 ## [2.3.0] - 2026-11-30
 
 - Added unified compact MDS header & quick-nav bar across Release/Artist CPT list, Classic editor, and taxonomy screens; tokenized Settings/Dashboard/Import-Export shells via --mds-admin-* custom properties; bundled WordPress.org-pristine UI SDK v1.2.0; removed legacy GatewayBridge.
