@@ -1039,7 +1039,8 @@ final class AdminInterface {
 		}
 		if ( self::is_framed_catalog_screen( $screen ) ) {
 			$classes .= ' mds-rm-catalog-screen';
-		} elseif ( 'post' === $screen->base && in_array( $screen->post_type, array( 'release', 'artist' ), true ) ) {
+		}
+		if ( 'post' === $screen->base && in_array( $screen->post_type, array( 'release', 'artist' ), true ) ) {
 			$classes .= ' mds-rm-editor-screen';
 		}
 		return $classes;
@@ -1047,10 +1048,10 @@ final class AdminInterface {
 
 	/**
 	 * Renders a compact, white-label-aware MDS header & quick-nav bar above
-	 * core CPT list tables (Releases, Artists) and Taxonomy screens (Types, Formats, Tags).
+	 * core CPT list tables, Classic post editors (Releases, Artists), and
+	 * Taxonomy screens (Types, Formats, Tags).
 	 *
-	 * Intentionally skips the Gutenberg Block Editor (`post` / `post-new`) so core
-	 * fullscreen mode and editor chrome are never disturbed.
+	 * Skips the Block Editor if a third-party filter explicitly re-enables Gutenberg.
 	 *
 	 * @since 2.4.0
 	 * @return void
@@ -1060,15 +1061,28 @@ final class AdminInterface {
 		if ( ! $screen || ! self::is_framed_catalog_screen( $screen ) ) {
 			return;
 		}
+		if ( method_exists( $screen, 'is_block_editor' ) && $screen->is_block_editor() ) {
+			return;
+		}
 
 		$active_key = '';
 		$title      = __( 'Release Manager', 'mds-release-manager' );
 		if ( 'edit' === $screen->base && 'release' === $screen->post_type ) {
 			$active_key = 'releases';
 			$title      = __( 'All Releases', 'mds-release-manager' );
+		} elseif ( 'post' === $screen->base && 'release' === $screen->post_type ) {
+			$active_key = 'releases';
+			$title      = ( 'add' === $screen->action )
+				? __( 'Add New Release', 'mds-release-manager' )
+				: __( 'Edit Release', 'mds-release-manager' );
 		} elseif ( 'edit' === $screen->base && 'artist' === $screen->post_type ) {
 			$active_key = 'artists';
 			$title      = __( 'All Artists', 'mds-release-manager' );
+		} elseif ( 'post' === $screen->base && 'artist' === $screen->post_type ) {
+			$active_key = 'artists';
+			$title      = ( 'add' === $screen->action )
+				? __( 'Add New Artist', 'mds-release-manager' )
+				: __( 'Edit Artist', 'mds-release-manager' );
 		} elseif ( 'release_type' === $screen->taxonomy ) {
 			$active_key = 'release_type';
 			$title      = __( 'Release Types', 'mds-release-manager' );
@@ -1166,7 +1180,7 @@ final class AdminInterface {
 	 * @return bool
 	 */
 	private static function is_framed_catalog_screen( \WP_Screen $screen ): bool {
-		if ( 'edit' === $screen->base && in_array( $screen->post_type, array( 'release', 'artist' ), true ) ) {
+		if ( in_array( $screen->base, array( 'edit', 'post' ), true ) && in_array( $screen->post_type, array( 'release', 'artist' ), true ) ) {
 			return true;
 		}
 		if ( in_array( $screen->base, array( 'edit-tags', 'term' ), true )
