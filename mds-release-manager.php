@@ -3,7 +3,7 @@
  * Plugin Name: MDS Release Manager
  * Plugin URI: https://mustydungeon.com
  * Description: Comprehensive Artist Release Manager.
- * Version: 2.2.0
+ * Version: 2.3.0
  * Requires at least: 7.0
  * Requires PHP: 8.0
  * Author: Musty Dungeon Studios
@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'MDS_RM_VERSION' ) ) {
-	define( 'MDS_RM_VERSION', '2.2.0' );
+	define( 'MDS_RM_VERSION', '2.3.0' );
 }
 if ( ! defined( 'MDS_RM_API_VERSION' ) ) {
 	define( 'MDS_RM_API_VERSION', '2.0.0' );

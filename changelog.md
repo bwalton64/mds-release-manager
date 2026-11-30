@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-11-30
+
+- Added unified compact MDS header & quick-nav bar across Release/Artist CPT list, Classic editor, and taxonomy screens; tokenized Settings/Dashboard/Import-Export shells via --mds-admin-* custom properties; bundled WordPress.org-pristine UI SDK v1.2.0; removed legacy GatewayBridge.
+
 ### Added
 - **Intelligent Multisite Auto-Detection (`src/Core/Sync.php`, `includes/admin/views/settings-page.php`):** Hub-and-Spoke sync now auto-enables whenever `mds-release-manager` is active on 2+ sites (no Network Activation required; unrelated sites untouched), with an AJAX **Multisite Topology (Auto-Detected)** table and **Uninstall Data Cleanup** moved directly into Hub `Release Manager -> Settings`.
 - **Artist Default Store URL (`artist_default_store_url`):** Added a clean, zero-config free-tier fallback Buy Now URL on the Artist CPT (`AdminInterface`, `js/artist-editor.js`, and `ReleaseModel::get_primary_buy_now_url()`) used automatically when a Release does not set its own Buy Now link.
