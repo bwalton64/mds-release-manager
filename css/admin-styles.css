@@ -2156,9 +2156,9 @@ dialog.mds-preview-dialog::backdrop {
 	justify-content: space-between;
 	gap: 16px;
 	padding: 18px 22px;
-	background: #1d2327;
-	color: #ffffff;
-	border-radius: 8px 8px 0 0;
+	background: var(--mds-admin-header-bg, #1d2327);
+	color: var(--mds-admin-header-text, #ffffff);
+	border-radius: var(--mds-admin-radius, 6px) var(--mds-admin-radius, 6px) 0 0;
 }
 .mds-spa-brand {
 	display: flex;
@@ -2169,7 +2169,13 @@ dialog.mds-preview-dialog::backdrop {
 	font-size: 36px;
 	width: 36px;
 	height: 36px;
-	color: #ffffff;
+	color: var(--mds-admin-header-text, #ffffff);
+	flex-shrink: 0;
+}
+.mds-spa-logo-img {
+	width: 36px;
+	height: 36px;
+	object-fit: contain;
 	flex-shrink: 0;
 }
 .wrap .mds-spa-title {
@@ -2178,11 +2184,12 @@ dialog.mds-preview-dialog::backdrop {
 	font-size: 20px;
 	font-weight: 600;
 	line-height: 1.3;
-	color: #ffffff;
+	color: var(--mds-admin-header-text, #ffffff);
 }
 .mds-spa-subtitle {
 	margin: 2px 0 0;
-	color: #c3c4c7;
+	color: var(--mds-admin-header-text, #ffffff);
+	opacity: 0.82;
 	font-size: 13px;
 }
 .mds-spa-meta {
@@ -2230,10 +2237,10 @@ dialog.mds-preview-dialog::backdrop {
 	gap: 4px;
 	margin: 0;
 	padding: 10px 16px 0;
-	background: #ffffff;
-	border-left: 1px solid #dcdcde;
-	border-right: 1px solid #dcdcde;
-	border-bottom: 1px solid #dcdcde;
+	background: var(--mds-admin-surface, #ffffff);
+	border-left: 1px solid var(--mds-admin-border, #dcdcde);
+	border-right: 1px solid var(--mds-admin-border, #dcdcde);
+	border-bottom: 1px solid var(--mds-admin-border, #dcdcde);
 }
 .mds-spa-nav.nav-tab-wrapper .nav-tab {
 	float: none;
@@ -2258,21 +2265,21 @@ dialog.mds-preview-dialog::backdrop {
 	color: #1d2327;
 	background: #f6f7f7;
 	box-shadow: none;
-	outline: 2px solid #2271b1;
+	outline: 2px solid var(--mds-admin-accent, #2271b1);
 	outline-offset: -2px;
 }
 .mds-spa-nav.nav-tab-wrapper .nav-tab.nav-tab-active,
 .mds-spa-nav.nav-tab-wrapper .nav-tab.nav-tab-active:hover {
-	color: #2271b1;
+	color: var(--mds-admin-accent, #2271b1);
 	background: transparent;
-	border-bottom-color: #2271b1;
+	border-bottom-color: var(--mds-admin-accent, #2271b1);
 }
 .mds-spa-body {
 	padding: 20px 24px;
-	background: #ffffff;
-	border: 1px solid #dcdcde;
+	background: var(--mds-admin-surface, #ffffff);
+	border: 1px solid var(--mds-admin-border, #dcdcde);
 	border-top: 0;
-	border-radius: 0 0 8px 8px;
+	border-radius: 0 0 var(--mds-admin-radius, 6px) var(--mds-admin-radius, 6px);
 }
 .mds-spa-body #mds-settings-form,
 .mds-spa-body > .mds-tab-pane > form {

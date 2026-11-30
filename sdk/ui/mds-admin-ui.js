@@ -322,23 +322,23 @@
 		);
 	}
 
-	function LockedBanner( { tier, label, ctaLabel, onCta } ) {
+	function LockedBanner( { tier, label, message, ctaLabel, onCta } ) {
 		return el(
 			'div',
 			{ className: 'mds-ui-locked-banner' },
 			el(
 				'span',
 				null,
-				el( TierBadge, { tier, alwaysShow: true } ),
-				' ',
+				tier && el( TierBadge, { tier, alwaysShow: true } ),
+				tier && ' ',
 				el( 'strong', null, label ),
 				' — ',
-				__( 'Requires an active ', 'mds-admin-ui' ) + String( tier || 'PRO' ).toUpperCase() + __( ' license.', 'mds-admin-ui' )
+				message || __( 'Additional extension required to enable this feature.', 'mds-admin-ui' )
 			),
 			onCta && el(
 				'button',
 				{ type: 'button', className: 'button button-small button-primary', onClick: onCta },
-				ctaLabel || __( 'Activate License', 'mds-admin-ui' )
+				ctaLabel || __( 'Configure', 'mds-admin-ui' )
 			)
 		);
 	}

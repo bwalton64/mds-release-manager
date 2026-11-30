@@ -35,12 +35,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 		<?php
 	};
+	$brand_cfg   = apply_filters( 'mds_admin_brand_config', array() );
+	$brand_logo  = ( is_array( $brand_cfg ) && ! empty( $brand_cfg['logo_url'] ) ) ? esc_url( (string) $brand_cfg['logo_url'] ) : '';
 	?>
 <div class="wrap mds-settings-wrap">
 	<div class="mds-spa">
 		<header class="mds-spa-header">
 			<div class="mds-spa-brand">
-				<span class="mds-brand-icon mds-spa-logo" aria-hidden="true"></span>
+				<?php if ( '' !== $brand_logo ) : ?>
+					<img src="<?php echo $brand_logo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped via esc_url() above. ?>" alt="" class="mds-spa-logo-img" aria-hidden="true" />
+				<?php else : ?>
+					<span class="mds-brand-icon mds-spa-logo" aria-hidden="true"></span>
+				<?php endif; ?>
 				<div>
 					<h1 class="mds-spa-title"><?php esc_html_e( 'Release Manager Settings', 'mds-release-manager' ); ?></h1>
 					<p class="mds-spa-subtitle"><?php esc_html_e( 'Site-wide catalog configuration, cache management, default templates, and block styling.', 'mds-release-manager' ); ?></p>

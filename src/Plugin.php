@@ -40,7 +40,6 @@ final class Plugin {
 	public static function init(): void {
 		\MDS\ReleaseManager\Frontend\Assets::register_hooks();
 		\MDS\ReleaseManager\Core\Cache::register_hooks();
-		\MDS\ReleaseManager\Core\GatewayBridge::register_hooks();
 		\MDS\ReleaseManager\Core\Security\CredentialsAdmin::register_hooks();
 		\MDS\ReleaseManager\Core\Audio\AudioApi::register_hooks();
 		\MDS\ReleaseManager\Core\Sync::register_hooks();

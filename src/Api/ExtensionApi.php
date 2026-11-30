@@ -19,7 +19,6 @@ use MDS\ReleaseManager\Blocks\ReleaseMeta;
 use MDS\ReleaseManager\Core\Audio\AudioApi;
 use MDS\ReleaseManager\Core\BrandIcon;
 use MDS\ReleaseManager\Core\Cache;
-use MDS\ReleaseManager\Core\GatewayBridge;
 use MDS\ReleaseManager\Core\GitHubUpdater;
 use MDS\ReleaseManager\Core\ReleaseModel;
 use MDS\ReleaseManager\Core\ReleaseSearch;
@@ -130,56 +129,6 @@ final class ExtensionApi {
 	 */
 	public static function register_github_updater( array $config ): bool {
 		return GitHubUpdater::register( $config );
-	}
-
-	/**
-	 * Registers a companion plugin with Core's neutral Cloud Gateway Bridge.
-	 *
-	 * Strictly dormant unless at least one companion plugin registers.
-	 *
-	 * @since 2.3.0
-	 *
-	 * @param array<string, string> $config Companion config (`slug`, `basename`, `version`, optional `name`, `api_url`).
-	 * @return bool True when registered.
-	 */
-	public static function register_gateway_plugin( array $config ): bool {
-		return GatewayBridge::register_plugin( $config );
-	}
-
-	/**
-	 * Executes an authenticated RPC call via the suite-wide MDS Cloud Gateway connection.
-	 *
-	 * @since 2.3.0
-	 *
-	 * @param string               $service Gateway proxy service slug (e.g. `ai-enrich`, `metadata-lookup`).
-	 * @param array<string, mixed> $payload Request parameters.
-	 * @return array<string, mixed>|\WP_Error
-	 */
-	public static function gateway_call( string $service, array $payload = array() ) {
-		return GatewayBridge::call( $service, $payload );
-	}
-
-	/**
-	 * Returns safe, masked Cloud Gateway connection status.
-	 *
-	 * @since 2.3.0
-	 *
-	 * @return array<string, mixed>
-	 */
-	public static function get_gateway_status(): array {
-		return GatewayBridge::get_status();
-	}
-
-	/**
-	 * Checks whether the active Cloud Gateway license satisfies a minimum tier.
-	 *
-	 * @since 2.3.0
-	 *
-	 * @param string $min_tier Minimum tier (`free`, `pro`, `label`, `agency`).
-	 * @return bool
-	 */
-	public static function has_gateway_tier( string $min_tier ): bool {
-		return GatewayBridge::has_tier( $min_tier );
 	}
 
 	/**
