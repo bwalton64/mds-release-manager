@@ -739,3 +739,52 @@
 		flex-wrap: wrap;
 	}
 }
+
+/* ==========================================================================
+   Unified High-Contrast Dark Header Controls & Pills (Suite v3.0 Parity)
+   ========================================================================== */
+.mds-ui-header .button:not(.button-primary) {
+	background: rgba(255, 255, 255, 0.12);
+	border: 1px solid rgba(255, 255, 255, 0.28);
+	color: #ffffff;
+	border-radius: 6px;
+	font-weight: 500;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.mds-ui-header .button:not(.button-primary):hover,
+.mds-ui-header .button:not(.button-primary):focus {
+	background: rgba(255, 255, 255, 0.22);
+	border-color: rgba(255, 255, 255, 0.45);
+	color: #ffffff;
+}
+
+.mds-ui-header .button.button-primary {
+	border-radius: 6px;
+	font-weight: 600;
+}
+
+.mds-ui-header-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 4px 11px;
+	border-radius: 999px;
+	font-size: 11.5px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	background: rgba(255, 255, 255, 0.12);
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	color: #ffffff;
+}
+
+.mds-ui-header-pill.is-tier {
+	background: var(--mds-admin-accent, #2271b1);
+	border-color: transparent;
+	color: var(--mds-admin-accent-text, #ffffff);
+}
+
+.mds-ui-header-pill.is-dev {
+	background: #d63638;
+	border-color: transparent;
+	color: #ffffff;
+}

@@ -151,13 +151,13 @@
 				el(
 					'div',
 					{ style: { padding: '12px 0', borderBottom: '1px solid #f0f0f1' } },
-					el( FieldLabel, { label: 'Default Catalog Sort Order', tooltip: 'Controls how Releases are ordered in archive listings and catalog queries by default.' } ),
+					el( 'div', { style: { marginBottom: '6px' } }, el( FieldLabel, { label: 'Default Catalog Sort Order', tooltip: 'Controls how Releases are ordered in archive listings and catalog queries by default.' } ) ),
 					el(
 						'select',
 						{
 							value: settings.general.default_sort,
 							onChange: ( e ) => updateSection( 'general', 'default_sort', e.target.value ),
-							style: { marginTop: '6px', minWidth: '280px' },
+							style: { display: 'block', width: '100%', maxWidth: '460px' },
 						},
 						el( 'option', { value: 'date_desc' }, 'Newest Releases First (Release Date Descending)' ),
 						el( 'option', { value: 'date_asc' }, 'Oldest Releases First (Release Date Ascending)' ),
@@ -168,13 +168,13 @@
 				el(
 					'div',
 					{ style: { padding: '12px 0', borderBottom: '1px solid #f0f0f1' } },
-					el( FieldLabel, { label: 'Font Awesome Icon Source', tooltip: 'Determines how streaming platform and media format icons are loaded on the frontend.' } ),
+					el( 'div', { style: { marginBottom: '6px' } }, el( FieldLabel, { label: 'Font Awesome Icon Source', tooltip: 'Determines how streaming platform and media format icons are loaded on the frontend.' } ) ),
 					el(
 						'select',
 						{
 							value: settings.general.fa_source,
 							onChange: ( e ) => updateSection( 'general', 'fa_source', e.target.value ),
-							style: { marginTop: '6px', minWidth: '320px' },
+							style: { display: 'block', width: '100%', maxWidth: '460px' },
 						},
 						el( 'option', { value: 'auto' }, 'Auto (Recommended \u2014 use active plugin if detected, else CDN)' ),
 						el( 'option', { value: 'cdn' }, 'Load Font Awesome Free via Public CDN' ),
