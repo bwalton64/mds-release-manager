@@ -1197,45 +1197,10 @@ final class AdminInterface {
 	 * @return void
 	 */
 	public static function settings_page(): void {
-		$global_providers = get_option( 'mds_rm_providers', array() );
-		if ( ! is_array( $global_providers ) ) {
-			$global_providers = array();
-		}
-
-		$fa_sources  = array(
-			'auto'   => __( 'Auto (Recommended — use active Font Awesome plugin if detected, otherwise Public CDN)', 'mds-release-manager' ),
-			'cdn'    => __( 'Load Font Awesome Free 6.7.2 via Public CDN (cdnjs)', 'mds-release-manager' ),
-			'plugin' => __( 'Use existing Font Awesome plugin', 'mds-release-manager' ),
-			'theme'  => __( 'Use theme-provided Font Awesome', 'mds-release-manager' ),
-			'none'   => __( 'Do not load Font Awesome', 'mds-release-manager' ),
-		);
-		$detected_fa = \MDS\ReleaseManager\Frontend\Assets::detect_font_awesome_plugin();
-
-		$args = array(
-			'providers'               => $global_providers,
-			'fa_sources'              => $fa_sources,
-			'active_fa_source'        => \MDS\ReleaseManager\Frontend\Assets::sanitize_font_awesome_source( get_option( 'mds_rm_fa_support', 'auto' ) ),
-			'detected_fa_plugin'      => $detected_fa,
-			'cache_settings'          => \MDS\ReleaseManager\Core\Cache::get_settings(),
-			'cache_diagnostics'       => \MDS\ReleaseManager\Core\CachePolicy::diagnostics(),
-			'detected_cache_adapters' => \MDS\ReleaseManager\Core\Cache::detected_adapters(),
-			'extension_tabs'          => self::extension_tabs( 'mds_rm_site_settings_tabs', array( 'general-settings', 'cache-management', 'default-templates', 'block-defaults', 'integrations' ) ),
-			'block_defaults'          => get_option( 'mds_rm_block_defaults', array() ),
-			'template_defaults'       => \MDS\ReleaseManager\Frontend\TemplateDefaults::get_all(),
-			'is_network_mode'         => \MDS\ReleaseManager\Core\Sync::is_network_mode(),
-			'is_multisite'            => is_multisite(),
-			'is_hub'                  => \MDS\ReleaseManager\Core\Sync::is_hub(),
-			'hub_id'                  => \MDS\ReleaseManager\Core\Sync::hub_id(),
-			'network_topology'        => is_multisite() ? \MDS\ReleaseManager\Core\Sync::discover_network_sites( true ) : array(),
-			'excluded_spokes'         => is_multisite() ? array_map( 'intval', (array) get_site_option( 'mds_rm_excluded_spokes', array() ) ) : array(),
-			'wipe_on_uninstall'       => '1' === (string) get_site_option( 'mds_rm_wipe_on_uninstall', '0' ),
-			'settings'                => array(
-				'global_redirect' => '1' === (string) get_option( 'mds_rm_global_redirect', '0' ),
-			),
-		);
-
-    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The template escapes values and renders trusted extension markup.
-		echo \MDS\ReleaseManager\Core\TemplateLoader::render_admin_view( 'settings-page.php', $args );
+		echo '<div class="wrap mds-rm-settings-wrap">';
+		echo '<div id="mds-rm-settings-root"></div>';
+		do_action( 'mds_rm_settings_after_root' );
+		echo '</div>';
 	}
 
 	/**

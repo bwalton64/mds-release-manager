@@ -275,8 +275,9 @@ final class Dashboard {
 			? (string) get_the_title( $archive_page_id )
 			: __( 'Default (/release/)', 'mds-release-manager' );
 
-		$is_multisite = Sync::is_network_mode();
-		$spoke_count  = $is_multisite ? count( Sync::base_spoke_sites() ) : 0;
+		$is_multisite = is_multisite();
+		$is_hub       = \MDS\ReleaseManager\Api\ExtensionApi::is_hub();
+		$hub_id       = \MDS\ReleaseManager\Api\ExtensionApi::hub_id();
 
 		return array(
 			'version'        => MDS_RM_VERSION,
@@ -300,24 +301,17 @@ final class Dashboard {
 				'url'         => (string) get_post_type_archive_link( 'release' ),
 				'editPageUrl' => $archive_page_id > 0 ? (string) get_edit_post_link( $archive_page_id, 'raw' ) : '',
 			),
-			'themeScheme'    => ThemeScheme::detect(),
 			'multisite'      => array(
-				'isMultisite'        => $is_multisite,
-				'isHub'              => Sync::is_hub(),
-				'hubId'              => Sync::hub_id(),
-				'spokeCount'         => $spoke_count,
-				'networkSettingsUrl' => $is_multisite ? admin_url( 'admin.php?page=mds-release-settings' ) : '',
+				'isMultisite' => $is_multisite,
+				'isHub'       => $is_hub,
+				'hubId'       => $hub_id,
 			),
 			'urls'           => array(
-				'addRelease'   => admin_url( 'post-new.php?post_type=release' ),
-				'addArtist'    => admin_url( 'post-new.php?post_type=artist' ),
-				'allReleases'  => admin_url( 'edit.php?post_type=release' ),
-				'allArtists'   => admin_url( 'edit.php?post_type=artist' ),
-				'settings'     => admin_url( 'admin.php?page=mds-release-settings' ),
-				'templatesTab' => admin_url( 'admin.php?page=mds-release-settings#tab-templates' ),
-				'blocksTab'    => admin_url( 'admin.php?page=mds-release-settings#tab-defaults' ),
-				'importExport' => admin_url( 'admin.php?page=mds-release-csv' ),
-				'siteEditor'   => ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) ? admin_url( 'site-editor.php?path=%2Fwp_template' ) : '',
+				'addRelease'  => admin_url( 'post-new.php?post_type=release' ),
+				'addArtist'   => admin_url( 'post-new.php?post_type=artist' ),
+				'allReleases' => admin_url( 'edit.php?post_type=release' ),
+				'allArtists'  => admin_url( 'edit.php?post_type=artist' ),
+				'settings'    => admin_url( 'admin.php?page=mds-release-settings' ),
 			),
 		);
 	}

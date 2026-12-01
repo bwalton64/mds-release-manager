@@ -1,0 +1,254 @@
+<?php
+/**
+ * 100% AJAX/REST Settings API for MDS Release Manager Core (v3.0).
+ *
+ * Manages ONLY Release Manager Core settings:
+ * - General & Catalog (`global_redirect`, `default_sort`, `fa_source`, `wipe_on_uninstall`)
+ * - Fallback Templates & Routing (`single_enabled`, `archive_enabled`, `archive_page_id`, `artist_routing`)
+ * - AI & TDM Compliance (`tdm_reservation`, `ai_crawler_policy`, `tdm_policy_url`)
+ *
+ * Platform/infrastructure settings (Multisite, Cache, Secrets Vault, Licensing, Import/Export)
+ * live in `mds-backstage`. AddOn settings inject into this SPA via `window.MdsRmSettingsRegistry`.
+ *
+ * @package   MDS\ReleaseManager
+ * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
+ * @license   GPL-3.0-or-later
+ * @since     3.0.0
+ */
+
+declare(strict_types=1);
+
+namespace MDS\ReleaseManager\Admin;
+
+use MDS\AdminUi\AdminUiLoader;
+use MDS\ReleaseManager\Core\BrandIcon;
+use MDS\ReleaseManager\Frontend\Assets;
+use MDS\ReleaseManager\Frontend\TemplateDefaults;
+use WP_REST_Request;
+use WP_REST_Response;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * REST API and SPA asset loader for Release Manager Core Settings.
+ *
+ * @since 3.0.0
+ */
+final class SettingsApi {
+
+	private const REST_NAMESPACE = 'mds/v1';
+
+	/**
+	 * Register REST routes and admin asset hooks.
+	 *
+	 * @return void
+	 */
+	public static function register_hooks(): void {
+		add_action( 'rest_api_init', array( self::class, 'register_rest_routes' ) );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_assets' ), 20 );
+	}
+
+	/**
+	 * Register `mds/v1/settings` and `mds/v1/dashboard` REST routes.
+	 *
+	 * @return void
+	 */
+	public static function register_rest_routes(): void {
+		register_rest_route(
+			self::REST_NAMESPACE,
+			'/settings',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => static fn(): WP_REST_Response => new WP_REST_Response( self::get_settings_payload(), 200 ),
+					'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+				),
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( self::class, 'save_settings' ),
+					'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			self::REST_NAMESPACE,
+			'/dashboard',
+			array(
+				'methods'             => 'GET',
+				'callback'            => static fn(): WP_REST_Response => new WP_REST_Response( Dashboard::get_data(), 200 ),
+				'permission_callback' => static fn(): bool => current_user_can( 'edit_posts' ),
+			)
+		);
+	}
+
+	/**
+	 * Build normalized Release Manager Core settings payload with selectable options.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function get_settings_payload(): array {
+		$archive = TemplateDefaults::get( 'archive' );
+		$single  = TemplateDefaults::get( 'single' );
+
+		$pages_raw = get_pages( array( 'post_status' => 'publish', 'sort_column' => 'post_title' ) );
+		$pages     = array(
+			array( 'value' => 0, 'label' => __( 'Default Release Archive (/release/)', 'mds-release-manager' ) ),
+		);
+		if ( is_array( $pages_raw ) ) {
+			foreach ( $pages_raw as $p ) {
+				$pages[] = array(
+					'value' => (int) $p->ID,
+					'label' => html_entity_decode( (string) $p->post_title, ENT_QUOTES, 'UTF-8' ),
+				);
+			}
+		}
+
+		return array(
+			'general'   => array(
+				'global_redirect'   => '1' === (string) get_option( 'mds_rm_global_redirect', '0' ),
+				'default_sort'      => (string) get_option( 'mds_rm_default_sort', 'date_desc' ),
+				'fa_source'         => Assets::sanitize_font_awesome_source( get_option( 'mds_rm_fa_support', 'auto' ) ),
+				'detected_fa'       => Assets::detect_font_awesome_plugin(),
+				'wipe_on_uninstall' => '1' === (string) get_option( 'mds_rm_wipe_on_uninstall', '0' ),
+			),
+			'templates' => array(
+				'single_enabled'  => ! empty( $single['enabled'] ),
+				'archive_enabled' => ! empty( $archive['enabled'] ),
+				'archive_page_id' => TemplateDefaults::get_archive_page_id(),
+				'artist_routing'  => '1' === (string) get_option( 'mds_rm_artist_routing_enabled', '1' ),
+				'pages'           => $pages,
+			),
+			'tdm'       => array(
+				'tdm_reservation'   => '1' === (string) get_option( 'mds_rm_tdm_reservation', '1' ),
+				'ai_crawler_policy' => (string) get_option( 'mds_rm_ai_crawler_policy', 'opt_out' ),
+				'tdm_policy_url'    => (string) get_option( 'mds_rm_tdm_policy_url', '' ),
+			),
+			'backstage_active' => class_exists( \MDS\Backstage\Api\LicenseBroker::class ),
+			'backstage_url'    => class_exists( \MDS\Backstage\Api\LicenseBroker::class ) ? admin_url( 'admin.php?page=mds-backstage&section=settings' ) : '',
+		);
+	}
+
+	/**
+	 * Persist Release Manager Core settings via AJAX POST.
+	 *
+	 * @param WP_REST_Request $req REST request.
+	 * @return WP_REST_Response
+	 */
+	public static function save_settings( WP_REST_Request $req ): WP_REST_Response {
+		$general   = $req->get_param( 'general' );
+		$templates = $req->get_param( 'templates' );
+		$tdm       = $req->get_param( 'tdm' );
+
+		if ( is_array( $general ) ) {
+			update_option( 'mds_rm_global_redirect', ! empty( $general['global_redirect'] ) ? '1' : '0', false );
+			$sort = sanitize_key( (string) ( $general['default_sort'] ?? 'date_desc' ) );
+			if ( in_array( $sort, array( 'date_desc', 'date_asc', 'title_asc', 'title_desc' ), true ) ) {
+				update_option( 'mds_rm_default_sort', $sort, false );
+			}
+			update_option( 'mds_rm_fa_support', Assets::sanitize_font_awesome_source( $general['fa_source'] ?? 'auto' ), false );
+			update_option( 'mds_rm_wipe_on_uninstall', ! empty( $general['wipe_on_uninstall'] ) ? '1' : '0', false );
+		}
+
+		if ( is_array( $templates ) ) {
+			$all = TemplateDefaults::get_all();
+			if ( isset( $all['single'] ) && is_array( $all['single'] ) ) {
+				$all['single']['enabled'] = ! empty( $templates['single_enabled'] );
+			}
+			if ( isset( $all['archive'] ) && is_array( $all['archive'] ) ) {
+				$all['archive']['enabled'] = ! empty( $templates['archive_enabled'] );
+			}
+			update_option( 'mds_rm_template_defaults', $all, false );
+			update_option( 'mds_rm_archive_page_id', absint( $templates['archive_page_id'] ?? 0 ), false );
+			update_option( 'mds_rm_artist_routing_enabled', ! empty( $templates['artist_routing'] ) ? '1' : '0', false );
+		}
+
+		if ( is_array( $tdm ) ) {
+			update_option( 'mds_rm_tdm_reservation', ! empty( $tdm['tdm_reservation'] ) ? '1' : '0', false );
+			$policy = sanitize_key( (string) ( $tdm['ai_crawler_policy'] ?? 'opt_out' ) );
+			if ( in_array( $policy, array( 'allow', 'opt_out', 'restricted' ), true ) ) {
+				update_option( 'mds_rm_ai_crawler_policy', $policy, false );
+			}
+			update_option( 'mds_rm_tdm_policy_url', esc_url_raw( trim( (string) ( $tdm['tdm_policy_url'] ?? '' ) ) ), false );
+		}
+
+		return new WP_REST_Response(
+			array(
+				'ok'       => true,
+				'settings' => self::get_settings_payload(),
+			),
+			200
+		);
+	}
+
+	/**
+	 * Enqueue `sdk/ui` v2.0 + Dashboard / Settings SPA scripts and fire AddOn injection hooks.
+	 *
+	 * @param string $hook Current WP Admin screen hook.
+	 * @return void
+	 */
+	public static function enqueue_assets( string $hook ): void {
+		$is_dashboard = ( 'toplevel_page_mds-release-manager' === $hook );
+		$is_settings  = ( str_contains( $hook, 'mds-release-settings' ) );
+
+		if ( ! $is_dashboard && ! $is_settings ) {
+			return;
+		}
+
+		$ui_loader = MDS_RM_PATH . 'sdk/ui/AdminUiLoader.php';
+		if ( ! class_exists( AdminUiLoader::class ) && is_readable( $ui_loader ) ) {
+			require_once $ui_loader;
+		}
+		if ( class_exists( AdminUiLoader::class ) ) {
+			AdminUiLoader::register( AdminUiLoader::VERSION, MDS_RM_URL . 'sdk/ui/', MDS_RM_PATH . 'sdk/ui/' );
+			AdminUiLoader::enqueue();
+		}
+
+		$shared_config = array(
+			'version'   => MDS_RM_VERSION,
+			'restRoot'  => esc_url_raw( rest_url( 'mds/v1/' ) ),
+			'nonce'     => wp_create_nonce( 'wp_rest' ),
+			'iconSvg'   => BrandIcon::svg(),
+			'adminUrls' => array(
+				'dashboard'   => admin_url( 'admin.php?page=mds-release-manager' ),
+				'releases'    => admin_url( 'edit.php?post_type=release' ),
+				'artists'     => admin_url( 'edit.php?post_type=artist' ),
+				'addRelease'  => admin_url( 'post-new.php?post_type=release' ),
+				'addArtist'   => admin_url( 'post-new.php?post_type=artist' ),
+				'settings'    => admin_url( 'admin.php?page=mds-release-settings' ),
+			),
+		);
+
+		if ( $is_dashboard ) {
+			$js = MDS_RM_PATH . 'js/rm-dashboard-app.js';
+			if ( file_exists( $js ) ) {
+				wp_enqueue_script(
+					'mds-rm-dashboard-app',
+					MDS_RM_URL . 'js/rm-dashboard-app.js',
+					array( 'wp-element', 'wp-api-fetch', 'wp-i18n', 'wp-a11y', AdminUiLoader::SCRIPT_HANDLE ),
+					(string) filemtime( $js ),
+					true
+				);
+				wp_localize_script( 'mds-rm-dashboard-app', 'mdsRmDashboardConfig', $shared_config );
+				do_action( 'mds_rm_dashboard_enqueue', 'mds-rm-dashboard-app' );
+			}
+		}
+
+		if ( $is_settings ) {
+			$js = MDS_RM_PATH . 'js/rm-settings-app.js';
+			if ( file_exists( $js ) ) {
+				wp_enqueue_script(
+					'mds-rm-settings-app',
+					MDS_RM_URL . 'js/rm-settings-app.js',
+					array( 'wp-element', 'wp-api-fetch', 'wp-i18n', 'wp-a11y', AdminUiLoader::SCRIPT_HANDLE ),
+					(string) filemtime( $js ),
+					true
+				);
+				wp_localize_script( 'mds-rm-settings-app', 'mdsRmSettingsConfig', $shared_config );
+				do_action( 'mds_rm_settings_enqueue', 'mds-rm-settings-app' );
+			}
+		}
+	}
+}

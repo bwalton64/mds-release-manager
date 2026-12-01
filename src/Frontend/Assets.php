@@ -288,23 +288,6 @@ final class Assets {
 		}
 
 		if ( $is_dashboard_screen ) {
-			wp_enqueue_style( 'wp-components' );
-			$stylesheet = 'css/admin-styles.css';
-			wp_enqueue_style( 'mds-admin-view-styles', MDS_RM_URL . $stylesheet, array(), filemtime( MDS_RM_PATH . $stylesheet ) );
-			$dash_script = 'js/dashboard.js';
-			wp_enqueue_script(
-				'mds-rm-dashboard',
-				MDS_RM_URL . $dash_script,
-				array( 'wp-element', 'wp-components', 'wp-i18n' ),
-				filemtime( MDS_RM_PATH . $dash_script ),
-				true
-			);
-			wp_add_inline_script(
-				'mds-rm-dashboard',
-				'window.mdsRmDashboardData = ' . wp_json_encode( \MDS\ReleaseManager\Admin\Dashboard::get_data() ) . ';',
-				'before'
-			);
-			wp_set_script_translations( 'mds-rm-dashboard', 'mds-release-manager', MDS_RM_PATH . 'languages' );
 			return;
 		}
 

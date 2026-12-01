@@ -35,6 +35,7 @@ class ComposerStaticIniteb1dff0deaa8a3e26d7c0450eeee5575
         'MDS\\ReleaseManager\\Admin\\Editor' => __DIR__ . '/../..' . '/src/Admin/Editor.php',
         'MDS\\ReleaseManager\\Admin\\ImportExportHandler' => __DIR__ . '/../..' . '/src/Admin/ImportExportHandler.php',
         'MDS\\ReleaseManager\\Admin\\ImportFieldMapper' => __DIR__ . '/../..' . '/src/Admin/ImportFieldMapper.php',
+        'MDS\\ReleaseManager\\Admin\\SettingsApi' => __DIR__ . '/../..' . '/src/Admin/SettingsApi.php',
         'MDS\\ReleaseManager\\Api\\Abilities' => __DIR__ . '/../..' . '/src/Api/Abilities.php',
         'MDS\\ReleaseManager\\Api\\ExtensionApi' => __DIR__ . '/../..' . '/src/Api/ExtensionApi.php',
         'MDS\\ReleaseManager\\Api\\RestApi' => __DIR__ . '/../..' . '/src/Api/RestApi.php',

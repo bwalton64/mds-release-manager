@@ -12,6 +12,7 @@ return array(
     'MDS\\ReleaseManager\\Admin\\Editor' => $baseDir . '/src/Admin/Editor.php',
     'MDS\\ReleaseManager\\Admin\\ImportExportHandler' => $baseDir . '/src/Admin/ImportExportHandler.php',
     'MDS\\ReleaseManager\\Admin\\ImportFieldMapper' => $baseDir . '/src/Admin/ImportFieldMapper.php',
+    'MDS\\ReleaseManager\\Admin\\SettingsApi' => $baseDir . '/src/Admin/SettingsApi.php',
     'MDS\\ReleaseManager\\Api\\Abilities' => $baseDir . '/src/Api/Abilities.php',
     'MDS\\ReleaseManager\\Api\\ExtensionApi' => $baseDir . '/src/Api/ExtensionApi.php',
     'MDS\\ReleaseManager\\Api\\RestApi' => $baseDir . '/src/Api/RestApi.php',
