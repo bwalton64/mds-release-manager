@@ -652,13 +652,62 @@
 		);
 	}
 
+	/**
+	 * Unified Cross-Plugin Extension Registry (`window.MdsExtensionRegistry`) for all 3 Core plugins
+	 * (`release-manager`, `backstage`, `cloud-gateway`).
+	 *
+	 * Canonical methods:
+	 * - `registerDashboardWidget( core, { id, title, icon, order, render } )`
+	 * - `registerSettingsTab( core, { id, label, order, render } )`
+	 * - `registerCptModal( core, { id, label, icon, order, postTypes, render } )`
+	 */
+	const extStore = { dashboard: {}, settings: {}, cpt: {} };
+	const extListeners = new Set();
+	function notifyExt() {
+		extListeners.forEach( ( fn ) => fn() );
+	}
+	function upsertExt( bucket, core, item ) {
+		if ( ! core || ! item || ! item.id ) {
+			return;
+		}
+		if ( ! extStore[ bucket ][ core ] ) {
+			extStore[ bucket ][ core ] = [];
+		}
+		const list = extStore[ bucket ][ core ];
+		const idx = list.findIndex( ( x ) => x.id === item.id );
+		if ( idx >= 0 ) {
+			list[ idx ] = item;
+		} else {
+			list.push( item );
+		}
+		list.sort( ( a, b ) => ( a.order || 50 ) - ( b.order || 50 ) );
+		notifyExt();
+	}
+	function readExt( bucket, core ) {
+		return ( extStore[ bucket ][ core ] || [] ).slice();
+	}
+
+	window.MdsExtensionRegistry = window.MdsExtensionRegistry || {
+		registerDashboardWidget: ( core, widget ) => upsertExt( 'dashboard', core, widget ),
+		getDashboardWidgets: ( core ) => readExt( 'dashboard', core ),
+		registerSettingsTab: ( core, tab ) => upsertExt( 'settings', core, tab ),
+		getSettingsTabs: ( core ) => readExt( 'settings', core ),
+		registerCptModal: ( core, modal ) => upsertExt( 'cpt', core, modal ),
+		getCptModals: ( core, postType ) => readExt( 'cpt', core ).filter( ( m ) => ! postType || ! Array.isArray( m.postTypes ) || m.postTypes.includes( postType ) ),
+		subscribe( fn ) {
+			extListeners.add( fn );
+			return () => extListeners.delete( fn );
+		},
+	};
+
 	window.MdsAdminUi = {
-		version: '2.0.0',
+		version: '2.1.0',
 		PageShell,
 		SubTabs,
 		NavRail,
 		StudioModal,
 		DetectedPluginsTable,
+		ExtensionRegistry: window.MdsExtensionRegistry,
 		InfoBox,
 		ImpactBox,
 		FieldLabel,

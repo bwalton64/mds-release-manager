@@ -20,29 +20,12 @@
 	const { PageShell, SubTabs, InfoBox, ImpactBox, FieldLabel, SaveBar, DetectedPluginsTable } = window.MdsAdminUi;
 	const cfg = window.mdsRmSettingsConfig;
 
-	const listeners = new Set();
-	const addonTabs = [];
-	window.MdsRmSettingsRegistry = window.MdsRmSettingsRegistry || {
-		registerSubTab( tab ) {
-			if ( ! tab || ! tab.id ) {
-				return;
-			}
-			const idx = addonTabs.findIndex( ( t ) => t.id === tab.id );
-			if ( idx >= 0 ) {
-				addonTabs[ idx ] = tab;
-			} else {
-				addonTabs.push( tab );
-			}
-			addonTabs.sort( ( a, b ) => ( a.order || 50 ) - ( b.order || 50 ) );
-			listeners.forEach( ( fn ) => fn( addonTabs.slice() ) );
-		},
-		getSubTabs() {
-			return addonTabs.slice();
-		},
-		subscribe( fn ) {
-			listeners.add( fn );
-			return () => listeners.delete( fn );
-		},
+	const ext = window.MdsExtensionRegistry;
+	// Backwards-compatible alias delegating to canonical window.MdsExtensionRegistry.
+	window.MdsRmSettingsRegistry = {
+		registerSubTab: ( tab ) => ext.registerSettingsTab( 'release-manager', tab ),
+		getSubTabs: () => ext.getSettingsTabs( 'release-manager' ),
+		subscribe: ( fn ) => ext.subscribe( () => fn( ext.getSettingsTabs( 'release-manager' ) ) ),
 	};
 
 	function ToggleRow( { label, tip, checked, onChange, help } ) {

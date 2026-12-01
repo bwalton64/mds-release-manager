@@ -16,38 +16,20 @@
 	const { PageShell, KpiGrid, InfoBox, ImpactBox } = window.MdsAdminUi;
 	const cfg = window.mdsRmDashboardConfig;
 
-	// Neutral AddOn Dashboard Widget Registry (zero coupling from Core to AddOns).
-	const listeners = new Set();
-	const widgets   = [];
-	window.MdsRmDashboardRegistry = window.MdsRmDashboardRegistry || {
-		registerWidget( widget ) {
-			if ( ! widget || ! widget.id ) {
-				return;
-			}
-			const idx = widgets.findIndex( ( w ) => w.id === widget.id );
-			if ( idx >= 0 ) {
-				widgets[ idx ] = widget;
-			} else {
-				widgets.push( widget );
-			}
-			widgets.sort( ( a, b ) => ( a.order || 50 ) - ( b.order || 50 ) );
-			listeners.forEach( ( fn ) => fn( widgets.slice() ) );
-		},
-		getWidgets() {
-			return widgets.slice();
-		},
-		subscribe( fn ) {
-			listeners.add( fn );
-			return () => listeners.delete( fn );
-		},
+	const ext = window.MdsExtensionRegistry;
+	// Backwards-compatible alias delegating to canonical window.MdsExtensionRegistry.
+	window.MdsRmDashboardRegistry = {
+		registerWidget: ( widget ) => ext.registerDashboardWidget( 'release-manager', widget ),
+		getWidgets: () => ext.getDashboardWidgets( 'release-manager' ),
+		subscribe: ( fn ) => ext.subscribe( () => fn( ext.getDashboardWidgets( 'release-manager' ) ) ),
 	};
 
 	function DashboardApp() {
 		const [ data, setData ] = useState( null );
-		const [ addonWidgets, setAddonWidgets ] = useState( () => window.MdsRmDashboardRegistry.getWidgets() );
+		const [ addonWidgets, setAddonWidgets ] = useState( () => ext.getDashboardWidgets( 'release-manager' ) );
 		const [ error, setError ] = useState( '' );
 
-		useEffect( () => window.MdsRmDashboardRegistry.subscribe( setAddonWidgets ), [] );
+		useEffect( () => ext.subscribe( () => setAddonWidgets( ext.getDashboardWidgets( 'release-manager' ) ) ), [] );
 
 		useEffect( () => {
 			wp.apiFetch( { path: '/mds/v1/dashboard' } )
