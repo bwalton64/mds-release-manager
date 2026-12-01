@@ -128,7 +128,59 @@ final class SettingsApi {
 			),
 			'backstage_active' => class_exists( \MDS\Backstage\Api\LicenseBroker::class ),
 			'backstage_url'    => class_exists( \MDS\Backstage\Api\LicenseBroker::class ) ? admin_url( 'admin.php?page=mds-backstage&section=settings' ) : '',
+			'detected_plugins' => self::get_detected_plugins(),
 		);
+	}
+
+	/**
+	 * Detect active environment (`dev`, `sqa`, `prod`) from `home_url()` without hardcoded domains.
+	 *
+	 * @return string
+	 */
+	public static function detect_env(): string {
+		$host = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		if ( str_ends_with( $host, '.local' ) || str_ends_with( $host, '.test' ) || 'localhost' === $host || '127.0.0.1' === $host ) {
+			return 'dev';
+		}
+		if ( str_starts_with( $host, 'sqa.' ) || str_starts_with( $host, 'staging.' ) ) {
+			return 'sqa';
+		}
+		return 'prod';
+	}
+
+	/**
+	 * List all detected MDS Core & AddOn plugins installed in WordPress with their active status and SemVer versions.
+	 *
+	 * @return array<int, array{slug: string, name: string, version: string, role: string, active: bool}>
+	 */
+	public static function get_detected_plugins(): array {
+		if ( ! function_exists( 'get_plugins' ) && defined( 'ABSPATH' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		if ( ! function_exists( 'get_plugins' ) ) {
+			return array();
+		}
+		$active_site = (array) get_option( 'active_plugins', array() );
+		$active_net  = is_multisite() ? array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) : array();
+		$active_all  = array_unique( array_merge( $active_site, $active_net ) );
+		$retired     = array( 'mds-label-hub', 'mds-catalog-rights', 'mds-audio-providers', 'mds-page-builders' );
+		$cores       = array( 'mds-release-manager', 'mds-backstage', 'mds-cloud-gateway' );
+
+		$out = array();
+		foreach ( get_plugins() as $file => $meta ) {
+			$slug = sanitize_key( dirname( (string) $file ) );
+			if ( ! str_starts_with( $slug, 'mds-' ) || in_array( $slug, $retired, true ) ) {
+				continue;
+			}
+			$out[] = array(
+				'slug'    => $slug,
+				'name'    => (string) ( $meta['Name'] ?? $slug ),
+				'version' => (string) ( $meta['Version'] ?? '0.0.0' ),
+				'role'    => in_array( $slug, $cores, true ) ? 'Core Plugin' : 'Release Manager AddOn',
+				'active'  => in_array( $file, $active_all, true ),
+			);
+		}
+		return $out;
 	}
 
 	/**
@@ -208,6 +260,7 @@ final class SettingsApi {
 
 		$shared_config = array(
 			'version'   => MDS_RM_VERSION,
+			'env'       => self::detect_env(),
 			'restRoot'  => esc_url_raw( rest_url( 'mds/v1/' ) ),
 			'nonce'     => wp_create_nonce( 'wp_rest' ),
 			'iconSvg'   => BrandIcon::svg(),

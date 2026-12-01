@@ -17,7 +17,7 @@
 	}
 
 	const { createElement: el, useState, useEffect } = wp.element;
-	const { PageShell, SubTabs, InfoBox, ImpactBox, FieldLabel, SaveBar } = window.MdsAdminUi;
+	const { PageShell, SubTabs, InfoBox, ImpactBox, FieldLabel, SaveBar, DetectedPluginsTable } = window.MdsAdminUi;
 	const cfg = window.mdsRmSettingsConfig;
 
 	const listeners = new Set();
@@ -79,6 +79,7 @@
 			{ id: 'general', label: 'General & Catalog' },
 			{ id: 'templates', label: 'Fallback Templates & Routing' },
 			{ id: 'tdm', label: 'AI & TDM Compliance' },
+			{ id: 'plugins', label: 'Installed Plugins' },
 		];
 		const allTabs = coreTabs.concat( injectedTabs.map( ( t ) => ( { id: t.id, label: t.label } ) ) );
 
@@ -124,6 +125,8 @@
 			{
 				title: 'Release Manager Settings',
 				subtitle: 'Configure your Music Catalog core and all active Release Manager AddOns from one unified screen',
+				version: cfg.version,
+				env: cfg.env,
 				iconSvg: cfg.iconSvg,
 				meta: settings && settings.backstage_active && el(
 					'a',
@@ -292,6 +295,11 @@
 				} ),
 				el( SaveBar, { saving, onSave: handleSave, label: 'Save TDM Compliance Settings' } )
 			),
+			settings && 'plugins' === activeTab && el( DetectedPluginsTable, {
+				title: 'Installed MDS Plugins & AddOns',
+				description: 'All detected MDS Core and Release Manager AddOn plugins installed on this WordPress environment.',
+				plugins: settings.detected_plugins || [],
+			} ),
 			activeAddon && typeof activeAddon.render === 'function' && activeAddon.render( { settings } )
 		);
 	}

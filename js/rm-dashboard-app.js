@@ -82,6 +82,8 @@
 			{
 				title: 'Release Manager',
 				subtitle: 'Catalog Dashboard · Releases, Artists, Taxonomies & Active AddOn Insights',
+				version: cfg.version,
+				env: cfg.env,
 				iconSvg: cfg.iconSvg,
 				meta: el(
 					'div',

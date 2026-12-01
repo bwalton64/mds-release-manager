@@ -349,13 +349,17 @@
 		);
 	}
 
-	function PageShell( { title, subtitle, iconSvg, iconUrl, meta, tabs, activeTab, onTabChange, footerLeft, footerRight, style, children } ) {
+	function PageShell( { title, subtitle, version, env, iconSvg, iconUrl, meta, tabs, activeTab, onTabChange, footerLeft, footerRight, style, children } ) {
 		const brand = window.mdsAdminBrand || {};
 		const resolvedLogo = ( brand.is_whitelabel && brand.logo_url ) ? brand.logo_url : iconUrl;
 		const resolvedFooter = footerLeft
 			|| ( brand.is_whitelabel && brand.footer_text
 				? brand.footer_text
 				: '\u00A9 2026 Musty Dungeon Studios, a wholly owned subsidiary of Walton International Business Group LLC. All rights reserved.' );
+		const resolvedFooterRight = footerRight || ( version ? ( title + ' v' + version ) : null );
+		const normEnv = env ? String( env ).toLowerCase() : '';
+		const envLabel = 'dev' === normEnv ? 'DEV' : ( 'sqa' === normEnv || 'staging' === normEnv ? 'SQA' : ( normEnv ? 'PRODUCTION' : '' ) );
+		const envClass = 'dev' === normEnv ? 'is-dev' : ( 'sqa' === normEnv || 'staging' === normEnv ? 'is-sqa' : 'is-prod' );
 
 		return el(
 			'div',
@@ -374,11 +378,21 @@
 					el(
 						'div',
 						null,
-						el( 'h1', { className: 'mds-ui-header-title' }, title ),
+						el(
+							'div',
+							{ style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+							el( 'h1', { className: 'mds-ui-header-title' }, title ),
+							version && el( 'span', { className: 'mds-ui-header-pill is-ver' }, 'v' + version )
+						),
 						subtitle && el( 'p', { className: 'mds-ui-header-sub' }, subtitle )
 					)
 				),
-				meta && el( 'div', { className: 'mds-ui-header-meta' }, meta )
+				el(
+					'div',
+					{ className: 'mds-ui-header-meta' },
+					envLabel && el( 'span', { className: 'mds-ui-header-pill ' + envClass }, envLabel ),
+					meta
+				)
 			),
 			Array.isArray( tabs ) && tabs.length > 0 && el(
 				'nav',
@@ -402,7 +416,7 @@
 				'footer',
 				{ className: 'mds-ui-footer' },
 				el( 'span', null, resolvedFooter ),
-				footerRight && el( 'span', null, footerRight )
+				resolvedFooterRight && el( 'span', null, resolvedFooterRight )
 			)
 		);
 	}
@@ -572,12 +586,79 @@
 		);
 	}
 
+	function DetectedPluginsTable( { title, description, plugins } ) {
+		const list = Array.isArray( plugins ) ? plugins : [];
+		return el(
+			'div',
+			{ className: 'mds-ui-card' },
+			el( InfoBox, {
+				title: title || 'Detected Ecosystem & Companion Plugins',
+				text: description || 'Live inventory of all detected MDS Core and AddOn plugins installed on this WordPress environment along with their active status and SemVer versions.',
+			} ),
+			el(
+				'table',
+				{ className: 'widefat striped' },
+				el(
+					'thead',
+					null,
+					el(
+						'tr',
+						null,
+						el( 'th', null, 'Plugin' ),
+						el( 'th', null, 'Slug' ),
+						el( 'th', null, 'Role' ),
+						el( 'th', null, 'Version' ),
+						el( 'th', null, 'Status' )
+					)
+				),
+				el(
+					'tbody',
+					null,
+					list.length === 0
+						? el( 'tr', null, el( 'td', { colSpan: 5 }, 'No companion plugins detected yet.' ) )
+						: list.map( ( p ) => el(
+							'tr',
+							{ key: p.slug },
+							el( 'td', null, el( 'strong', null, p.name || p.slug ) ),
+							el( 'td', null, el( 'code', null, p.slug ) ),
+							el( 'td', null, p.role || 'AddOn' ),
+							el( 'td', null, el( 'code', null, 'v' + ( p.version || '0.0.0' ) ) ),
+							el(
+								'td',
+								null,
+								el(
+									'span',
+									{
+										style: {
+											display: 'inline-block',
+											padding: '2px 8px',
+											borderRadius: '999px',
+											fontSize: '11.5px',
+											fontWeight: 700,
+											background: p.active ? '#edfaef' : '#f0f0f1',
+											color: p.active ? '#005c12' : '#50575e',
+											border: '1px solid ' + ( p.active ? '#b8e6bf' : '#c3c4c7' ),
+										},
+									},
+									p.active ? 'Active' : 'Inactive'
+								)
+							)
+						) )
+				)
+			),
+			el( ImpactBox, {
+				text: 'Keeping all Core and companion plugins aligned on compatible SemVer releases prevents API mismatches and ensures seamless AddOn Dashboard, Settings, and Multisite integration.',
+			} )
+		);
+	}
+
 	window.MdsAdminUi = {
 		version: '2.0.0',
 		PageShell,
 		SubTabs,
 		NavRail,
 		StudioModal,
+		DetectedPluginsTable,
 		InfoBox,
 		ImpactBox,
 		FieldLabel,

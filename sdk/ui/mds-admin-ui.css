@@ -784,7 +784,26 @@
 }
 
 .mds-ui-header-pill.is-dev {
-	background: #d63638;
+	background: #b32d2e;
 	border-color: transparent;
 	color: #ffffff;
+}
+
+.mds-ui-header-pill.is-sqa {
+	background: #8a5300;
+	border-color: transparent;
+	color: #ffffff;
+}
+
+.mds-ui-header-pill.is-prod {
+	background: #006b24;
+	border-color: transparent;
+	color: #ffffff;
+}
+
+.mds-ui-header-pill.is-ver {
+	background: rgba(255, 255, 255, 0.16);
+	border-color: rgba(255, 255, 255, 0.3);
+	font-size: 11px;
+	padding: 2px 8px;
 }
