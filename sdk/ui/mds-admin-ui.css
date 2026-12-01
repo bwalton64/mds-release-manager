@@ -532,3 +532,210 @@
 	font-size: 14px;
 	line-height: 1;
 }
+
+/* ==========================================================================
+   MDS Admin UI v2.0 — Left-Sidebar NavRail & Unified Backstage Studio Modal
+   ========================================================================== */
+.mds-ui-rail-layout {
+	display: grid;
+	grid-template-columns: 248px minmax(0, 1fr);
+	min-height: 540px;
+	background: var(--mds-ui-surface, #fff);
+	border: 1px solid var(--mds-ui-border, #dcdcde);
+	border-radius: 0 0 8px 8px;
+	overflow: hidden;
+}
+
+.mds-ui-rail {
+	background: var(--mds-admin-header-bg, #1d2327);
+	color: var(--mds-admin-header-text, #f0f0f1);
+	padding: 16px 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	overflow-y: auto;
+}
+
+.mds-ui-rail-group-label {
+	font-size: 10.5px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: rgba(255, 255, 255, 0.52);
+	padding: 0 10px 6px;
+}
+
+.mds-ui-rail-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	text-align: left;
+	background: transparent;
+	border: 0;
+	border-radius: 6px;
+	padding: 8px 10px;
+	color: var(--mds-admin-header-text, #dcdcde);
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mds-ui-rail-item:hover,
+.mds-ui-rail-item:focus-visible {
+	background: rgba(255, 255, 255, 0.1);
+	color: #fff;
+	outline: 2px solid var(--mds-admin-accent, #2271b1);
+	outline-offset: -2px;
+}
+
+.mds-ui-rail-item.is-active {
+	background: var(--mds-admin-accent, #2271b1);
+	color: var(--mds-admin-accent-text, #fff);
+	font-weight: 600;
+}
+
+.mds-ui-rail-label {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.mds-ui-rail-canvas {
+	padding: 20px 24px;
+	background: var(--mds-ui-bg, #f6f7f7);
+	overflow-y: auto;
+}
+
+.mds-ui-studio-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 100050;
+	background: rgba(15, 23, 42, 0.72);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+}
+
+.mds-ui-studio-modal {
+	width: 92vw;
+	height: 86vh;
+	max-width: 1520px;
+	background: var(--mds-ui-surface, #fff);
+	border-radius: 10px;
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.mds-ui-studio-topbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 18px;
+	background: var(--mds-admin-header-bg, #1d2327);
+	color: var(--mds-admin-header-text, #fff);
+	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mds-ui-studio-title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+.mds-ui-studio-icon {
+	width: 22px;
+	height: 22px;
+	display: inline-flex;
+	flex-shrink: 0;
+}
+
+.mds-ui-studio-icon svg {
+	width: 22px;
+	height: 22px;
+}
+
+.mds-ui-studio-title {
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.mds-ui-studio-post-title {
+	font-size: 13.5px;
+	opacity: 0.85;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.mds-ui-studio-chip {
+	font-size: 11px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	background: rgba(255, 255, 255, 0.14);
+	padding: 2px 8px;
+	border-radius: 999px;
+}
+
+.mds-ui-studio-actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.mds-ui-studio-tier {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	background: var(--mds-admin-accent, #2271b1);
+	color: var(--mds-admin-accent-text, #fff);
+	padding: 3px 9px;
+	border-radius: 999px;
+}
+
+.mds-ui-studio-close {
+	background: transparent;
+	border: 1px solid rgba(255, 255, 255, 0.25);
+	color: #fff;
+	width: 30px;
+	height: 30px;
+	border-radius: 6px;
+	font-size: 20px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.mds-ui-studio-close:hover {
+	background: rgba(255, 255, 255, 0.16);
+}
+
+.mds-ui-studio-body {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+}
+
+.mds-ui-studio-body > .mds-ui-rail-layout {
+	flex: 1;
+	border: 0;
+	border-radius: 0;
+	min-height: 0;
+}
+
+@media (max-width: 900px) {
+	.mds-ui-rail-layout {
+		grid-template-columns: 1fr;
+	}
+	.mds-ui-rail {
+		flex-direction: row;
+		flex-wrap: wrap;
+	}
+}

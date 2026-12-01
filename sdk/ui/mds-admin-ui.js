@@ -401,10 +401,177 @@
 		);
 	}
 
+	/**
+	 * Grouped Left Navigation Rail (`NavRail`) for multi-domain SPAs (e.g. MDS Backstage).
+	 *
+	 * @param {Object} props
+	 * @param {Array<{group: string, items: Array<{id: string, label: string, icon?: string, tier?: string, unlocked?: boolean}>}>} props.groups
+	 * @param {string} props.activeId
+	 * @param {Function} props.onSelect
+	 * @param {Object} props.children Active panel content.
+	 */
+	function NavRail( { groups, activeId, onSelect, children } ) {
+		return el(
+			'div',
+			{ className: 'mds-ui-rail-layout' },
+			el(
+				'aside',
+				{ className: 'mds-ui-rail', role: 'tablist', 'aria-orientation': 'vertical' },
+				( groups || [] ).map( ( g ) => el(
+					'div',
+					{ key: g.group, className: 'mds-ui-rail-group' },
+					el( 'div', { className: 'mds-ui-rail-group-label' }, g.group ),
+					( g.items || [] ).map( ( item ) => el(
+						'button',
+						{
+							key: item.id,
+							type: 'button',
+							role: 'tab',
+							'aria-selected': activeId === item.id ? 'true' : 'false',
+							className: 'mds-ui-rail-item' + ( activeId === item.id ? ' is-active' : '' ),
+							onClick: () => onSelect && onSelect( item.id ),
+						},
+						item.icon && el( 'span', { className: 'dashicons ' + item.icon, 'aria-hidden': 'true' } ),
+						el( 'span', { className: 'mds-ui-rail-label' }, item.label ),
+						item.tier && el( TierBadge, { tier: item.tier, unlocked: item.unlocked } )
+					) )
+				) )
+			),
+			el( 'div', { className: 'mds-ui-rail-canvas', role: 'tabpanel' }, children )
+		);
+	}
+
+	/**
+	 * Shared cross-plugin registry for the unified `Backstage Studio` 92vw CPT App-Modal.
+	 * Each active MDS plugin calls `window.MdsStudioRegistry.registerSection({...})`.
+	 */
+	const studioListeners = new Set();
+	const studioSections  = [];
+	window.MdsStudioRegistry = window.MdsStudioRegistry || {
+		registerSection( section ) {
+			if ( ! section || ! section.id ) {
+				return;
+			}
+			const idx = studioSections.findIndex( ( s ) => s.id === section.id );
+			if ( idx >= 0 ) {
+				studioSections[ idx ] = section;
+			} else {
+				studioSections.push( section );
+			}
+			studioSections.sort( ( a, b ) => ( a.order || 50 ) - ( b.order || 50 ) );
+			studioListeners.forEach( ( fn ) => fn( studioSections.slice() ) );
+		},
+		getSections( postType ) {
+			return studioSections.filter( ( s ) => ! postType || ! Array.isArray( s.postTypes ) || s.postTypes.includes( postType ) );
+		},
+		subscribe( fn ) {
+			studioListeners.add( fn );
+			return () => studioListeners.delete( fn );
+		},
+	};
+
+	/**
+	 * Unified 92vw x 86vh `Backstage Studio` App-Style Modal host for Release & Artist CPT edit screens.
+	 */
+	function StudioModal( { isOpen, onClose, postId, postType, postTitle, upc, tierLabel, iconSvg, initialSection } ) {
+		const [ sections, setSections ] = useState( () => window.MdsStudioRegistry.getSections( postType ) );
+		const [ activeId, setActiveId ] = useState( initialSection || ( sections[ 0 ] ? sections[ 0 ].id : '' ) );
+
+		useEffect( () => window.MdsStudioRegistry.subscribe( () => {
+			const next = window.MdsStudioRegistry.getSections( postType );
+			setSections( next );
+			setActiveId( ( prev ) => prev || ( next[ 0 ] ? next[ 0 ].id : '' ) );
+		} ), [ postType ] );
+
+		useEffect( () => {
+			if ( ! isOpen ) {
+				return;
+			}
+			const onKey = ( e ) => {
+				if ( 'Escape' === e.key && onClose ) {
+					onClose();
+				}
+			};
+			window.addEventListener( 'keydown', onKey );
+			return () => window.removeEventListener( 'keydown', onKey );
+		}, [ isOpen, onClose ] );
+
+		if ( ! isOpen ) {
+			return null;
+		}
+
+		const groupedMap = new Map();
+		sections.forEach( ( s ) => {
+			const g = s.group || 'STUDIO';
+			if ( ! groupedMap.has( g ) ) {
+				groupedMap.set( g, [] );
+			}
+			groupedMap.get( g ).push( s );
+		} );
+		const groups = Array.from( groupedMap.entries() ).map( ( [ group, items ] ) => ( { group, items } ) );
+		const activeSection = sections.find( ( s ) => s.id === activeId ) || sections[ 0 ] || null;
+
+		const decodeTitle = ( raw ) => {
+			const txt = document.createElement( 'textarea' );
+			txt.innerHTML = String( raw || '' );
+			return txt.value;
+		};
+
+		return el(
+			'div',
+			{
+				className: 'mds-ui-studio-backdrop',
+				role: 'dialog',
+				'aria-modal': 'true',
+				'aria-label': 'Backstage Studio',
+				onClick: ( e ) => {
+					if ( e.target === e.currentTarget && onClose ) {
+						onClose();
+					}
+				},
+			},
+			el(
+				'div',
+				{ className: 'mds-ui-studio-modal' },
+				el(
+					'header',
+					{ className: 'mds-ui-studio-topbar' },
+					el(
+						'div',
+						{ className: 'mds-ui-studio-title-wrap' },
+						iconSvg && el( 'span', { className: 'mds-ui-studio-icon', 'aria-hidden': 'true', dangerouslySetInnerHTML: { __html: iconSvg } } ),
+						el( 'strong', { className: 'mds-ui-studio-title' }, 'Backstage Studio' ),
+						postTitle && el( 'span', { className: 'mds-ui-studio-post-title' }, decodeTitle( postTitle ) ),
+						upc && el( 'span', { className: 'mds-ui-studio-chip' }, 'UPC: ' + upc )
+					),
+					el(
+						'div',
+						{ className: 'mds-ui-studio-actions' },
+						tierLabel && el( 'span', { className: 'mds-ui-studio-tier' }, tierLabel ),
+						el( 'button', { type: 'button', className: 'mds-ui-studio-close', onClick: onClose, 'aria-label': 'Close Backstage Studio' }, '\u00D7' )
+					)
+				),
+				el(
+					'div',
+					{ className: 'mds-ui-studio-body' },
+					el(
+						NavRail,
+						{ groups, activeId: activeSection ? activeSection.id : '', onSelect: setActiveId },
+						activeSection && typeof activeSection.render === 'function'
+							? activeSection.render( { postId, postType, postTitle: decodeTitle( postTitle ), upc, onClose } )
+							: el( 'div', { className: 'mds-ui-card' }, 'No studio sections registered for this post type.' )
+					)
+				)
+			)
+		);
+	}
+
 	window.MdsAdminUi = {
-		version: '1.2.0',
+		version: '2.0.0',
 		PageShell,
 		SubTabs,
+		NavRail,
+		StudioModal,
 		InfoBox,
 		ImpactBox,
 		FieldLabel,

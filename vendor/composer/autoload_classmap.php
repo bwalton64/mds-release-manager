@@ -33,7 +33,6 @@ return array(
     'MDS\\ReleaseManager\\Core\\Cache' => $baseDir . '/src/Core/Cache.php',
     'MDS\\ReleaseManager\\Core\\CachePolicy' => $baseDir . '/src/Core/CachePolicy.php',
     'MDS\\ReleaseManager\\Core\\CatalogQuery' => $baseDir . '/src/Core/CatalogQuery.php',
-    'MDS\\ReleaseManager\\Core\\GatewayBridge' => $baseDir . '/src/Core/GatewayBridge.php',
     'MDS\\ReleaseManager\\Core\\GitHubUpdater' => $baseDir . '/src/Core/GitHubUpdater.php',
     'MDS\\ReleaseManager\\Core\\Logger' => $baseDir . '/src/Core/Logger.php',
     'MDS\\ReleaseManager\\Core\\LyricsStore' => $baseDir . '/src/Core/LyricsStore.php',

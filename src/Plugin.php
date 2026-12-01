@@ -36,13 +36,11 @@ final class Plugin {
 		load_plugin_textdomain( 'mds-release-manager', false, dirname( MDS_RM_BASENAME ) . '/languages' );
 	}
 
-	/** Registers the hooks for each plugin component. */
+	/** Registers the hooks for each plugin component (v3.0 WP.org Pristine Catalog Data Engine). */
 	public static function init(): void {
 		\MDS\ReleaseManager\Frontend\Assets::register_hooks();
 		\MDS\ReleaseManager\Core\Cache::register_hooks();
 		\MDS\ReleaseManager\Core\Security\CredentialsAdmin::register_hooks();
-		\MDS\ReleaseManager\Core\Audio\AudioApi::register_hooks();
-		\MDS\ReleaseManager\Core\Sync::register_hooks();
 		\MDS\ReleaseManager\Core\PostTypes::register_hooks();
 		\MDS\ReleaseManager\Core\ReleaseModel::register_hooks();
 		\MDS\ReleaseManager\Core\ArtworkGallery::register_hooks();
@@ -52,17 +50,10 @@ final class Plugin {
 		\MDS\ReleaseManager\Admin\Dashboard::register_hooks();
 		\MDS\ReleaseManager\Admin\AdminInterface::register_hooks();
 		\MDS\ReleaseManager\Admin\Editor::register_hooks();
-		\MDS\ReleaseManager\Frontend\ThemeScheme::register_hooks();
 		\MDS\ReleaseManager\Frontend\FrontendTemplates::register_hooks();
 		\MDS\ReleaseManager\Frontend\BlockTemplates::register_hooks();
 		\MDS\ReleaseManager\Frontend\ArtistRouting::register_hooks();
 		\MDS\ReleaseManager\Api\RestApi::register_hooks();
-		\MDS\ReleaseManager\Frontend\Shortcodes::register_hooks();
-		\MDS\ReleaseManager\Integrations\Elementor\Tags::register_hooks();
-		\MDS\ReleaseManager\Admin\ImportExportHandler::register_hooks();
-		\MDS\ReleaseManager\Blocks\GutenbergBlocks::register_hooks();
-		\MDS\ReleaseManager\Blocks\BlockDefaults::register_hooks();
-		\MDS\ReleaseManager\Api\VirtualMedia::register_hooks();
 		\MDS\ReleaseManager\Api\Abilities::register_hooks();
 
 		/**

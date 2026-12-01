@@ -43,7 +43,7 @@ final class ExtensionApi {
 	 *
 	 * @var string
 	 */
-	public const API_VERSION = '2.0.0';
+	public const API_VERSION = '3.0.0';
 
 	/**
 	 * Returns the active Extension API version string.
@@ -59,23 +59,29 @@ final class ExtensionApi {
 	/**
 	 * Determines whether the current site is the catalog Hub (or a single-site install).
 	 *
+	 * Delegates to a network topology filter (`mds_rm_is_hub`) when a Multisite OS
+	 * extension is active, otherwise always returns true for standalone WordPress installs.
+	 *
 	 * @since 2.0.0
 	 *
 	 * @return bool True when catalog editing is allowed on this site.
 	 */
 	public static function is_hub(): bool {
-		return Sync::is_hub();
+		return (bool) apply_filters( 'mds_rm_is_hub', true );
 	}
 
 	/**
 	 * Returns the Hub (master) blog ID for the current network.
+	 *
+	 * Delegates to a network topology filter (`mds_rm_hub_id`) when a Multisite OS
+	 * extension is active, otherwise returns the current blog ID.
 	 *
 	 * @since 2.0.0
 	 *
 	 * @return int Hub blog ID.
 	 */
 	public static function hub_id(): int {
-		return Sync::hub_id();
+		return (int) apply_filters( 'mds_rm_hub_id', (int) get_current_blog_id() );
 	}
 
 	/**

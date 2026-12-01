@@ -56,7 +56,6 @@ class ComposerStaticIniteb1dff0deaa8a3e26d7c0450eeee5575
         'MDS\\ReleaseManager\\Core\\Cache' => __DIR__ . '/../..' . '/src/Core/Cache.php',
         'MDS\\ReleaseManager\\Core\\CachePolicy' => __DIR__ . '/../..' . '/src/Core/CachePolicy.php',
         'MDS\\ReleaseManager\\Core\\CatalogQuery' => __DIR__ . '/../..' . '/src/Core/CatalogQuery.php',
-        'MDS\\ReleaseManager\\Core\\GatewayBridge' => __DIR__ . '/../..' . '/src/Core/GatewayBridge.php',
         'MDS\\ReleaseManager\\Core\\GitHubUpdater' => __DIR__ . '/../..' . '/src/Core/GitHubUpdater.php',
         'MDS\\ReleaseManager\\Core\\Logger' => __DIR__ . '/../..' . '/src/Core/Logger.php',
         'MDS\\ReleaseManager\\Core\\LyricsStore' => __DIR__ . '/../..' . '/src/Core/LyricsStore.php',
