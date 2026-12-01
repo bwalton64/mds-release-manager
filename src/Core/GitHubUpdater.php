@@ -93,7 +93,7 @@ final class GitHubUpdater {
 			'version'        => $version,
 			'name'           => (string) ( $config['name'] ?? $slug ),
 			'author'         => (string) ( $config['author'] ?? 'Musty Dungeon Studios' ),
-			'homepage'       => (string) ( $config['homepage'] ?? 'https://mustydungeon.com' ),
+			'homepage'       => (string) ( $config['homepage'] ?? '' ),
 			'token_constant' => (string) ( $config['token_constant'] ?? 'MDS_RM_GITHUB_TOKEN' ),
 			'requires'       => (string) ( $config['requires'] ?? '7.0' ),
 			'tested'         => (string) ( $config['tested'] ?? '7.0' ),

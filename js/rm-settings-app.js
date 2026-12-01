@@ -285,7 +285,7 @@
 						'aria-label': 'Machine-Readable Licensing Policy URL',
 						className: 'regular-text',
 						value: settings.tdm.tdm_policy_url || '',
-						placeholder: 'https://your-label.example/tdm-policy.json',
+						placeholder: 'https://mydomain.com/tdm-policy.json',
 						onChange: ( e ) => updateSection( 'tdm', 'tdm_policy_url', e.target.value ),
 						style: { display: 'block', marginTop: '6px', width: '100%', maxWidth: '460px' },
 					} )
