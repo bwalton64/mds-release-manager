@@ -55,7 +55,7 @@
 				el( FieldLabel, { label, tooltip: tip } ),
 				help && el( 'p', { className: 'description', style: { margin: '4px 0 0' } }, help )
 			),
-			el( 'input', { type: 'checkbox', checked: !! checked, onChange: ( e ) => onChange( e.target.checked ), style: { width: '18px', height: '18px', marginTop: '3px' } } )
+			el( 'input', { type: 'checkbox', 'aria-label': label, checked: !! checked, onChange: ( e ) => onChange( e.target.checked ), style: { width: '18px', height: '18px', marginTop: '3px' } } )
 		);
 	}
 
@@ -155,6 +155,7 @@
 					el(
 						'select',
 						{
+							'aria-label': 'Default Catalog Sort Order',
 							value: settings.general.default_sort,
 							onChange: ( e ) => updateSection( 'general', 'default_sort', e.target.value ),
 							style: { display: 'block', width: '100%', maxWidth: '460px' },
@@ -172,6 +173,7 @@
 					el(
 						'select',
 						{
+							'aria-label': 'Font Awesome Icon Source',
 							value: settings.general.fa_source,
 							onChange: ( e ) => updateSection( 'general', 'fa_source', e.target.value ),
 							style: { display: 'block', width: '100%', maxWidth: '460px' },
@@ -222,6 +224,7 @@
 					el(
 						'select',
 						{
+							'aria-label': 'Custom Discography / Archive Page',
 							value: String( settings.templates.archive_page_id || 0 ),
 							onChange: ( e ) => updateSection( 'templates', 'archive_page_id', parseInt( e.target.value, 10 ) || 0 ),
 							style: { marginTop: '6px', minWidth: '300px' },
@@ -260,6 +263,7 @@
 					el(
 						'select',
 						{
+							'aria-label': 'AI Crawler Policy',
 							value: settings.tdm.ai_crawler_policy,
 							onChange: ( e ) => updateSection( 'tdm', 'ai_crawler_policy', e.target.value ),
 							style: { marginTop: '6px', minWidth: '280px' },
@@ -275,6 +279,7 @@
 					el( FieldLabel, { label: 'Machine-Readable Licensing Policy URL (Optional)', tooltip: 'Optional URL pointing to your JSON/HTML licensing terms for W3C TDM tdm-policy.' } ),
 					el( 'input', {
 						type: 'url',
+						'aria-label': 'Machine-Readable Licensing Policy URL',
 						className: 'regular-text',
 						value: settings.tdm.tdm_policy_url || '',
 						placeholder: 'https://your-label.example/tdm-policy.json',
