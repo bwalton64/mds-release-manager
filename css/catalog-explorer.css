@@ -119,6 +119,14 @@
 	text-decoration: underline;
 	cursor: pointer;
 }
+.mds-catalog-search__input:focus-visible,
+.mds-catalog-filter-toggle:focus-visible,
+.mds-catalog-select:focus-visible,
+.mds-catalog-chip:focus-visible,
+.mds-catalog-clear:focus-visible {
+	outline: 2px solid var(--mds-theme-accent, #2271b1);
+	outline-offset: 2px;
+}
 
 /* Responsive Card Grid */
 .mds-catalog-grid {

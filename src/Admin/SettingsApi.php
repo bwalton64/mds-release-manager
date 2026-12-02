@@ -82,6 +82,43 @@ final class SettingsApi {
 				'permission_callback' => static fn(): bool => current_user_can( 'edit_posts' ),
 			)
 		);
+
+		register_rest_route(
+			self::REST_NAMESPACE,
+			'/style-defaults',
+			array(
+				'methods'             => 'GET',
+				'callback'            => static fn(): WP_REST_Response => new WP_REST_Response(
+					array(
+						'ok'       => true,
+						'baseline' => \MDS\ReleaseManager\Frontend\ThemeScheme::detect(),
+						'defaults' => TemplateDefaults::get_all(),
+					),
+					200
+				),
+				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+			)
+		);
+
+		register_rest_route(
+			self::REST_NAMESPACE,
+			'/style-defaults/reset-colors',
+			array(
+				'methods'             => 'POST',
+				'callback'            => static function (): WP_REST_Response {
+					delete_option( 'mds_bs_design_tokens' );
+					return new WP_REST_Response(
+						array(
+							'ok'       => true,
+							'baseline' => \MDS\ReleaseManager\Frontend\ThemeScheme::detect(),
+							'message'  => __( 'Color overrides reset to active WordPress theme baseline.', 'mds-release-manager' ),
+						),
+						200
+					);
+				},
+				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+			)
+		);
 	}
 
 	/**
@@ -91,7 +128,7 @@ final class SettingsApi {
 	 */
 	public static function get_settings_payload(): array {
 		$archive = TemplateDefaults::get( 'archive' );
-		$single  = TemplateDefaults::get( 'single' );
+		$single  = TemplateDefaults::get( 'release' );
 
 		$pages_raw = get_pages( array( 'post_status' => 'publish', 'sort_column' => 'post_title' ) );
 		$pages     = array(
@@ -206,7 +243,9 @@ final class SettingsApi {
 
 		if ( is_array( $templates ) ) {
 			$all = TemplateDefaults::get_all();
-			if ( isset( $all['single'] ) && is_array( $all['single'] ) ) {
+			if ( isset( $all['release'] ) && is_array( $all['release'] ) ) {
+				$all['release']['enabled'] = ! empty( $templates['single_enabled'] );
+			} elseif ( isset( $all['single'] ) && is_array( $all['single'] ) ) {
 				$all['single']['enabled'] = ! empty( $templates['single_enabled'] );
 			}
 			if ( isset( $all['archive'] ) && is_array( $all['archive'] ) ) {

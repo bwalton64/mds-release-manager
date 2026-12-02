@@ -147,7 +147,29 @@
 			),
 			open && el(
 				'div',
-				{ className: 'mds-ui-preset-menu', role: 'listbox' },
+				{
+					className: 'mds-ui-preset-menu',
+					role: 'listbox',
+					onKeyDown: ( e ) => {
+						if ( 'Escape' === e.key ) {
+							e.preventDefault();
+							setOpen( false );
+							const trigger = wrapRef.current && wrapRef.current.querySelector( '.mds-ui-preset-trigger' );
+							if ( trigger ) { trigger.focus(); }
+							return;
+						}
+						if ( 'ArrowDown' === e.key || 'ArrowUp' === e.key ) {
+							e.preventDefault();
+							const rows = wrapRef.current ? Array.from( wrapRef.current.querySelectorAll( '.mds-ui-preset-row' ) ) : [];
+							if ( ! rows.length ) { return; }
+							const idx = rows.indexOf( document.activeElement );
+							const next = 'ArrowDown' === e.key
+								? rows[ ( idx + 1 ) % rows.length ]
+								: rows[ ( idx - 1 + rows.length ) % rows.length ];
+							if ( next ) { next.focus(); }
+						}
+					},
+				},
 				groups.map( ( grp ) => el(
 					Fragment,
 					{ key: grp },
@@ -161,11 +183,19 @@
 							{
 								key: p.id,
 								role: 'option',
+								tabIndex: 0,
 								'aria-selected': value === p.id ? 'true' : 'false',
 								className: 'mds-ui-preset-row' + ( value === p.id ? ' is-selected' : '' ),
 								onClick: () => {
 									if ( onSelect ) onSelect( p );
 									setOpen( false );
+								},
+								onKeyDown: ( e ) => {
+									if ( 'Enter' === e.key || ' ' === e.key ) {
+										e.preventDefault();
+										if ( onSelect ) onSelect( p );
+										setOpen( false );
+									}
 								},
 							},
 							el(
@@ -184,6 +214,7 @@
 										type: 'button',
 										className: 'mds-ui-preset-del',
 										title: __( 'Delete preset', 'mds-admin-ui' ),
+										'aria-label': __( 'Delete preset', 'mds-admin-ui' ) + ': ' + p.label,
 										onClick: ( e ) => {
 											e.stopPropagation();
 											onDeleteCustom( p.id );
@@ -388,18 +419,45 @@
 	}
 
 	function SubTabs( { tabs, activeTab, onChange } ) {
+		const list = tabs || [];
+		const handleKeyDown = ( e, index ) => {
+			if ( ! list.length ) { return; }
+			let nextIdx = null;
+			if ( 'ArrowRight' === e.key ) {
+				nextIdx = ( index + 1 ) % list.length;
+			} else if ( 'ArrowLeft' === e.key ) {
+				nextIdx = ( index - 1 + list.length ) % list.length;
+			} else if ( 'Home' === e.key ) {
+				nextIdx = 0;
+			} else if ( 'End' === e.key ) {
+				nextIdx = list.length - 1;
+			}
+			if ( null !== nextIdx ) {
+				e.preventDefault();
+				const nextTab = list[ nextIdx ];
+				if ( onChange && nextTab ) { onChange( nextTab.id ); }
+				const parent = e.currentTarget && e.currentTarget.parentElement;
+				const btns = parent ? parent.querySelectorAll( '[role="tab"]' ) : [];
+				if ( btns[ nextIdx ] ) { btns[ nextIdx ].focus(); }
+			}
+		};
+
 		return el(
 			'div',
 			{ className: 'mds-ui-subtabs', role: 'tablist' },
-			( tabs || [] ).map( ( t ) => el(
+			list.map( ( t, index ) => el(
 				'button',
 				{
 					key: t.id,
+					id: 'mds-subtab-' + t.id,
 					type: 'button',
 					role: 'tab',
+					tabIndex: activeTab === t.id ? 0 : -1,
 					'aria-selected': activeTab === t.id ? 'true' : 'false',
+					'aria-controls': 'mds-subpanel-' + t.id,
 					className: 'mds-ui-subtab' + ( activeTab === t.id ? ' is-active' : '' ),
 					onClick: () => onChange && onChange( t.id ),
+					onKeyDown: ( e ) => handleKeyDown( e, index ),
 				},
 				t.ai && el( AiIcon, { size: 14 } ),
 				t.label

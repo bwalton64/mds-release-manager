@@ -18,6 +18,7 @@
 
 	const { createElement: el, useState, useEffect } = wp.element;
 	const { PageShell, SubTabs, InfoBox, ImpactBox, FieldLabel, SaveBar, DetectedPluginsTable } = window.MdsAdminUi;
+	const ToggleControl = wp.components && wp.components.ToggleControl;
 	const cfg = window.mdsRmSettingsConfig;
 
 	const ext = window.MdsExtensionRegistry;
@@ -38,7 +39,9 @@
 				el( FieldLabel, { label, tooltip: tip } ),
 				help && el( 'p', { className: 'description', style: { margin: '4px 0 0' } }, help )
 			),
-			el( 'input', { type: 'checkbox', 'aria-label': label, checked: !! checked, onChange: ( e ) => onChange( e.target.checked ), style: { width: '18px', height: '18px', marginTop: '3px' } } )
+			ToggleControl
+				? el( ToggleControl, { label: '', 'aria-label': label, checked: !! checked, onChange: ( v ) => onChange( !! v ), __nextHasNoMarginBottom: true } )
+				: el( 'input', { type: 'checkbox', 'aria-label': label, checked: !! checked, onChange: ( e ) => onChange( e.target.checked ), style: { width: '18px', height: '18px', marginTop: '3px' } } )
 		);
 	}
 
@@ -97,7 +100,13 @@
 						wp.a11y.speak( 'Release Manager settings saved.' );
 					}
 				} )
-				.catch( ( e ) => setNotice( ( e && e.message ) || 'Save failed.' ) )
+				.catch( ( e ) => {
+					const errMsg = ( e && e.message ) || 'Save failed.';
+					setNotice( errMsg );
+					if ( wp.a11y && wp.a11y.speak ) {
+						wp.a11y.speak( errMsg, 'assertive' );
+					}
+				} )
 				.finally( () => setSaving( false ) );
 		};
 
@@ -134,7 +143,7 @@
 				'div',
 				{ className: 'mds-ui-card' },
 				el( SubTabs, { tabs: allTabs, activeTab, onChange: setActiveTab } ),
-				! settings && ! activeAddon && el( 'p', { style: { color: '#50575e' } }, 'Loading settings…' ),
+				! settings && ! activeAddon && el( 'p', { role: 'status', 'aria-live': 'polite', style: { color: '#50575e' } }, 'Loading settings…' ),
 				settings && 'general' === activeTab && el(
 					'div',
 					null,

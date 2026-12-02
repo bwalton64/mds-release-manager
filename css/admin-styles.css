@@ -1209,7 +1209,8 @@ dialog.mds-preview-dialog::backdrop {
 .mds-header-tools-item:focus-visible {
 	background: #f0f6fc;
 	color: var(--wp-admin-theme-color, #2271b1);
-	outline: none;
+	outline: 2px solid var(--wp-admin-theme-color, #2271b1);
+	outline-offset: -2px;
 }
 .mds-header-tools-item__title {
 	display: flex;
@@ -1881,7 +1882,7 @@ dialog.mds-preview-dialog::backdrop {
 	color: #ffffff;
 }
 .mds-dash-badge.is-hub {
-	background: #00a32a;
+	background: #006b24;
 	color: #ffffff;
 }
 .mds-dash-badge.is-spoke {
@@ -2209,7 +2210,7 @@ dialog.mds-preview-dialog::backdrop {
 	letter-spacing: 0.02em;
 }
 .mds-spa-badge--hub {
-	background: #00a32a;
+	background: #006b24;
 	color: #ffffff;
 }
 .mds-spa-badge--spoke {
@@ -2376,7 +2377,8 @@ dialog.mds-preview-dialog::backdrop {
 	background: rgba(255, 255, 255, 0.14);
 	color: var(--mds-admin-header-text, #ffffff);
 	opacity: 1;
-	outline: none;
+	outline: 2px solid var(--mds-admin-header-text, #ffffff);
+	outline-offset: 2px;
 }
 .mds-core-header__link.is-active {
 	background: var(--mds-admin-accent, #2271b1);

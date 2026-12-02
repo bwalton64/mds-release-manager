@@ -26,8 +26,16 @@
         { label: 'Soundcloud Link (URL)', value: 'stream_Soundcloud' }
     ];
 
+    if (wp.blocks && typeof wp.blocks.updateCategory === 'function') {
+        wp.blocks.updateCategory('mds-release-manager', {
+            icon: el('span', { className: 'mds-brand-icon', 'aria-hidden': true })
+        });
+    }
+
+    var mdsBlockPrefixes = ['mds-rm/', 'mds-frontstage/', 'mds-commerce/', 'mds-promote/', 'mds-spoke/'];
+
     addFilter('blocks.registerBlockType', 'mds-rm/add-attributes', function(settings, name) {
-        if (name.indexOf('mds-rm/') === 0 || name.indexOf('mds-commerce/') === 0) {
+        if (mdsBlockPrefixes.some(function(prefix) { return name.indexOf(prefix) === 0; })) {
             settings.icon = el('span', { className: 'mds-brand-icon', 'aria-hidden': true });
         }
         if (allowedBlocks.includes(name)) {

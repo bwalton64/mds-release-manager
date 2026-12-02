@@ -29,9 +29,11 @@ if ( ! class_exists( __NAMESPACE__ . '\AdminUiLoader', false ) ) {
 	 */
 	final class AdminUiLoader {
 
-		public const VERSION       = '2.5.0';
-		public const STYLE_HANDLE  = 'mds-admin-ui-css';
-		public const SCRIPT_HANDLE = 'mds-admin-ui-js';
+		public const VERSION              = '2.6.0';
+		public const STYLE_HANDLE         = 'mds-admin-ui-css';
+		public const SCRIPT_HANDLE        = 'mds-admin-ui-js';
+		public const ENTITLEMENTS_HANDLE  = 'mds-entitlements-js';
+		public const DIAGNOSTICS_HANDLE   = 'mds-diagnostics-js';
 
 		/**
 		 * Highest registered version string.
@@ -90,15 +92,39 @@ if ( ! class_exists( __NAMESPACE__ . '\AdminUiLoader', false ) ) {
 				);
 			}
 
+			$ent_file = self::$best_path . 'mds-entitlements.js';
+			$ui_deps  = array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-a11y' );
+			if ( file_exists( $ent_file ) ) {
+				wp_enqueue_script(
+					self::ENTITLEMENTS_HANDLE,
+					self::$best_url . 'mds-entitlements.js',
+					array( 'wp-data' ),
+					self::$best_version . '.' . (string) filemtime( $ent_file ),
+					true
+				);
+				$ui_deps[] = self::ENTITLEMENTS_HANDLE;
+			}
+
 			$js_file = self::$best_path . 'mds-admin-ui.js';
 			if ( file_exists( $js_file ) ) {
 				wp_enqueue_script(
 					self::SCRIPT_HANDLE,
 					self::$best_url . 'mds-admin-ui.js',
-					array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-a11y' ),
+					$ui_deps,
 					self::$best_version . '.' . (string) filemtime( $js_file ),
 					true
 				);
+
+				$diag_file = self::$best_path . 'mds-diagnostics.js';
+				if ( file_exists( $diag_file ) ) {
+					wp_enqueue_script(
+						self::DIAGNOSTICS_HANDLE,
+						self::$best_url . 'mds-diagnostics.js',
+						array( self::SCRIPT_HANDLE, 'wp-api-fetch' ),
+						self::$best_version . '.' . (string) filemtime( $diag_file ),
+						true
+					);
+				}
 
 				$brand = apply_filters(
 					'mds_admin_brand_config',

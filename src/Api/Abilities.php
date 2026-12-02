@@ -48,7 +48,7 @@ final class Abilities {
 		}
 
 		wp_register_ability_category(
-			'mds_release_manager',
+			'mds-release-manager',
 			array(
 				'label'       => __( 'MDS Release Manager', 'mds-release-manager' ),
 				'description' => __( 'Manage artist releases, formats, and distribution settings', 'mds-release-manager' ),
@@ -68,11 +68,11 @@ final class Abilities {
 
 		// Get Releases ability.
 		wp_register_ability(
-			'mds_rm_get_releases',
+			'mds-rm/get-releases',
 			array(
 				'label'               => __( 'Get Releases', 'mds-release-manager' ),
 				'description'         => __( 'Retrieve a list of published artist releases with metadata', 'mds-release-manager' ),
-				'category'            => 'mds_release_manager',
+				'category'            => 'mds-release-manager',
 				'capability'          => 'read',
 				'permission_callback' => array( self::class, 'check_read_permission' ),
 				'input_schema'        => array(
@@ -130,7 +130,7 @@ final class Abilities {
 						),
 					),
 				),
-				'callback'            => array( self::class, 'ability_get_releases' ),
+				'execute_callback'    => array( self::class, 'ability_get_releases' ),
 				'meta'                => array(
 					'annotations' => array(
 						'readonly'    => true,
@@ -144,13 +144,106 @@ final class Abilities {
 			)
 		);
 
+		// Get Single Release ability.
+		wp_register_ability(
+			'mds-rm/get-release',
+			array(
+				'label'               => __( 'Get Release Details', 'mds-release-manager' ),
+				'description'         => __( 'Retrieve full metadata for a single published release by post ID.', 'mds-release-manager' ),
+				'category'            => 'mds-release-manager',
+				'capability'          => 'read',
+				'permission_callback' => array( self::class, 'check_read_permission' ),
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => array(
+						'release_id' => array(
+							'type'        => 'integer',
+							'description' => __( 'Release post ID', 'mds-release-manager' ),
+							'minimum'     => 1,
+						),
+					),
+					'required'   => array( 'release_id' ),
+				),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'found'        => array( 'type' => 'boolean' ),
+						'id'           => array( 'type' => 'integer' ),
+						'title'        => array( 'type' => 'string' ),
+						'upc'          => array( 'type' => 'string' ),
+						'release_date' => array( 'type' => 'string' ),
+						'record_label' => array( 'type' => 'string' ),
+						'permalink'    => array( 'type' => 'string' ),
+					),
+				),
+				'execute_callback'    => array( self::class, 'ability_get_release' ),
+				'meta'                => array(
+					'annotations' => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'mcp'         => array(
+						'public' => true,
+					),
+				),
+			)
+		);
+
+		// List Artists ability.
+		wp_register_ability(
+			'mds-rm/list-artists',
+			array(
+				'label'               => __( 'List Artists', 'mds-release-manager' ),
+				'description'         => __( 'Retrieve a paginated list of published artist profiles.', 'mds-release-manager' ),
+				'category'            => 'mds-release-manager',
+				'capability'          => 'read',
+				'permission_callback' => array( self::class, 'check_read_permission' ),
+				'input_schema'        => array(
+					'type'       => 'object',
+					'properties' => array(
+						'per_page' => array(
+							'type'    => 'integer',
+							'default' => 20,
+							'minimum' => 1,
+							'maximum' => 100,
+						),
+						'page'     => array(
+							'type'    => 'integer',
+							'default' => 1,
+							'minimum' => 1,
+						),
+					),
+				),
+				'output_schema'       => array(
+					'type'       => 'object',
+					'properties' => array(
+						'artists' => array( 'type' => 'array' ),
+						'total'   => array( 'type' => 'integer' ),
+						'pages'   => array( 'type' => 'integer' ),
+					),
+				),
+				'execute_callback'    => array( self::class, 'ability_list_artists' ),
+				'meta'                => array(
+					'annotations' => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
+					'mcp'         => array(
+						'public' => true,
+					),
+				),
+			)
+		);
+
 		// Save Settings ability.
 		wp_register_ability(
-			'mds_rm_save_settings',
+			'mds-rm/save-settings',
 			array(
 				'label'               => __( 'Save Plugin Settings', 'mds-release-manager' ),
 				'description'         => __( 'Update plugin settings including providers, audio players, and global redirect', 'mds-release-manager' ),
-				'category'            => 'mds_release_manager',
+				'category'            => 'mds-release-manager',
 				'capability'          => 'manage_options',
 				'permission_callback' => array( self::class, 'check_manage_options_permission' ),
 				'input_schema'        => array(
@@ -201,10 +294,10 @@ final class Abilities {
 						),
 					),
 				),
-				'callback'            => array( self::class, 'ability_save_settings' ),
+				'execute_callback'    => array( self::class, 'ability_save_settings' ),
 				'meta'                => array(
 					'annotations' => array(
-						'readonly'    => true,
+						'readonly'    => false,
 						'destructive' => false,
 						'idempotent'  => true,
 					),
@@ -217,11 +310,11 @@ final class Abilities {
 
 		// Save Network Settings ability.
 		wp_register_ability(
-			'mds_rm_save_network_settings',
+			'mds-rm/save-network-settings',
 			array(
 				'label'               => __( 'Save Network Settings', 'mds-release-manager' ),
 				'description'         => __( 'Update network-wide settings for the multisite release manager', 'mds-release-manager' ),
-				'category'            => 'mds_release_manager',
+				'category'            => 'mds-release-manager',
 				'capability'          => 'manage_network_options',
 				'permission_callback' => array( self::class, 'check_manage_network_options_permission' ),
 				'input_schema'        => array(
@@ -251,10 +344,10 @@ final class Abilities {
 						),
 					),
 				),
-				'callback'            => array( self::class, 'ability_save_network_settings' ),
+				'execute_callback'    => array( self::class, 'ability_save_network_settings' ),
 				'meta'                => array(
 					'annotations' => array(
-						'readonly'    => true,
+						'readonly'    => false,
 						'destructive' => false,
 						'idempotent'  => true,
 					),
@@ -267,11 +360,11 @@ final class Abilities {
 
 		// Sync Network ability.
 		wp_register_ability(
-			'mds_rm_sync_network',
+			'mds-rm/sync-network',
 			array(
 				'label'               => __( 'Sync Network Data', 'mds-release-manager' ),
 				'description'         => __( 'Synchronize releases and artists across all network sites in resumable batches', 'mds-release-manager' ),
-				'category'            => 'mds_release_manager',
+				'category'            => 'mds-release-manager',
 				'capability'          => 'manage_network_options',
 				'permission_callback' => array( self::class, 'check_manage_network_options_permission' ),
 				'input_schema'        => array(
@@ -325,10 +418,10 @@ final class Abilities {
 						),
 					),
 				),
-				'callback'            => array( self::class, 'ability_sync_network' ),
+				'execute_callback'    => array( self::class, 'ability_sync_network' ),
 				'meta'                => array(
 					'annotations' => array(
-						'readonly'    => true,
+						'readonly'    => false,
 						'destructive' => false,
 						'idempotent'  => true,
 					),
@@ -524,5 +617,79 @@ final class Abilities {
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Ability callback: Retrieve full metadata for a single published release.
+	 *
+	 * @since 3.0.1
+	 * @param array<string, mixed> $input Input parameters (`release_id`).
+	 * @return array<string, mixed>
+	 */
+	public static function ability_get_release( $input ): array {
+		$release_id = absint( $input['release_id'] ?? 0 );
+		$post       = $release_id > 0 ? get_post( $release_id ) : null;
+		if ( ! $post instanceof \WP_Post || 'release' !== $post->post_type || 'publish' !== $post->post_status ) {
+			return array(
+				'found'        => false,
+				'id'           => $release_id,
+				'title'        => '',
+				'upc'          => '',
+				'release_date' => '',
+				'record_label' => '',
+				'permalink'    => '',
+			);
+		}
+
+		return array(
+			'found'        => true,
+			'id'           => $post->ID,
+			'title'        => get_the_title( $post ),
+			'upc'          => (string) get_post_meta( $post->ID, 'upc_ean', true ),
+			'release_date' => (string) get_post_meta( $post->ID, 'release_date', true ),
+			'record_label' => (string) get_post_meta( $post->ID, 'record_label', true ),
+			'permalink'    => (string) get_permalink( $post ),
+		);
+	}
+
+	/**
+	 * Ability callback: List published artist profiles.
+	 *
+	 * @since 3.0.1
+	 * @param array<string, mixed> $input Input parameters (`per_page`, `page`).
+	 * @return array<string, mixed>
+	 */
+	public static function ability_list_artists( $input ): array {
+		$per_page = max( 1, min( 100, absint( $input['per_page'] ?? 20 ) ) );
+		$page     = max( 1, absint( $input['page'] ?? 1 ) );
+
+		$query   = new \WP_Query(
+			array(
+				'post_type'      => 'artist',
+				'post_status'    => 'publish',
+				'posts_per_page' => $per_page,
+				'paged'          => $page,
+				'orderby'        => 'title',
+				'order'          => 'ASC',
+			)
+		);
+		$artists = array();
+		foreach ( $query->posts as $artist ) {
+			if ( ! $artist instanceof \WP_Post ) {
+				continue;
+			}
+			$artists[] = array(
+				'id'        => $artist->ID,
+				'name'      => get_the_title( $artist ),
+				'slug'      => $artist->post_name,
+				'permalink' => (string) get_permalink( $artist ),
+			);
+		}
+
+		return array(
+			'artists' => $artists,
+			'total'   => (int) $query->found_posts,
+			'pages'   => (int) $query->max_num_pages,
+		);
 	}
 }

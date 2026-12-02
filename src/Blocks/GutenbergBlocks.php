@@ -28,9 +28,58 @@ final class GutenbergBlocks {
 	public static function register_hooks(): void {
 		add_action( 'enqueue_block_editor_assets', array( self::class, 'enqueue_block_editor_assets' ) );
 		add_action( 'init', array( self::class, 'register_gutenberg_widget_blocks' ) );
+		add_action( 'init', array( self::class, 'register_native_block_styles' ), 25 );
 		add_action( 'rest_api_init', array( ReleaseLinksBlock::class, 'register_routes' ) );
 		add_filter( 'render_block', array( self::class, 'render_core_block_with_meta' ), 10, 2 );
 		add_filter( 'block_categories_all', array( self::class, 'register_block_category' ) );
+	}
+
+	/**
+	 * Registers WordPress 7.x native block style variations across MDS blocks.
+	 *
+	 * @since 3.0.1
+	 */
+	public static function register_native_block_styles(): void {
+		if ( ! function_exists( 'register_block_style' ) ) {
+			return;
+		}
+
+		$blocks = array(
+			'mds-rm/release-meta',
+			'mds-rm/release-links',
+			'mds-rm/release-player',
+			'mds-rm/artist-discography',
+			'mds-rm/artist-profile',
+			'mds-frontstage/profile-links',
+			'mds-frontstage/artist-epk',
+			'mds-commerce/store-chooser',
+			'mds-promote/smart-link',
+		);
+
+		$styles = array(
+			array(
+				'name'  => 'minimal',
+				'label' => __( 'Minimal', 'mds-release-manager' ),
+			),
+			array(
+				'name'  => 'glass',
+				'label' => __( 'Glass', 'mds-release-manager' ),
+			),
+			array(
+				'name'  => 'compact',
+				'label' => __( 'Compact', 'mds-release-manager' ),
+			),
+			array(
+				'name'  => 'vinyl-card',
+				'label' => __( 'Vinyl Card', 'mds-release-manager' ),
+			),
+		);
+
+		foreach ( $blocks as $block_name ) {
+			foreach ( $styles as $style ) {
+				register_block_style( $block_name, $style );
+			}
+		}
 	}
 
 	/**
@@ -54,8 +103,8 @@ final class GutenbergBlocks {
 
 		$categories[] = array(
 			'slug'  => 'mds-release-manager',
-			'title' => __( 'MDS Release Manager', 'mds-release-manager' ),
-			'icon'  => 'album',
+			'title' => __( 'Musty Dungeon Studios', 'mds-release-manager' ),
+			'icon'  => null,
 		);
 
 		return $categories;
