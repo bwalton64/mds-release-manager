@@ -38,6 +38,9 @@ final class Plugin {
 
 	/** Registers the hooks for each plugin component (v3.0 WP.org Pristine Catalog Data Engine). */
 	public static function init(): void {
+		\MDS\ReleaseManager\Core\Cache::register_hooks();
+		\MDS\ReleaseManager\Core\Audio\AudioApi::register_hooks();
+		\MDS\ReleaseManager\Frontend\ThemeScheme::register_hooks();
 		\MDS\ReleaseManager\Frontend\Assets::register_hooks();
 		\MDS\ReleaseManager\Core\PostTypes::register_hooks();
 		\MDS\ReleaseManager\Core\ReleaseModel::register_hooks();
@@ -51,6 +54,9 @@ final class Plugin {
 		\MDS\ReleaseManager\Admin\Editor::register_hooks();
 		\MDS\ReleaseManager\Frontend\FrontendTemplates::register_hooks();
 		\MDS\ReleaseManager\Frontend\BlockTemplates::register_hooks();
+		\MDS\ReleaseManager\Blocks\BlockDefaults::register_hooks();
+		\MDS\ReleaseManager\Blocks\GutenbergBlocks::register_hooks();
+		\MDS\ReleaseManager\Frontend\Shortcodes::register_hooks();
 		\MDS\ReleaseManager\Frontend\ArtistRouting::register_hooks();
 		\MDS\ReleaseManager\Api\RestApi::register_hooks();
 		\MDS\ReleaseManager\Api\Abilities::register_hooks();

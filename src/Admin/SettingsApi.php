@@ -244,8 +244,12 @@ final class SettingsApi {
 	public static function enqueue_assets( string $hook ): void {
 		$is_dashboard = ( 'toplevel_page_mds-release-manager' === $hook );
 		$is_settings  = ( str_contains( $hook, 'mds-release-settings' ) );
+		$screen       = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$is_cpt_edit  = in_array( $hook, array( 'post.php', 'post-new.php' ), true )
+			&& $screen
+			&& in_array( $screen->post_type, array( 'release', 'artist' ), true );
 
-		if ( ! $is_dashboard && ! $is_settings ) {
+		if ( ! $is_dashboard && ! $is_settings && ! $is_cpt_edit ) {
 			return;
 		}
 
@@ -301,6 +305,37 @@ final class SettingsApi {
 				);
 				wp_localize_script( 'mds-rm-settings-app', 'mdsRmSettingsConfig', $shared_config );
 				do_action( 'mds_rm_settings_enqueue', 'mds-rm-settings-app' );
+			}
+		}
+
+		if ( $is_cpt_edit && $screen ) {
+			$js = MDS_RM_PATH . 'js/rm-cpt-host.js';
+			if ( file_exists( $js ) ) {
+				$post_id    = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$post_title = $post_id > 0 ? html_entity_decode( (string) get_the_title( $post_id ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '';
+				$upc        = $post_id > 0 && 'release' === $screen->post_type ? trim( (string) get_post_meta( $post_id, 'upc_ean', true ) ) : '';
+
+				wp_enqueue_script(
+					'mds-rm-cpt-host',
+					MDS_RM_URL . 'js/rm-cpt-host.js',
+					array( 'wp-element', 'wp-api-fetch', 'wp-i18n', 'wp-a11y', AdminUiLoader::SCRIPT_HANDLE ),
+					(string) filemtime( $js ),
+					true
+				);
+				wp_localize_script(
+					'mds-rm-cpt-host',
+					'mdsRmCptHost',
+					array(
+						'postId'    => $post_id,
+						'postType'  => (string) $screen->post_type,
+						'postTitle' => $post_title,
+						'upc'       => $upc,
+						'version'   => MDS_RM_VERSION,
+						'env'       => self::detect_env(),
+						'iconSvg'   => BrandIcon::svg(),
+					)
+				);
+				do_action( 'mds_rm_cpt_enqueue', (string) $screen->post_type, $post_id, 'mds-rm-cpt-host' );
 			}
 		}
 	}

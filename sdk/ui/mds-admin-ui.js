@@ -200,48 +200,158 @@
 	}
 
 	function TierBadge( { tier, unlocked, alwaysShow, label } ) {
+		const normTier = String( tier || '' ).toLowerCase();
 		if ( window.MdsTierBadge ) {
 			return el( window.MdsTierBadge, {
-				tier,
+				tier: normTier || tier,
 				unlocked,
 				alwaysShow,
 				label,
 				classPrefix: 'mds-ui-badge',
 			} );
 		}
-		if ( ! alwaysShow && ( unlocked || ! tier || 'free' === tier ) ) {
+		if ( ! alwaysShow && ( unlocked || ! normTier || 'free' === normTier ) ) {
 			return null;
 		}
 		return el(
 			'span',
-			{ className: 'mds-ui-badge mds-ui-badge--' + String( tier || 'free' ).toLowerCase() },
-			label || String( tier || 'FREE' ).toUpperCase()
+			{ className: 'mds-ui-badge mds-ui-badge--' + ( normTier || 'free' ) },
+			label || ( normTier || 'free' ).toUpperCase()
 		);
 	}
 
-	function InfoBox( { title, text, children, style } ) {
+	const AI_ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="16" height="16" focusable="false"><path fill="#FFAC33" d="M34.347 16.893l-8.899-3.294-3.323-10.891c-.128-.42-.517-.708-.956-.708-.439 0-.828.288-.956.708l-3.322 10.891-8.9 3.294c-.393.146-.653.519-.653.938 0 .418.26.793.653.938l8.895 3.293 3.324 11.223c.126.424.516.715.959.715.442 0 .833-.291.959-.716l3.324-11.223 8.896-3.293c.391-.144.652-.518.652-.937 0-.418-.261-.792-.653-.938z"/><path fill="#FFCC4D" d="M14.347 27.894l-2.314-.856-.9-3.3c-.118-.436-.513-.738-.964-.738-.451 0-.846.302-.965.737l-.9 3.3-2.313.856c-.393.145-.653.52-.653.938 0 .418.26.793.653.938l2.301.853.907 3.622c.112.444.511.756.97.756.459 0 .858-.312.97-.757l.907-3.622 2.301-.853c.393-.144.653-.519.653-.937 0-.418-.26-.793-.653-.937zM10.009 6.231l-2.364-.875-.876-2.365c-.145-.393-.519-.653-.938-.653-.418 0-.792.26-.938.653l-.875 2.365-2.365.875c-.393.146-.653.52-.653.938 0 .418.26.793.653.938l2.365.875.875 2.365c.146.393.52.653.938.653.418 0 .792-.26.938-.653l.875-2.365 2.365-.875c.393-.146.653-.52.653-.938 0-.418-.26-.792-.653-.938z"/></svg>';
+
+	function AiIcon( { size = 16, style, className } = {} ) {
+		const px = Number( size ) || 16;
+		return el(
+			'span',
+			{
+				className: 'mds-ui-ai-icon' + ( className ? ' ' + className : '' ),
+				'aria-hidden': 'true',
+				style: Object.assign( { width: px + 'px', height: px + 'px' }, style || {} ),
+			},
+			el(
+				'svg',
+				{ xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 36 36', width: px, height: px, focusable: 'false' },
+				el( 'path', { fill: '#FFAC33', d: 'M34.347 16.893l-8.899-3.294-3.323-10.891c-.128-.42-.517-.708-.956-.708-.439 0-.828.288-.956.708l-3.322 10.891-8.9 3.294c-.393.146-.653.519-.653.938 0 .418.26.793.653.938l8.895 3.293 3.324 11.223c.126.424.516.715.959.715.442 0 .833-.291.959-.716l3.324-11.223 8.896-3.293c.391-.144.652-.518.652-.937 0-.418-.261-.792-.653-.938z' } ),
+				el( 'path', { fill: '#FFCC4D', d: 'M14.347 27.894l-2.314-.856-.9-3.3c-.118-.436-.513-.738-.964-.738-.451 0-.846.302-.965.737l-.9 3.3-2.313.856c-.393.145-.653.52-.653.938 0 .418.26.793.653.938l2.301.853.907 3.622c.112.444.511.756.97.756.459 0 .858-.312.97-.757l.907-3.622 2.301-.853c.393-.144.653-.519.653-.937 0-.418-.26-.793-.653-.937zM10.009 6.231l-2.364-.875-.876-2.365c-.145-.393-.519-.653-.938-.653-.418 0-.792.26-.938.653l-.875 2.365-2.365.875c-.393.146-.653.52-.653.938 0 .418.26.793.653.938l2.365.875.875 2.365c.146.393.52.653.938.653.418 0 .792-.26.938-.653l.875-2.365 2.365-.875c.393-.146.653-.52.653-.938 0-.418-.26-.792-.653-.938z' } )
+			)
+		);
+	}
+
+	function InfoBox( { title, text, children, style, ai } ) {
 		return el(
 			'div',
-			{ className: 'mds-ui-info-box', style: style || undefined },
+			{ className: 'mds-ui-info-box' + ( ai ? ' mds-ui-info-box--ai' : '' ), style: style || undefined },
+			ai && el( AiIcon, { size: 16, style: { marginRight: '6px', verticalAlign: '-3px' } } ),
 			title && el( 'strong', null, title + ' ' ),
 			text || children
 		);
 	}
 
-	function ImpactBox( { title, text, children, style } ) {
+	function ImpactBox( { title, text, children, style, ai } ) {
 		return el(
 			'div',
-			{ className: 'mds-ui-impact-box', role: 'note', style: style || undefined },
+			{ className: 'mds-ui-impact-box' + ( ai ? ' mds-ui-impact-box--ai' : '' ), role: 'note', style: style || undefined },
 			el(
 				'span',
 				{ className: 'mds-ui-impact-icon', 'aria-hidden': 'true' },
-				el(
-					'svg',
-					{ viewBox: '0 0 384 512', width: 16, height: 16, fill: 'currentColor' },
-					el( 'path', { d: 'M272 384c9.6-31.9 29.5-59.1 49.2-86.2c5.2-7.1 10.4-14.2 15.4-21.4c19.8-28.5 31.4-63 31.4-100.3C368 78.8 289.2 0 192 0S16 78.8 16 176c0 37.3 11.6 71.9 31.4 100.3c5 7.2 10.2 14.3 15.4 21.4c19.8 27.1 39.7 54.4 49.2 86.2H272zM192 512c44.2 0 80-35.8 80-80V416H112v16c0 44.2 35.8 80 80 80zM112 176c0 8.8-7.2 16-16 16s-16-7.2-16-16c0-61.9 50.1-112 112-112c8.8 0 16 7.2 16 16s-7.2 16-16 16c-44.2 0-80 35.8-80 80z' } )
-				)
+				ai
+					? el( AiIcon, { size: 17 } )
+					: el(
+						'svg',
+						{ viewBox: '0 0 384 512', width: 16, height: 16, fill: 'currentColor' },
+						el( 'path', { d: 'M272 384c9.6-31.9 29.5-59.1 49.2-86.2c5.2-7.1 10.4-14.2 15.4-21.4c19.8-28.5 31.4-63 31.4-100.3C368 78.8 289.2 0 192 0S16 78.8 16 176c0 37.3 11.6 71.9 31.4 100.3c5 7.2 10.2 14.3 15.4 21.4c19.8 27.1 39.7 54.4 49.2 86.2H272zM192 512c44.2 0 80-35.8 80-80V416H112v16c0 44.2 35.8 80 80 80zM112 176c0 8.8-7.2 16-16 16s-16-7.2-16-16c0-61.9 50.1-112 112-112c8.8 0 16 7.2 16 16s-7.2 16-16 16c-44.2 0-80 35.8-80 80z' } )
+					)
 			),
 			el( 'div', null, title && el( 'strong', null, title + ' ' ), text || children )
+		);
+	}
+
+	/**
+	 * Unified AI Action Card (`.mds-ui-ai-card`) — canonical container for every AI action
+	 * across the 7-plugin MDS Suite. Pairs an InfoBox (what action will run), an ImpactBox
+	 * (operational/data/credit impact), optional inputs, a 1-click AI button, and inline result slot.
+	 */
+	function AiActionCard( {
+		title,
+		tier,
+		unlocked,
+		creditLabel,
+		infoTitle,
+		infoText,
+		impactTitle,
+		impactText,
+		actionLabel,
+		busyLabel,
+		busy,
+		disabled,
+		onAction,
+		secondaryActions,
+		children,
+		result,
+		style,
+	} ) {
+		const headingTag = 'h3';
+		return el(
+			'section',
+			{ className: 'mds-ui-ai-card', style: style || undefined },
+			el(
+				'div',
+				{ className: 'mds-ui-ai-card-head' },
+				el(
+					headingTag,
+					{ className: 'mds-ui-ai-card-title mds-ui-ai-heading' },
+					el( AiIcon, { size: 18 } ),
+					el( 'span', null, title || 'AI Assistant' )
+				),
+				el(
+					'div',
+					{ className: 'mds-ui-ai-card-badges' },
+					creditLabel && el( 'span', { className: 'mds-ui-ai-credit-pill' }, creditLabel ),
+					tier && el( TierBadge, { tier, unlocked: !! unlocked, alwaysShow: true } )
+				)
+			),
+			infoText && el( InfoBox, {
+				ai: true,
+				title: infoTitle || 'What This Action Does:',
+				text: infoText,
+			} ),
+			impactText && el( ImpactBox, {
+				ai: true,
+				title: impactTitle || 'Impact & Safety:',
+				text: impactText,
+			} ),
+			children && el( 'div', { className: 'mds-ui-ai-card-controls' }, children ),
+			( onAction || ( Array.isArray( secondaryActions ) && secondaryActions.length > 0 ) ) && el(
+				'div',
+				{ className: 'mds-ui-ai-card-actions' },
+				onAction && el(
+					'button',
+					{
+						type: 'button',
+						className: 'button button-primary mds-ui-ai-btn',
+						disabled: Boolean( busy || disabled ),
+						onClick: onAction,
+					},
+					el( AiIcon, { size: 15 } ),
+					busy ? ( busyLabel || 'Working…' ) : ( actionLabel || 'Run AI Action' )
+				),
+				Array.isArray( secondaryActions ) && secondaryActions.map( ( act, idx ) => act && el(
+					'button',
+					{
+						key: act.key || idx,
+						type: 'button',
+						className: ( act.className || 'button' ) + ( act.ai ? ' mds-ui-ai-btn' : '' ),
+						disabled: Boolean( act.disabled || busy ),
+						onClick: act.onClick,
+					},
+					act.ai && el( AiIcon, { size: 15 } ),
+					act.label
+				) )
+			),
+			result && el( 'div', { className: 'mds-ui-ai-card-result' }, result )
 		);
 	}
 
@@ -291,6 +401,7 @@
 					className: 'mds-ui-subtab' + ( activeTab === t.id ? ' is-active' : '' ),
 					onClick: () => onChange && onChange( t.id ),
 				},
+				t.ai && el( AiIcon, { size: 14 } ),
 				t.label
 			) )
 		);
@@ -337,8 +448,8 @@
 				null,
 				tier && el( TierBadge, { tier, alwaysShow: true } ),
 				tier && ' ',
-				el( 'strong', null, label ),
-				' — ',
+				label && el( 'strong', null, label ),
+				label && ' — ',
 				message || __( 'Additional extension required to enable this feature.', 'mds-admin-ui' )
 			),
 			onCta && el(
@@ -451,7 +562,8 @@
 							className: 'mds-ui-rail-item' + ( activeId === item.id ? ' is-active' : '' ),
 							onClick: () => onSelect && onSelect( item.id ),
 						},
-						item.icon && el( 'span', { className: 'dashicons ' + item.icon, 'aria-hidden': 'true' } ),
+						item.ai && el( AiIcon, { size: 15 } ),
+						! item.ai && item.icon && el( 'span', { className: 'dashicons ' + item.icon, 'aria-hidden': 'true' } ),
 						el( 'span', { className: 'mds-ui-rail-label' }, item.label ),
 						item.tier && el( TierBadge, { tier: item.tier, unlocked: item.unlocked } )
 					) )
@@ -700,12 +812,729 @@
 		},
 	};
 
+	/**
+	 * Canonical Font Awesome 6 Free SVG icon map (mirrored from `sdk/ui/studio-icons.json`).
+	 * Zero runtime external CDN calls; renders crisp `currentColor` icons across Studio trigger buttons,
+	 * modal headers, and docked sidebar navigation items.
+	 */
+	const STUDIO_ICONS = {
+		catalog:       { fa: 'fa-solid fa-compact-disc', viewBox: '0 0 512 512', path: 'M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zm0-352a96 96 0 1 1 0 192 96 96 0 1 1 0-192zm0 128a32 32 0 1 0 0-64 32 32 0 1 0 0 64z' },
+		commerce:      { fa: 'fa-solid fa-store', viewBox: '0 0 576 512', path: 'M547.6 103.8L490.3 13.1C485.2 5 476.1 0 466.4 0H109.6C99.9 0 90.8 5 85.7 13.1L28.3 103.8c-29.6 46.8-3.4 111.9 51.9 119.4c4 .5 8.1 .8 12.1 .8c26.1 0 49.3-11.4 65.2-29c15.9 17.6 39.1 29 65.2 29c26.1 0 49.3-11.4 65.2-29c15.9 17.6 39.1 29 65.2 29c26.2 0 49.3-11.4 65.2-29c16 17.6 39.1 29 65.2 29c4.1 0 8.1-.3 12.1-.8c55.5-7.4 81.8-72.5 52.1-119.4zM499.7 254.9l-.1 0c-5.3 .7-10.7 1.1-16.2 1.1c-12.4 0-24.3-1.9-35.4-5.3V384H128V250.6c-11.2 3.5-23.2 5.4-35.6 5.4c-5.5 0-11-.4-16.4-1.1l0 .1c-4.4-.6-8.7-1.4-12.9-2.4V448c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V252.6c-4.1 1-8.4 1.8-12.3 2.3z' },
+		frontstage:    { fa: 'fa-solid fa-id-badge', viewBox: '0 0 384 512', path: 'M64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V64c0-35.3-28.7-64-64-64H64zm96 320h64c44.2 0 80 35.8 80 80c0 8.8-7.2 16-16 16H96c-8.8 0-16-7.2-16-16c0-44.2 35.8-80 80-80zm-32-96a64 64 0 1 1 128 0 64 64 0 1 1 -128 0zM144 64h96c8.8 0 16 7.2 16 16s-7.2 16-16 16H144c-8.8 0-16-7.2-16-16s7.2-16 16-16z' },
+		promote:       { fa: 'fa-solid fa-bullhorn', viewBox: '0 0 512 512', path: 'M480 32c0-12.9-7.8-24.6-19.8-29.6s-25.7-2.2-34.9 6.9L381.7 53c-48 48-113.1 75-181 75H192 160 64c-35.3 0-64 28.7-64 64v96c0 35.3 28.7 64 64 64l0 128c0 17.7 14.3 32 32 32h64c17.7 0 32-14.3 32-32V352l8.7 0c67.9 0 133 27 181 75l43.6 43.6c9.2 9.2 22.9 11.9 34.9 6.9s19.8-16.6 19.8-29.6V32z' },
+		backstage:     { fa: 'fa-solid fa-sliders', viewBox: '0 0 512 512', path: 'M0 416c0 17.7 14.3 32 32 32l54.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-246.7 0c-12.3-28.3-40.5-48-73.3-48s-61 19.7-73.3 48L32 384c-17.7 0-32 14.3-32 32zm128 0a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zM320 256a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm32-80c-32.8 0-61 19.7-73.3 48L32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l246.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48l54.7 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-54.7 0c-12.3-28.3-40.5-48-73.3-48zM192 128a32 32 0 1 1 0-64 32 32 0 1 1 0 64zm73.3-64C253 35.7 224.8 16 192 16s-61 19.7-73.3 48L32 64C14.3 64 0 78.3 0 96s14.3 32 32 32l86.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 128c17.7 0 32-14.3 32-32s-14.3-32-32-32L265.3 64z' },
+		audio:         { fa: 'fa-solid fa-headphones', viewBox: '0 0 512 512', path: 'M256 80C149.9 80 62.4 159.4 49.6 262c9.4-3.8 19.6-6 30.4-6c26.5 0 48 21.5 48 48V432c0 26.5-21.5 48-48 48c-44.2 0-80-35.8-80-80V384 336 288C0 146.6 114.6 32 256 32s256 114.6 256 256v48 48 16c0 44.2-35.8 80-80 80c-26.5 0-48-21.5-48-48V304c0-26.5 21.5-48 48-48c10.8 0 21 2.1 30.4 6C449.6 159.4 362.1 80 256 80z' },
+		dashboard:     { fa: 'fa-solid fa-gauge-high', viewBox: '0 0 512 512', path: 'M0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256zM288 96a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zM256 416c35.3 0 64-28.7 64-64c0-17.4-6.9-33.1-18.1-44.6L366 161.7c5.3-12.1-.2-26.3-12.3-31.6s-26.3 .2-31.6 12.3L257.9 288c-.6 0-1.3 0-1.9 0c-35.3 0-64 28.7-64 64s28.7 64 64 64zM176 144a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zM96 288a32 32 0 1 0 0-64 32 32 0 1 0 0 64zm352-32a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z' },
+		links:         { fa: 'fa-solid fa-link', viewBox: '0 0 640 512', path: 'M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z' },
+		press_kit:     { fa: 'fa-solid fa-newspaper', viewBox: '0 0 512 512', path: 'M96 96c0-35.3 28.7-64 64-64H448c35.3 0 64 28.7 64 64V416c0 35.3-28.7 64-64 64H80c-44.2 0-80-35.8-80-80V128c0-17.7 14.3-32 32-32s32 14.3 32 32V400c0 8.8 7.2 16 16 16s16-7.2 16-16V96zm64 24v80c0 13.3 10.7 24 24 24H296c13.3 0 24-10.7 24-24V120c0-13.3-10.7-24-24-24H184c-13.3 0-24 10.7-24 24zm208-8c0 8.8 7.2 16 16 16h48c8.8 0 16-7.2 16-16s-7.2-16-16-16H384c-8.8 0-16 7.2-16 16zm0 96c0 8.8 7.2 16 16 16h48c8.8 0 16-7.2 16-16s-7.2-16-16-16H384c-8.8 0-16 7.2-16 16zM160 304c0 8.8 7.2 16 16 16H432c8.8 0 16-7.2 16-16s-7.2-16-16-16H176c-8.8 0-16 7.2-16 16zm0 96c0 8.8 7.2 16 16 16H432c8.8 0 16-7.2 16-16s-7.2-16-16-16H176c-8.8 0-16 7.2-16 16z' },
+		share:         { fa: 'fa-solid fa-share-nodes', viewBox: '0 0 448 512', path: 'M352 224c53 0 96-43 96-96s-43-96-96-96s-96 43-96 96c0 4 .2 8 .7 11.9l-94.1 47C145.4 170.2 121.9 160 96 160c-53 0-96 43-96 96s43 96 96 96c25.9 0 49.4-10.2 66.6-26.9l94.1 47c-.5 3.9-.7 7.8-.7 11.9c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-25.9 0-49.4 10.2-66.6 26.9l-94.1-47c.5-3.9 .7-7.8 .7-11.9s-.2-8-.7-11.9l94.1-47C302.6 213.8 326.1 224 352 224z' },
+		import_export: { fa: 'fa-solid fa-file-import', viewBox: '0 0 512 512', path: 'M128 64c0-35.3 28.7-64 64-64H352V128c0 17.7 14.3 32 32 32H512V448c0 35.3-28.7 64-64 64H192c-35.3 0-64-28.7-64-64V336H302.1l-39 39c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l80-80c9.4-9.4 9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l39 39H128V64zm0 224v48H24c-13.3 0-24-10.7-24-24s10.7-24 24-24H128zM512 128H384V0L512 128z' },
+		stores:        { fa: 'fa-solid fa-shop', viewBox: '0 0 640 512', path: 'M36.8 192H603.2c20.3 0 36.8-16.5 36.8-36.8c0-7.3-2.2-14.4-6.2-20.4L558.2 21.4C549.3 8 534.4 0 518.3 0H121.7c-16 0-31 8-39.9 21.4L6.2 134.7c-4 6.1-6.2 13.2-6.2 20.4C0 175.5 16.5 192 36.8 192zM64 224V384v80c0 26.5 21.5 48 48 48H336c26.5 0 48-21.5 48-48V384 224H320V384H128V224H64zm448 0V480c0 17.7 14.3 32 32 32s32-14.3 32-32V224H512z' },
+		pod:           { fa: 'fa-solid fa-box-open', viewBox: '0 0 640 512', path: 'M58.9 42.1c3-6.1 9.6-9.6 16.3-8.7L320 64 564.8 33.4c6.7-.8 13.3 2.7 16.3 8.7l41.7 83.4c9 17.9-.6 39.6-19.8 45.1L439.6 217.3c-13.9 4-28.8-1.9-36.2-14.3L320 64 236.6 203c-7.4 12.4-22.3 18.3-36.2 14.3L37.1 170.6c-19.3-5.5-28.8-27.2-19.8-45.1L58.9 42.1zM321.1 128l54.9 91.4c14.9 24.8 44.6 36.6 72.5 28.6L576 211.6v167c0 22-15 41.2-36.4 46.6l-204.1 51c-10.2 2.6-20.9 2.6-31 0l-204.1-51C79 419.7 64 400.5 64 378.5v-167L191.6 248c27.8 8 57.6-3.8 72.5-28.6L318.9 128h2.2z' },
+		promos:        { fa: 'fa-solid fa-tags', viewBox: '0 0 512 512', path: 'M345 39.1L472.8 168.4c52.4 53 52.4 138.2 0 191.2L360.8 472.9c-9.3 9.4-24.5 9.5-33.9 .2s-9.5-24.5-.2-33.9L438.6 325.9c33.9-34.3 33.9-89.4 0-123.7L310.9 72.9c-9.3-9.4-9.2-24.6 .2-33.9s24.6-9.2 33.9 .2zM0 229.5V80C0 53.5 21.5 32 48 32H197.5c17 0 33.3 6.7 45.3 18.7l168 168c25 25 25 65.5 0 90.5L277.3 442.7c-25 25-65.5 25-90.5 0l-168-168C6.7 262.7 0 246.5 0 229.5zM144 144a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z' },
+		sync:          { fa: 'fa-solid fa-arrows-rotate', viewBox: '0 0 512 512', path: 'M105.1 202.6c7.7-21.8 20.2-42.3 37.8-59.8c62.5-62.5 163.8-62.5 226.3 0L386.3 160H336c-17.7 0-32 14.3-32 32s14.3 32 32 32H463.5h.4c17.7 0 32-14.3 32-32V64c0-17.7-14.3-32-32-32s-32 14.3-32 32v51.2L414.4 97.6c-87.5-87.5-229.3-87.5-316.8 0C73.2 122 55.6 150.7 44.8 181.4c-5.9 16.7 2.9 34.9 19.5 40.8s34.9-2.9 40.8-19.5zM39 289.3c-5 1.5-9.8 4.2-13.7 8.2c-4 4-6.7 8.8-8.1 14c-.3 1.2-.6 2.5-.8 3.8c-.3 1.7-.4 3.4-.4 5.1V448c0 17.7 14.3 32 32 32s32-14.3 32-32V396.9l17.6 17.5c87.5 87.4 229.3 87.4 316.7 0c24.4-24.4 42.1-53.1 52.9-83.7c5.9-16.7-2.9-34.9-19.5-40.8s-34.9 2.9-40.8 19.5c-7.7 21.8-20.2 42.3-37.8 59.8c-62.5 62.5-163.8 62.5-226.3 0l-.1-.1L125.6 352H176c17.7 0 32-14.3 32-32s-14.3-32-32-32H48.4c-1.6 0-3.2 .1-4.8 .3s-3.1 .5-4.6 1z' },
+		tracks:        { fa: 'fa-solid fa-music', viewBox: '0 0 512 512', path: 'M499.1 6.3c8.1 6 12.9 15.6 12.9 25.7v72V368c0 44.2-43 80-96 80s-96-35.8-96-80s43-80 96-80c11.2 0 22 1.6 32 4.6V147L192 223.8V432c0 44.2-43 80-96 80s-96-35.8-96-80s43-80 96-80c11.2 0 22 1.6 32 4.6V200 128c0-14.1 9.3-26.6 22.8-30.7l320-96c9.7-2.9 20.2-1.1 28.3 5z' },
+		artwork:       { fa: 'fa-solid fa-image', viewBox: '0 0 512 512', path: 'M0 96C0 60.7 28.7 32 64 32H448c35.3 0 64 28.7 64 64V416c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V96zM323.8 202.5c-4.5-6.6-11.9-10.5-19.8-10.5s-15.4 3.9-19.8 10.5l-87 127.6L170.7 297c-4.6-5.7-11.5-9-18.7-9s-14.2 3.3-18.7 9l-64 80c-5.8 7.2-6.9 17.1-2.9 25.4s12.4 13.6 21.6 13.6h96 32H424c8.9 0 17.1-4.9 21.2-12.8s3.6-17.4-1.4-24.7l-120-176zM112 192a48 48 0 1 0 0-96 48 48 0 1 0 0 96z' },
+		lyrics:        { fa: 'fa-solid fa-align-left', viewBox: '0 0 448 512', path: 'M288 64c0 17.7-14.3 32-32 32H32C14.3 96 0 81.7 0 64S14.3 32 32 32H256c17.7 0 32 14.3 32 32zm0 256c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H256c17.7 0 32 14.3 32 32zM0 192c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 448c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z' },
+		rights:        { fa: 'fa-solid fa-scale-balanced', viewBox: '0 0 640 512', path: 'M384 32H512c17.7 0 32 14.3 32 32s-14.3 32-32 32H398.4c-5.2 25.8-22.9 47.1-46.4 57.3V448H512c17.7 0 32 14.3 32 32s-14.3 32-32 32H320 128c-17.7 0-32-14.3-32-32s14.3-32 32-32H288V153.3c-23.5-10.3-41.2-31.6-46.4-57.3H128c-17.7 0-32-14.3-32-32s14.3-32 32-32H256c14.6-19.4 37.8-32 64-32s49.4 12.6 64 32zm55.6 288H584.4L512 195.8 439.6 320zM512 416c-62.9 0-115.2-34-126-78.9c-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1C627.2 382 574.9 416 512 416zM126.8 195.8L54.4 320H199.3L126.8 195.8zM.9 337.1c-2.6-11 1-22.3 6.7-32.1l95.2-163.2c5-8.6 14.2-13.8 24.1-13.8s19.1 5.3 24.1 13.8l95.2 163.2c5.7 9.8 9.3 21.1 6.7 32.1C242 382 189.7 416 126.8 416S11.7 382 .9 337.1z' },
+		publish:       { fa: 'fa-solid fa-paper-plane', viewBox: '0 0 512 512', path: 'M498.1 5.6c10.1 7 15.4 19.1 13.5 31.2l-64 416c-1.5 9.7-7.4 18.2-16 23s-18.9 5.4-28 1.6L284 427.7l-68.5 74.1c-8.9 9.7-22.9 12.9-35.2 8.1S160 493.2 160 480V396.4c0-4 1.5-7.8 4.2-10.7L331.8 202.8c5.8-6.3 5.6-16-.4-22s-15.7-6.4-22-.7L106 360.8 17.7 316.6C7.1 311.3 .3 300.7 0 288.9s5.9-22.8 16.1-28.7l448-256c10.7-6.1 23.9-5.5 34 1.4z' },
+		history:       { fa: 'fa-solid fa-clock-rotate-left', viewBox: '0 0 512 512', path: 'M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z' },
+		audiogram:     { fa: 'fa-solid fa-film', viewBox: '0 0 512 512', path: 'M0 96C0 60.7 28.7 32 64 32H448c35.3 0 64 28.7 64 64V416c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V96zM48 368v32c0 8.8 7.2 16 16 16H96c8.8 0 16-7.2 16-16V368c0-8.8-7.2-16-16-16H64c-8.8 0-16 7.2-16 16zm368-16c-8.8 0-16 7.2-16 16v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V368c0-8.8-7.2-16-16-16H416zM48 240v32c0 8.8 7.2 16 16 16H96c8.8 0 16-7.2 16-16V240c0-8.8-7.2-16-16-16H64c-8.8 0-16 7.2-16 16zm368-16c-8.8 0-16 7.2-16 16v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V240c0-8.8-7.2-16-16-16H416zM48 112v32c0 8.8 7.2 16 16 16H96c8.8 0 16-7.2 16-16V112c0-8.8-7.2-16-16-16H64c-8.8 0-16 7.2-16 16zM416 96c-8.8 0-16 7.2-16 16v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V112c0-8.8-7.2-16-16-16H416zM160 128v64c0 17.7 14.3 32 32 32H320c17.7 0 32-14.3 32-32V128c0-17.7-14.3-32-32-32H192c-17.7 0-32 14.3-32 32zm32 160c-17.7 0-32 14.3-32 32v64c0 17.7 14.3 32 32 32H320c17.7 0 32-14.3 32-32V320c0-17.7-14.3-32-32-32H192z' },
+		ads:           { fa: 'fa-solid fa-chart-line', viewBox: '0 0 512 512', path: 'M64 64c0-17.7-14.3-32-32-32S0 46.3 0 64V400c0 44.2 35.8 80 80 80H480c17.7 0 32-14.3 32-32s-14.3-32-32-32H80c-8.8 0-16-7.2-16-16V64zm406.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L320 210.7l-57.4-57.4c-12.5-12.5-32.8-12.5-45.3 0l-112 112c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L240 221.3l57.4 57.4c12.5 12.5 32.8 12.5 45.3 0l128-128z' },
+		checklist:     { fa: 'fa-solid fa-list-check', viewBox: '0 0 512 512', path: 'M152.1 38.2c9.9 8.9 10.7 24 1.8 33.9l-72 80c-4.4 4.9-10.6 7.8-17.2 7.9s-12.9-2.4-17.6-7L7 113C-2.3 103.6-2.3 88.4 7 79s24.6-9.4 33.9 0l22.1 22.1 55.1-61.2c8.9-9.9 24-10.7 33.9-1.8zm0 160c9.9 8.9 10.7 24 1.8 33.9l-72 80c-4.4 4.9-10.6 7.8-17.2 7.9s-12.9-2.4-17.6-7L7 273c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l22.1 22.1 55.1-61.2c8.9-9.9 24-10.7 33.9-1.8zM224 96c0-17.7 14.3-32 32-32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H256c-17.7 0-32-14.3-32-32zm0 160c0-17.7 14.3-32 32-32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H256c-17.7 0-32-14.3-32-32zM160 416c0-17.7 14.3-32 32-32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H192c-17.7 0-32-14.3-32-32zM48 368a48 48 0 1 1 0 96 48 48 0 1 1 0-96z' },
+		search:        { fa: 'fa-solid fa-magnifying-glass', viewBox: '0 0 512 512', path: 'M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z' },
+	};
+
+	function StudioIcon( { name, size, style } ) {
+		const def = STUDIO_ICONS[ String( name || '' ).toLowerCase() ];
+		if ( ! def ) {
+			return null;
+		}
+		const px = Number( size || 15 );
+		return el(
+			'span',
+			{
+				className: 'mds-ui-studio-fa-icon',
+				'data-fa-icon': def.fa,
+				'aria-hidden': 'true',
+				style: Object.assign(
+					{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: px + 'px', height: px + 'px', flexShrink: 0 },
+					style || {}
+				),
+			},
+			el(
+				'svg',
+				{ viewBox: def.viewBox, width: px, height: px, fill: 'currentColor', focusable: 'false', 'aria-hidden': 'true' },
+				el( 'path', { d: def.path } )
+			)
+		);
+	}
+
+	/**
+	 * Canonical Accessible Goals + Progress Bar Card (shared across all 3 Core Dashboards & StudioDashboard).
+	 * Complies with WCAG 2.2 AA (role="progressbar", aria-label, aria-valuetext, >=4.5:1 contrast, never color alone).
+	 */
+	function GoalsCard( { title, subtitle, goals, impactText, style } ) {
+		const list = Array.isArray( goals ) ? goals : [];
+		const doneCount = list.filter( ( g ) => g.done || 'pass' === g.status ).length;
+		const pct = list.length > 0 ? Math.round( ( doneCount / list.length ) * 100 ) : 100;
+		const heading = title || __( 'Priority Goals', 'mds-admin-ui' );
+		const valueText = doneCount + ' of ' + list.length + ' goals complete (' + pct + '%)';
+
+		return el(
+			'div',
+			{ className: 'mds-ui-card mds-ui-dash-card', style: style || undefined },
+			el(
+				'div',
+				{ className: 'mds-ui-dash-card-head' },
+				el(
+					'div',
+					null,
+					el( 'h2', { className: 'mds-ui-dash-card-title' }, heading ),
+					subtitle && el( 'p', { className: 'mds-ui-dash-card-sub' }, subtitle )
+				),
+				el(
+					'span',
+					{
+						className: 'mds-ui-goals-pct' + ( pct === 100 ? ' is-complete' : '' ),
+						'aria-live': 'polite',
+					},
+					doneCount + ' / ' + list.length + ' (' + pct + '%)'
+				)
+			),
+			el(
+				'div',
+				{
+					className: 'mds-ui-progress-track',
+					role: 'progressbar',
+					'aria-label': heading,
+					'aria-valuenow': pct,
+					'aria-valuemin': 0,
+					'aria-valuemax': 100,
+					'aria-valuetext': valueText,
+				},
+				el( 'div', { className: 'mds-ui-progress-fill' + ( pct === 100 ? ' is-complete' : '' ), style: { width: pct + '%' } } )
+			),
+			el(
+				'ul',
+				{ className: 'mds-ui-goal-list' },
+				list.map( ( g, idx ) => {
+					const isDone = !! g.done || 'pass' === g.status;
+					const isWarn = ! isDone && 'warn' === g.status;
+					const statusWord = isDone ? __( 'Complete', 'mds-admin-ui' ) : ( isWarn ? __( 'Attention', 'mds-admin-ui' ) : __( 'Pending', 'mds-admin-ui' ) );
+					const detailText = g.hint || g.detail || '';
+					return el(
+						'li',
+						{ key: g.id || idx, className: 'mds-ui-goal-item' + ( isDone ? ' is-done' : ( isWarn ? ' is-warn' : '' ) ) },
+						el( 'span', { className: 'mds-ui-goal-check', 'aria-hidden': 'true' }, isDone ? '✓' : ( isWarn ? '!' : '○' ) ),
+						el(
+							'div',
+							{ className: 'mds-ui-goal-text' },
+							el( 'strong', null, g.label, el( 'span', { className: 'screen-reader-text' }, ' — ' + statusWord ) ),
+							detailText && el( 'span', { className: 'mds-ui-goal-hint' }, detailText )
+						),
+						g.href && el(
+							'a',
+							{ href: g.href, className: 'button button-small ' + ( isDone ? 'button-secondary' : 'button-primary' ) },
+							g.actionLabel || ( isDone ? __( 'Review', 'mds-admin-ui' ) : __( 'Fix', 'mds-admin-ui' ) )
+						),
+						! g.href && g.onAction && el(
+							'button',
+							{ type: 'button', className: 'button button-small ' + ( isDone ? 'button-secondary' : 'button-primary' ), onClick: g.onAction },
+							g.actionLabel || ( isDone ? __( 'Review', 'mds-admin-ui' ) : __( 'Open', 'mds-admin-ui' ) )
+						)
+					);
+				} )
+			),
+			impactText && el( 'div', { style: { marginTop: 'auto', paddingTop: '12px' } }, el( ImpactBox, { text: impactText } ) )
+		);
+	}
+
+	/**
+	 * Compact 2-up or 4-up Mini KPI Strip designed specifically for inside Dashboard Widgets.
+	 */
+	function MiniKpiRow( { items } ) {
+		const list = Array.isArray( items ) ? items : [];
+		if ( list.length === 0 ) {
+			return null;
+		}
+		return el(
+			'div',
+			{ className: 'mds-ui-mini-kpi-row' },
+			list.map( ( item, idx ) => el(
+				'div',
+				{ key: item.id || idx, className: 'mds-ui-mini-kpi' },
+				el( 'strong', { className: 'mds-ui-mini-kpi-val' }, String( item.value ?? '0' ) ),
+				el( 'span', { className: 'mds-ui-mini-kpi-lbl' }, item.label || '' )
+			) )
+		);
+	}
+
+	/**
+	 * Standardized Equal-Height Dashboard Widget Card for Core & AddOn Widgets.
+	 * Uses canonical Font Awesome StudioIcon, optional TierBadge, MiniKpiRow, and pinned bottom actions.
+	 */
+	function DashboardWidgetCard( { title, faIcon, icon, tier, unlocked, description, kpis, actions, children, controls } ) {
+		const actionList = Array.isArray( actions ) ? actions : [];
+		return el(
+			'section',
+			{ className: 'mds-ui-card mds-ui-dash-card' },
+			el(
+				'div',
+				{ className: 'mds-ui-dash-card-head' },
+				el(
+					'h2',
+					{ className: 'mds-ui-dash-card-title' },
+					faIcon && el( StudioIcon, { name: faIcon, size: 16, style: { color: 'var(--mds-ui-accent, #2271b1)' } } ),
+					! faIcon && icon && el( 'span', { className: 'dashicons ' + icon, 'aria-hidden': 'true' } ),
+					el( 'span', null, title )
+				),
+				el(
+					'div',
+					{ className: 'mds-ui-dash-card-meta' },
+					tier && el( TierBadge, { tier: String( tier ).toLowerCase(), unlocked: !! unlocked, alwaysShow: true } ),
+					controls || null
+				)
+			),
+			description && el( 'p', { className: 'mds-ui-dash-card-desc' }, description ),
+			Array.isArray( kpis ) && kpis.length > 0 && el( MiniKpiRow, { items: kpis } ),
+			children && el( 'div', { className: 'mds-ui-dash-card-body' }, children ),
+			actionList.length > 0 && el(
+				'div',
+				{ className: 'mds-ui-dash-card-footer' },
+				actionList.map( ( act, idx ) => act.href
+					? el( 'a', { key: idx, href: act.href, className: 'button button-small ' + ( act.primary ? 'button-primary' : 'button-secondary' ) }, act.label )
+					: el( 'button', { key: idx, type: 'button', className: 'button button-small ' + ( act.primary ? 'button-primary' : 'button-secondary' ), onClick: act.onClick, disabled: !! act.disabled }, act.label )
+				)
+			)
+		);
+	}
+
+	/**
+	 * WordPress-Style Accessible Dashboard Layout Manager with Screen Options Drawer.
+	 * Enforces canonical Core Dashboard vertical order:
+	 *   1. Top Screen Options button + drawer
+	 *   2. 4-up KPI Grid (`kpis`)
+	 *   3. Blue InfoBox (`infoBox`)
+	 *   4. Optional AI Cards band (`aiCards`)
+	 *   5. Content-sized Masonry Grid (`widgets`, default 2 columns, configurable 1–4 columns)
+	 * Supports per-user visibility toggles, 1–4 column masonry, and WCAG 2.2 SC 2.5.7 Up/Down reordering.
+	 */
+	function DashboardLayout( { storageKey, kpis, infoBox, aiCards, widgets, defaultColumns } ) {
+		const list = Array.isArray( widgets ) ? widgets.filter( Boolean ) : [];
+		const aiList = Array.isArray( aiCards ) ? aiCards.filter( Boolean ) : ( aiCards ? [ aiCards ] : [] );
+		const key = 'mds_dash_prefs_v2_' + ( storageKey || 'default' );
+		const defaultIds = list.map( ( w ) => w.id );
+		const clampCols = ( n ) => {
+			const v = parseInt( n, 10 );
+			return ( v >= 1 && v <= 4 ) ? v : ( defaultColumns || 2 );
+		};
+
+		const loadPrefs = () => {
+			try {
+				const raw = window.localStorage && window.localStorage.getItem( key );
+				if ( raw ) {
+					const parsed = JSON.parse( raw );
+					if ( parsed && typeof parsed === 'object' ) {
+						return {
+							columns: clampCols( parsed.columns ),
+							showInfo: parsed.showInfo !== false,
+							showAi: parsed.showAi !== false,
+							hidden: Array.isArray( parsed.hidden ) ? parsed.hidden : [],
+							order: Array.isArray( parsed.order ) ? parsed.order : [],
+						};
+					}
+				}
+			} catch ( e ) {
+				// Ignore storage errors.
+			}
+			return { columns: clampCols( defaultColumns || 2 ), showInfo: true, showAi: true, hidden: [], order: [] };
+		};
+
+		const [ prefs, setPrefs ] = useState( loadPrefs );
+		const [ drawerOpen, setDrawerOpen ] = useState( false );
+
+		const savePrefs = ( next ) => {
+			setPrefs( next );
+			try {
+				if ( window.localStorage ) {
+					window.localStorage.setItem( key, JSON.stringify( next ) );
+				}
+			} catch ( e ) {
+				// Ignore storage errors.
+			}
+		};
+
+		const speakMsg = ( msg ) => {
+			if ( wp.a11y && typeof wp.a11y.speak === 'function' ) {
+				wp.a11y.speak( msg, 'polite' );
+			}
+		};
+
+		const orderedIds = prefs.order
+			.filter( ( id ) => defaultIds.includes( id ) )
+			.concat( defaultIds.filter( ( id ) => ! prefs.order.includes( id ) ) );
+
+		const orderedWidgets = orderedIds
+			.map( ( id ) => list.find( ( w ) => w.id === id ) )
+			.filter( Boolean );
+
+		const visibleWidgets = orderedWidgets.filter( ( w ) => ! prefs.hidden.includes( w.id ) );
+
+		// Distribute visible widgets round-robin into independent content-sized masonry columns.
+		const colCount = clampCols( prefs.columns );
+		const masonryCols = Array.from( { length: colCount }, () => [] );
+		visibleWidgets.forEach( ( w, idx ) => {
+			masonryCols[ idx % colCount ].push( w );
+		} );
+
+		const toggleVisible = ( id, label ) => {
+			const isHidden = prefs.hidden.includes( id );
+			const hidden = isHidden ? prefs.hidden.filter( ( x ) => x !== id ) : prefs.hidden.concat( [ id ] );
+			savePrefs( { ...prefs, hidden } );
+			speakMsg( ( label || id ) + ( isHidden ? ' shown on dashboard.' : ' hidden from dashboard.' ) );
+		};
+
+		const moveWidget = ( id, dir, label ) => {
+			const idx = orderedIds.indexOf( id );
+			const target = idx + dir;
+			if ( idx < 0 || target < 0 || target >= orderedIds.length ) {
+				return;
+			}
+			const nextOrder = orderedIds.slice();
+			const tmp = nextOrder[ idx ];
+			nextOrder[ idx ] = nextOrder[ target ];
+			nextOrder[ target ] = tmp;
+			savePrefs( { ...prefs, order: nextOrder } );
+			speakMsg( 'Moved ' + ( label || id ) + ( dir < 0 ? ' up.' : ' down.' ) );
+		};
+
+		const resetPrefs = () => {
+			savePrefs( { columns: clampCols( defaultColumns || 2 ), showInfo: true, showAi: true, hidden: [], order: [] } );
+			speakMsg( 'Dashboard layout reset to default.' );
+		};
+
+		return el(
+			'div',
+			{ className: 'mds-ui-dash-layout-wrap' },
+			el(
+				'div',
+				{ className: 'mds-ui-dash-toolbar' },
+				el(
+					'button',
+					{
+						type: 'button',
+						className: 'button button-secondary button-small mds-ui-screen-options-btn',
+						'aria-expanded': drawerOpen ? 'true' : 'false',
+						'aria-controls': 'mds-screen-options-' + ( storageKey || 'default' ),
+						onClick: () => setDrawerOpen( ( o ) => ! o ),
+					},
+					el( StudioIcon, { name: 'backstage', size: 13 } ),
+					el( 'span', null, __( 'Screen Options', 'mds-admin-ui' ) )
+				)
+			),
+			drawerOpen && el(
+				'div',
+				{
+					id: 'mds-screen-options-' + ( storageKey || 'default' ),
+					className: 'mds-ui-card mds-ui-screen-options-drawer',
+					role: 'region',
+					'aria-label': __( 'Dashboard Screen Options', 'mds-admin-ui' ),
+				},
+				el(
+					'div',
+					{ className: 'mds-ui-screen-options-row' },
+					el(
+						'div',
+						null,
+						el( 'strong', { style: { display: 'block', marginBottom: '6px', fontSize: '13px' } }, __( 'Masonry Columns', 'mds-admin-ui' ) ),
+						el(
+							'div',
+							{ style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+							[ 1, 2, 3, 4 ].map( ( n ) => el(
+								'button',
+								{
+									key: n,
+									type: 'button',
+									className: 'button button-small ' + ( colCount === n ? 'button-primary' : 'button-secondary' ),
+									'aria-pressed': colCount === n ? 'true' : 'false',
+									onClick: () => { savePrefs( { ...prefs, columns: n } ); speakMsg( 'Switched to ' + n + '-column masonry layout.' ); },
+								},
+								n === 1 ? __( '1 Column', 'mds-admin-ui' ) : ( n + ' ' + __( 'Columns', 'mds-admin-ui' ) )
+							) )
+						)
+					),
+					el(
+						'div',
+						{ style: { display: 'flex', gap: '14px', alignItems: 'center', flexWrap: 'wrap' } },
+						infoBox && el(
+							'label',
+							{ style: { display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '13px' } },
+							el( 'input', { type: 'checkbox', checked: prefs.showInfo, onChange: ( e ) => savePrefs( { ...prefs, showInfo: e.target.checked } ) } ),
+							el( 'span', null, __( 'Show Info Banner', 'mds-admin-ui' ) )
+						),
+						aiList.length > 0 && el(
+							'label',
+							{ style: { display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '13px' } },
+							el( 'input', { type: 'checkbox', checked: prefs.showAi, onChange: ( e ) => savePrefs( { ...prefs, showAi: e.target.checked } ) } ),
+							el( 'span', null, __( 'Show AI Assistant Cards', 'mds-admin-ui' ) )
+						),
+						el(
+							'button',
+							{ type: 'button', className: 'button button-link', onClick: resetPrefs },
+							__( 'Reset Default Layout', 'mds-admin-ui' )
+						)
+					)
+				),
+				el( 'strong', { style: { display: 'block', margin: '12px 0 6px', fontSize: '13px' } }, __( 'Visible Cards & Order', 'mds-admin-ui' ) ),
+				el(
+					'ul',
+					{ className: 'mds-ui-screen-options-list' },
+					orderedWidgets.map( ( w, idx ) => {
+						const visible = ! prefs.hidden.includes( w.id );
+						return el(
+							'li',
+							{ key: w.id, className: 'mds-ui-screen-options-item' },
+							el(
+								'label',
+								{ style: { display: 'inline-flex', alignItems: 'center', gap: '8px', flex: 1, cursor: 'pointer' } },
+								el( 'input', { type: 'checkbox', checked: visible, onChange: () => toggleVisible( w.id, w.title ) } ),
+								el( 'span', null, w.title || w.id )
+							),
+							el(
+								'div',
+								{ style: { display: 'inline-flex', gap: '4px' } },
+								el( 'button', { type: 'button', className: 'button button-small', disabled: idx === 0, 'aria-label': 'Move ' + ( w.title || w.id ) + ' up', onClick: () => moveWidget( w.id, -1, w.title ) }, '↑' ),
+								el( 'button', { type: 'button', className: 'button button-small', disabled: idx === orderedWidgets.length - 1, 'aria-label': 'Move ' + ( w.title || w.id ) + ' down', onClick: () => moveWidget( w.id, 1, w.title ) }, '↓' )
+							)
+						);
+					} )
+				)
+			),
+			Array.isArray( kpis ) && kpis.length > 0 && el( KpiGrid, { items: kpis } ),
+			prefs.showInfo && infoBox && ( infoBox.title || infoBox.text
+				? el( InfoBox, { title: infoBox.title, text: infoBox.text, ai: !! infoBox.ai, style: { marginBottom: '16px' } } )
+				: infoBox
+			),
+			prefs.showAi && aiList.length > 0 && el(
+				'div',
+				{ className: 'mds-ui-dash-ai-band' + ( aiList.length > 1 ? ' is-multi' : '' ) },
+				aiList.map( ( node, idx ) => el(
+					'div',
+					{ key: 'ai-' + idx, className: 'mds-ui-dash-ai-cell' },
+					node
+				) )
+			),
+			el(
+				'div',
+				{ className: 'mds-ui-dash-masonry cols-' + colCount },
+				masonryCols.map( ( colItems, colIdx ) => el(
+					'div',
+					{ key: 'col-' + colIdx, className: 'mds-ui-dash-masonry-col' },
+					colItems.map( ( w ) => el(
+						'div',
+						{ key: w.id, className: 'mds-ui-dash-masonry-item' },
+						typeof w.render === 'function' ? w.render() : null
+					) )
+				) )
+			)
+		);
+	}
+
+	/**
+	 * Instant-Render Studio Modal Dashboard (zero blocking "Loading..." screen, zero external plugin widget hooks).
+	 * Provides immediate KPI overview, prioritized next-step Goals checklist, and 1-click jump actions.
+	 */
+	function StudioDashboard( { title, subtitle, refreshing, kpis, goals, impactText, children } ) {
+		const goalList = Array.isArray( goals ) ? goals : [];
+		const doneCount = goalList.filter( ( g ) => !! g.done ).length;
+		const pct = goalList.length > 0 ? Math.round( ( doneCount / goalList.length ) * 100 ) : 100;
+		const valueText = doneCount + ' of ' + goalList.length + ' goals complete (' + pct + '%)';
+
+		return el(
+			'div',
+			{ className: 'mds-ui-studio-dashboard' },
+			el(
+				'div',
+				{ className: 'mds-ui-card', style: { marginBottom: '16px' } },
+				el(
+					'div',
+					{ style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' } },
+					el(
+						'div',
+						null,
+						el( 'h3', { style: { margin: '0 0 4px', fontSize: '15px' } }, title || __( 'Overview & Next Steps', 'mds-admin-ui' ) ),
+						subtitle && el( 'p', { style: { margin: 0, color: '#50575e', fontSize: '13px' } }, subtitle )
+					),
+					refreshing && el( 'span', { className: 'mds-ui-sync-pill', 'aria-live': 'polite' }, __( 'Updating live stats…', 'mds-admin-ui' ) )
+				),
+				Array.isArray( kpis ) && kpis.length > 0 && el( KpiGrid, { items: kpis } )
+			),
+			goalList.length > 0 && el(
+				'div',
+				{ className: 'mds-ui-card', style: { marginBottom: '16px' } },
+				el(
+					'div',
+					{ style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '12px' } },
+					el( 'strong', { style: { fontSize: '14px' } }, __( 'Priority Goals', 'mds-admin-ui' ) ),
+					el( 'span', { style: { fontSize: '12px', fontWeight: 600, color: pct === 100 ? '#006b24' : '#2271b1' } }, doneCount + ' / ' + goalList.length + ' (' + pct + '%)' )
+				),
+				el(
+					'div',
+					{ className: 'mds-ui-progress-track', role: 'progressbar', 'aria-label': __( 'Priority Goals', 'mds-admin-ui' ), 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuetext': valueText },
+					el( 'div', { className: 'mds-ui-progress-fill', style: { width: pct + '%' } } )
+				),
+				el(
+					'ul',
+					{ className: 'mds-ui-goal-list' },
+					goalList.map( ( g, idx ) => el(
+						'li',
+						{ key: g.id || idx, className: 'mds-ui-goal-item' + ( g.done ? ' is-done' : '' ) },
+						el( 'span', { className: 'mds-ui-goal-check', 'aria-hidden': 'true' }, g.done ? '✓' : '○' ),
+						el(
+							'div',
+							{ className: 'mds-ui-goal-text' },
+							el( 'strong', null, g.label ),
+							g.hint && el( 'span', { className: 'mds-ui-goal-hint' }, g.hint )
+						),
+						g.onAction && el(
+							'button',
+							{ type: 'button', className: 'button button-small ' + ( g.done ? 'button-secondary' : 'button-primary' ), onClick: g.onAction },
+							g.actionLabel || ( g.done ? __( 'Review', 'mds-admin-ui' ) : __( 'Open', 'mds-admin-ui' ) )
+						)
+					) )
+				)
+			),
+			children || null,
+			impactText && el( ImpactBox, { text: impactText } )
+		);
+	}
+
+	/**
+	 * Canonical 92vw x 86vh White-Label Tokenized CPT App-Modal Shell (sdk/ui v2.4.0).
+	 *
+	 * Enforces wp-admin-ui.md + wp-accessibility-508.md:
+	 * - Semantic <header>, optional <nav role="tablist">, <main>, and <footer>
+	 * - Inline currentColor MDS SVG logo (zero <img> + filter:invert)
+	 * - SemVer version badge, WCAG AA environment pill, approved tier pill, ghost header actions
+	 * - Built-in WCAG 2.4.7 Tab/Shift+Tab focus trap, Escape close, and return-focus on close
+	 */
+	function AppModalShell( {
+		isOpen,
+		onClose,
+		title,
+		recordTitle,
+		upc,
+		version,
+		env,
+		tier,
+		tierLabel,
+		iconSvg,
+		faIcon,
+		headerActions,
+		navItems,
+		navGroups,
+		activeNav,
+		onNavChange,
+		footerLeft,
+		footerRight,
+		children,
+	} ) {
+		const frameRef = wp.element.useRef( null );
+		const prevFocusRef = wp.element.useRef( null );
+
+		useEffect( () => {
+			if ( ! isOpen ) {
+				return undefined;
+			}
+			prevFocusRef.current = document.activeElement;
+			const frame = frameRef.current;
+			if ( frame ) {
+				const focusable = frame.querySelectorAll( 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])' );
+				if ( focusable.length > 0 && typeof focusable[ 0 ].focus === 'function' ) {
+					focusable[ 0 ].focus();
+				}
+			}
+
+			const onKeyDown = ( e ) => {
+				if ( 'Escape' === e.key ) {
+					e.preventDefault();
+					if ( onClose ) {
+						onClose();
+					}
+					return;
+				}
+				if ( 'Tab' === e.key && frameRef.current ) {
+					const nodes = Array.from(
+						frameRef.current.querySelectorAll( 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])' )
+					).filter( ( n ) => n.offsetParent !== null );
+					if ( nodes.length === 0 ) {
+						return;
+					}
+					const first = nodes[ 0 ];
+					const last = nodes[ nodes.length - 1 ];
+					if ( e.shiftKey && document.activeElement === first ) {
+						e.preventDefault();
+						last.focus();
+					} else if ( ! e.shiftKey && document.activeElement === last ) {
+						e.preventDefault();
+						first.focus();
+					}
+				}
+			};
+			window.addEventListener( 'keydown', onKeyDown );
+			return () => {
+				window.removeEventListener( 'keydown', onKeyDown );
+				if ( prevFocusRef.current && typeof prevFocusRef.current.focus === 'function' ) {
+					prevFocusRef.current.focus();
+				}
+			};
+		}, [ isOpen, onClose ] );
+
+		if ( ! isOpen ) {
+			return null;
+		}
+
+		const resolvedEnv = ( env || ( function () {
+			const h = ( window.location && window.location.hostname ) ? window.location.hostname.toLowerCase() : '';
+			if ( h === 'localhost' || h === '127.0.0.1' || h.endsWith( '.local' ) || h.endsWith( '.test' ) ) {
+				return 'dev';
+			}
+			if ( h.startsWith( 'sqa.' ) || h.startsWith( 'staging.' ) ) {
+				return 'sqa';
+			}
+			return 'prod';
+		} )() ).toLowerCase();
+		const envLabel = 'dev' === resolvedEnv ? 'DEV' : ( 'sqa' === resolvedEnv ? 'SQA' : 'PRODUCTION' );
+		const envClass = 'dev' === resolvedEnv ? 'is-dev' : ( 'sqa' === resolvedEnv ? 'is-sqa' : 'is-prod' );
+		const normTier = String( tier || '' ).toLowerCase();
+		const tierClass = normTier ? ( 'is-tier-' + normTier ) : 'is-tier-free';
+		const displayTier = tierLabel || ( normTier ? normTier.toUpperCase() : '' );
+		const verText = version ? ( String( version ).startsWith( 'v' ) ? String( version ) : 'v' + String( version ) ) : '';
+		const hasGroups = Array.isArray( navGroups ) && navGroups.length > 0;
+		const hasNav = hasGroups || ( Array.isArray( navItems ) && navItems.length > 0 );
+		const renderNavButton = ( item ) => el(
+			'button',
+			{
+				key: item.id,
+				type: 'button',
+				role: 'tab',
+				'aria-selected': activeNav === item.id ? 'true' : 'false',
+				className: 'mds-ui-app-modal-nav-btn' + ( activeNav === item.id ? ' is-active' : '' ),
+				onClick: () => onNavChange && onNavChange( item.id ),
+			},
+			item.ai && el( AiIcon, { size: 15 } ),
+			! item.ai && item.faIcon && el( StudioIcon, { name: item.faIcon, size: 15 } ),
+			! item.ai && ! item.faIcon && item.icon && el( 'span', { className: 'dashicons ' + item.icon, 'aria-hidden': 'true', style: { fontSize: '15px', width: '15px', height: '15px' } } ),
+			el( 'span', { style: { flex: 1 } }, item.label ),
+			item.badge && el( 'span', { className: 'mds-ui-nav-count' }, item.badge ),
+			item.tier && el( TierBadge, { tier: item.tier, unlocked: item.unlocked } )
+		);
+
+		return el(
+			'div',
+			{
+				className: 'mds-ui-app-modal-backdrop',
+				role: 'dialog',
+				'aria-modal': 'true',
+				'aria-label': title || 'Studio',
+				onClick: ( e ) => {
+					if ( e.target === e.currentTarget && onClose ) {
+						onClose();
+					}
+				},
+			},
+			el(
+				'div',
+				{
+					ref: frameRef,
+					className: 'mds-ui-app-modal-frame',
+				},
+				el(
+					'header',
+					{ className: 'mds-ui-app-modal-header' },
+					el(
+						'div',
+						{ className: 'mds-ui-app-modal-brand' },
+						faIcon
+							? el( StudioIcon, { name: faIcon, size: 20, style: { color: 'var(--mds-ui-header-text, #ffffff)' } } )
+							: ( iconSvg && el( 'span', {
+								className: 'mds-ui-app-modal-logo',
+								'aria-hidden': 'true',
+								dangerouslySetInnerHTML: { __html: iconSvg },
+							} ) ),
+						el( 'strong', { className: 'mds-ui-app-modal-title' }, title || 'Studio' ),
+						recordTitle && el( 'span', { className: 'mds-ui-app-modal-sep', 'aria-hidden': 'true' }, '/' ),
+						recordTitle && el( 'span', { className: 'mds-ui-app-modal-record' }, recordTitle ),
+						upc && el( 'code', { className: 'mds-ui-app-modal-upc' }, upc )
+					),
+					el(
+						'div',
+						{ className: 'mds-ui-app-modal-meta' },
+						displayTier && el( 'span', { className: 'mds-ui-header-pill ' + tierClass }, displayTier ),
+						verText && el( 'span', { className: 'mds-ui-header-pill is-ver' }, verText ),
+						el( 'span', { className: 'mds-ui-header-pill ' + envClass }, envLabel ),
+						headerActions || null,
+						el(
+							'button',
+							{
+								type: 'button',
+								className: 'mds-ui-app-modal-close',
+								'aria-label': 'Close ' + ( title || 'Studio' ),
+								onClick: onClose,
+							},
+							'✕'
+						)
+					)
+				),
+				el(
+					'div',
+					{ className: 'mds-ui-app-modal-body' },
+					hasNav && el(
+						'nav',
+						{ className: 'mds-ui-app-modal-nav', role: 'tablist', 'aria-label': ( title || 'Studio' ) + ' sections' },
+						hasGroups
+							? navGroups.map( ( grp ) => el(
+								wp.element.Fragment,
+								{ key: grp.heading || grp.group || 'grp' },
+								( grp.heading || grp.group ) && el( 'div', { className: 'mds-ui-app-modal-nav-group' }, grp.heading || grp.group ),
+								( grp.items || [] ).map( renderNavButton )
+							) )
+							: navItems.map( renderNavButton )
+					),
+					el(
+						'main',
+						{ className: 'mds-ui-app-modal-main' },
+						children
+					)
+				),
+				el(
+					'footer',
+					{ className: 'mds-ui-app-modal-footer' },
+					el( 'span', null, footerLeft || '© 2026 Musty Dungeon Studios (Walton International Business Group LLC)' ),
+					el( 'span', null, footerRight || ( ( title || 'Studio' ) + ( verText ? ' ' + verText : '' ) ) )
+				)
+			)
+		);
+	}
+
 	window.MdsAdminUi = {
-		version: '2.1.0',
+		version: '2.5.0',
+		AI_ICON_SVG,
+		AiIcon,
+		AiActionCard,
+		STUDIO_ICONS,
+		StudioIcon,
+		StudioDashboard,
+		GoalsCard,
+		MiniKpiRow,
+		DashboardWidgetCard,
+		DashboardLayout,
 		PageShell,
 		SubTabs,
 		NavRail,
 		StudioModal,
+		AppModalShell,
 		DetectedPluginsTable,
 		ExtensionRegistry: window.MdsExtensionRegistry,
 		InfoBox,

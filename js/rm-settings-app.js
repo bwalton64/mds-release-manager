@@ -61,7 +61,7 @@
 		const coreTabs = [
 			{ id: 'general', label: 'General & Catalog' },
 			{ id: 'templates', label: 'Fallback Templates & Routing' },
-			{ id: 'tdm', label: 'AI & TDM Compliance' },
+			{ id: 'tdm', label: 'AI & TDM Compliance', ai: true },
 			{ id: 'plugins', label: 'Installed Plugins' },
 		];
 		const allTabs = coreTabs.concat( injectedTabs.map( ( t ) => ( { id: t.id, label: t.label } ) ) );
@@ -103,26 +103,41 @@
 
 		const activeAddon = injectedTabs.find( ( t ) => t.id === activeTab );
 
+		const topTabs = [
+			{ id: 'dashboard', label: 'Dashboard' },
+			{ id: 'settings', label: 'Settings' },
+		];
+
 		return el(
 			PageShell,
 			{
-				title: 'Release Manager Settings',
+				title: 'Release Manager',
 				subtitle: 'Configure your Music Catalog core and all active Release Manager AddOns from one unified screen',
 				version: cfg.version,
 				env: cfg.env,
 				iconSvg: cfg.iconSvg,
+				tabs: topTabs,
+				activeTab: 'settings',
+				onTabChange: ( id ) => {
+					if ( 'dashboard' === id ) {
+						window.location.href = 'admin.php?page=mds-release-manager';
+					}
+				},
 				meta: settings && settings.backstage_active && el(
 					'a',
-					{ href: settings.backstage_url, className: 'button' },
-					'Platform, Multisite, Cache & License Settings \u2192 MDS Backstage'
+					{ href: settings.backstage_url, className: 'mds-ui-ghost-btn' },
+					'MDS Backstage \u2192'
 				),
 			},
 			notice && el( 'div', { className: 'notice notice-success is-dismissible', role: 'status' }, el( 'p', null, notice ) ),
-			el( SubTabs, { tabs: allTabs, activeTab, onChange: setActiveTab } ),
-			! settings && ! activeAddon && el( 'div', { className: 'mds-ui-card' }, 'Loading settings...' ),
-			settings && 'general' === activeTab && el(
+			el(
 				'div',
 				{ className: 'mds-ui-card' },
+				el( SubTabs, { tabs: allTabs, activeTab, onChange: setActiveTab } ),
+				! settings && ! activeAddon && el( 'p', { style: { color: '#50575e' } }, 'Loading settings…' ),
+				settings && 'general' === activeTab && el(
+					'div',
+					null,
 				el( InfoBox, {
 					title: 'General & Catalog Settings',
 					text: 'Control core Release Manager catalog sorting, redirect behavior, icon library loading, and uninstall cleanup. Infrastructure settings (Multisite, Cache, Secrets Vault, Licensing) live in MDS Backstage.',
@@ -233,6 +248,7 @@
 				'div',
 				{ className: 'mds-ui-card' },
 				el( InfoBox, {
+					ai: true,
 					title: 'AI & Text-and-Data-Mining (TDM) Compliance',
 					text: 'Declare machine-readable W3C TDM Reservation Protocol headers and meta tags on your Release and Artist pages to signal your rights regarding AI training crawlers.',
 				} ),
@@ -274,6 +290,7 @@
 					} )
 				),
 				el( ImpactBox, {
+					ai: true,
 					text: 'Publishing standardized TDM headers protects your catalog\'s lyrics, liner notes, and metadata under EU DSM Article 4 and modern AI crawler opt-out frameworks.',
 				} ),
 				el( SaveBar, { saving, onSave: handleSave, label: 'Save TDM Compliance Settings' } )
@@ -284,6 +301,7 @@
 				plugins: settings.detected_plugins || [],
 			} ),
 			activeAddon && typeof activeAddon.render === 'function' && activeAddon.render( { settings } )
+			)
 		);
 	}
 

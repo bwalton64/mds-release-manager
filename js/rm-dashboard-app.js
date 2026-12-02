@@ -1,5 +1,5 @@
 /**
- * MDS Release Manager Core — 100% AJAX/SPA Dashboard (`sdk/ui/` v2.0).
+ * MDS Release Manager Core — 100% AJAX/SPA Dashboard (`sdk/ui/` v2.5.0).
  *
  * Displays live catalog KPIs, Catalog Completeness Goals, Recent Releases,
  * and a live AddOn Dashboard Widget Slot (`window.MdsRmDashboardRegistry`)
@@ -13,7 +13,7 @@
 	}
 
 	const { createElement: el, useState, useEffect } = wp.element;
-	const { PageShell, KpiGrid, InfoBox, ImpactBox } = window.MdsAdminUi;
+	const { PageShell, KpiGrid, InfoBox, ImpactBox, GoalsCard, DashboardWidgetCard, DashboardLayout } = window.MdsAdminUi;
 	const cfg = window.mdsRmDashboardConfig;
 
 	const ext = window.MdsExtensionRegistry;
@@ -43,81 +43,53 @@
 
 		const goals = [
 			{
+				id: 'cover-art',
 				label: 'Every published release has Cover Art',
 				done: 0 === ( comp.missingCover || 0 ),
 				detail: comp.missingCover > 0 ? comp.missingCover + ' release(s) missing cover art' : 'All published releases have artwork',
+				href: 'edit.php?post_type=release',
 			},
 			{
+				id: 'upc-ean',
 				label: 'Every published release has a UPC / EAN barcode',
 				done: 0 === ( comp.missingUpc || 0 ),
 				detail: comp.missingUpc > 0 ? comp.missingUpc + ' release(s) missing UPC/EAN' : 'All published releases have UPC/EAN',
+				href: 'edit.php?post_type=release',
 			},
 			{
+				id: 'artist-link',
 				label: 'Every published release is linked to an Artist',
 				done: 0 === ( comp.missingArtist || 0 ),
 				detail: comp.missingArtist > 0 ? comp.missingArtist + ' release(s) missing an Artist' : 'All published releases have an Artist',
+				href: 'edit.php?post_type=release',
 			},
 		];
 
-		return el(
-			PageShell,
+		const dashboardWidgets = [
 			{
-				title: 'Release Manager',
-				subtitle: 'Catalog Dashboard · Releases, Artists, Taxonomies & Active AddOn Insights',
-				version: cfg.version,
-				env: cfg.env,
-				iconSvg: cfg.iconSvg,
-				meta: el(
-					'div',
-					{ style: { display: 'flex', gap: '8px', alignItems: 'center' } },
-					el( 'a', { href: cfg.adminUrls.addRelease, className: 'button button-primary' }, '+ Add Release' ),
-					el( 'a', { href: cfg.adminUrls.addArtist, className: 'button' }, '+ Add Artist' ),
-					el( 'a', { href: cfg.adminUrls.settings, className: 'button' }, 'Settings' )
-				),
+				id: 'rm-readiness-goals',
+				title: 'Catalog Readiness Goals',
+				render: () => el( GoalsCard, {
+					title: 'Catalog Readiness Goals',
+					goals,
+					impactText: 'Complete artwork, UPC/EAN barcodes, and Artist links power automatic DSP audio preview matching, WooCommerce product syncing, and Google MusicAlbum structured data.',
+				} ),
 			},
-			error && el( 'div', { className: 'notice notice-error' }, el( 'p', null, error ) ),
-			el( InfoBox, {
-				title: 'Music Catalog Command Center',
-				text: 'Monitor your catalog completeness, jump straight into Releases and Artists, and review live metrics injected by your active Release Manager AddOns (Audiohead, Commerce, Artist Profiles, Promote).',
-			} ),
-			el( KpiGrid, {
-				items: [
-					{ label: 'Published Releases', value: String( counts.releasesPublished || 0 ), sub: ( counts.releasesDraft || 0 ) + ' drafts' },
-					{ label: 'Published Artists', value: String( counts.artistsPublished || 0 ), sub: 'Active catalog roster' },
-					{ label: 'Catalog Readiness', value: String( comp.score || 0 ) + '%', sub: 'Artwork, UPC & Artist checks' },
-					{ label: 'Active AddOn Widgets', value: String( addonWidgets.length ), sub: 'Injected into this dashboard' },
-				],
-			} ),
-			el(
-				'div',
-				{ style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '18px', marginBottom: '18px' } },
-				el(
-					'div',
-					{ className: 'mds-ui-card' },
-					el( 'h2', { style: { marginTop: 0 } }, 'Catalog Readiness Goals' ),
-					el(
-						'ul',
-						{ style: { listStyle: 'none', padding: 0, margin: '0 0 12px 0', display: 'flex', flexDirection: 'column', gap: '10px' } },
-						goals.map( ( g, i ) => el(
-							'li',
-							{ key: i, style: { display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '10px', borderRadius: '6px', background: g.done ? '#edfaef' : '#fcf9e8', border: '1px solid ' + ( g.done ? '#b8e6bf' : '#f0d5a8' ) } },
-							el( 'span', { className: 'dashicons ' + ( g.done ? 'dashicons-yes-alt' : 'dashicons-warning' ), style: { color: g.done ? '#00a32a' : '#b7791f', marginTop: '2px' } } ),
-							el(
-								'div',
-								null,
-								el( 'strong', { style: { display: 'block' } }, g.label ),
-								el( 'span', { style: { fontSize: '12px', color: '#50575e' } }, g.detail )
-							)
-						) )
-					),
-					el( ImpactBox, {
-						text: 'Complete artwork, UPC/EAN barcodes, and Artist links power automatic DSP audio preview matching, WooCommerce product syncing, and Google MusicAlbum structured data.',
-					} )
-				),
-				el(
-					'div',
-					{ className: 'mds-ui-card' },
-					el( 'h2', { style: { marginTop: 0 } }, 'Recent Releases' ),
+			{
+				id: 'rm-recent-releases',
+				title: 'Recent Releases',
+				render: () => el(
+					DashboardWidgetCard,
+					{
+						title: 'Recent Releases',
+						faIcon: 'catalog',
+						actions: [
+							{
+								label: 'View All Releases →',
+								href: ( cfg.adminUrls && cfg.adminUrls.releases ) || 'edit.php?post_type=release',
+							},
+						],
+					},
 					recent.length === 0
 						? el( 'p', null, 'No releases published yet. Click "+ Add Release" above to add your first release.' )
 						: el(
@@ -137,21 +109,69 @@
 								) )
 							)
 						)
-				)
-			),
-			addonWidgets.length > 0 && el(
-				'div',
-				{ style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '18px', marginBottom: '18px' } },
-				addonWidgets.map( ( w ) => el(
+				),
+			},
+			...addonWidgets.map( ( w ) => ( {
+				id: w.id,
+				title: w.title || w.id,
+				span: w.span,
+				render: () => el( DashboardWidgetCard, {
+					title: w.title,
+					faIcon: w.faIcon,
+					icon: w.icon,
+					tier: w.tier,
+					unlocked: w.unlocked,
+					description: w.description,
+					kpis: w.kpis,
+					actions: w.actions,
+					children: typeof w.render === 'function' ? w.render( { dashboard: data } ) : null,
+				} ),
+			} ) ),
+		];
+
+		const topTabs = [
+			{ id: 'dashboard', label: 'Dashboard' },
+			{ id: 'settings', label: 'Settings' },
+		];
+
+		return el(
+			PageShell,
+			{
+				title: 'Release Manager',
+				subtitle: 'Catalog Dashboard · Releases, Artists, Taxonomies & Active AddOn Insights',
+				version: cfg.version,
+				env: cfg.env,
+				iconSvg: cfg.iconSvg,
+				tabs: topTabs,
+				activeTab: 'dashboard',
+				onTabChange: ( id ) => {
+					if ( 'settings' === id && cfg.adminUrls && cfg.adminUrls.settings ) {
+						window.location.href = cfg.adminUrls.settings;
+					}
+				},
+				meta: el(
 					'div',
-					{ key: w.id, className: 'mds-ui-card' },
-					el( 'h2', { style: { marginTop: 0, display: 'flex', alignItems: 'center', gap: '8px' } },
-						w.icon && el( 'span', { className: 'dashicons ' + w.icon } ),
-						el( 'span', null, w.title )
-					),
-					typeof w.render === 'function' ? w.render( { dashboard: data } ) : null
-				) )
-			)
+					{ style: { display: 'flex', gap: '8px', alignItems: 'center' } },
+					el( 'a', { href: cfg.adminUrls.addRelease, className: 'mds-ui-ghost-btn' }, '+ Add Release' ),
+					el( 'a', { href: cfg.adminUrls.addArtist, className: 'mds-ui-ghost-btn' }, '+ Add Artist' )
+				),
+			},
+			error && el( 'div', { className: 'notice notice-error' }, el( 'p', null, error ) ),
+			el( DashboardLayout, {
+				storageKey: 'release-manager',
+				defaultColumns: 2,
+				kpis: [
+					{ label: 'Published Releases', value: String( counts.releasesPublished || 0 ), sub: ( counts.releasesDraft || 0 ) + ' drafts' },
+					{ label: 'Published Artists', value: String( counts.artistsPublished || 0 ), sub: 'Active catalog roster' },
+					{ label: 'Catalog Readiness', value: String( comp.score || 0 ) + '%', sub: 'Artwork, UPC & Artist checks' },
+					{ label: 'Active AddOn Widgets', value: String( addonWidgets.length ), sub: 'Injected into this dashboard' },
+				],
+				infoBox: {
+					title: 'Music Catalog Command Center',
+					text: 'Monitor your catalog completeness, jump straight into Releases and Artists, and review live metrics injected by your active Release Manager AddOns (Frontstage, Commerce, Promote).',
+				},
+				widgets: dashboardWidgets,
+			} )
 		);
 	}
 

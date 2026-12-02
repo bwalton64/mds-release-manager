@@ -12,13 +12,13 @@
   },
   "dependencies": {
     "@wordpress/a11y": "^4.0.0",
-    "@wordpress/admin-ui": "^0.1.0",
     "@wordpress/commands": "^1.0.0",
     "@wordpress/components": "^29.0.0",
     "@wordpress/dataviews": "^4.0.0",
     "@wordpress/theme": "^0.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
     "@playwright/test": "1.65.1",
     "@wordpress/scripts": "^30.0.0"
   },

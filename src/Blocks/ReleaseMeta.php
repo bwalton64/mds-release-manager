@@ -677,6 +677,7 @@ final class ReleaseMeta {
 	 */
 	public static function shortcode( $atts ): string {
 		$defaults = array(
+			'id'         => '',
 			'upc'        => '',
 			'release_id' => '',
 			'fields'     => '',
@@ -692,6 +693,9 @@ final class ReleaseMeta {
 			}
 		}
 		$atts     = shortcode_atts( $defaults, $atts, 'release-meta' );
+		if ( '' === trim( (string) $atts['release_id'] ) && '' !== trim( (string) $atts['id'] ) ) {
+			$atts['release_id'] = $atts['id'];
+		}
 		$selected = '' === trim( $atts['fields'] ) ? null : array_map( 'trim', explode( ',', $atts['fields'] ) );
 		$items    = self::default_items();
 		if ( null !== $selected ) {

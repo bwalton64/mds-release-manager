@@ -1476,21 +1476,38 @@
 							'div',
 							{ className: 'mds-csv-map-toolbar__left' },
 							aiStatus.available &&
-								el(
-									Button,
-									{
-										variant: 'secondary',
-										disabled: isAiMapping,
-										onClick: handleAiAssist,
-									},
-									isAiMapping
-										? __('Asking AI…', 'mds-release-manager')
-										: sprintf(
-												/* translators: %s: AI provider label. */
-												__('Ask AI to Map Columns (%s)', 'mds-release-manager'),
-												aiStatus.label
-											)
-								),
+								( window.MdsAdminUi && window.MdsAdminUi.AiActionCard
+									? el( window.MdsAdminUi.AiActionCard, {
+										title: __('AI CSV Column Auto-Mapper', 'mds-release-manager'),
+										creditLabel: aiStatus.label || __('1 Credit / BYO-LLM', 'mds-release-manager'),
+										infoText: __('Analyzes your CSV header row and sample values to automatically map columns to Release Manager catalog fields.', 'mds-release-manager'),
+										impactText: __('Preview-only column mapping — no posts or catalog records are imported until you review every mapped column and confirm the import.', 'mds-release-manager'),
+										actionLabel: sprintf(
+											/* translators: %s: AI provider label. */
+											__('Ask AI to Map Columns (%s)', 'mds-release-manager'),
+											aiStatus.label
+										),
+										busyLabel: __('Asking AI…', 'mds-release-manager'),
+										busy: isAiMapping,
+										onAction: handleAiAssist,
+									} )
+									: el(
+										Button,
+										{
+											variant: 'secondary',
+											className: 'mds-ui-ai-btn',
+											disabled: isAiMapping,
+											onClick: handleAiAssist,
+										},
+										window.MdsAdminUi && window.MdsAdminUi.AiIcon ? el( window.MdsAdminUi.AiIcon, { size: 15 } ) : null,
+										isAiMapping
+											? __('Asking AI…', 'mds-release-manager')
+											: sprintf(
+													/* translators: %s: AI provider label. */
+													__('Ask AI to Map Columns (%s)', 'mds-release-manager'),
+													aiStatus.label
+												)
+									) ),
 							isAiMapping && el(Spinner, null),
 							el(
 								Button,

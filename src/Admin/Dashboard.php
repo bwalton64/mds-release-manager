@@ -153,7 +153,7 @@ final class Dashboard {
 			return $parent_file;
 		}
 
-		if ( in_array( $screen->post_type, array( 'release', 'artist' ), true ) ) {
+		if ( in_array( $screen->post_type, array( 'release', 'artist', 'mds_campaign' ), true ) ) {
 			return self::MENU_SLUG;
 		}
 		if ( in_array( $screen->taxonomy, array( 'release_type', 'release_media_format', 'release_tag' ), true ) ) {

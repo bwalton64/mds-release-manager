@@ -119,6 +119,7 @@ final class ReleasePlayer {
 		$atts = is_array( $atts ) ? $atts : array();
 
 		$map = array(
+			'id'                  => 'releaseId',
 			'release_id'          => 'releaseId',
 			'upc'                 => 'upc',
 			'provider'            => 'provider',

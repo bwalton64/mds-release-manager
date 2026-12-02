@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- Consolidated Playwright + `@axe-core/playwright` E2E verification harness (`playwright.suite.config.js`, `tests/e2e/suite-e2e-persistence.spec.js`, `tests/e2e/suite-permissions-wcag-ui.spec.js`, `tests/e2e/helpers/`).
+
+### Changed
+- Cleaned `package.json` dependencies (removed nonexistent `@wordpress/admin-ui@^0.1.0` and added `@axe-core/playwright`).
+- Standardized CPT header Studio modal launcher alignment inline with WordPress `.page-title-action` buttons (`js/rm-cpt-host.js`).
+
 ## [2.3.1] - 2026-11-30
 
 - Force live Multisite Topology refresh on Settings screen so Store spokes (MDS Commerce / WooCommerce) appear immediately.

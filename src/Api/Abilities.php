@@ -132,6 +132,11 @@ final class Abilities {
 				),
 				'callback'            => array( self::class, 'ability_get_releases' ),
 				'meta'                => array(
+					'annotations' => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'mcp' => array(
 						'public' => true,
 					),
@@ -198,6 +203,11 @@ final class Abilities {
 				),
 				'callback'            => array( self::class, 'ability_save_settings' ),
 				'meta'                => array(
+					'annotations' => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'mcp' => array(
 						'public' => true,
 					),
@@ -243,6 +253,11 @@ final class Abilities {
 				),
 				'callback'            => array( self::class, 'ability_save_network_settings' ),
 				'meta'                => array(
+					'annotations' => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'mcp' => array(
 						'public' => true,
 					),
@@ -312,6 +327,11 @@ final class Abilities {
 				),
 				'callback'            => array( self::class, 'ability_sync_network' ),
 				'meta'                => array(
+					'annotations' => array(
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					),
 					'mcp' => array(
 						'public' => true,
 					),
