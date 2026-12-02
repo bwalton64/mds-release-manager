@@ -12,53 +12,54 @@ Manage music releases, artist discographies, release metadata, streaming links, 
 
 == Description ==
 
-MDS Release Manager adds dedicated **Releases** and **Artists** post types to WordPress. Organize your catalog with **Release Types** (Single, EP, Album, Digital), editable **Media Formats** (Digital Download, CD, Vinyl, Cassette, etc.), and **Release Tags**, and manage UPC/EANs, record labels, distributors, streaming links, multi-format Buy Now links, and audio previews from a unified workspace.
+**MDS Release Manager** adds dedicated **Releases** (`release`) and **Artists** (`artist`) content types to WordPress. Organize your catalog with **Release Types** (`release_type`), **Media Formats** (`release_media_format`), and **Release Tags** (`release_tag`), and manage UPC/EAN barcodes, record labels, distributors, streaming links, multi-format Buy Now links, local audio preview URLs, Schema.org metadata, and W3C TDM Reservation AI crawler headers from one unified workspace.
 
-Four Gutenberg blocks (under the **MDS Release Manager** category) and matching shortcodes let you display catalog data anywhere:
+Five Gutenberg blocks (category **MDS Release Manager**) and matching shortcodes display catalog data anywhere:
 
-* **Release Meta** (`mds-rm/release-meta` / `[release-meta]`) — Release year, label, distributor, UPC/EAN, format, tags, and more with a visual Font Awesome & Dashicons picker.
-* **Release Links** (`mds-rm/release-links` / `[release-links]`) — Streaming service buttons and a multi-format Buy Now modal or direct link.
-* **Release Player** (`mds-rm/release-player` / `[release-player]`) — Mobile-first, zero-bandwidth Just-in-Time audio preview player with optional tracklist and sequential EP/album sampler crossfade.
-* **Artist Discography** (`mds-rm/artist-discography` / `[artist-discography]`) — Responsive, paginated discography table.
+* **Release Meta** (`mds-rm/release-meta` / `[release-meta]`) — Release year, label, distributor, UPC/EAN, format, and tags.
+* **Release Links** (`mds-rm/release-links` / `[release-links]`) — Streaming service buttons and multi-format Buy Now modal or direct link.
+* **Release Player** (`mds-rm/release-player` / `[release-player]`) — Mobile-first, zero-bandwidth Just-in-Time audio preview player.
+* **Artist Discography** (`mds-rm/artist-discography` / `[artist-discography]`) — Responsive discography table.
+* **Catalog / Discography Explorer** (`mds-rm/catalog-explorer` / `[catalog-explorer]`) — Filterable catalog grid and archive explorer.
 
-Release and Artist pages automatically render theme-aware fallback layouts styled under **Releases > Settings > Default Templates** and **Releases > Settings > Block Defaults** with real-time Live Preview. Unset colors automatically adapt to your active theme's light or dark color scheme (including Twenty Twenty-Five variations such as Default, Evening, and Midnight). Builder-authored pages (such as Elementor) and releases with active page-routing redirects bypass the fallback automatically.
-
-On WordPress Multisite, Network Activate the plugin to run a **Hub-and-Spoke** catalog: author Releases and Artists once on your Master Hub site and broadcast updates to read-only Spoke sites with zero image duplication via Virtual Media. Built-in Cache Management automatically purges 9 popular WordPress caching plugins, and CSV Import/Export streamlines bulk catalog updates.
+Release and Artist pages automatically render clean, theme-aware layouts configurable under **Release Manager → Settings → Fallback Templates & Routing**. On WordPress Multisite, catalog sync and Hub-and-Spoke topology auto-detect cleanly across sites where `mds-release-manager` is active, with built-in coalesced cache purging across 9 popular WordPress cache plugins and CSV/JSON/XML catalog transfer.
 
 == Installation ==
 
-1. Upload the `mds-release-manager` folder to `wp-content/plugins`, or upload the plugin ZIP through **Plugins > Add New > Upload Plugin**.
-2. Activate **MDS Release Manager**. On Multisite, use **Network Admin > Plugins > Network Activate** and select your Master Hub and Spoke sites under **Network Admin > Settings > MDS Release Manager**.
-3. Configure streaming providers, icons, and styling under **Releases > Settings**.
-4. Create an Artist under **Releases > Artists**, then add a Release under **Releases > Add Release** with a unique UPC/EAN and Release Type.
+1. Upload the `mds-release-manager` folder to `wp-content/plugins`, or upload the plugin ZIP through **Plugins → Add New → Upload Plugin**.
+2. Activate **MDS Release Manager**.
+3. Open **Release Manager** to view your **Dashboard**, then review **Release Manager → Settings** (**General**, **Fallback Templates & Routing**, and **AI & TDM Compliance**).
+4. Create an Artist under **Release Manager → All Artists**, then add a Release under **Release Manager → All Releases** with a UPC/EAN and Release Type.
 
 == Frequently Asked Questions ==
 
-= Do I need Elementor or WooCommerce? =
+= Do I need any page builder or commercial plugins to use MDS Release Manager? =
 
-No. All core release, artist, block, shortcode, player, fallback template, and CSV features work standalone. If Elementor is active, dedicated MDS widgets and dynamic tags register automatically. Optional companion plugins add WooCommerce, Bandcamp, and external Audio Provider integrations.
+No. **MDS Release Manager** is 100% free, standalone, and WordPress.org compliant. Optional companion AddOns (`MDS Backstage`, `MDS Frontstage`, `MDS Commerce`, `MDS Promote`) extend the unified Studio Modal bar and Settings tabs seamlessly when active.
 
 = Which shortcodes are available? =
 
-Use `[release-meta]`, `[release-links]`, `[release-player]`, and `[artist-discography]`. Release shortcodes automatically detect the current Release (or latest Release on Artist pages) and accept `release_id` or `upc`:
+Use `[release-meta]`, `[release-links]`, `[release-player]`, `[artist-discography]`, and `[catalog-explorer]`. Release shortcodes automatically detect the current Release and accept `release_id` or `upc`:
 
-`[release-meta release_id="123" fields="release_title,release_type,upc_ean" gap="12px"]`
+`[release-meta release_id="92" fields="release_title,release_type,upc_ean" gap="12px"]`
 
-`[release-links release_id="123" order="Spotify,Apple Music,__buy_now" buy_now_mode="picker"]`
+`[release-links release_id="92" order="Spotify,Apple Music,__buy_now" buy_now_mode="picker"]`
 
-`[release-player release_id="123" show_tracklist="1" max_width="480px" shadow="subtle"]`
+`[release-player release_id="92" show_tracklist="1" max_width="480px" shadow="subtle"]`
 
-`[artist-discography artist_id="5" striped="1" header_background="#222222"]`
+`[artist-discography artist_id="70" striped="1" header_background="#222222"]`
 
-See the bundled `USER-MANUAL.md` for full attribute tables and examples.
+`[catalog-explorer per_page="12"]`
+
+See `USER-MANUAL.md` for full attribute tables and configuration details.
 
 = How are icons loaded? =
 
-By default, **Font Awesome Integration** runs in **Auto** mode: if an active Font Awesome plugin is detected, MDS Release Manager defers to it; otherwise it loads Font Awesome Free 6.7.2 from cdnjs with Subresource Integrity (SRI). You can switch to a theme-provided source or disable Font Awesome under **Releases > Settings > General Settings**.
+Under **Release Manager → Settings → General**, **Font Awesome Icon Source** defaults to **Auto**: if an active Font Awesome plugin is detected, MDS Release Manager defers to it; otherwise you can select CDN, Theme-provided, or Disabled.
 
 = Can I use this on WordPress Multisite? =
 
-Yes. Network activate the plugin and configure your Master Hub and Spoke sites under **Network Admin > Settings > MDS Release Manager**. Spokes remain read-only so your Hub stays the single source of truth.
+Yes. Core Hub-and-Spoke catalog sync auto-detects cleanly when `mds-release-manager` is active across sites on a network, while optional **MDS Backstage** adds managed multisite/remote spoke governance and VirtualMedia controls.
 
 == Changelog ==
 
