@@ -4,6 +4,11 @@ All notable changes to MDS Release Manager are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.1] - 2026-12-03
+
+### Fixed
+- **WordPress.org Standalone Pristine Cleanup:** Gated the **Look Up** button and companion hint on `Registry IDs` behind `Boolean(window.mdsCrCptModal)` so standalone installs never see a dead button, replaced direct `mds_bs_catalog_defaults` option lookup with the `mds_rm_default_copyright_owner` filter, and resolved all WPCS (`phpcs`) findings in `AdminInterface.php`.
+
 ## [3.1.0] - 2026-12-03
 
 ### Added

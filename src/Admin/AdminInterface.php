@@ -474,14 +474,16 @@ final class AdminInterface {
 			$raw_copyright = is_array( $dec ) ? $dec : array();
 		}
 		$raw_copyright = is_array( $raw_copyright ) ? $raw_copyright : array();
-		$rel_year      = (string) get_the_date( 'Y', $post->ID );
-		$owner_hint    = trim( (string) $args['record_label'] );
-		if ( '' === $owner_hint ) {
-			$acct_defaults = get_option( 'mds_bs_catalog_defaults', array() );
-			if ( is_array( $acct_defaults ) ) {
-				$owner_hint = trim( (string) ( $acct_defaults['publisher_name'] ?? $acct_defaults['ddex_party_name'] ?? '' ) );
-			}
-		}
+		$rel_year   = (string) get_the_date( 'Y', $post->ID );
+		$owner_hint = trim( (string) $args['record_label'] );
+		/**
+		 * Filters the suggested default copyright owner name for a Release post.
+		 *
+		 * @since 3.1.1
+		 * @param string $owner_hint Current owner hint (defaults to Record Label).
+		 * @param int    $post_id    Release post ID.
+		 */
+		$owner_hint = trim( (string) apply_filters( 'mds_rm_default_copyright_owner', $owner_hint, (int) $post->ID ) );
 		$copyright_meta = array(
 			'p_line'            => (string) ( $raw_copyright['p_line'] ?? '' ),
 			'c_line'            => (string) ( $raw_copyright['c_line'] ?? '' ),
@@ -945,7 +947,7 @@ final class AdminInterface {
 
 			// Save Release Registry & Platform IDs (`_mds_md_external_ids`) natively with the Release post.
 			if ( ! empty( $_POST['mds_ext_ids_present'] ) ) {
-				$allowed_ext = array(
+				$allowed_ext  = array(
 					'musicbrainz',
 					'discogs',
 					'spotify',
@@ -1189,6 +1191,7 @@ final class AdminInterface {
 			$title      = __( 'Release Tags', 'mds-release-manager' );
 		}
 
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared suite-wide optional white-label branding filter.
 		$brand_cfg  = apply_filters( 'mds_admin_brand_config', array() );
 		$brand_logo = ( is_array( $brand_cfg ) && ! empty( $brand_cfg['logo_url'] ) ) ? esc_url( (string) $brand_cfg['logo_url'] ) : '';
 

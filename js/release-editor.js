@@ -1129,12 +1129,15 @@
 				);
 			}
 			// registry_ids tab
+			const hasCatalogLookup = Boolean(window.mdsCrCptModal);
 			const linkedCount = REGISTRY_ID_FIELDS.filter((f) => externalIds[f.key] && String(externalIds[f.key]).trim() !== '').length;
 			const missingLabels = REGISTRY_ID_FIELDS.filter((f) => !externalIds[f.key] || String(externalIds[f.key]).trim() === '').map((f) => f.label.replace(/ (Release|Album|ID|URL).*/i, ''));
 			return el('div', { className: 'mds-release-tab-body' },
 				el(InfoCallout, {
 					title: __('Release Registry & Platform IDs', 'mds-release-manager'),
-					summary: __('Store verified platform and encyclopedia IDs directly on this Release post. Click "Look Up" to open Catalog Studio → Catalog Lookup and sync missing IDs automatically.', 'mds-release-manager'),
+					summary: hasCatalogLookup
+						? __('Store verified platform and encyclopedia IDs directly on this Release post. Click "Look Up" to open Catalog Lookup and sync missing IDs automatically.', 'mds-release-manager')
+						: __('Store verified streaming platform and music encyclopedia IDs directly on this Release post to improve structured metadata and cross-platform attribution.', 'mds-release-manager'),
 				}),
 				el(Card, { className: 'mds-editor-card' },
 					el(CardBody, null,
@@ -1143,7 +1146,7 @@
 								el('strong', { style: { fontSize: '13px' } }, `${linkedCount} / ${REGISTRY_ID_FIELDS.length} ${__('Linked', 'mds-release-manager')}`),
 								missingLabels.length > 0 && el('span', { style: { marginLeft: '10px', fontSize: '12px', color: '#646970' } }, __('Missing: ', 'mds-release-manager') + missingLabels.join(', '))
 							),
-							el(Button, {
+							hasCatalogLookup && el(Button, {
 								variant: 'primary',
 								onClick: () => {
 									window.dispatchEvent(new CustomEvent('mds-cr:open-studio', { detail: { section: 'research' } }));
