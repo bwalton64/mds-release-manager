@@ -150,6 +150,29 @@
 		const [buyNowMode, setBuyNowMode] = useState(data.buyNowMode || '');
 		const [routingMode, setRoutingMode] = useState(data.routingMode || 'inherit');
 		const [routingUrl, setRoutingUrl] = useState(data.routingUrl || '');
+		const initCopy = data.copyrightMeta || {};
+		const [copyrightMeta, setCopyrightMeta] = useState({
+			p_line: initCopy.p_line || initCopy.suggested_p_line || '',
+			c_line: initCopy.c_line || initCopy.suggested_c_line || '',
+			first_pub_country: initCopy.first_pub_country || '',
+			language: initCopy.language || 'eng',
+		});
+		const [externalIds, setExternalIds] = useState(
+			data.externalIds && typeof data.externalIds === 'object' ? Object.assign({}, data.externalIds) : {}
+		);
+
+		const REGISTRY_ID_FIELDS = [
+			{ key: 'musicbrainz', label: 'MusicBrainz Release ID', placeholder: 'UUID (e.g. a1b2c3...)' },
+			{ key: 'spotify', label: 'Spotify Album ID', placeholder: '22-char Spotify ID' },
+			{ key: 'apple_music', label: 'Apple Music / iTunes ID', placeholder: 'Numeric album ID' },
+			{ key: 'discogs', label: 'Discogs Release ID', placeholder: 'Numeric release ID' },
+			{ key: 'bandcamp', label: 'Bandcamp Album URL', placeholder: 'https://artist.bandcamp.com/album/...' },
+			{ key: 'deezer', label: 'Deezer Album ID', placeholder: 'Numeric album ID' },
+			{ key: 'wikidata', label: 'Wikidata ID (QID)', placeholder: 'Q123456' },
+			{ key: 'amazon_music', label: 'Amazon Music Album ID', placeholder: 'ASIN (e.g. B0...)' },
+			{ key: 'youtube_music', label: 'YouTube Music Album ID', placeholder: 'MPREb_... or OLAK5uy_...' },
+			{ key: 'tidal', label: 'TIDAL Album ID', placeholder: 'Numeric album ID' },
+		];
 
 		// Live Preview Modal state
 		const [previewOpen, setPreviewOpen] = useState(false);
@@ -209,13 +232,15 @@
 				distributor,
 				streamingLinks,
 				providers: Array.isArray(data.providers) ? data.providers : [],
+				copyrightMeta,
+				externalIds,
 			});
 			return () => {
 				if (window.mdsRmGetReleaseEditorState) {
 					delete window.mdsRmGetReleaseEditorState;
 				}
 			};
-		}, [upcEan, releaseType, artistId, artistTitle, recordLabel, distributor, streamingLinks]);
+		}, [upcEan, releaseType, artistId, artistTitle, recordLabel, distributor, streamingLinks, copyrightMeta, externalIds]);
 
 		// Bridge for companion plugins (e.g. MDS Metadata) to apply researched metadata into React state.
 		useEffect(() => {
@@ -243,6 +268,9 @@
 				}
 				if (typeof detail.distributor === 'string') {
 					setDistributor(detail.distributor);
+				}
+				if (detail.external_ids && typeof detail.external_ids === 'object') {
+					setExternalIds((prev) => Object.assign({}, prev, detail.external_ids));
 				}
 				if (Array.isArray(detail.streaming_links) && detail.streaming_links.length > 0) {
 					setStreamingLinks((prev) => {
@@ -612,6 +640,8 @@
 			{ name: 'identity', title: __('Identity & Catalog', 'mds-release-manager') },
 			{ name: 'streaming', title: __('Streaming & Audio', 'mds-release-manager') },
 			{ name: 'commerce', title: __('Buy Now & Routing', 'mds-release-manager') },
+			{ name: 'copyright', title: __('Copyright', 'mds-release-manager') },
+			{ name: 'registry_ids', title: __('Registry IDs', 'mds-release-manager') },
 		];
 
 		return el(Fragment, null,
@@ -628,6 +658,15 @@
 				el('input', { type: 'hidden', name: 'mds_release_routing_mode', value: routingMode }),
 				el('input', { type: 'hidden', name: 'mds_release_routing_url', value: routingUrl }),
 				el('input', { type: 'hidden', name: 'mds_buy_now_primary', value: String(primaryIndex) }),
+				el('input', { type: 'hidden', name: 'mds_copyright_present', value: '1' }),
+				el('input', { type: 'hidden', name: 'mds_copyright_p_line', value: copyrightMeta.p_line || '' }),
+				el('input', { type: 'hidden', name: 'mds_copyright_c_line', value: copyrightMeta.c_line || '' }),
+				el('input', { type: 'hidden', name: 'mds_copyright_first_pub_country', value: copyrightMeta.first_pub_country || '' }),
+				el('input', { type: 'hidden', name: 'mds_copyright_language', value: copyrightMeta.language || 'eng' }),
+				el('input', { type: 'hidden', name: 'mds_ext_ids_present', value: '1' }),
+				REGISTRY_ID_FIELDS.map((fld) =>
+					el('input', { key: `h-ext-${fld.key}`, type: 'hidden', name: `mds_ext_id[${fld.key}]`, value: externalIds[fld.key] || '' })
+				),
 				streamingLinks.map((row, idx) =>
 					el(Fragment, { key: `h-stream-${idx}` },
 						el('input', { type: 'hidden', name: 'mds_streaming_provider[]', value: row.provider || '' }),
@@ -876,6 +915,7 @@
 				}
 
 				// Commerce & Routing tab
+				if (tab.name === 'commerce') {
 				return el('div', { className: 'mds-release-tab-body' },
 					el(InfoCallout, {
 						title: __('Multi-Format Purchase Links', 'mds-release-manager'),
@@ -1037,6 +1077,96 @@
 						)
 					)
 				);
+			}
+			if (tab.name === 'copyright') {
+				return el('div', { className: 'mds-release-tab-body' },
+					el(InfoCallout, {
+						title: __('Copyright Legal Notices (℗ / ©)', 'mds-release-manager'),
+						summary: __('Record who owns the master sound recording (℗) and the underlying composition/artwork (©). Saved directly with this Release post and synced across CWR, DDEX, and Image Syndication metadata.', 'mds-release-manager'),
+					}),
+					el(Card, { className: 'mds-editor-card' },
+						el(CardBody, null,
+							el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
+								el(TextControl, {
+									label: __('℗ Master Recording Notice', 'mds-release-manager'),
+									help: __('Year and owner of the recorded audio master (e.g. ℗ 2026 My Company).', 'mds-release-manager'),
+									value: copyrightMeta.p_line || '',
+									placeholder: initCopy.suggested_p_line || '℗ 2026 My Company',
+									onChange: (val) => setCopyrightMeta({ ...copyrightMeta, p_line: val }),
+									__next40pxDefaultSize: true,
+									__nextHasNoMarginBottom: true,
+								}),
+								el(TextControl, {
+									label: __('© Composition & Artwork Notice', 'mds-release-manager'),
+									help: __('Year and owner of the written song, lyrics, and cover art (e.g. © 2026 My Company).', 'mds-release-manager'),
+									value: copyrightMeta.c_line || '',
+									placeholder: initCopy.suggested_c_line || '© 2026 My Company',
+									onChange: (val) => setCopyrightMeta({ ...copyrightMeta, c_line: val }),
+									__next40pxDefaultSize: true,
+									__nextHasNoMarginBottom: true,
+								}),
+								el(TextControl, {
+									label: __('Territory of First Publication (ISO 2-letter)', 'mds-release-manager'),
+									help: __('Optional 2-letter ISO country code (e.g. US, GB, CA).', 'mds-release-manager'),
+									value: copyrightMeta.first_pub_country || '',
+									placeholder: 'US',
+									onChange: (val) => setCopyrightMeta({ ...copyrightMeta, first_pub_country: val.toUpperCase().slice(0, 2) }),
+									__next40pxDefaultSize: true,
+									__nextHasNoMarginBottom: true,
+								}),
+								el(TextControl, {
+									label: __('Metadata Language (ISO 639-2)', 'mds-release-manager'),
+									help: __('3-letter language code used in DDEX & CWR feeds (default: eng).', 'mds-release-manager'),
+									value: copyrightMeta.language || 'eng',
+									placeholder: 'eng',
+									onChange: (val) => setCopyrightMeta({ ...copyrightMeta, language: val.toLowerCase().slice(0, 3) }),
+									__next40pxDefaultSize: true,
+									__nextHasNoMarginBottom: true,
+								})
+							)
+						)
+					)
+				);
+			}
+			// registry_ids tab
+			const linkedCount = REGISTRY_ID_FIELDS.filter((f) => externalIds[f.key] && String(externalIds[f.key]).trim() !== '').length;
+			const missingLabels = REGISTRY_ID_FIELDS.filter((f) => !externalIds[f.key] || String(externalIds[f.key]).trim() === '').map((f) => f.label.replace(/ (Release|Album|ID|URL).*/i, ''));
+			return el('div', { className: 'mds-release-tab-body' },
+				el(InfoCallout, {
+					title: __('Release Registry & Platform IDs', 'mds-release-manager'),
+					summary: __('Store verified platform and encyclopedia IDs directly on this Release post. Click "Look Up" to open Catalog Studio → Catalog Lookup and sync missing IDs automatically.', 'mds-release-manager'),
+				}),
+				el(Card, { className: 'mds-editor-card' },
+					el(CardBody, null,
+						el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' } },
+							el('div', null,
+								el('strong', { style: { fontSize: '13px' } }, `${linkedCount} / ${REGISTRY_ID_FIELDS.length} ${__('Linked', 'mds-release-manager')}`),
+								missingLabels.length > 0 && el('span', { style: { marginLeft: '10px', fontSize: '12px', color: '#646970' } }, __('Missing: ', 'mds-release-manager') + missingLabels.join(', '))
+							),
+							el(Button, {
+								variant: 'primary',
+								onClick: () => {
+									window.dispatchEvent(new CustomEvent('mds-cr:open-studio', { detail: { section: 'research' } }));
+								},
+							}, __('Look Up', 'mds-release-manager'))
+						),
+						el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
+							REGISTRY_ID_FIELDS.map((fld) => {
+								const isMissing = !externalIds[fld.key] || String(externalIds[fld.key]).trim() === '';
+								return el(TextControl, {
+									key: fld.key,
+									label: fld.label + (isMissing ? ' (Missing)' : ''),
+									placeholder: fld.placeholder,
+									value: externalIds[fld.key] || '',
+									onChange: (val) => setExternalIds(Object.assign({}, externalIds, { [fld.key]: val })),
+									__next40pxDefaultSize: true,
+									__nextHasNoMarginBottom: true,
+								});
+							})
+						)
+					)
+				)
+			);
 			}),
 
 			// Native @wordpress/components Live Preview Modal

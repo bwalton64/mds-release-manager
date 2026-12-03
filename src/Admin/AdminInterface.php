@@ -468,6 +468,36 @@ final class AdminInterface {
 			);
 		}
 
+		$raw_copyright = get_post_meta( $post->ID, '_mds_md_copyright_meta', true );
+		if ( is_string( $raw_copyright ) ) {
+			$dec           = json_decode( $raw_copyright, true );
+			$raw_copyright = is_array( $dec ) ? $dec : array();
+		}
+		$raw_copyright = is_array( $raw_copyright ) ? $raw_copyright : array();
+		$rel_year      = (string) get_the_date( 'Y', $post->ID );
+		$owner_hint    = trim( (string) $args['record_label'] );
+		if ( '' === $owner_hint ) {
+			$acct_defaults = get_option( 'mds_bs_catalog_defaults', array() );
+			if ( is_array( $acct_defaults ) ) {
+				$owner_hint = trim( (string) ( $acct_defaults['publisher_name'] ?? $acct_defaults['ddex_party_name'] ?? '' ) );
+			}
+		}
+		$copyright_meta = array(
+			'p_line'            => (string) ( $raw_copyright['p_line'] ?? '' ),
+			'c_line'            => (string) ( $raw_copyright['c_line'] ?? '' ),
+			'first_pub_country' => (string) ( $raw_copyright['first_pub_country'] ?? '' ),
+			'language'          => (string) ( $raw_copyright['language'] ?? 'eng' ),
+			'suggested_p_line'  => '' !== $owner_hint ? ( '℗ ' . $rel_year . ' ' . $owner_hint ) : ( '℗ ' . $rel_year . ' ' ),
+			'suggested_c_line'  => '' !== $owner_hint ? ( '© ' . $rel_year . ' ' . $owner_hint ) : ( '© ' . $rel_year . ' ' ),
+		);
+
+		$raw_ext_ids = get_post_meta( $post->ID, '_mds_md_external_ids', true );
+		if ( is_string( $raw_ext_ids ) ) {
+			$dec         = json_decode( $raw_ext_ids, true );
+			$raw_ext_ids = is_array( $dec ) ? $dec : array();
+		}
+		$raw_ext_ids = is_array( $raw_ext_ids ) ? $raw_ext_ids : array();
+
 		return array(
 			'postId'              => (int) $post->ID,
 			'restBase'            => esc_url_raw( rest_url( 'mds/v1/' ) ),
@@ -497,6 +527,8 @@ final class AdminInterface {
 			'routingPreviewLabel' => (string) ( $args['release_routing_preview']['label'] ?? __( 'Default Release Page', 'mds-release-manager' ) ),
 			'settingsUrl'         => (string) $args['settings_url'],
 			'mediaFormatsUrl'     => (string) $args['media_formats_url'],
+			'copyrightMeta'       => $copyright_meta,
+			'externalIds'         => $raw_ext_ids,
 		);
 	}
 
@@ -889,6 +921,69 @@ final class AdminInterface {
 					wp_die( esc_html( $result->get_error_message() ) );
 				}
 				delete_post_meta( $post_id, 'release_format' );
+			}
+
+			// Save Copyright Legal Notices (`_mds_md_copyright_meta`) natively with the Release post.
+			if ( ! empty( $_POST['mds_copyright_present'] ) ) {
+				$existing_copy = get_post_meta( $post_id, '_mds_md_copyright_meta', true );
+				if ( is_string( $existing_copy ) ) {
+					$dec           = json_decode( $existing_copy, true );
+					$existing_copy = is_array( $dec ) ? $dec : array();
+				}
+				$existing_copy = is_array( $existing_copy ) ? $existing_copy : array();
+				$next_copy     = array(
+					'p_line'            => isset( $_POST['mds_copyright_p_line'] ) && is_string( $_POST['mds_copyright_p_line'] ) ? sanitize_text_field( wp_unslash( $_POST['mds_copyright_p_line'] ) ) : (string) ( $existing_copy['p_line'] ?? '' ),
+					'c_line'            => isset( $_POST['mds_copyright_c_line'] ) && is_string( $_POST['mds_copyright_c_line'] ) ? sanitize_text_field( wp_unslash( $_POST['mds_copyright_c_line'] ) ) : (string) ( $existing_copy['c_line'] ?? '' ),
+					'first_pub_country' => isset( $_POST['mds_copyright_first_pub_country'] ) && is_string( $_POST['mds_copyright_first_pub_country'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_POST['mds_copyright_first_pub_country'] ) ) ) : (string) ( $existing_copy['first_pub_country'] ?? '' ),
+					'language'          => isset( $_POST['mds_copyright_language'] ) && is_string( $_POST['mds_copyright_language'] ) ? strtolower( sanitize_text_field( wp_unslash( $_POST['mds_copyright_language'] ) ) ) : (string) ( $existing_copy['language'] ?? 'eng' ),
+					'script'            => (string) ( $existing_copy['script'] ?? 'Latn' ),
+					'localized_title'   => (string) ( $existing_copy['localized_title'] ?? '' ),
+					'registrations'     => is_array( $existing_copy['registrations'] ?? null ) ? $existing_copy['registrations'] : array(),
+				);
+				update_post_meta( $post_id, '_mds_md_copyright_meta', wp_slash( (string) wp_json_encode( $next_copy, JSON_INVALID_UTF8_SUBSTITUTE ) ) );
+			}
+
+			// Save Release Registry & Platform IDs (`_mds_md_external_ids`) natively with the Release post.
+			if ( ! empty( $_POST['mds_ext_ids_present'] ) ) {
+				$allowed_ext = array(
+					'musicbrainz',
+					'discogs',
+					'spotify',
+					'apple_music',
+					'bandcamp',
+					'deezer',
+					'wikidata',
+					'amazon_music',
+					'youtube_music',
+					'tidal',
+					'allmusic',
+					'soundcharts',
+					'muso_ai',
+					'kkbox',
+				);
+				$existing_ext = get_post_meta( $post_id, '_mds_md_external_ids', true );
+				if ( is_string( $existing_ext ) ) {
+					$dec          = json_decode( $existing_ext, true );
+					$existing_ext = is_array( $dec ) ? $dec : array();
+				}
+				$existing_ext = is_array( $existing_ext ) ? $existing_ext : array();
+				$raw_posted   = isset( $_POST['mds_ext_id'] ) && is_array( $_POST['mds_ext_id'] ) ? wp_unslash( $_POST['mds_ext_id'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+				$clean_ext    = $existing_ext;
+				foreach ( $allowed_ext as $ek ) {
+					if ( array_key_exists( $ek, $raw_posted ) && is_scalar( $raw_posted[ $ek ] ) ) {
+						$val = sanitize_text_field( trim( (string) $raw_posted[ $ek ] ) );
+						if ( '' === $val ) {
+							unset( $clean_ext[ $ek ] );
+						} else {
+							$clean_ext[ $ek ] = $val;
+						}
+					}
+				}
+				if ( empty( $clean_ext ) ) {
+					delete_post_meta( $post_id, '_mds_md_external_ids' );
+				} else {
+					update_post_meta( $post_id, '_mds_md_external_ids', wp_slash( (string) wp_json_encode( $clean_ext, JSON_INVALID_UTF8_SUBSTITUTE ) ) );
+				}
 			}
 		} finally {
 			\MDS\ReleaseManager\Core\ReleaseModel::release_upc_lock( $locked_upc );

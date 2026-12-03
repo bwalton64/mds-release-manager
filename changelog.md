@@ -4,6 +4,12 @@ All notable changes to MDS Release Manager are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-12-03
+
+### Added
+- **Release Manager Meta Box — `Copyright` & `Registry IDs` Tabs:** Added dedicated native post-meta tabs inside the Release Manager editor (`js/release-editor.js` + `src/Admin/AdminInterface.php`) to manage ℗/© Copyright Legal Notices (`_mds_md_copyright_meta`) and all 10 Release Registry & Platform IDs (`_mds_md_external_ids`: MusicBrainz, Spotify, Apple Music / iTunes, Discogs, Bandcamp, Deezer, Wikidata, Amazon Music, YouTube Music, TIDAL) directly on the Release post.
+- **1-Click `Look Up` Launcher & Live Sync:** Added a **Look Up** button on the `Registry IDs` tab that opens MDS Backstage Catalog Studio directly to `Catalog Lookup`, and synchronized `mds-rm:apply-release-metadata` so IDs applied from Catalog Lookup immediately update the Release post's `Registry IDs` tab.
+
 ## [3.0.1] - 2026-12-02
 
 ### Added
