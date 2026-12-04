@@ -61,13 +61,16 @@ final class AdminInterface {
 		}
 		$artists = get_posts(
 			array(
-				'post_type'      => 'artist',
-				'post_status'    => array_keys( get_post_stati() ),
-				'posts_per_page' => 100,
-				'fields'         => 'ids',
-				'meta_key'       => 'artist_featured_image', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The migration batches only artists that still have the deprecated field.
-				'orderby'        => 'ID',
-				'order'          => 'ASC',
+				'post_type'              => 'artist',
+				'post_status'            => array_keys( get_post_stati() ),
+				'posts_per_page'         => 100,
+				'fields'                 => 'ids',
+				'meta_key'               => 'artist_featured_image', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The migration batches only artists that still have the deprecated field.
+				'orderby'                => 'ID',
+				'order'                  => 'ASC',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
 			)
 		);
 		foreach ( $artists as $artist_id ) {
@@ -214,6 +217,12 @@ final class AdminInterface {
 			$selected = $has_valid_nonce && isset( $_GET[ $taxonomy ] ) && is_string( $_GET[ $taxonomy ] )
 				? sanitize_text_field( wp_unslash( $_GET[ $taxonomy ] ) )
 				: '';
+
+			printf(
+				'<label for="%1$s" class="screen-reader-text">%2$s</label>',
+				esc_attr( 'filter-by-' . $taxonomy ),
+				esc_html( sprintf( /* translators: %s: taxonomy plural label. */ __( 'Filter by %s', 'mds-release-manager' ), $taxonomy_object->labels->name ) )
+			);
 
 			wp_dropdown_categories(
 				array(
@@ -474,8 +483,8 @@ final class AdminInterface {
 			$raw_copyright = is_array( $dec ) ? $dec : array();
 		}
 		$raw_copyright = is_array( $raw_copyright ) ? $raw_copyright : array();
-		$rel_year   = (string) get_the_date( 'Y', $post->ID );
-		$owner_hint = trim( (string) $args['record_label'] );
+		$rel_year      = (string) get_the_date( 'Y', $post->ID );
+		$owner_hint    = trim( (string) $args['record_label'] );
 		/**
 		 * Filters the suggested default copyright owner name for a Release post.
 		 *
@@ -483,7 +492,7 @@ final class AdminInterface {
 		 * @param string $owner_hint Current owner hint (defaults to Record Label).
 		 * @param int    $post_id    Release post ID.
 		 */
-		$owner_hint = trim( (string) apply_filters( 'mds_rm_default_copyright_owner', $owner_hint, (int) $post->ID ) );
+		$owner_hint     = trim( (string) apply_filters( 'mds_rm_default_copyright_owner', $owner_hint, (int) $post->ID ) );
 		$copyright_meta = array(
 			'p_line'            => (string) ( $raw_copyright['p_line'] ?? '' ),
 			'c_line'            => (string) ( $raw_copyright['c_line'] ?? '' ),

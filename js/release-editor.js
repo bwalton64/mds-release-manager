@@ -527,6 +527,10 @@
 				});
 		}, [previewOpen]);
 
+		useEffect(() => () => {
+			window.clearTimeout(searchTimerRef.current);
+		}, []);
+
 		function handleArtistFilter(inputValue) {
 			window.clearTimeout(searchTimerRef.current);
 			const term = String(inputValue || '').trim();
@@ -1209,6 +1213,7 @@
 						className: 'mds-preview-dialog__frame',
 						'data-viewport': viewport,
 						title: __('Live Release Preview', 'mds-release-manager'),
+						sandbox: '',
 						srcDoc: buildSrcdoc(previewRes),
 					})
 				)

@@ -438,7 +438,7 @@ final class ReleaseMeta {
 	 * @param mixed $post Candidate from a WordPress post lookup.
 	 * @return bool Whether the release can be displayed.
 	 */
-	private static function can_display( mixed $post ): bool {
+	public static function can_display( mixed $post ): bool {
 		return $post instanceof WP_Post && 'release' === $post->post_type
 			&& ( 'publish' === $post->post_status || current_user_can( 'read_post', $post->ID ) );
 	}
@@ -652,7 +652,7 @@ final class ReleaseMeta {
 					$icon = $term_icon;
 				}
 			}
-			if ( '' !== $icon && ! preg_match( '/^(?:dashicons dashicons-[a-z0-9-]+|(?:fa[srbl]|fa-(?:solid|regular|brands|light)) fa-[a-z0-9-]+)$/D', $icon ) ) {
+			if ( '' !== $icon && 'mds-brand-icon' !== $icon && ! preg_match( '/^(?:dashicons dashicons-[a-z0-9-]+|(?:fa[srbl]|fa-(?:solid|regular|brands|light)) fa-[a-z0-9-]+)$/D', $icon ) ) {
 				\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Release Meta icon for ' . $key );
 				$icon = '';
 			}
@@ -692,7 +692,7 @@ final class ReleaseMeta {
 				$defaults[ $key . $suffix ] = '';
 			}
 		}
-		$atts     = shortcode_atts( $defaults, $atts, 'release-meta' );
+		$atts = shortcode_atts( $defaults, $atts, 'release-meta' );
 		if ( '' === trim( (string) $atts['release_id'] ) && '' !== trim( (string) $atts['id'] ) ) {
 			$atts['release_id'] = $atts['id'];
 		}

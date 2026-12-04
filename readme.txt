@@ -4,7 +4,7 @@ Tags: music, discography, artists, releases, streaming
 Requires at least: 7.0
 Tested up to: 7.x
 Requires PHP: 8.0
-Stable tag: 3.1.1
+Stable tag: 3.2.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -62,6 +62,23 @@ Under **Release Manager → Settings → General**, **Font Awesome Icon Source**
 Yes. Core Hub-and-Spoke catalog sync auto-detects cleanly when `mds-release-manager` is active across sites on a network, while optional **MDS Backstage** adds managed multisite/remote spoke governance and VirtualMedia controls.
 
 == Changelog ==
+
+= 3.2.0 =
+* Synced UI SDK v2.0 (`mds-admin-ui.js`/`css`, `AdminUiLoader`) and refined Settings SPA (`AI & Content Protection`).
+* Updated Gutenberg blocks, frontend templates, `CachePolicy`, `ReleaseSearch`, `MultisiteTransport`, and `SecretRegistry`.
+* Achieved 0 WPCS/PHPCS errors and passed full WCAG 2.2 AA & Studio Modal Playwright E2E suite.
+= 3.1.1 =
+* Hardened REST API settings, audio embed sanitization, admin preview iframe sandboxing, JSON-LD escaping, and uninstall storage cleanup parity.
+* Aligned TDM compliance settings, Artist UUID lookups, and WP.org Clean Core decoupling across blocks, shortcodes, and admin SPAs.
+
+= 3.1.0 =
+* Unified Dashboard, Settings, and CPT Modal Host SPAs on shared `sdk/ui/` with neutral `ExtensionApi` v3.0.0 extension slots.
+
+= 3.0.1 =
+* Stability and compatibility updates for WordPress 7.x and PHP 8.0+.
+
+= 3.0.0 =
+* Streamlined Release Manager into a 100% standalone, WordPress.org-pristine catalog core with neutral extension hooks and `ExtensionApi` v3.0.0.
 
 = 2.3.1 =
 * Force live Multisite Topology refresh on Settings screen so Store spokes (MDS Commerce / WooCommerce) appear immediately.

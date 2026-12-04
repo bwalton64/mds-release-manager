@@ -17,12 +17,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Validates release identity and keeps the supported taxonomy terms available.
  */
 final class ReleaseModel {
-	public const MDS_RM_FORMATS                   = array( 'Single', 'EP', 'Album', 'Digital' );
+	public const MDS_RM_FORMATS                   = array( 'Single', 'EP', 'Album', 'Compilation', 'Live', 'Soundtrack', 'Remix' );
 	public const DEFAULT_RELEASE_TYPE_ICONS       = array(
-		'Single'  => 'fas fa-music',
-		'EP'      => 'fas fa-compact-disc',
-		'Album'   => 'fas fa-record-vinyl',
-		'Digital' => 'fas fa-cloud-arrow-down',
+		'Single'      => 'fas fa-music',
+		'EP'          => 'fas fa-compact-disc',
+		'Album'       => 'fas fa-record-vinyl',
+		'Compilation' => 'fas fa-layer-group',
+		'Live'        => 'fas fa-microphone-lines',
+		'Soundtrack'  => 'fas fa-film',
+		'Remix'       => 'fas fa-sliders',
 	);
 	public const RELEASE_TYPE_ICON_META_KEY       = '_mds_release_type_icon';
 	public const DEFAULT_MEDIA_FORMATS            = array(
@@ -113,6 +116,9 @@ final class ReleaseModel {
 	 * @return void
 	 */
 	public static function migrate_release_format_taxonomy(): void {
+		if ( ! is_admin() ) {
+			return;
+		}
 		if ( '1' === get_option( self::RELEASE_TYPE_MIGRATION_OPTION, '0' ) ) {
 			return;
 		}
@@ -149,6 +155,10 @@ final class ReleaseModel {
 				},
 			)
 		);
+
+		if ( ! is_admin() ) {
+			return;
+		}
 
 		foreach ( self::MDS_RM_FORMATS as $format ) {
 			$term = term_exists( $format, 'release_type' );
@@ -607,22 +617,27 @@ final class ReleaseModel {
 		if ( '' === $primary ) {
 			$artist_uuid = (string) get_post_meta( $post_id, 'artist_id', true );
 			if ( '' !== $artist_uuid && function_exists( 'get_posts' ) ) {
-				$artist_ids = get_posts(
-					array(
-						'post_type'      => 'artist',
-						'post_status'    => 'publish',
-						'posts_per_page' => 1,
-						'fields'         => 'ids',
-						'meta_key'       => '_mds_artist_uuid', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Targeted UUID lookup.
-						'meta_value'     => $artist_uuid, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Targeted UUID lookup.
-						'no_found_rows'  => true,
-					)
-				);
-				if ( ! empty( $artist_ids[0] ) ) {
-					$artist_store = (string) get_post_meta( (int) $artist_ids[0], 'artist_default_store_url', true );
-					if ( '' !== $artist_store ) {
-						$primary = $artist_store;
-					}
+				static $artist_store_cache = array();
+				if ( ! array_key_exists( $artist_uuid, $artist_store_cache ) ) {
+					$artist_ids                         = get_posts(
+						array(
+							'post_type'              => 'artist',
+							'post_status'            => 'publish',
+							'posts_per_page'         => 1,
+							'fields'                 => 'ids',
+							'meta_key'               => '_mds_artist_uuid', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Targeted UUID lookup.
+							'meta_value'             => $artist_uuid, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Targeted UUID lookup.
+							'no_found_rows'          => true,
+							'update_post_meta_cache' => false,
+							'update_post_term_cache' => false,
+						)
+					);
+					$artist_store_cache[ $artist_uuid ] = ! empty( $artist_ids[0] )
+						? (string) get_post_meta( (int) $artist_ids[0], 'artist_default_store_url', true )
+						: '';
+				}
+				if ( '' !== $artist_store_cache[ $artist_uuid ] ) {
+					$primary = $artist_store_cache[ $artist_uuid ];
 				}
 			}
 		}
@@ -1259,9 +1274,9 @@ final class ReleaseModel {
 	/**
 	 * Validates a release REST write before the post is saved.
 	 *
-	 * @param stdClass         $prepared Prepared post.
+	 * @param \stdClass        $prepared Prepared post.
 	 * @param \WP_REST_Request $request REST request.
-	 * @return stdClass|\WP_Error Prepared post or validation error.
+	 * @return \stdClass|\WP_Error Prepared post or validation error.
 	 */
 	public static function validate_rest_save( $prepared, $request ) {
 		$post_id = (int) $request['id'];

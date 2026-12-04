@@ -175,6 +175,41 @@ final class Cache {
 	}
 
 	/**
+	 * Resolves a release `artist_id` meta value (Artist UUID string or numeric post ID) to a valid Artist post ID.
+	 *
+	 * @param mixed $artist_ref Raw `artist_id` post meta value.
+	 * @return int Artist post ID, or 0 if unresolved.
+	 */
+	private static function resolve_artist_post_id( mixed $artist_ref ): int {
+		if ( is_int( $artist_ref ) || ( is_string( $artist_ref ) && ctype_digit( trim( $artist_ref ) ) ) ) {
+			return absint( $artist_ref );
+		}
+		$uuid = is_string( $artist_ref ) ? trim( $artist_ref ) : '';
+		if ( '' === $uuid || ! function_exists( 'get_posts' ) ) {
+			return 0;
+		}
+		static $cache = array();
+		if ( array_key_exists( $uuid, $cache ) ) {
+			return $cache[ $uuid ];
+		}
+		$ids            = get_posts(
+			array(
+				'post_type'              => 'artist',
+				'post_status'            => 'any',
+				'posts_per_page'         => 1,
+				'meta_key'               => '_mds_artist_uuid', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Resolve Artist UUID to post ID for cache tags.
+				'meta_value'             => $uuid, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Resolve Artist UUID to post ID for cache tags.
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+		$cache[ $uuid ] = ! empty( $ids ) ? (int) $ids[0] : 0;
+		return $cache[ $uuid ];
+	}
+
+	/**
 	 * Emits OpenLiteSpeed / LiteSpeed Cache tags on public Release, Artist, and Release Archive views.
 	 *
 	 * @since 2.3.0
@@ -194,7 +229,7 @@ final class Cache {
 			$tags[] = 'mds_catalog';
 			if ( $rid > 0 ) {
 				$tags[]    = 'mds_rel_' . $rid;
-				$artist_id = (int) get_post_meta( $rid, 'artist_id', true );
+				$artist_id = self::resolve_artist_post_id( get_post_meta( $rid, 'artist_id', true ) );
 				if ( $artist_id > 0 ) {
 					$tags[] = 'mds_art_' . $artist_id;
 				}
@@ -715,7 +750,7 @@ final class Cache {
 		if ( 'release' === $post_type ) {
 			$tags[] = 'mds_rel_' . $post_id;
 			self::forget( 'release_' . $post_id );
-			$artist_id = function_exists( 'get_post_meta' ) ? absint( get_post_meta( $post_id, 'artist_id', true ) ) : 0;
+			$artist_id = function_exists( 'get_post_meta' ) ? self::resolve_artist_post_id( get_post_meta( $post_id, 'artist_id', true ) ) : 0;
 			if ( $artist_id > 0 ) {
 				$post_ids[] = $artist_id;
 				$tags[]     = 'mds_art_' . $artist_id;
@@ -900,7 +935,8 @@ final class Cache {
 				'urls'     => array_keys( $entry['urls'] ),
 				'tags'     => array_keys( $entry['tags'] ),
 			);
-			$context = implode( ',', array_keys( $entry['contexts'] ) ) ?: 'shutdown';
+			$raw_ctx = implode( ',', array_keys( $entry['contexts'] ) );
+			$context = '' !== $raw_ctx ? $raw_ctx : 'shutdown';
 
 			if ( $is_multisite && $blog_id !== $current_blog ) {
 				switch_to_blog( $blog_id );

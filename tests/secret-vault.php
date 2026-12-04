@@ -125,7 +125,7 @@ $GLOBALS['mds_rm_filters']['mds_rm_register_secret_schemas'][] = static function
 };
 
 $schemas = SecretRegistry::get_schemas();
-assert_sv( isset( $schemas['github'], $schemas['spotify'] ), 'SecretRegistry should include default github and merged spotify schemas.' );
+assert_sv( ! isset( $schemas['github'] ) && isset( $schemas['spotify'] ), 'SecretRegistry should exclude github auto-updater in WP.org Core and include merged spotify schema.' );
 assert_sv( 2 === count( $schemas['spotify']['plugins'] ), 'Merged spotify schema should list both consuming plugins.' );
 assert_sv( 2 === count( $schemas['spotify']['fields']['client_id']['const'] ), 'Merged spotify client_id should combine both constant overrides.' );
 

@@ -324,6 +324,7 @@ final class ReleaseSearch {
 				'orderby'             => 'title',
 				'order'               => 'ASC',
 				'ignore_sticky_posts' => true,
+				'no_found_rows'       => true,
 			)
 		);
 		if ( '' === $term ) {
@@ -447,6 +448,7 @@ final class ReleaseSearch {
 				'orderby'             => 'title',
 				'order'               => 'ASC',
 				'ignore_sticky_posts' => true,
+				'no_found_rows'       => true,
 			)
 		);
 		if ( '' === $term ) {

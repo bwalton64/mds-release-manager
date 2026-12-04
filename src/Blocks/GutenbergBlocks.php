@@ -49,12 +49,19 @@ final class GutenbergBlocks {
 			'mds-rm/release-links',
 			'mds-rm/release-player',
 			'mds-rm/artist-discography',
-			'mds-rm/artist-profile',
-			'mds-frontstage/profile-links',
-			'mds-frontstage/artist-epk',
-			'mds-commerce/store-chooser',
-			'mds-promote/smart-link',
+			'mds-rm/catalog-explorer',
 		);
+
+		/**
+		 * Filters block names that receive MDS Release Manager native block style variations.
+		 *
+		 * @since 3.1.2
+		 * @param string[] $blocks Block names.
+		 */
+		$filtered_blocks = apply_filters( 'mds_rm_native_style_blocks', $blocks );
+		if ( is_array( $filtered_blocks ) ) {
+			$blocks = array_values( array_filter( $filtered_blocks, 'is_string' ) );
+		}
 
 		$styles = array(
 			array(
@@ -541,12 +548,21 @@ final class GutenbergBlocks {
 		}
 
 		// Replace text block contents because Tag_Processor does not expose inner HTML.
+		$escaped_val = esc_html( $val );
 		if ( 'core/paragraph' === $block_name ) {
-			return preg_replace( '/(<p[^>]*>)(.*?)(<\/p>)/is', '$1' . esc_html( $val ) . '$3', $block_content );
+			return (string) preg_replace_callback(
+				'/(<p[^>]*>)(.*?)(<\/p>)/is',
+				static fn( array $m ): string => $m[1] . $escaped_val . $m[3],
+				$block_content
+			);
 		}
 
 		if ( 'core/heading' === $block_name ) {
-			return preg_replace( '/(<h[1-6][^>]*>)(.*?)(<\/h[1-6]>)/is', '$1' . esc_html( $val ) . '$3', $block_content );
+			return (string) preg_replace_callback(
+				'/(<h[1-6][^>]*>)(.*?)(<\/h[1-6]>)/is',
+				static fn( array $m ): string => $m[1] . $escaped_val . $m[3],
+				$block_content
+			);
 		}
 
 		return $block_content;

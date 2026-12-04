@@ -1,15 +1,15 @@
-# Copyright (C) 2026 Walton International Business Group
-# This file is distributed under the GPL-2.0-or-later.
+# Copyright (C) 2026 Musty Dungeon Studios
+# This file is distributed under the GPL-3.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MDS Release Manager 2.0.0\n"
+"Project-Id-Version: MDS Release Manager 3.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mds-release-manager\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T00:18:29+00:00\n"
+"POT-Creation-Date: 2026-12-04T23:03:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mds-release-manager\n"
@@ -17,9 +17,14 @@ msgstr ""
 #. Plugin Name of the plugin
 #: mds-release-manager.php
 #: src/Api/Abilities.php:53
-#: src/Blocks/GutenbergBlocks.php:57
-#: src/Config.php:90
+#: src/Config.php:92
 msgid "MDS Release Manager"
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: mds-release-manager.php
+msgid "https://mustydungeon.com"
 msgstr ""
 
 #. Description of the plugin
@@ -29,374 +34,622 @@ msgstr ""
 
 #. Author of the plugin
 #: mds-release-manager.php
-msgid "Walton International Business Group"
+#: src/Blocks/GutenbergBlocks.php:113
+msgid "Musty Dungeon Studios"
 msgstr ""
 
-#. Author URI of the plugin
-#: mds-release-manager.php
-msgid "https://mustydungeon.com"
+#: includes/admin/views/csv-page.php:26
+#: js/dashboard.js:62
+msgid "Import / Export"
 msgstr ""
 
-#: includes/admin/views/csv-page.php:15
-msgid "Import / Export Data"
+#: includes/admin/views/csv-page.php:27
+msgid "Catalog Data Tools — CSV, Lossless JSON Backups & Structured XML"
 msgstr ""
 
-#: includes/admin/views/csv-page.php:18
-msgid "Export Global Data"
-msgstr ""
-
-#: includes/admin/views/csv-page.php:19
-msgid "Export all releases and mapped artist names across the multisite network into a CSV file."
-msgstr ""
-
-#: includes/admin/views/csv-page.php:24
-msgid "Export to CSV"
-msgstr ""
-
-#: includes/admin/views/csv-page.php:29
-msgid "Import Releases"
-msgstr ""
-
-#. translators: %1$s and %2$s: literal CSV column names; %3$s: accepted CSV release format values.
 #: includes/admin/views/csv-page.php:34
-#, php-format
-msgid "Upload a CSV file to import or update releases. The header row and every release must include %1$s and %2$s (%3$s)."
+#: includes/admin/views/csv-page.php:41
+msgid "Export Catalog"
 msgstr ""
 
-#: includes/admin/views/csv-page.php:42
-msgid "Supported Columns:"
+#: includes/admin/views/csv-page.php:35
+msgid "Import & Purge"
 msgstr ""
 
-#. translators: %1$s: literal CSV column names; %2$s: provider column naming pattern; %3$s and %4$s: example provider columns.
-#: includes/admin/views/csv-page.php:46
-#, php-format
-msgid "%1$s, plus %2$s columns (e.g. %3$s, %4$s, or any custom provider configured in Settings)."
+#: includes/admin/views/csv-page.php:45
+msgid "Download Spreadsheet, Lossless Backup, or XML Feed"
 msgstr ""
 
-#: includes/admin/views/csv-page.php:54
-msgid "Upsert Behavior:"
+#: includes/admin/views/csv-page.php:47
+msgid "Export your Releases and Artist catalog in CSV (Excel / Google Sheets), lossless JSON (recommended before a Purge & Reload — includes full Artist profiles and multi-format Buy Now links), or structured XML."
 msgstr ""
 
-#. translators: %s: literal CSV column name.
-#: includes/admin/views/csv-page.php:58
-#, php-format
-msgid "Existing releases matching %s on the current site are updated in place instead of creating duplicates."
+#: includes/admin/views/csv-page.php:55
+msgid "Format & Spreadsheet Options"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:56
+msgid "Choose an export file format and how streaming provider URLs are structured for CSV exports."
+msgstr ""
+
+#: includes/admin/views/csv-page.php:59
+msgid "Export Format"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:61
+msgid "CSV (Excel / Google Sheets)"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:62
+msgid "JSON (Lossless Backup — Artists + Multi-Format Links)"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:63
+msgid "XML (Structured Catalog Feed)"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:68
+msgid "Streaming Links (CSV)"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:70
+msgid "Separate Provider Columns (Recommended)"
 msgstr ""
 
 #: includes/admin/views/csv-page.php:71
+msgid "Single JSON Column (Legacy)"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:72
+msgid "Both Provider Columns & JSON"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:80
+msgid "Include Excel-safe UTF-8 BOM"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:87
+msgid "Catalog Filters"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:88
+msgid "Leave all filters at their defaults to export your complete catalog."
+msgstr ""
+
+#: includes/admin/views/csv-page.php:91
+#: src/Blocks/CatalogExplorer.php:235
+msgid "Filter by Artist"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:93
+#: src/Admin/AdminInterface.php:1186
+#: src/Blocks/CatalogExplorer.php:236
+msgid "All Artists"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:101
+#: src/Blocks/CatalogExplorer.php:244
+msgid "Filter by Release Type"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:103
+#: src/Blocks/CatalogExplorer.php:245
+msgid "All Release Types"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:111
+msgid "Release Status"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:113
+msgid "All Statuses (Recommended for Backup)"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:114
+msgid "Published Only"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:121
+#: js/csv-wizard.js:1858
+msgid "Export to CSV"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:122
+msgid "Download Blank CSV Template"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:176
+msgid "Import Catalog & Purge Tools"
+msgstr ""
+
+#: includes/admin/views/csv-page.php:180
+msgid "Smart CSV Mapper, Lossless JSON/XML Restore & Purge-and-Reload"
+msgstr ""
+
+#. translators: %1$s and %2$s: literal column names; %3$s: accepted release type values.
+#: includes/admin/views/csv-page.php:185
+#, php-format
+msgid "Upload a CSV (MDS Export, DistroKid, TuneCore, CD Baby, Symphonic, Bandcamp) or an MDS JSON / XML backup. Every imported release requires %1$s and %2$s (%3$s — or a default fallback type)."
+msgstr ""
+
+#: includes/admin/views/csv-page.php:198
+msgid "JavaScript is disabled. Falling back to classic CSV import (requires exact MDS Export headers: UPC/EAN and Release Type)."
+msgstr ""
+
+#: includes/admin/views/csv-page.php:207
 msgid "CSV File"
 msgstr ""
 
-#: includes/admin/views/csv-page.php:76
+#: includes/admin/views/csv-page.php:212
 msgid "Import CSV"
 msgstr ""
 
-#: includes/admin/views/network-settings-page.php:17
-msgid "MDS Release Manager - Network Settings"
+#: includes/admin/views/settings-page.php:32
+msgid "Impact:"
 msgstr ""
 
-#: includes/admin/views/network-settings-page.php:19
-msgid "MDS Release Manager Network Settings have been saved."
-msgstr ""
-
-#: includes/admin/views/network-settings-page.php:23
-msgid "Network"
-msgstr ""
-
-#: includes/admin/views/network-settings-page.php:33
-msgid "Network Architecture"
-msgstr ""
-
-#: includes/admin/views/network-settings-page.php:36
-msgid "Hub Site"
-msgstr ""
-
-#: includes/admin/views/network-settings-page.php:43
-msgid "Select the Main Site (Hub) where catalog items are created. The plugin will automatically broadcast and synchronize data from this site to all selected spoke sites below."
-msgstr ""
-
-#: includes/admin/views/network-settings-page.php:47
-msgid "Spoke Sites"
-msgstr ""
-
-#: includes/admin/views/network-settings-page.php:50
-msgid "Single-site installation detected. Hub-and-Spoke broadcasting is not applicable."
-msgstr ""
-
-#: includes/admin/views/network-settings-page.php:67
-msgid "Data Management"
-msgstr ""
-
-#: includes/admin/views/network-settings-page.php:70
-msgid "Uninstall Behavior"
-msgstr ""
-
-#: includes/admin/views/network-settings-page.php:74
-msgid "Delete all data, even network settings, upon uninstall"
-msgstr ""
-
-#: includes/admin/views/network-settings-page.php:76
-msgid "By default, plugin settings stored in wp_sitemeta and global tables are preserved during uninstall to allow for safe reinstalls and upgrades. Check this box to perform a complete wipe upon deletion (including custom post types across the network)."
-msgstr ""
-
-#: includes/admin/views/network-settings-page.php:83
-#: src/Api/Abilities.php:212
-msgid "Save Network Settings"
-msgstr ""
-
-#: includes/admin/views/network-settings-page.php:84
-msgid "Settings saved!"
-msgstr ""
-
-#: includes/admin/views/network-settings-page.php:97
-msgid "This extension network settings tab encountered an error and could not be rendered. Check the error log for details."
-msgstr ""
-
-#: includes/admin/views/settings-page.php:17
+#: includes/admin/views/settings-page.php:51
+#: src/Admin/AdminInterface.php:1048
 msgid "Release Manager Settings"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:20
-msgid "General Settings"
-msgstr ""
-
-#: includes/admin/views/settings-page.php:21
-msgid "Default Templates"
-msgstr ""
-
-#: includes/admin/views/settings-page.php:22
-#: includes/admin/views/settings-page.php:42
-msgid "Block Defaults"
-msgstr ""
-
-#: includes/admin/views/settings-page.php:43
-msgid "Configure site-wide presentation and behavior defaults for Release Meta, Release Links, Release Player, and Artist Discography. These defaults apply to automatic fallback blocks and to inserted blocks that do not override them."
-msgstr ""
-
-#: includes/admin/views/settings-page.php:47
-#: includes/admin/views/settings-page.php:132
-#: includes/admin/views/settings-page.php:144
-#: src/Frontend/Assets.php:470
-msgid "Save Settings"
-msgstr ""
-
-#: includes/admin/views/settings-page.php:48
-#: includes/admin/views/settings-page.php:133
-#: includes/admin/views/settings-page.php:145
-msgid "Settings saved! Cache purged."
-msgstr ""
-
-#: includes/admin/views/settings-page.php:54
-msgid "Cache Management"
-msgstr ""
-
-#: includes/admin/views/settings-page.php:55
-msgid "Automatically purge page and CSS/JS caches after styling updates, syncs, and companion plugin changes (Bandcamp, WooCommerce). Purges are coalesced to run once per site at the end of a request."
+#: includes/admin/views/settings-page.php:52
+msgid "Site-wide catalog configuration, cache management, default templates, and block styling."
 msgstr ""
 
 #: includes/admin/views/settings-page.php:61
-msgid "Detected Cache Plugin"
+#: js/dashboard.js:51
+msgid "Multisite Hub"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:62
-msgid "Tier"
+#: includes/admin/views/settings-page.php:61
+#: js/dashboard.js:51
+msgid "Multisite Spoke"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:63
-msgid "Purge Behavior"
+#: includes/admin/views/settings-page.php:64
+msgid "Standalone"
 msgstr ""
 
-#. translators: %s: Cache plugin name.
-#: includes/admin/views/settings-page.php:75
-#, php-format
-msgid "Purge behavior for %s"
+#: includes/admin/views/settings-page.php:69
+msgid "Release Manager Settings Tabs"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:89
-msgid "No supported cache plugin is currently active on this site (supports LiteSpeed Cache, WP Rocket, W3 Total Cache, WP Fastest Cache, SiteGround Optimizer, WP Super Cache, Autoptimize, FlyingPress, and Breeze)."
+#: includes/admin/views/settings-page.php:70
+msgid "General Settings"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:94
-msgid "Purge cache when individual Releases or Artists are saved"
+#: includes/admin/views/settings-page.php:71
+msgid "Cache Management"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:97
-msgid "Uncheck if your cache plugin already auto-purges on post save. Site-wide styling changes, Default Templates, and Hub-to-Spoke syncs will still trigger a purge."
+#: includes/admin/views/settings-page.php:72
+#: js/dashboard.js:189
+msgid "Default Templates"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:73
+#: includes/admin/views/settings-page.php:420
+#: js/dashboard.js:190
+msgid "Block Defaults"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:98
+msgid "About General Settings"
 msgstr ""
 
 #: includes/admin/views/settings-page.php:99
-msgid "Purge Cache Now"
+msgid "Configure site-wide operational settings for icon loading, Multisite catalog topology (when applicable), and uninstall data retention."
 msgstr ""
 
-#: includes/admin/views/settings-page.php:103
-msgid "Network Synchronization"
+#: includes/admin/views/settings-page.php:100
+msgid "Changes here apply site-wide and automatically purge MDS page caches on save."
 msgstr ""
 
-#: includes/admin/views/settings-page.php:104
-msgid "Manually force a broadcast of all Artists and Releases from this Hub site to all configured Spoke sites. This is useful if a Spoke site was added recently or if sync was interrupted."
-msgstr ""
-
-#: includes/admin/views/settings-page.php:105
-msgid "Run Manual Sync"
-msgstr ""
-
-#: includes/admin/views/settings-page.php:108
+#: includes/admin/views/settings-page.php:106
 msgid "Font Awesome Integration"
 msgstr ""
 
-#: includes/admin/views/settings-page.php:109
-msgid "Choose how Font Awesome icons are loaded for Release Meta and Release Links. Auto mode defers to an installed Font Awesome plugin when detected, and otherwise loads Font Awesome Free 6.7.2 from cdnjs with Subresource Integrity (SRI)."
+#: includes/admin/views/settings-page.php:107
+msgid "Controls whether MDS loads Font Awesome Free 6.7.2 from cdnjs (with SRI), defers to an active Font Awesome plugin, uses your theme, or disables Font Awesome completely."
 msgstr ""
 
-#: includes/admin/views/settings-page.php:110
-msgid "Font Awesome source"
+#: includes/admin/views/settings-page.php:109
+msgid "Choose how Font Awesome icons are loaded for Release Meta and Release Links."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:112
+msgid "Icon Delivery Mode"
 msgstr ""
 
 #. translators: %s: Detected Font Awesome plugin or stylesheet name.
-#: includes/admin/views/settings-page.php:121
+#: includes/admin/views/settings-page.php:123
 #, php-format
 msgid "Status: Detected %s. Auto mode will use this provider and skip the public CDN."
 msgstr ""
 
-#: includes/admin/views/settings-page.php:126
-msgid "Status: No Font Awesome plugin detected. Auto mode will load Font Awesome Free 6.7.2 from cdnjs."
+#: includes/admin/views/settings-page.php:128
+msgid "Status: No Font Awesome plugin detected. Auto mode loads Font Awesome Free 6.7.2 from cdnjs with Subresource Integrity (SRI)."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:138
+msgid "Multisite Topology (Auto-Detected)"
 msgstr ""
 
 #: includes/admin/views/settings-page.php:139
-msgid "Default Fallback Templates"
+msgid "Designate which site acts as the writable Catalog Hub and optionally pause outbound Hub-to-Spoke sync for individual sub-sites."
 msgstr ""
 
-#: includes/admin/views/settings-page.php:140
-msgid "Customize the automatic page layouts rendered for Release and Artist pages when no page builder or custom redirect is active. Settings here are theme-independent and survive theme switches."
+#: includes/admin/views/settings-page.php:141
+msgid "Hub-and-Spoke synchronization activates automatically whenever MDS Release Manager is active on 2 or more sites. Unrelated sites (such as API gateways) remain untouched."
 msgstr ""
 
-#: includes/admin/views/settings-page.php:158
+#: includes/admin/views/settings-page.php:148
+msgid "Site"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:149
+msgid "Detected Role"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:150
+#: includes/admin/views/settings-page.php:168
+msgid "Hub"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:151
+msgid "Pause Spoke Sync"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:170
+msgid "Spoke"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:174
+msgid "Store (MDS Commerce)"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:175
+msgid "Store (WooCommerce)"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:195
+msgid "Pause"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:208
+msgid "Run Manual Sync"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:219
+msgid "Uninstall Data Cleanup"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:220
+msgid "Disabled by default for safety. Only enable this if you intentionally want WordPress to delete all Releases, Artists, and settings when deleting the plugin."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:222
+msgid "Control whether your catalog database records are preserved or permanently removed upon plugin deletion."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:227
+msgid "Permanently delete all Releases, Artists, and plugin data when MDS Release Manager is uninstalled"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:229
+msgid "Leave unchecked to keep your catalog intact when uninstalling or reinstalling."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:236
+#: includes/admin/views/settings-page.php:392
+#: includes/admin/views/settings-page.php:410
+#: includes/admin/views/settings-page.php:428
+msgid "Save Settings"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:237
+#: includes/admin/views/settings-page.php:393
+#: includes/admin/views/settings-page.php:411
+#: includes/admin/views/settings-page.php:429
+msgid "Settings saved! Cache purged."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:246
+msgid "About Cache Management"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:247
+msgid "Smart targeted Post/URL/Tag invalidation for W3 Total Cache, OpenLiteSpeed/LiteSpeed Cache, WP Rocket, SiteGround, WP Super Cache, WP Fastest Cache, FlyingPress, Breeze, and Autoptimize. MDS never modifies your cache plugin settings."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:248
+msgid "Targeted purges keep Release, Artist, and Archive pages fresh immediately after edits without flushing unrelated pages across your site."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:256
+msgid "Runtime Environment & Diagnostics"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:259
+msgid "Object Cache:"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:262
+msgid "Persistent Object Cache (Redis/Memcached) Active"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:263
+msgid "In-Memory Object Cache Only (No Redis/Memcached Drop-in)"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:266
+msgid "Safe Mode:"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:269
+msgid "Last Purge:"
+msgstr ""
+
+#. translators: 1: UTC timestamp, 2: purge scope, 3: adapter list.
+#: includes/admin/views/settings-page.php:274
+#, php-format
+msgid "%1$s (%2$s — %3$s)"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:277
+msgid "none"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:293
+msgid "Detected Page Cache Plugins"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:294
+msgid "Choose how MDS notifies each active caching plugin when catalog content changes. Recommended mode uses targeted URL/tag invalidation when supported."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:301
+msgid "Detected Cache Plugin"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:302
+msgid "Tier"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:303
+msgid "Purge Behavior"
+msgstr ""
+
+#. translators: %s: Cache plugin name.
+#: includes/admin/views/settings-page.php:315
+#, php-format
+msgid "Purge behavior for %s"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:329
+msgid "No supported cache plugin is currently active on this site (supports LiteSpeed/OpenLiteSpeed Cache, WP Rocket, W3 Total Cache, WP Fastest Cache, SiteGround Optimizer, WP Super Cache, Autoptimize, FlyingPress, and Breeze)."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:335
+msgid "Invalidation, Object Cache & HTTP Headers"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:340
+msgid "Safe Mode (Bypass MDS Cache Integration)"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:341
+msgid "Instant rollback switch: pauses automatic MDS purges, object-cache read-through, and public REST/LiteSpeed headers. Can also be forced via define( \"MDS_CACHE_SAFE_MODE\", true ) in wp-config.php."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:347
+msgid "Purge targeted Release, Artist, and Archive URLs when Releases or Artists are saved"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:353
+msgid "Enable MDS Object Cache read-through (wp_cache_*) for hot catalog reads"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:354
+msgid "Caches frequent catalog lookups in WordPress Object Cache (Redis/Memcached when available) and invalidates automatically on catalog writes."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:362
+msgid "Enable HTTP caching headers on public read-only catalog REST endpoints"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:363
+msgid "Private, admin, license, sync, and webhook endpoints always emit Cache-Control: no-store, private regardless of this setting."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:367
+msgid "TTL (seconds):"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:374
+msgid "Emit OpenLiteSpeed / LiteSpeed Cache tags (mds_rel_*, mds_art_*, mds_archive, mds_catalog)"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:380
+msgid "Manual Cache Actions"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:381
+msgid "Run an immediate cache flush or restore default cache settings without affecting your catalog data."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:383
+msgid "Purge Page Caches Now"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:384
+msgid "Purge MDS Object Cache"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:385
+msgid "Reset Cache Settings to Defaults"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:402
+msgid "Default Templates (Release Page, Artist Page & Release Archive)"
+msgstr ""
+
+#: includes/admin/views/settings-page.php:403
+msgid "Customize the automatic layouts rendered for Release, Artist, and Release Archive pages when no page builder or custom redirect is active."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:404
+msgid "Color overrides inherit your active theme or page-builder scheme and automatically reset whenever you switch themes or color schemes."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:421
+msgid "Configure site-wide presentation and behavior defaults for Release Meta, Release Links, Release Player, and Artist Discography."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:422
+msgid "Applies to all automatic Release/Artist templates and any inserted block or shortcode that does not explicitly override a setting."
+msgstr ""
+
+#: includes/admin/views/settings-page.php:442
 msgid "This extension settings tab encountered an error and could not be rendered. Check the error log for details."
 msgstr ""
 
-#: src/Admin/AdminInterface.php:257
+#. translators: %s: taxonomy plural label.
+#: src/Admin/AdminInterface.php:224
+#, php-format
+msgid "Filter by %s"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:268
+#: src/Admin/AdminInterface.php:1175
+#: src/Admin/Dashboard.php:60
+#: src/Admin/Dashboard.php:61
+#: js/dashboard.js:48
 msgid "Release Manager"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:261
+#: src/Admin/AdminInterface.php:272
 msgid "Artist Manager"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:316
+#: src/Admin/AdminInterface.php:327
 msgid "(no title)"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:494
-#: js/release-editor.js:335
-msgid "Release Fallback Page"
+#: src/Admin/AdminInterface.php:538
+msgid "Default Release Page"
 msgstr ""
 
 #. translators: %s: synchronization error message
-#: src/Admin/AdminInterface.php:722
+#: src/Admin/AdminInterface.php:772
 #, php-format
 msgid "The artist was saved, but synchronization failed: %s"
 msgstr ""
 
 #. translators: %s: synchronization error message
-#: src/Admin/AdminInterface.php:913
-#: src/Core/ReleaseModel.php:1328
+#: src/Admin/AdminInterface.php:1026
+#: src/Core/ReleaseModel.php:1366
 #, php-format
 msgid "The release was saved, but synchronization failed: %s"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1017
-msgid "Auto (Recommended — use active Font Awesome plugin if detected, otherwise Public CDN)"
+#: src/Admin/AdminInterface.php:1049
+#: src/Admin/AdminInterface.php:1246
+#: js/dashboard.js:63
+msgid "Settings"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1018
-msgid "Load Font Awesome Free 6.7.2 via Public CDN (cdnjs)"
+#: src/Admin/AdminInterface.php:1178
+msgid "All Releases"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1019
-msgid "Use existing Font Awesome plugin"
+#: src/Admin/AdminInterface.php:1182
+msgid "Add New Release"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1020
-msgid "Use theme-provided Font Awesome"
+#: src/Admin/AdminInterface.php:1183
+msgid "Edit Release"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1021
-msgid "Do not load Font Awesome"
+#: src/Admin/AdminInterface.php:1190
+msgid "Add New Artist"
 msgstr ""
 
-#: src/Admin/CsvHandler.php:58
-#: src/Admin/CsvHandler.php:228
-msgid "You are not allowed to manage CSV data."
+#: src/Admin/AdminInterface.php:1191
+#: js/release-editor.js:746
+msgid "Edit Artist"
 msgstr ""
 
-#: src/Admin/CsvHandler.php:116
-#: src/Admin/CsvHandler.php:194
-#: src/Admin/CsvHandler.php:203
-msgid "Could not create the CSV export."
+#: src/Admin/AdminInterface.php:1194
+#: src/Core/PostTypes.php:249
+#: src/Core/PostTypes.php:251
+msgid "Release Types"
 msgstr ""
 
-#. translators: %d: Release post ID.
-#: src/Admin/CsvHandler.php:170
-#, php-format
-msgid "Cannot export release %d: its format conflicts with legacy data. Resolve the conflict first."
+#: src/Admin/AdminInterface.php:1197
+#: src/Core/PostTypes.php:268
+#: src/Core/PostTypes.php:270
+msgid "Media Formats"
 msgstr ""
 
-#. translators: %1$d: Release post ID. %2$s: Error message.
-#: src/Admin/CsvHandler.php:174
-#, php-format
-msgid "Cannot export release %1$d: %2$s"
+#: src/Admin/AdminInterface.php:1200
+#: js/release-editor.js:801
+msgid "Release Tags"
 msgstr ""
 
-#: src/Admin/CsvHandler.php:236
-msgid "CSV import is only available on the Hub site."
+#: src/Admin/AdminInterface.php:1210
+#: src/Admin/Dashboard.php:72
+msgid "Dashboard"
 msgstr ""
 
-#: src/Admin/CsvHandler.php:250
-msgid "Please select a CSV file to import."
+#: src/Admin/AdminInterface.php:1216
+#: src/Admin/Dashboard.php:80
+#: src/Admin/Dashboard.php:81
+#: js/template-defaults.js:346
+msgid "Releases"
 msgstr ""
 
-#: src/Admin/CsvHandler.php:258
-#: src/Admin/CsvHandler.php:269
-#: src/Admin/CsvHandler.php:279
-msgid "The uploaded CSV file could not be opened."
+#: src/Admin/AdminInterface.php:1222
+#: src/Admin/Dashboard.php:88
+#: src/Admin/Dashboard.php:89
+#: js/dashboard.js:79
+msgid "Artists"
 msgstr ""
 
-#: src/Admin/CsvHandler.php:334
-msgid "The CSV must include a Release Type column."
+#: src/Admin/AdminInterface.php:1228
+#: src/Admin/Dashboard.php:96
+#: src/Admin/Dashboard.php:97
+msgid "Types"
 msgstr ""
 
-#. translators: %d: CSV row number.
-#: src/Admin/CsvHandler.php:342
-#, php-format
-msgid "Row %d: incorrect number of columns."
+#: src/Admin/AdminInterface.php:1234
+#: src/Admin/Dashboard.php:104
+#: src/Admin/Dashboard.php:105
+msgid "Formats"
 msgstr ""
 
-#: src/Admin/CsvHandler.php:384
-msgid "More than one release has this UPC/EAN."
+#: src/Admin/AdminInterface.php:1240
+#: src/Admin/Dashboard.php:112
+#: src/Admin/Dashboard.php:113
+msgid "Tags"
 msgstr ""
 
-#. translators: %1$d: CSV row number. %2$s: Error message.
-#: src/Admin/CsvHandler.php:387
-#: src/Admin/CsvHandler.php:491
-#, php-format
-msgid "Row %1$d: %2$s"
+#: src/Admin/AdminInterface.php:1252
+msgid "Release Manager Navigation"
 msgstr ""
 
-#. translators: %d: CSV row number.
-#: src/Admin/CsvHandler.php:467
-#, php-format
-msgid "Row %d: could not save the release."
+#: src/Admin/AdminInterface.php:1265
+msgid "Catalog Sections"
 msgstr ""
 
-#. translators: %1$s: Record key. %2$s: Error message.
-#: src/Admin/CsvHandler.php:516
-#: src/Admin/CsvHandler.php:534
-#, php-format
-msgid "%1$s saved but synchronization failed: %2$s"
+#: src/Admin/Dashboard.php:71
+msgid "Release Manager Dashboard"
 msgstr ""
 
-#: src/Admin/CsvHandler.php:540
-msgid "The CSV must include UPC/EAN and Release Format columns."
+#: src/Admin/Dashboard.php:275
+#: js/dashboard.js:98
+msgid "Default (/release/)"
 msgstr ""
 
 #: src/Admin/Editor.php:155
@@ -416,8 +669,270 @@ msgstr ""
 msgid "Artist name"
 msgstr ""
 
-#: src/Admin/NetworkAdmin.php:147
-msgid "You are not allowed to manage network settings."
+#: src/Admin/ImportExportHandler.php:102
+#: src/Admin/ImportExportHandler.php:1188
+#: src/Admin/ImportExportHandler.php:1831
+msgid "You are not allowed to manage CSV data."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:110
+msgid "CSV import and catalog purge are only available on the Hub site."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:160
+#: src/Admin/ImportExportHandler.php:191
+msgid "Please provide at least one CSV header column."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:225
+msgid "You must confirm the purge by typing PURGE."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:345
+msgid "Batch rows must be an array."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:353
+msgid "Each import batch may contain at most 50 rows."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:593
+msgid "The XML file is empty."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:600
+#: js/csv-wizard.js:567
+msgid "XML files containing DOCTYPE or ENTITY declarations are not allowed."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:616
+msgid "The XML file could not be parsed. Please ensure it is a valid MDS catalog XML export."
+msgstr ""
+
+#. translators: %1$s: Record key. %2$s: Error message.
+#: src/Admin/ImportExportHandler.php:860
+#, php-format
+msgid "%1$s saved but synchronization failed: %2$s"
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:934
+msgid "More than one release has this UPC/EAN."
+msgstr ""
+
+#. translators: %1$d: CSV row number. %2$s: Error message.
+#: src/Admin/ImportExportHandler.php:939
+#: src/Admin/ImportExportHandler.php:1139
+#, php-format
+msgid "Row %1$d: %2$s"
+msgstr ""
+
+#. translators: %d: CSV row number.
+#: src/Admin/ImportExportHandler.php:1092
+#, php-format
+msgid "Row %d: could not save the release."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:1172
+#: src/Admin/ImportExportHandler.php:1173
+msgid "Import/Export"
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:1303
+msgid "Failed to initialize export stream."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:1454
+#: src/Admin/ImportExportHandler.php:1458
+#: src/Admin/ImportExportHandler.php:1485
+msgid "Could not create the CSV export."
+msgstr ""
+
+#. translators: %d: Release post ID.
+#: src/Admin/ImportExportHandler.php:1609
+#, php-format
+msgid "Cannot export release %d: its format conflicts with legacy data. Resolve the conflict first."
+msgstr ""
+
+#. translators: %1$d: Release post ID. %2$s: Error message.
+#: src/Admin/ImportExportHandler.php:1613
+#, php-format
+msgid "Cannot export release %1$d: %2$s"
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:1839
+msgid "CSV import is only available on the Hub site."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:1853
+msgid "Please select a CSV file to import."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:1861
+#: src/Admin/ImportExportHandler.php:1891
+#: src/Admin/ImportExportHandler.php:1901
+msgid "The uploaded CSV file could not be opened."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:1880
+msgid "Invalid file type or file exceeds the 10 MB import limit."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:1958
+msgid "The CSV must include a Release Type column."
+msgstr ""
+
+#. translators: %d: CSV row number.
+#: src/Admin/ImportExportHandler.php:1966
+#, php-format
+msgid "Row %d: incorrect number of columns."
+msgstr ""
+
+#: src/Admin/ImportExportHandler.php:2019
+msgid "The CSV must include UPC/EAN and Release Type columns."
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:40
+msgid "UPC / EAN (Required)"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:45
+msgid "Release Type — Single, EP, Album, Digital (Required)"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:50
+msgid "Release Title"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:55
+msgid "Artist Name"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:60
+msgid "Release Date"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:65
+#: js/release-editor.js:784
+msgid "Record Label"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:70
+#: src/Frontend/Discography.php:310
+#: js/release-editor.js:792
+msgid "Distributor"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:75
+msgid "Buy Now Link (URL)"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:80
+msgid "Release Tags (comma-separated)"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:85
+msgid "Featured Image / Cover Art URL"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:90
+#: js/release-editor.js:894
+msgid "Audio Preview URL (.mp3)"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:95
+msgid "About / Description"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:100
+msgid "Streaming Links (JSON Object)"
+msgstr ""
+
+#. translators: %s: Streaming provider name (e.g. Spotify).
+#: src/Admin/ImportFieldMapper.php:109
+#, php-format
+msgid "%s Link (URL)"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:149
+#: js/admin-credentials.js:33
+#: js/admin-credentials.js:229
+msgid "Not Configured"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:164
+msgid "AI Provider"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:176
+msgid "Custom AI Provider"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:257
+msgid "No AI column-mapping provider is active."
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:305
+msgid "The AI provider returned an unreadable mapping response. You can still use the built-in Smart Mapper."
+msgstr ""
+
+#. translators: %s: AI provider label (e.g. Google Gemini).
+#: src/Admin/ImportFieldMapper.php:325
+#, php-format
+msgid "Mapped by %s"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:434
+msgid "Exact header match"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:446
+msgid "Provider column match"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:471
+msgid "Header keyword match"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:535
+msgid "Detected 12–13 digit UPC/EAN values"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:543
+msgid "Detected JSON streaming links"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:551
+msgid "Detected audio file URLs"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:559
+msgid "Detected image URLs"
+msgstr ""
+
+#. translators: %s: Streaming provider name.
+#: src/Admin/ImportFieldMapper.php:572
+#, php-format
+msgid "Detected %s URLs in sample rows"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:584
+msgid "Detected Single/EP/Album/Digital values"
+msgstr ""
+
+#: src/Admin/ImportFieldMapper.php:592
+msgid "Detected date values"
+msgstr ""
+
+#: src/Admin/SettingsApi.php:122
+msgid "Color overrides reset to active WordPress theme baseline."
+msgstr ""
+
+#: src/Admin/SettingsApi.php:158
+msgid "Default Release Archive (/release/)"
+msgstr ""
+
+#: src/Admin/SettingsApi.php:243
+msgid "Core Plugin"
 msgstr ""
 
 #: src/Api/Abilities.php:54
@@ -441,6 +956,7 @@ msgid "Page number for pagination"
 msgstr ""
 
 #: src/Api/Abilities.php:106
+#: src/Api/Abilities.php:161
 msgid "Release post ID"
 msgstr ""
 
@@ -460,183 +976,211 @@ msgstr ""
 msgid "Total number of pages"
 msgstr ""
 
-#: src/Api/Abilities.php:146
+#: src/Api/Abilities.php:151
+msgid "Get Release Details"
+msgstr ""
+
+#: src/Api/Abilities.php:152
+msgid "Retrieve full metadata for a single published release by post ID."
+msgstr ""
+
+#: src/Api/Abilities.php:197
+msgid "List Artists"
+msgstr ""
+
+#: src/Api/Abilities.php:198
+msgid "Retrieve a paginated list of published artist profiles."
+msgstr ""
+
+#: src/Api/Abilities.php:244
 msgid "Save Plugin Settings"
 msgstr ""
 
-#: src/Api/Abilities.php:147
+#: src/Api/Abilities.php:245
 msgid "Update plugin settings including providers, audio players, and global redirect"
 msgstr ""
 
-#: src/Api/Abilities.php:156
+#: src/Api/Abilities.php:254
 msgid "Release providers configuration"
 msgstr ""
 
-#: src/Api/Abilities.php:161
+#: src/Api/Abilities.php:259
 msgid "Provider names"
 msgstr ""
 
-#: src/Api/Abilities.php:166
+#: src/Api/Abilities.php:264
 msgid "Provider icon classes or URLs"
 msgstr ""
 
-#: src/Api/Abilities.php:171
+#: src/Api/Abilities.php:269
 msgid "Provider brand colors"
 msgstr ""
 
-#: src/Api/Abilities.php:177
+#: src/Api/Abilities.php:275
 msgid "Enable global artist homepage redirect"
 msgstr ""
 
-#: src/Api/Abilities.php:181
+#: src/Api/Abilities.php:279
 msgid "Font Awesome source setting"
 msgstr ""
 
-#: src/Api/Abilities.php:191
-#: src/Api/Abilities.php:236
+#: src/Api/Abilities.php:289
+#: src/Api/Abilities.php:339
 msgid "Whether settings were saved successfully"
 msgstr ""
 
-#: src/Api/Abilities.php:195
-#: src/Api/Abilities.php:240
+#: src/Api/Abilities.php:293
+#: src/Api/Abilities.php:343
 msgid "Response message"
 msgstr ""
 
-#: src/Api/Abilities.php:213
+#: src/Api/Abilities.php:315
+msgid "Save Network Settings"
+msgstr ""
+
+#: src/Api/Abilities.php:316
 msgid "Update network-wide settings for the multisite release manager"
 msgstr ""
 
-#: src/Api/Abilities.php:222
+#: src/Api/Abilities.php:325
 msgid "Master hub site blog ID"
 msgstr ""
 
-#: src/Api/Abilities.php:227
+#: src/Api/Abilities.php:330
 msgid "Whether to delete all plugin data on uninstall"
 msgstr ""
 
-#: src/Api/Abilities.php:257
+#: src/Api/Abilities.php:365
 msgid "Sync Network Data"
 msgstr ""
 
-#: src/Api/Abilities.php:258
+#: src/Api/Abilities.php:366
 msgid "Synchronize releases and artists across all network sites in resumable batches"
 msgstr ""
 
-#: src/Api/Abilities.php:267
+#: src/Api/Abilities.php:375
 msgid "Job ID returned by a previous batch; omit to start or resume the active job."
 msgstr ""
 
-#: src/Api/Abilities.php:276
+#: src/Api/Abilities.php:384
 msgid "Whether the sync has encountered synchronization errors so far"
 msgstr ""
 
-#: src/Api/Abilities.php:280
+#: src/Api/Abilities.php:388
 msgid "Whether all records have been synchronized"
 msgstr ""
 
-#: src/Api/Abilities.php:284
+#: src/Api/Abilities.php:392
 msgid "Job ID to pass to the next batch request"
 msgstr ""
 
-#: src/Api/Abilities.php:288
+#: src/Api/Abilities.php:396
 msgid "Current phase: artists, releases, or complete"
 msgstr ""
 
-#: src/Api/Abilities.php:292
+#: src/Api/Abilities.php:400
 msgid "Batch progress message with cumulative counts"
 msgstr ""
 
-#: src/Api/Abilities.php:296
+#: src/Api/Abilities.php:404
 msgid "Number of artists synchronized"
 msgstr ""
 
-#: src/Api/Abilities.php:300
+#: src/Api/Abilities.php:408
 msgid "Number of releases synchronized"
 msgstr ""
 
-#: src/Api/Abilities.php:305
+#: src/Api/Abilities.php:413
 msgid "Any errors that occurred during sync"
 msgstr ""
 
-#: src/Api/Abilities.php:309
+#: src/Api/Abilities.php:417
 msgid "Total synchronization errors, including errors beyond the retained detail limit"
 msgstr ""
 
-#: src/Api/Abilities.php:441
+#: src/Api/Abilities.php:552
 msgid "Settings saved successfully"
 msgstr ""
 
-#: src/Api/Abilities.php:472
+#: src/Api/Abilities.php:583
 msgid "Network settings saved successfully"
 msgstr ""
 
-#: src/Api/RestApi.php:190
+#: src/Api/RestApi.php:252
 msgid "The synchronization job ID must be text."
 msgstr ""
 
-#: src/Api/RestApi.php:378
+#: src/Api/RestApi.php:440
 msgid "The block defaults are invalid."
 msgstr ""
 
-#: src/Api/RestApi.php:392
-#: src/Frontend/TemplateDefaults.php:219
+#: src/Api/RestApi.php:454
 #: src/Frontend/TemplateDefaults.php:317
+#: src/Frontend/TemplateDefaults.php:457
 msgid "The default template settings are invalid."
 msgstr ""
 
-#: src/Api/RestApi.php:404
+#: src/Api/RestApi.php:466
 msgid "The streaming providers are invalid."
 msgstr ""
 
-#: src/Api/RestApi.php:478
+#: src/Api/RestApi.php:566
 msgid "Release not found."
 msgstr ""
 
 #. translators: %s: Active redirect URL.
-#: src/Api/RestApi.php:650
+#: src/Api/RestApi.php:753
 #, php-format
-msgid "Page Routing active: visitors will be redirected (302) to %s instead of seeing this fallback layout."
+msgid "Page Routing active: visitors will be redirected (302) to %s instead of seeing this default layout."
 msgstr ""
 
-#: src/Api/RestApi.php:677
-#: src/Api/RestApi.php:882
+#: src/Api/RestApi.php:780
+#: src/Api/RestApi.php:1014
 msgid "Artist not found."
 msgstr ""
 
-#: src/Api/RestApi.php:725
-#: src/Config.php:91
-#: src/Frontend/FrontendTemplates.php:68
+#: src/Api/RestApi.php:828
+#: src/Config.php:93
+#: src/Frontend/FrontendTemplates.php:144
 #: templates/artist-fallback.php:21
 msgid "Contact Information"
 msgstr ""
 
 #. translators: %s: Active artist homepage redirect URL.
-#: src/Api/RestApi.php:742
+#: src/Api/RestApi.php:845
 #, php-format
-msgid "Homepage Redirect active: visitors will be redirected (302) to %s instead of seeing this fallback profile."
+msgid "Homepage Redirect active: visitors will be redirected (302) to %s instead of seeing this default profile."
+msgstr ""
+
+#: src/Api/RestApi.php:878
+msgid "MDS Object Cache salt rotated — all MDS object-cache entries invalidated."
+msgstr ""
+
+#: src/Api/RestApi.php:890
+msgid "MDS cache settings reset to defaults. Reloading…"
 msgstr ""
 
 #. translators: %s: Comma-separated list of purged cache plugins.
-#: src/Api/RestApi.php:775
+#: src/Api/RestApi.php:907
 #, php-format
 msgid "Cache purged: %s."
 msgstr ""
 
-#: src/Api/RestApi.php:779
+#: src/Api/RestApi.php:911
 msgid "No active cache plugin was purged (none detected or all set to Disabled)."
 msgstr ""
 
 #. translators: %d: Number of updated releases.
-#: src/Api/RestApi.php:966
+#: src/Api/RestApi.php:1098
 #, php-format
 msgid "Routing saved and synchronized (%d releases)."
 msgstr ""
 
-#: src/Api/RestApi.php:969
+#: src/Api/RestApi.php:1101
 msgid "Routing saved, but some spoke synchronizations reported errors."
 msgstr ""
 
-#: src/Api/RestApi.php:998
+#: src/Api/RestApi.php:1130
 msgid "No audio preview is available for this release."
 msgstr ""
 
@@ -648,23 +1192,182 @@ msgstr ""
 msgid "The block defaults contain an unsupported value. Review the settings and try again."
 msgstr ""
 
+#. translators: 1: visible count, 2: total count.
+#: src/Blocks/CatalogExplorer.php:162
+#: src/Blocks/CatalogExplorer.php:296
+#, php-format
+msgid "Showing %1$d of %2$d releases"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:163
+#: src/Blocks/CatalogExplorer.php:301
+msgid "No releases match your current filters."
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:164
+msgid "Clear all filters"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:165
+#: src/Blocks/CatalogExplorer.php:319
+msgid "Load More Releases"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:166
+msgid "Loading…"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:167
+#: src/Frontend/Discography.php:398
+msgid "Previous"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:168
+#: src/Frontend/Discography.php:399
+msgid "Next"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:169
+#: src/Blocks/ReleasePlayer.php:94
+#: src/Blocks/ReleasePlayer.php:299
+#: js/settings-defaults.js:766
+msgid "Play preview"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:170
+#: src/Blocks/ReleasePlayer.php:95
+msgid "Pause preview"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:171
+#: src/Blocks/CatalogExplorer.php:405
 #: src/Blocks/ReleaseLinks.php:267
-#: src/Config.php:92
-#: src/Core/ReleaseModel.php:546
-#: src/Core/ReleaseModel.php:564
+#: src/Config.php:94
+#: src/Core/ReleaseModel.php:556
+#: src/Core/ReleaseModel.php:574
 #: blocks/release-links/edit.js:91
 #: js/settings-defaults.js:266
 #: js/settings-defaults.js:701
-#: js/template-defaults.js:198
+#: js/template-defaults.js:241
 msgid "Buy Now"
 msgstr ""
 
+#: src/Blocks/CatalogExplorer.php:172
+msgid "View Release"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:173
+msgid "Preview unavailable"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:189
+msgid "Search releases by title, artist, or UPC/EAN"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:195
+msgid "Search title, artist, or UPC/EAN…"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:211
+msgid "Filters"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:218
+msgid "Sort releases"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:221
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:116
+#: blocks/catalog-explorer/edit.js:63
+#: js/template-defaults.js:1371
+msgid "Newest First"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:222
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:117
+#: blocks/catalog-explorer/edit.js:64
+#: js/template-defaults.js:1372
+msgid "Oldest First"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:223
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:118
+#: blocks/catalog-explorer/edit.js:65
+#: js/template-defaults.js:1373
+msgid "Title (A–Z)"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:224
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:119
+#: blocks/catalog-explorer/edit.js:66
+msgid "Artist (A–Z)"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:253
+msgid "Filter by Year"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:254
+msgid "All Years"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:262
+msgid "Filter by Tag"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:263
+msgid "All Tags"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:271
+msgid "Filter by Record Label"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:272
+msgid "All Record Labels"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:280
+msgid "Filter by Media Format"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:281
+msgid "All Media Formats"
+msgstr ""
+
+#: src/Blocks/CatalogExplorer.php:323
+msgid "Catalog Pagination"
+msgstr ""
+
+#. translators: %s: Release title.
+#: src/Blocks/CatalogExplorer.php:375
+#, php-format
+msgid "Play preview for %s"
+msgstr ""
+
+#: src/Blocks/GutenbergBlocks.php:69
+msgid "Minimal"
+msgstr ""
+
+#: src/Blocks/GutenbergBlocks.php:73
+msgid "Glass"
+msgstr ""
+
+#: src/Blocks/GutenbergBlocks.php:77
+msgid "Compact"
+msgstr ""
+
+#: src/Blocks/GutenbergBlocks.php:81
+msgid "Vinyl Card"
+msgstr ""
+
 #: src/Blocks/ReleaseLinks.php:305
+#: js/template-defaults.js:425
 msgid "Buy"
 msgstr ""
 
 #: src/Blocks/ReleaseLinks.php:310
-#: src/Config.php:93
+#: src/Config.php:95
 msgid "Choose a Format"
 msgstr ""
 
@@ -672,23 +1375,13 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/Blocks/ReleasePlayer.php:94
-#: src/Blocks/ReleasePlayer.php:298
-#: js/settings-defaults.js:766
-msgid "Play preview"
-msgstr ""
-
-#: src/Blocks/ReleasePlayer.php:95
-msgid "Pause preview"
-msgstr ""
-
 #: src/Blocks/ReleasePlayer.php:96
-#: src/Blocks/ReleasePlayer.php:288
+#: src/Blocks/ReleasePlayer.php:289
 msgid "Previous track"
 msgstr ""
 
 #: src/Blocks/ReleasePlayer.php:97
-#: src/Blocks/ReleasePlayer.php:310
+#: src/Blocks/ReleasePlayer.php:311
 msgid "Next track"
 msgstr ""
 
@@ -709,17 +1402,17 @@ msgid "Preview via"
 msgstr ""
 
 #: src/Blocks/ReleasePlayer.php:102
-#: src/Blocks/ReleasePlayer.php:337
+#: src/Blocks/ReleasePlayer.php:338
 msgid "Seek audio position"
 msgstr ""
 
 #. translators: %s: Release title.
-#: src/Blocks/ReleasePlayer.php:273
+#: src/Blocks/ReleasePlayer.php:274
 #, php-format
 msgid "Audio preview player for %s"
 msgstr ""
 
-#: src/Blocks/ReleasePlayer.php:354
+#: src/Blocks/ReleasePlayer.php:355
 #: js/settings-defaults.js:792
 msgid "Toggle tracklist"
 msgstr ""
@@ -738,318 +1431,476 @@ msgstr ""
 msgid "Audio Preview"
 msgstr ""
 
-#: src/Core/Cache.php:94
+#: src/Core/Cache.php:126
 msgid "The cache settings are invalid."
 msgstr ""
 
-#: src/Core/Cache.php:109
+#: src/Core/Cache.php:152
 msgid "The cache plugin mode settings are invalid."
 msgstr ""
 
-#: src/Core/Cache.php:124
+#: src/Core/Cache.php:167
 msgid "An invalid cache purge mode was selected."
 msgstr ""
 
-#: src/Core/Cache.php:148
-msgid "LiteSpeed Cache"
+#: src/Core/Cache.php:267
+msgid "LiteSpeed / OpenLiteSpeed Cache"
 msgstr ""
 
-#: src/Core/Cache.php:149
-#: src/Core/Cache.php:235
-#: src/Core/Cache.php:267
-#: src/Core/Cache.php:292
-#: src/Core/Cache.php:310
-#: src/Core/Cache.php:346
+#: src/Core/Cache.php:268
+#: src/Core/Cache.php:419
+#: src/Core/Cache.php:465
+#: src/Core/Cache.php:502
+#: src/Core/Cache.php:532
+#: src/Core/Cache.php:584
 msgid "Free"
 msgstr ""
 
-#: src/Core/Cache.php:153
+#: src/Core/Cache.php:272
+msgid "Smart Targeted (Posts / Tags — Recommended)"
+msgstr ""
+
+#: src/Core/Cache.php:273
 msgid "Purge All (Pages + CSS/JS)"
 msgstr ""
 
-#: src/Core/Cache.php:154
+#: src/Core/Cache.php:274
 msgid "Purge CSS & JS Only"
 msgstr ""
 
-#: src/Core/Cache.php:155
+#: src/Core/Cache.php:275
 msgid "Disabled (let LiteSpeed auto-purge)"
 msgstr ""
 
-#: src/Core/Cache.php:171
+#: src/Core/Cache.php:307
 msgid "WP Rocket"
 msgstr ""
 
-#: src/Core/Cache.php:172
-#: src/Core/Cache.php:328
+#: src/Core/Cache.php:308
+#: src/Core/Cache.php:555
 msgid "Paid"
 msgstr ""
 
-#: src/Core/Cache.php:176
+#: src/Core/Cache.php:312
+#: src/Core/Cache.php:363
+msgid "Smart Targeted (Posts / URLs — Recommended)"
+msgstr ""
+
+#: src/Core/Cache.php:313
 msgid "Purge All (Pages + Minified CSS/JS)"
 msgstr ""
 
-#: src/Core/Cache.php:177
-#: src/Core/Cache.php:208
+#: src/Core/Cache.php:314
+#: src/Core/Cache.php:365
 msgid "Purge Minified CSS & JS Only"
 msgstr ""
 
-#: src/Core/Cache.php:178
+#: src/Core/Cache.php:315
 msgid "Disabled (let WP Rocket auto-purge)"
 msgstr ""
 
-#: src/Core/Cache.php:202
+#: src/Core/Cache.php:358
 msgid "W3 Total Cache"
 msgstr ""
 
-#: src/Core/Cache.php:203
+#: src/Core/Cache.php:359
 msgid "Free / Pro"
 msgstr ""
 
-#: src/Core/Cache.php:207
+#: src/Core/Cache.php:364
 msgid "Purge All Caches (Pages + Minify)"
 msgstr ""
 
-#: src/Core/Cache.php:209
+#: src/Core/Cache.php:366
 msgid "Disabled (let W3 Total Cache auto-purge)"
 msgstr ""
 
-#: src/Core/Cache.php:234
+#: src/Core/Cache.php:418
 msgid "WP Fastest Cache (Premium)"
 msgstr ""
 
-#: src/Core/Cache.php:234
+#: src/Core/Cache.php:418
 msgid "WP Fastest Cache"
 msgstr ""
 
-#: src/Core/Cache.php:235
+#: src/Core/Cache.php:419
 msgid "Premium"
 msgstr ""
 
-#: src/Core/Cache.php:240
+#: src/Core/Cache.php:424
+#: src/Core/Cache.php:430
+#: src/Core/Cache.php:506
+msgid "Smart Targeted (Posts — Recommended)"
+msgstr ""
+
+#: src/Core/Cache.php:425
 msgid "Purge All (HTML + Minified CSS/JS)"
 msgstr ""
 
-#: src/Core/Cache.php:241
+#: src/Core/Cache.php:426
 msgid "Purge HTML Cache Only"
 msgstr ""
 
-#: src/Core/Cache.php:242
-#: src/Core/Cache.php:246
+#: src/Core/Cache.php:427
+#: src/Core/Cache.php:432
 msgid "Disabled (let WP Fastest Cache auto-purge)"
 msgstr ""
 
-#: src/Core/Cache.php:245
-#: src/Core/Cache.php:296
-#: src/Core/Cache.php:350
+#: src/Core/Cache.php:431
+#: src/Core/Cache.php:507
+#: src/Core/Cache.php:589
 msgid "Purge All Cache"
 msgstr ""
 
-#: src/Core/Cache.php:266
+#: src/Core/Cache.php:464
 msgid "SiteGround Speed Optimizer"
 msgstr ""
 
-#: src/Core/Cache.php:271
+#: src/Core/Cache.php:469
+#: src/Core/Cache.php:559
+msgid "Smart Targeted (URLs — Recommended)"
+msgstr ""
+
+#: src/Core/Cache.php:470
 msgid "Purge All (Dynamic + Assets)"
 msgstr ""
 
-#: src/Core/Cache.php:272
+#: src/Core/Cache.php:471
 msgid "Disabled (let SG Optimizer auto-purge)"
 msgstr ""
 
-#: src/Core/Cache.php:291
+#: src/Core/Cache.php:501
 msgid "WP Super Cache"
 msgstr ""
 
-#: src/Core/Cache.php:297
+#: src/Core/Cache.php:508
 msgid "Disabled (let WP Super Cache auto-purge)"
 msgstr ""
 
-#: src/Core/Cache.php:309
+#: src/Core/Cache.php:531
 msgid "Autoptimize"
 msgstr ""
 
-#: src/Core/Cache.php:314
+#: src/Core/Cache.php:536
 msgid "Purge Aggregated CSS & JS Cache"
 msgstr ""
 
-#: src/Core/Cache.php:315
+#: src/Core/Cache.php:537
 msgid "Disabled"
 msgstr ""
 
-#: src/Core/Cache.php:327
+#: src/Core/Cache.php:554
 msgid "FlyingPress"
 msgstr ""
 
-#: src/Core/Cache.php:332
+#: src/Core/Cache.php:560
 msgid "Purge Everything"
 msgstr ""
 
-#: src/Core/Cache.php:333
+#: src/Core/Cache.php:561
 msgid "Disabled (let FlyingPress auto-purge)"
 msgstr ""
 
-#: src/Core/Cache.php:345
+#: src/Core/Cache.php:583
 msgid "Breeze (Cloudways)"
 msgstr ""
 
-#: src/Core/Cache.php:351
+#: src/Core/Cache.php:588
+msgid "Smart Targeted (Varnish / URLs — Recommended)"
+msgstr ""
+
+#: src/Core/Cache.php:590
 msgid "Disabled (let Breeze auto-purge)"
 msgstr ""
 
-#: src/Core/GitHubUpdater.php:197
+#: src/Core/CachePolicy.php:239
+msgid "Both W3 Total Cache and LiteSpeed Cache are active. On OpenLiteSpeed / LiteSpeed hosts, disable W3TC Page Cache so LiteSpeed Cache handles full-page caching natively without double-caching."
+msgstr ""
+
+#: src/Core/CachePolicy.php:242
+msgid "W3 Total Cache Disk-based Database Cache is enabled. Disk DB caching is slower than MySQL and can cause lock contention — disable Database Cache and use Redis/Memcached Object Cache instead."
+msgstr ""
+
+#: src/Core/CachePolicy.php:245
+msgid "W3 Total Cache Disk-based Object Cache is enabled. Only enable Object Cache when backed by Redis or Memcached in RAM."
+msgstr ""
+
+#: src/Core/CachePolicy.php:248
+msgid "W3 Total Cache is active, but Page Cache is currently disabled. Enable Page Cache (Disk: Enhanced) with logged-in users and /wp-json/mds* excluded for full-page caching."
+msgstr ""
+
+#: src/Core/GitHubUpdater.php:198
 msgid "See the GitHub Release notes for full details."
 msgstr ""
 
 #. translators: %s: Plugin name.
-#: src/Core/GitHubUpdater.php:213
+#: src/Core/GitHubUpdater.php:215
 #, php-format
 msgid "%s — managed via GitHub Releases."
 msgstr ""
 
-#: src/Core/PostTypes.php:178
-#: src/Core/PostTypes.php:180
-msgid "Release Types"
+#: src/Core/PostTypes.php:87
+msgid "Release Archive Page"
 msgstr ""
 
-#: src/Core/PostTypes.php:179
+#: src/Core/PostTypes.php:250
 msgid "Release Type"
 msgstr ""
 
-#: src/Core/PostTypes.php:197
-#: src/Core/PostTypes.php:199
-msgid "Media Formats"
-msgstr ""
-
-#: src/Core/PostTypes.php:198
-#: js/release-editor.js:650
+#: src/Core/PostTypes.php:269
+#: js/release-editor.js:947
 msgid "Media Format"
 msgstr ""
 
-#: src/Core/PostTypes.php:200
+#: src/Core/PostTypes.php:271
 msgid "Add New Media Format"
 msgstr ""
 
-#: src/Core/PostTypes.php:201
+#: src/Core/PostTypes.php:272
 msgid "Edit Media Format"
 msgstr ""
 
 #. translators: %s: Release type name.
-#: src/Core/ReleaseModel.php:170
+#: src/Core/ReleaseModel.php:180
 #, php-format
 msgid "Could not register the release type \"%s\". Check the server error log."
 msgstr ""
 
-#: src/Core/ReleaseModel.php:252
-#: src/Core/ReleaseModel.php:275
-#: src/Core/ReleaseModel.php:325
-#: src/Core/ReleaseModel.php:357
-#: src/Core/ReleaseModel.php:381
-#: src/Core/ReleaseModel.php:433
+#: src/Core/ReleaseModel.php:262
+#: src/Core/ReleaseModel.php:285
+#: src/Core/ReleaseModel.php:335
+#: src/Core/ReleaseModel.php:367
+#: src/Core/ReleaseModel.php:391
+#: src/Core/ReleaseModel.php:443
 msgid "Icon"
 msgstr ""
 
-#: src/Core/ReleaseModel.php:259
-#: src/Core/ReleaseModel.php:283
+#: src/Core/ReleaseModel.php:269
+#: src/Core/ReleaseModel.php:293
 msgid "Font Awesome or Dashicons icon shown in the Buy Now format picker."
 msgstr ""
 
-#: src/Core/ReleaseModel.php:364
-#: src/Core/ReleaseModel.php:389
+#: src/Core/ReleaseModel.php:374
+#: src/Core/ReleaseModel.php:399
 msgid "Font Awesome or Dashicons icon shown alongside this Release Type in the Release Meta block and shortcode."
 msgstr ""
 
-#: src/Core/ReleaseModel.php:748
+#: src/Core/ReleaseModel.php:786
 msgid "Release types must be Single, EP, Album, or Digital without a parent."
 msgstr ""
 
-#: src/Core/ReleaseModel.php:820
+#: src/Core/ReleaseModel.php:858
 msgid "The release must have exactly one valid release type."
 msgstr ""
 
-#: src/Core/ReleaseModel.php:859
+#: src/Core/ReleaseModel.php:897
 msgid "These releases need review for missing, malformed, or duplicate UPCs, invalid formats, or conflicting legacy format data:"
 msgstr ""
 
-#: src/Core/ReleaseModel.php:1000
+#: src/Core/ReleaseModel.php:1038
 msgid "A UPC/EAN is required."
 msgstr ""
 
-#: src/Core/ReleaseModel.php:1004
+#: src/Core/ReleaseModel.php:1042
 msgid "Select exactly one release type."
 msgstr ""
 
-#: src/Core/ReleaseModel.php:1008
+#: src/Core/ReleaseModel.php:1046
 msgid "Select Single, EP, Album, or Digital."
 msgstr ""
 
-#: src/Core/ReleaseModel.php:1081
+#: src/Core/ReleaseModel.php:1119
 msgid "This UPC/EAN is already assigned to another release."
 msgstr ""
 
-#: src/Core/ReleaseModel.php:1101
+#: src/Core/ReleaseModel.php:1139
 msgid "Could not reserve this UPC/EAN for saving. Please try again."
 msgstr ""
 
-#: src/Core/ReleaseModel.php:1156
+#: src/Core/ReleaseModel.php:1194
 msgid "Change the release type in the release editor."
 msgstr ""
 
-#: src/Core/ReleaseModel.php:1166
+#: src/Core/ReleaseModel.php:1204
 msgid "Resolve the release type conflict in the release editor first."
 msgstr ""
 
-#: src/Core/ReleaseModel.php:1200
-#: src/Core/ReleaseModel.php:1254
+#: src/Core/ReleaseModel.php:1238
+#: src/Core/ReleaseModel.php:1292
 msgid "The saved release type conflicts with legacy data. Choose a release type explicitly."
 msgstr ""
 
-#: src/Core/ReleaseModel.php:1214
+#: src/Core/ReleaseModel.php:1252
 msgid "You are not allowed to assign a release type."
 msgstr ""
 
-#: src/Core/ReleaseModel.php:1226
+#: src/Core/ReleaseModel.php:1264
 msgid "Invalid release"
 msgstr ""
 
-#: src/Core/Sync.php:346
+#: src/Core/Security/CredentialsAdmin.php:52
+msgid "Credentials"
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:193
+msgid "Credentials must be managed on the Hub site."
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:200
+msgid "Invalid credentials payload."
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:206
+msgid "Unknown credential namespace."
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:232
+msgid "Stored credentials cleared."
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:234
+msgid "Credentials saved with minimum security. Enable PHP sodium or OpenSSL to encrypt secrets at rest."
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:235
+msgid "Credentials encrypted and saved to Hub vault."
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:259
+msgid "Connection testing is not available for this service."
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:269
+#: js/admin-credentials.js:148
+msgid "Connection succeeded."
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:269
+#: js/admin-credentials.js:148
+msgid "Connection failed."
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:283
+msgid "Key rotation must be run on the Hub site."
+msgstr ""
+
+#. translators: 1: number of rotated secrets, 2: active cipher name.
+#: src/Core/Security/CredentialsAdmin.php:294
+#, php-format
+msgid "Re-encrypted %1$d secret(s) using %2$s."
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:311
+msgid "Master keys must be generated on the Hub site."
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:344
+msgid "MDS Credentials Security Notice:"
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:346
+msgid "One or more secrets are stored with minimum security (base64 obfuscation). Open Releases → Settings → Credentials for step-by-step instructions to enable PHP libsodium/OpenSSL encryption or wp-config.php / ENV storage."
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:358
+msgid "MDS Centralized Secret Vault"
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:375
+msgid "MDS Secret Vault is using authenticated encryption with a dedicated master key"
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:380
+msgid "MDS Secret Vault is storing secrets with minimum security"
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:384
+msgid "MDS Secret Vault is encrypted with WordPress salts (dedicated MDS_RM_SECRETS_KEY recommended)"
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:400
+msgid "Security"
+msgstr ""
+
+#: src/Core/Security/CredentialsAdmin.php:407
+msgid "Open Release Manager → Settings → Credentials"
+msgstr ""
+
+#: src/Core/Security/SecretVault.php:391
+msgid "Secrets are currently stored with minimum security (base64 obfuscation) because neither PHP libsodium nor OpenSSL AES-256-GCM is enabled on this server."
+msgstr ""
+
+#: src/Core/Security/SecretVault.php:392
+msgid "Enable the PHP sodium extension (recommended) or OpenSSL extension in your hosting control panel or php.ini."
+msgstr ""
+
+#: src/Core/Security/SecretVault.php:393
+msgid "Define MDS_RM_SECRETS_KEY in wp-config.php (use the Generate Key button below) and click Re-encrypt All Secrets once encryption is enabled."
+msgstr ""
+
+#: src/Core/Security/SecretVault.php:394
+msgid "For zero database storage, supply credentials via server environment variables (ENV) or wp-config.php constants."
+msgstr ""
+
+#: src/Core/Security/SecretVault.php:397
+msgid "Secrets are encrypted at rest using WordPress auth salts. Defining a dedicated MDS_RM_SECRETS_KEY in wp-config.php isolates vault encryption from salt resets and enables zero-downtime key rotation."
+msgstr ""
+
+#: src/Core/Security/SecretVault.php:398
+msgid "Click Generate MDS_RM_SECRETS_KEY below and add the define() line to wp-config.php above \"That's all, stop editing!\"."
+msgstr ""
+
+#: src/Core/Security/SecretVault.php:399
+msgid "Click Re-encrypt All Secrets to upgrade existing vault entries to your dedicated key."
+msgstr ""
+
+#: src/Core/Security/SecretVault.php:419
+msgid "One or more stored secrets were saved under minimum security before encryption was available. Click Re-encrypt All Secrets to upgrade them now."
+msgstr ""
+
+#: src/Core/Security/SecretVault.php:420
+msgid "Click Re-encrypt All Secrets below to upgrade legacy minimum-security entries to authenticated encryption."
+msgstr ""
+
+#: src/Core/Sync.php:524
 msgid "No synchronization job is currently running."
 msgstr ""
 
-#: src/Core/Sync.php:364
+#: src/Core/Sync.php:542
 msgid "Network synchronization must run from the hub site."
 msgstr ""
 
-#: src/Core/Sync.php:369
+#: src/Core/Sync.php:547
 msgid "A network synchronization batch is already running. Please retry shortly."
 msgstr ""
 
-#: src/Core/Sync.php:381
+#: src/Core/Sync.php:559
 msgid "The requested synchronization job was not found."
 msgstr ""
 
 #. translators: %1$d: Release count. %2$d: Artist count.
-#: src/Core/Sync.php:572
+#: src/Core/Sync.php:750
 #, php-format
 msgid "Sync completed: %1$d releases and %2$d artists processed."
 msgstr ""
 
 #. translators: %1$s: Current sync phase. %2$d: Release count. %3$d: Artist count.
-#: src/Core/Sync.php:578
+#: src/Core/Sync.php:756
 #, php-format
 msgid "Sync in progress (%1$s): %2$d releases and %3$d artists processed."
 msgstr ""
 
 #. translators: %d: Number of errors.
-#: src/Core/Sync.php:587
+#: src/Core/Sync.php:765
 #, php-format
 msgid "%d synchronization errors occurred."
 msgstr ""
 
-#: src/Core/Sync.php:821
+#: src/Core/Sync.php:999
 msgid "Cannot synchronize a record without its identifier."
 msgstr ""
 
-#: src/Core/Sync.php:824
+#: src/Core/Sync.php:1002
 msgid "Cannot synchronize a release with an invalid or conflicting format."
 msgstr ""
 
@@ -1170,146 +2021,265 @@ msgstr ""
 msgid "Invalid or self-referencing URL — shows fallback"
 msgstr ""
 
-#: src/Frontend/Assets.php:90
+#: src/Frontend/Assets.php:94
 msgid "Font Awesome (Official)"
 msgstr ""
 
-#: src/Frontend/Assets.php:92
+#: src/Frontend/Assets.php:96
 msgid "Better Font Awesome"
 msgstr ""
 
-#: src/Frontend/Assets.php:94
+#: src/Frontend/Assets.php:98
 msgid "Font Awesome Plugin"
 msgstr ""
 
 #. translators: %s: Registered WordPress stylesheet handle.
-#: src/Frontend/Assets.php:107
+#: src/Frontend/Assets.php:111
 #, php-format
 msgid "Active stylesheet (%s)"
 msgstr ""
 
-#: src/Frontend/Assets.php:466
-#: js/settings-defaults.js:351
-msgid "Provider Name"
+#: src/Frontend/BlockTemplates.php:53
+#: js/dashboard.js:96
+msgid "Release Archive"
 msgstr ""
 
-#: src/Frontend/Assets.php:467
-msgid "Hex Color"
+#: src/Frontend/BlockTemplates.php:54
+msgid "Displays the filterable, searchable Release Archive catalog grid."
 msgstr ""
 
-#: src/Frontend/Assets.php:468
-#: js/release-editor.js:578
-#: js/release-editor.js:707
-msgid "Remove"
+#: src/Frontend/BlockTemplates.php:63
+msgid "Single Release"
 msgstr ""
 
-#: src/Frontend/Assets.php:469
-msgid "Saving..."
+#: src/Frontend/BlockTemplates.php:64
+msgid "Default layout for an individual Release page."
 msgstr ""
 
-#: src/Frontend/Assets.php:471
-msgid "Error saving settings."
+#: src/Frontend/BlockTemplates.php:73
+msgid "Single Artist"
 msgstr ""
 
-#: src/Frontend/Assets.php:472
-msgid "Settings were saved, but newer changes have not been saved."
+#: src/Frontend/BlockTemplates.php:74
+msgid "Default layout for an individual Artist profile page."
 msgstr ""
 
-#: src/Frontend/Discography.php:272
+#: src/Frontend/Discography.php:273
 msgid "No releases found."
 msgstr ""
 
-#: src/Frontend/Discography.php:306
-#: js/template-defaults.js:277
+#: src/Frontend/Discography.php:307
+#: js/template-defaults.js:320
 msgid "Title"
 msgstr ""
 
-#: src/Frontend/Discography.php:307
+#: src/Frontend/Discography.php:308
 msgid "UPC/EAN"
 msgstr ""
 
-#: src/Frontend/Discography.php:308
+#: src/Frontend/Discography.php:309
 #: js/settings-defaults.js:866
 msgid "Label"
 msgstr ""
 
-#: src/Frontend/Discography.php:309
-#: js/release-editor.js:496
-msgid "Distributor"
-msgstr ""
-
-#: src/Frontend/Discography.php:310
+#: src/Frontend/Discography.php:311
 msgid "Release Year"
 msgstr ""
 
-#: src/Frontend/Discography.php:344
 #: src/Frontend/Discography.php:345
+#: src/Frontend/Discography.php:346
 msgid "Discography"
 msgstr ""
 
-#: src/Frontend/Discography.php:385
+#: src/Frontend/Discography.php:386
 msgid "No releases found on this page."
 msgstr ""
 
-#: src/Frontend/Discography.php:388
+#: src/Frontend/Discography.php:389
 msgid "Discography pages"
 msgstr ""
 
-#: src/Frontend/Discography.php:397
-msgid "Previous"
-msgstr ""
-
-#: src/Frontend/Discography.php:398
-msgid "Next"
-msgstr ""
-
-#: src/Frontend/TemplateDefaults.php:404
+#: src/Frontend/TemplateDefaults.php:564
 msgid "One or more default template settings are invalid."
 msgstr ""
 
-#: src/Frontend/ThemeScheme.php:105
-#: js/settings-defaults.js:1079
-#: js/template-defaults.js:308
+#: src/Frontend/ThemeScheme.php:138
+msgid "MDS Release Manager:"
+msgstr ""
+
+#: src/Frontend/ThemeScheme.php:213
+#: js/dashboard.js:97
+msgid "Theme Default"
+msgstr ""
+
+#: src/Frontend/ThemeScheme.php:271
+#: blocks/native-release-styles.js:137
+#: blocks/native-release-styles.js:138
+#: js/dashboard.js:179
 msgid "Active Theme"
 msgstr ""
 
-#: src/Frontend/ThemeScheme.php:169
-#: src/Frontend/ThemeScheme.php:301
-msgid "Auto-Match Theme"
+#: src/Frontend/ThemeScheme.php:354
+#: blocks/native-release-styles.js:136
+#: js/dashboard.js:34
+#: js/settings-defaults.js:915
+#: js/template-defaults.js:1590
+msgid "Dark"
 msgstr ""
 
-#: src/Frontend/ThemeScheme.php:170
-msgid "Clears explicit color overrides so blocks automatically adapt whenever you switch themes or style variations."
+#: src/Frontend/ThemeScheme.php:355
+#: blocks/native-release-styles.js:136
+#: js/dashboard.js:34
+#: js/settings-defaults.js:915
+#: js/template-defaults.js:1590
+msgid "Light"
 msgstr ""
 
-#: src/Frontend/ThemeScheme.php:191
-#: src/Frontend/ThemeScheme.php:324
-msgid "Light Scheme Defaults"
+#. translators: 1: Theme name, 2: Detection source label, 3: Light or Dark mode label.
+#: src/Frontend/ThemeScheme.php:358
+#, php-format
+msgid "Detected a theme or color scheme change (%1$s via %2$s — %3$s). Designer color overrides in Default Templates and Block Defaults were reset to match the new baseline."
 msgstr ""
 
-#: src/Frontend/ThemeScheme.php:192
-msgid "Overrides Auto-Match Theme with clean light surfaces, dark text, and subtle borders across all four blocks."
+#: src/Frontend/ThemeScheme.php:469
+#: src/Frontend/ThemeScheme.php:500
+#: blocks/native-release-styles.js:163
+msgid "Reset Color Overrides to Baseline"
 msgstr ""
 
-#: src/Frontend/ThemeScheme.php:240
-#: src/Frontend/ThemeScheme.php:351
-msgid "Dark Scheme Defaults"
+#: src/Frontend/ThemeScheme.php:470
+msgid "Clears explicit color overrides so all blocks automatically inherit the detected theme or page-builder color scheme."
 msgstr ""
 
-#: src/Frontend/ThemeScheme.php:241
-msgid "Overrides Auto-Match Theme with deep charcoal surfaces, subtle borders, and light text across all four blocks."
+#: src/Frontend/ThemeScheme.php:501
+msgid "Clears explicit color overrides so Release, Artist, and Archive pages automatically inherit the detected theme or page-builder scheme."
 msgstr ""
 
-#: src/Frontend/ThemeScheme.php:302
-msgid "Clears explicit color overrides so Release and Artist fallback pages automatically adapt whenever you switch themes or Twenty Twenty-Five variations."
+#: src/Frontend/ThemeScheme.php:577
+msgid "Elementor Kit"
 msgstr ""
 
-#: src/Frontend/ThemeScheme.php:325
-msgid "Overrides Auto-Match Theme with clean light surfaces and crisp borders across Release and Artist fallback pages."
+#: src/Frontend/ThemeScheme.php:631
+msgid "Bricks Theme Styles"
 msgstr ""
 
-#: src/Frontend/ThemeScheme.php:352
-msgid "Overrides Auto-Match Theme with deep charcoal containers, subtle dark borders, and high-contrast text across Release and Artist fallback pages."
+#: src/Frontend/ThemeScheme.php:695
+msgid "WordPress Global Styles"
+msgstr ""
+
+#: src/Frontend/ThemeScheme.php:721
+msgid "Kadence Global Palette"
+msgstr ""
+
+#: src/Frontend/ThemeScheme.php:739
+msgid "Astra Theme Settings"
+msgstr ""
+
+#: src/Frontend/ThemeScheme.php:756
+msgid "GeneratePress Settings"
+msgstr ""
+
+#: src/Frontend/ThemeScheme.php:773
+msgid "WordPress Customizer"
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:41
+#: blocks/catalog-explorer/edit.js:109
+msgid "Catalog / Discography Explorer"
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:58
+msgid "Catalog Explorer"
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:65
+#: blocks/catalog-explorer/edit.js:30
+msgid "Scope to Artist (Optional)"
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:67
+msgid "Leave blank for the full catalog, or enter an Artist Post ID or UUID."
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:74
+#: blocks/catalog-explorer/edit.js:36
+msgid "Grid Columns (Desktop)"
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:88
+#: src/Integrations/Elementor/DiscographyWidget.php:75
+#: blocks/catalog-explorer/edit.js:43
+#: js/template-defaults.js:1362
+msgid "Releases Per Page"
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:99
+#: blocks/catalog-explorer/edit.js:51
+#: js/template-defaults.js:1381
+msgid "Pagination Style"
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:103
+msgid "Numbered Pagination"
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:104
+#: blocks/catalog-explorer/edit.js:55
+#: js/template-defaults.js:1385
+msgid "Load More Button"
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:112
+#: blocks/catalog-explorer/edit.js:60
+#: js/template-defaults.js:1368
+msgid "Default Sort Order"
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:127
+#: blocks/catalog-explorer/edit.js:75
+msgid "Show Search Box"
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:137
+#: blocks/catalog-explorer/edit.js:80
+msgid "Show Faceted Filters"
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:147
+#: blocks/catalog-explorer/edit.js:85
+#: js/template-defaults.js:1526
+msgid "Show Sort Selector"
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:157
+#: blocks/catalog-explorer/edit.js:90
+#: js/template-defaults.js:1532
+msgid "Show Inline Audio Preview Button"
+msgstr ""
+
+#: src/Integrations/Elementor/CatalogExplorerWidget.php:167
+#: blocks/catalog-explorer/edit.js:95
+msgid "Show Quick Buy Now / Streaming Links"
+msgstr ""
+
+#: src/Integrations/Elementor/DiscographyWidget.php:41
+#: src/Integrations/Elementor/DiscographyWidget.php:58
+#: blocks/artist-discography/edit.js:90
+#: js/settings-defaults.js:900
+#: js/settings-defaults.js:1121
+msgid "Artist Discography"
+msgstr ""
+
+#: src/Integrations/Elementor/DiscographyWidget.php:65
+msgid "Artist Post ID (Optional)"
+msgstr ""
+
+#: src/Integrations/Elementor/DiscographyWidget.php:67
+msgid "Leave blank to use the current Artist page context."
+msgstr ""
+
+#: src/Integrations/Elementor/DiscographyWidget.php:86
+msgid "Striped Rows"
 msgstr ""
 
 #: src/Integrations/Elementor/LinksWidget.php:36
@@ -1318,16 +2288,19 @@ msgstr ""
 
 #: src/Integrations/Elementor/LinksWidget.php:41
 #: js/settings-defaults.js:898
-#: js/settings-defaults.js:1141
+#: js/settings-defaults.js:1119
+#: js/template-defaults.js:778
 msgid "Release Links"
 msgstr ""
 
 #: src/Integrations/Elementor/LinksWidget.php:45
+#: src/Integrations/Elementor/PlayerWidget.php:65
 #: src/Integrations/Elementor/Widget.php:63
 msgid "UPC/EAN Override"
 msgstr ""
 
 #: src/Integrations/Elementor/LinksWidget.php:47
+#: src/Integrations/Elementor/PlayerWidget.php:67
 #: src/Integrations/Elementor/Widget.php:65
 msgid "Leave blank to use the current release or supported context."
 msgstr ""
@@ -1388,17 +2361,41 @@ msgstr ""
 msgid "Tablet styles apply at 1024px and below; mobile styles apply at 767px and below. Blank values inherit."
 msgstr ""
 
+#: src/Integrations/Elementor/PlayerWidget.php:41
+#: src/Integrations/Elementor/PlayerWidget.php:58
+#: js/settings-defaults.js:899
+#: js/settings-defaults.js:1120
+#: js/template-defaults.js:766
+msgid "Release Player"
+msgstr ""
+
+#: src/Integrations/Elementor/PlayerWidget.php:75
+msgid "Show Cover Artwork"
+msgstr ""
+
+#: src/Integrations/Elementor/PlayerWidget.php:85
+#: blocks/release-player/edit.js:216
+#: js/settings-defaults.js:464
+msgid "Show Tracklist"
+msgstr ""
+
+#: src/Integrations/Elementor/PlayerWidget.php:95
+msgid "Show Provider Attribution"
+msgstr ""
+
 #: src/Integrations/Elementor/Widget.php:36
 msgid "Release Meta Block"
 msgstr ""
 
 #: src/Integrations/Elementor/Widget.php:59
 #: js/settings-defaults.js:897
-#: js/settings-defaults.js:1140
+#: js/settings-defaults.js:1118
+#: js/template-defaults.js:760
 msgid "Release Meta"
 msgstr ""
 
 #: src/Integrations/Elementor/Widget.php:84
+#: js/admin-credentials.js:407
 msgid "Field"
 msgstr ""
 
@@ -1419,6 +2416,11 @@ msgstr ""
 #: blocks/native-release-styles.js:10
 #: js/icon-picker.js:185
 msgid "No icon"
+msgstr ""
+
+#: src/Integrations/Elementor/Widget.php:107
+#: blocks/native-release-styles.js:11
+msgid "MDS Official Logo"
 msgstr ""
 
 #: src/Integrations/Elementor/Widget.php:125
@@ -1453,12 +2455,6 @@ msgstr ""
 #: blocks/artist-discography/edit.js:84
 #, js-format
 msgid "Using the current Artist: %s."
-msgstr ""
-
-#: blocks/artist-discography/edit.js:90
-#: js/settings-defaults.js:900
-#: js/settings-defaults.js:1143
-msgid "Artist Discography"
 msgstr ""
 
 #: blocks/artist-discography/edit.js:92
@@ -1505,20 +2501,20 @@ msgstr ""
 
 #: blocks/artist-discography/table-controls.js:30
 #: blocks/artist-discography/table-controls.js:144
-#: blocks/native-release-styles.js:192
+#: blocks/native-release-styles.js:227
 msgid "Use site default"
 msgstr ""
 
 #: blocks/artist-discography/table-controls.js:30
 #: blocks/artist-discography/table-controls.js:144
-#: blocks/native-release-styles.js:192
+#: blocks/native-release-styles.js:227
 msgid "Ignore site default"
 msgstr ""
 
 #: blocks/artist-discography/table-controls.js:38
-#: blocks/native-release-styles.js:165
+#: blocks/native-release-styles.js:200
 #: js/settings-defaults.js:56
-#: js/template-defaults.js:349
+#: js/template-defaults.js:473
 msgid "Theme / default"
 msgstr ""
 
@@ -1533,8 +2529,8 @@ msgstr ""
 #: blocks/artist-discography/table-controls.js:86
 #: blocks/release-meta/controls.js:73
 #: js/settings-defaults.js:124
-#: js/template-defaults.js:667
-#: js/template-defaults.js:898
+#: js/template-defaults.js:878
+#: js/template-defaults.js:1109
 msgid "Font Family"
 msgstr ""
 
@@ -1606,7 +2602,7 @@ msgstr ""
 
 #: blocks/artist-discography/table-controls.js:100
 #: blocks/release-meta/controls.js:88
-#: js/template-defaults.js:694
+#: js/template-defaults.js:905
 msgid "Text Alignment"
 msgstr ""
 
@@ -1618,13 +2614,13 @@ msgid "Left / Start"
 msgstr ""
 
 #: blocks/artist-discography/table-controls.js:102
-#: blocks/native-release-styles.js:305
+#: blocks/native-release-styles.js:340
 #: blocks/release-links/controls.js:44
 #: blocks/release-meta/controls.js:50
 #: blocks/release-meta/controls.js:90
-#: js/template-defaults.js:699
-#: js/template-defaults.js:743
-#: js/template-defaults.js:930
+#: js/template-defaults.js:910
+#: js/template-defaults.js:954
+#: js/template-defaults.js:1141
 msgid "Center"
 msgstr ""
 
@@ -1638,8 +2634,8 @@ msgstr ""
 #. translators: %s: Name of the spacing setting.
 #. translators: %s: Name of the spacing or width setting.
 #: blocks/artist-discography/table-controls.js:120
-#: blocks/native-release-styles.js:229
-#: blocks/native-release-styles.js:243
+#: blocks/native-release-styles.js:264
+#: blocks/native-release-styles.js:278
 #: js/settings-defaults.js:99
 #, js-format
 msgid "%s (Theme Preset)"
@@ -1650,38 +2646,39 @@ msgid "Custom / theme default"
 msgstr ""
 
 #: blocks/artist-discography/table-controls.js:149
-#: blocks/native-release-styles.js:284
+#: blocks/native-release-styles.js:319
 #: js/settings-defaults.js:141
 msgid "Border Style"
 msgstr ""
 
 #: blocks/artist-discography/table-controls.js:150
-#: blocks/native-release-styles.js:285
+#: blocks/native-release-styles.js:320
 #: js/settings-defaults.js:142
-#: js/template-defaults.js:354
+#: js/template-defaults.js:478
+#: js/template-defaults.js:1473
 msgid "None"
 msgstr ""
 
 #: blocks/artist-discography/table-controls.js:151
-#: blocks/native-release-styles.js:286
+#: blocks/native-release-styles.js:321
 #: js/settings-defaults.js:143
 msgid "Solid"
 msgstr ""
 
 #: blocks/artist-discography/table-controls.js:152
-#: blocks/native-release-styles.js:287
+#: blocks/native-release-styles.js:322
 #: js/settings-defaults.js:144
 msgid "Dashed"
 msgstr ""
 
 #: blocks/artist-discography/table-controls.js:153
-#: blocks/native-release-styles.js:288
+#: blocks/native-release-styles.js:323
 #: js/settings-defaults.js:145
 msgid "Dotted"
 msgstr ""
 
 #: blocks/artist-discography/table-controls.js:154
-#: blocks/native-release-styles.js:289
+#: blocks/native-release-styles.js:324
 #: js/settings-defaults.js:146
 msgid "Double"
 msgstr ""
@@ -1690,16 +2687,16 @@ msgstr ""
 #: blocks/release-player/edit.js:309
 #: js/settings-defaults.js:148
 #: js/settings-defaults.js:544
-#: js/template-defaults.js:1030
+#: js/template-defaults.js:1241
 msgid "Border Width (px)"
 msgstr ""
 
 #: blocks/artist-discography/table-controls.js:157
-#: blocks/native-release-styles.js:291
+#: blocks/native-release-styles.js:326
 #: js/settings-defaults.js:149
-#: js/template-defaults.js:548
-#: js/template-defaults.js:810
-#: js/template-defaults.js:1039
+#: js/template-defaults.js:675
+#: js/template-defaults.js:1021
+#: js/template-defaults.js:1250
 msgid "Border Color"
 msgstr ""
 
@@ -1707,8 +2704,8 @@ msgstr ""
 #: blocks/release-player/edit.js:299
 #: js/settings-defaults.js:150
 #: js/settings-defaults.js:532
-#: js/template-defaults.js:595
-#: js/template-defaults.js:1005
+#: js/template-defaults.js:722
+#: js/template-defaults.js:1216
 msgid "Corner Radius (px)"
 msgstr ""
 
@@ -1802,15 +2799,15 @@ msgstr ""
 
 #: blocks/artist-discography/table-controls.js:194
 #: js/settings-defaults.js:115
-#: js/template-defaults.js:541
-#: js/template-defaults.js:803
+#: js/template-defaults.js:668
+#: js/template-defaults.js:1014
 msgid "Background Color"
 msgstr ""
 
 #: blocks/artist-discography/table-controls.js:195
 #: blocks/release-meta/controls.js:69
 #: js/settings-defaults.js:116
-#: js/template-defaults.js:705
+#: js/template-defaults.js:916
 msgid "Text Color"
 msgstr ""
 
@@ -1914,6 +2911,22 @@ msgstr ""
 msgid "Reset discography table styles"
 msgstr ""
 
+#: blocks/catalog-explorer/edit.js:28
+msgid "Catalog Layout & Scope"
+msgstr ""
+
+#: blocks/catalog-explorer/edit.js:31
+msgid "Leave blank to show the entire catalog, or enter an Artist Post ID or UUID."
+msgstr ""
+
+#: blocks/catalog-explorer/edit.js:54
+msgid "Numbered Pagination (1, 2, 3…)"
+msgstr ""
+
+#: blocks/catalog-explorer/edit.js:73
+msgid "Controls & Card Elements"
+msgstr ""
+
 #: blocks/color-control.js:32
 #: blocks/release-player/edit.js:169
 #: js/settings-defaults.js:407
@@ -1935,10 +2948,6 @@ msgstr ""
 
 #: blocks/native-release-styles.js:9
 msgid "Choose a common icon…"
-msgstr ""
-
-#: blocks/native-release-styles.js:11
-msgid "Album (Dashicons)"
 msgstr ""
 
 #: blocks/native-release-styles.js:12
@@ -2036,15 +3045,19 @@ msgid "Show"
 msgstr ""
 
 #. translators: %s: Item name.
+#. translators: %s: Component name.
 #: blocks/native-release-styles.js:98
+#: js/template-defaults.js:829
 #, js-format
 msgid "Show %s"
 msgstr ""
 
 #. translators: %s: Item name.
+#. translators: %s: Component name.
 #: blocks/native-release-styles.js:110
 #: blocks/release-links/edit.js:157
 #: blocks/release-meta/edit.js:115
+#: js/template-defaults.js:846
 #, js-format
 msgid "Move %s up"
 msgstr ""
@@ -2056,9 +3069,11 @@ msgid "Move up"
 msgstr ""
 
 #. translators: %s: Item name.
+#. translators: %s: Component name.
 #: blocks/native-release-styles.js:119
 #: blocks/release-links/edit.js:164
 #: blocks/release-meta/edit.js:122
+#: js/template-defaults.js:858
 #, js-format
 msgid "Move %s down"
 msgstr ""
@@ -2077,60 +3092,104 @@ msgstr ""
 msgid "Customize"
 msgstr ""
 
+#: blocks/native-release-styles.js:142
+#: blocks/release-player/edit.js:282
+#: blocks/release-player/edit.js:290
+#: js/dashboard.js:172
+#: js/settings-defaults.js:523
+msgid "Background"
+msgstr ""
+
+#: blocks/native-release-styles.js:143
+#: js/dashboard.js:173
+msgid "Surface"
+msgstr ""
+
+#: blocks/native-release-styles.js:144
+#: blocks/release-player/edit.js:283
+#: blocks/release-player/edit.js:291
+#: js/dashboard.js:174
+#: js/settings-defaults.js:524
+msgid "Text"
+msgstr ""
+
+#: blocks/native-release-styles.js:145
+#: blocks/release-player/edit.js:287
+#: blocks/release-player/edit.js:295
+#: js/dashboard.js:175
+#: js/settings-defaults.js:528
+msgid "Border"
+msgstr ""
+
+#: blocks/native-release-styles.js:146
+#: js/dashboard.js:176
+msgid "Accent"
+msgstr ""
+
+#. translators: 1: Active theme name. 2: Detection source (e.g. Elementor Kit or WordPress Global Styles). 3: Light or Dark.
+#: blocks/native-release-styles.js:151
+#, js-format
+msgid "Detected Theme Scheme: %1$s · %2$s (%3$s)"
+msgstr ""
+
+#: blocks/native-release-styles.js:154
+msgid "Auto-applied as your baseline across Default Templates and Block Defaults. Switching themes or color schemes automatically resets color overrides to match."
+msgstr ""
+
 #. translators: %s: Name of the spacing or width setting.
-#: blocks/native-release-styles.js:231
+#: blocks/native-release-styles.js:266
 #, js-format
 msgid "%s (Custom px)"
 msgstr ""
 
-#: blocks/native-release-styles.js:278
+#: blocks/native-release-styles.js:313
 #: js/settings-defaults.js:140
 msgid "Border & Corners"
 msgstr ""
 
-#: blocks/native-release-styles.js:280
+#: blocks/native-release-styles.js:315
 msgid "Customize the outline and rounded corners of each individual link button."
 msgstr ""
 
-#: blocks/native-release-styles.js:281
+#: blocks/native-release-styles.js:316
 msgid "Customize the outer frame border and rounded corners of the container box."
 msgstr ""
 
-#: blocks/native-release-styles.js:294
+#: blocks/native-release-styles.js:329
 msgid "Border Width"
 msgstr ""
 
-#: blocks/native-release-styles.js:295
+#: blocks/native-release-styles.js:330
 msgid "Corner Radius"
 msgstr ""
 
-#: blocks/native-release-styles.js:300
+#: blocks/native-release-styles.js:335
 msgid "Auto (Fit Content)"
 msgstr ""
 
-#: blocks/native-release-styles.js:301
+#: blocks/native-release-styles.js:336
 #: blocks/release-player/edit.js:31
 #: js/settings-defaults.js:378
 msgid "Full Width (100%)"
 msgstr ""
 
-#: blocks/native-release-styles.js:304
+#: blocks/native-release-styles.js:339
 msgid "Start"
 msgstr ""
 
-#: blocks/native-release-styles.js:306
+#: blocks/native-release-styles.js:341
 msgid "End"
 msgstr ""
 
-#: blocks/native-release-styles.js:309
+#: blocks/native-release-styles.js:344
 msgid "Legacy Responsive Styles"
 msgstr ""
 
-#: blocks/native-release-styles.js:310
+#: blocks/native-release-styles.js:345
 msgid "Saved tablet and mobile overrides still apply at their original widths. Use Gutenberg’s device preview to check them."
 msgstr ""
 
-#: blocks/native-release-styles.js:317
+#: blocks/native-release-styles.js:352
 msgid "Remove legacy tablet/mobile overrides"
 msgstr ""
 
@@ -2659,7 +3718,7 @@ msgid "No Release is available in this context."
 msgstr ""
 
 #: blocks/release-picker.js:323
-#: js/artist-editor.js:466
+#: js/artist-editor.js:646
 #: js/settings-defaults.js:864
 msgid "Release"
 msgstr ""
@@ -2713,13 +3772,15 @@ msgstr ""
 
 #: blocks/release-player/edit.js:26
 #: js/settings-defaults.js:589
-#: js/template-defaults.js:355
+#: js/template-defaults.js:479
+#: js/template-defaults.js:1474
 msgid "Subtle"
 msgstr ""
 
 #: blocks/release-player/edit.js:27
 #: js/settings-defaults.js:590
-#: js/template-defaults.js:357
+#: js/template-defaults.js:481
+#: js/template-defaults.js:1475
 msgid "Elevated"
 msgstr ""
 
@@ -2745,7 +3806,7 @@ msgstr ""
 
 #: blocks/release-player/edit.js:169
 #: js/settings-defaults.js:407
-#: js/template-defaults.js:1018
+#: js/template-defaults.js:1229
 #, js-format
 msgid "Auto (%s)"
 msgstr ""
@@ -2781,11 +3842,6 @@ msgstr ""
 #: blocks/release-player/edit.js:211
 #: js/settings-defaults.js:458
 msgid "Show Time Readout"
-msgstr ""
-
-#: blocks/release-player/edit.js:216
-#: js/settings-defaults.js:464
-msgid "Show Tracklist"
 msgstr ""
 
 #: blocks/release-player/edit.js:221
@@ -2860,18 +3916,6 @@ msgstr ""
 msgid "Player Palette"
 msgstr ""
 
-#: blocks/release-player/edit.js:282
-#: blocks/release-player/edit.js:290
-#: js/settings-defaults.js:523
-msgid "Background"
-msgstr ""
-
-#: blocks/release-player/edit.js:283
-#: blocks/release-player/edit.js:291
-#: js/settings-defaults.js:524
-msgid "Text"
-msgstr ""
-
 #: blocks/release-player/edit.js:284
 #: blocks/release-player/edit.js:292
 #: js/settings-defaults.js:525
@@ -2888,12 +3932,6 @@ msgstr ""
 #: blocks/release-player/edit.js:294
 #: js/settings-defaults.js:527
 msgid "Play Icon"
-msgstr ""
-
-#: blocks/release-player/edit.js:287
-#: blocks/release-player/edit.js:295
-#: js/settings-defaults.js:528
-msgid "Border"
 msgstr ""
 
 #: blocks/release-player/edit.js:297
@@ -2913,7 +3951,7 @@ msgstr ""
 
 #: blocks/release-player/edit.js:319
 #: js/settings-defaults.js:556
-#: js/template-defaults.js:995
+#: js/template-defaults.js:1206
 msgid "Inner Padding (px)"
 msgstr ""
 
@@ -2954,225 +3992,1027 @@ msgstr ""
 msgid "Select a Release to preview the audio player."
 msgstr ""
 
-#: js/artist-editor.js:130
-#: js/artist-editor.js:559
-#: js/artist-editor.js:593
+#: js/admin-credentials.js:28
+msgid "External KMS / Filter"
+msgstr ""
+
+#: js/admin-credentials.js:29
+msgid "WP Core Secrets API"
+msgstr ""
+
+#: js/admin-credentials.js:30
+msgid "Environment (ENV)"
+msgstr ""
+
+#: js/admin-credentials.js:31
+msgid "wp-config.php Constant"
+msgstr ""
+
+#: js/admin-credentials.js:32
+msgid "Hub Encrypted Vault"
+msgstr ""
+
+#: js/admin-credentials.js:49
+msgid "Credentials UI encountered an error: "
+msgstr ""
+
+#: js/admin-credentials.js:132
+msgid "Credentials updated."
+msgstr ""
+
+#: js/admin-credentials.js:134
+msgid "Failed to update credentials."
+msgstr ""
+
+#: js/admin-credentials.js:150
+msgid "Connection test failed."
+msgstr ""
+
+#: js/admin-credentials.js:164
+msgid "Vault secrets re-encrypted."
+msgstr ""
+
+#: js/admin-credentials.js:166
+msgid "Key rotation failed."
+msgstr ""
+
+#: js/admin-credentials.js:180
+msgid "Generated a new 256-bit MDS_RM_SECRETS_KEY snippet."
+msgstr ""
+
+#: js/admin-credentials.js:183
+msgid "Failed to generate master key."
+msgstr ""
+
+#: js/admin-credentials.js:200
+msgid "Vault Security Posture: "
+msgstr ""
+
+#: js/admin-credentials.js:203
+msgid "Cipher: "
+msgstr ""
+
+#: js/admin-credentials.js:206
+msgid "Key Source: "
+msgstr ""
+
+#: js/admin-credentials.js:209
+msgid "Env: "
+msgstr ""
+
+#: js/admin-credentials.js:228
+msgid "Configured"
+msgstr ""
+
+#: js/admin-credentials.js:229
+msgid "Partial"
+msgstr ""
+
+#: js/admin-credentials.js:243
+msgid "Used by: "
+msgstr ""
+
+#: js/admin-credentials.js:260
+msgid "Managed by "
+msgstr ""
+
+#: js/admin-credentials.js:261
+msgid "Leave blank to keep existing"
+msgstr ""
+
+#: js/admin-credentials.js:263
+msgid "Active: "
+msgstr ""
+
+#: js/admin-credentials.js:264
+msgid "Override constant/ENV: "
+msgstr ""
+
+#: js/admin-credentials.js:283
+msgid "Save Credentials"
+msgstr ""
+
+#: js/admin-credentials.js:294
+msgid "Test Connection"
+msgstr ""
+
+#: js/admin-credentials.js:305
+msgid "Clear Vault Entry"
+msgstr ""
+
+#: js/admin-credentials.js:316
+msgid "Developer Portal"
+msgstr ""
+
+#: js/admin-credentials.js:327
+msgid "Centralized Hub Credential Vault"
+msgstr ""
+
+#: js/admin-credentials.js:328
+msgid "Manage API keys, OAuth Client IDs, and secret tokens once for every active MDS plugin. Secrets are encrypted at rest on the Hub site using authenticated encryption (libsodium XChaCha20-Poly1305 / OpenSSL AES-256-GCM) and support zero-DB ENV and wp-config.php overrides."
+msgstr ""
+
+#: js/admin-credentials.js:349
+msgid "Master Key & Zero-Downtime Rotation"
+msgstr ""
+
+#: js/admin-credentials.js:353
+msgid "Define MDS_RM_SECRETS_KEY in wp-config.php to isolate vault encryption from WordPress auth salts. To rotate keys without downtime, move your previous key to MDS_RM_SECRETS_KEY_OLD, set the new MDS_RM_SECRETS_KEY, and click Re-encrypt All Secrets."
+msgstr ""
+
+#: js/admin-credentials.js:361
+msgid "Generate MDS_RM_SECRETS_KEY"
+msgstr ""
+
+#: js/admin-credentials.js:366
+msgid "Re-encrypt All Secrets"
+msgstr ""
+
+#: js/admin-credentials.js:378
+msgid "wp-config.php Override Template"
+msgstr ""
+
+#: js/admin-credentials.js:382
+msgid "Copy any constant below into wp-config.php (or set the same name as a server environment variable via Doppler, Infisical, or Docker) to keep credentials completely out of the database."
+msgstr ""
+
+#: js/admin-credentials.js:392
+msgid "Recent Vault Activity (Metadata Only)"
+msgstr ""
+
+#: js/admin-credentials.js:394
+msgid "No vault activity recorded yet."
+msgstr ""
+
+#: js/admin-credentials.js:404
+msgid "Date"
+msgstr ""
+
+#: js/admin-credentials.js:405
+msgid "Action"
+msgstr ""
+
+#: js/admin-credentials.js:406
+msgid "Service"
+msgstr ""
+
+#: js/admin-credentials.js:408
+msgid "User ID"
+msgstr ""
+
+#: js/admin-credentials.js:436
+msgid "Credentials Managed on Hub Site"
+msgstr ""
+
+#: js/admin-credentials.js:437
+msgid "All MDS credentials and API keys are stored centrally on the Hub site. Spoke sites read from the Hub vault automatically."
+msgstr ""
+
+#: js/admin-credentials.js:443
+msgid "Open Hub Credentials Settings"
+msgstr ""
+
+#: js/admin-credentials.js:453
+msgid "Service Credentials"
+msgstr ""
+
+#: js/admin-credentials.js:454
+msgid "Security, Rotation & Audit"
+msgstr ""
+
+#: js/artist-editor.js:170
+#: js/artist-editor.js:739
+#: js/artist-editor.js:773
 msgid "Live Artist Preview"
 msgstr ""
 
-#: js/artist-editor.js:151
+#: js/artist-editor.js:187
+msgid "Artist Tools ▾"
+msgstr ""
+
+#: js/artist-editor.js:213
+#: js/release-editor.js:370
+msgid "Tools"
+msgstr ""
+
+#: js/artist-editor.js:318
 msgid "Rendering live artist preview…"
 msgstr ""
 
-#: js/artist-editor.js:197
+#: js/artist-editor.js:364
 msgid "Live Artist Preview loaded."
 msgstr ""
 
-#: js/artist-editor.js:200
-#: js/release-editor.js:259
+#: js/artist-editor.js:367
+#: js/release-editor.js:525
 msgid "Could not render preview. Please save draft once or try again."
 msgstr ""
 
-#: js/artist-editor.js:238
+#: js/artist-editor.js:405
 msgid "Select at least one release to apply a bulk action."
 msgstr ""
 
-#: js/artist-editor.js:246
+#: js/artist-editor.js:413
 msgid "Bulk routing mode applied. Click Save Routing Changes to persist."
 msgstr ""
 
-#: js/artist-editor.js:252
+#: js/artist-editor.js:419
 msgid "All releases reset to Inherit Artist Default. Click Save Routing Changes to persist."
 msgstr ""
 
-#: js/artist-editor.js:281
-#: js/artist-editor.js:300
+#: js/artist-editor.js:448
+#: js/artist-editor.js:467
 msgid "Could not save routing changes."
 msgstr ""
 
-#: js/artist-editor.js:294
+#: js/artist-editor.js:461
 msgid "Routing saved and synced."
 msgstr ""
 
-#: js/artist-editor.js:307
+#: js/artist-editor.js:474
 msgid "Bulk Actions…"
 msgstr ""
 
-#: js/artist-editor.js:312
+#: js/artist-editor.js:479
 #, js-format
 msgid "Set selected to: %s"
 msgstr ""
 
-#: js/artist-editor.js:319
+#: js/artist-editor.js:486
 msgid "Profile & Contact"
 msgstr ""
 
 #. translators: %d: Number of releases linked to this artist.
-#: js/artist-editor.js:324
+#: js/artist-editor.js:491
 #, js-format
 msgid "Release Routing (%d)"
 msgstr ""
 
-#: js/artist-editor.js:350
+#: js/artist-editor.js:518
 msgid "Artist Profile & Fallback Composition"
 msgstr ""
 
-#: js/artist-editor.js:351
+#: js/artist-editor.js:519
 msgid "Configure the artist’s official website, optional homepage redirect, and rich-text Contact / Booking details. Together with the Biography, Portrait (Featured Image), and Discography, these compose the automatic Artist Fallback Page."
 msgstr ""
 
-#: js/artist-editor.js:352
+#: js/artist-editor.js:520
 msgid "Designer tip: Customize Artist layout (Centered Stacked vs. Split), portrait shape, biography typography, and contact card styling under Releases → Settings → Default Templates."
 msgstr ""
 
-#: js/artist-editor.js:356
+#: js/artist-editor.js:524
 msgid "Official Website & Redirect"
 msgstr ""
 
-#: js/artist-editor.js:360
+#: js/artist-editor.js:528
 msgid "Official Homepage URL"
 msgstr ""
 
-#: js/artist-editor.js:374
+#: js/artist-editor.js:542
 msgid "Open official homepage URL in a new tab"
 msgstr ""
 
-#: js/artist-editor.js:379
+#: js/artist-editor.js:547
 msgid "Redirect visitors to official homepage (302 Found)"
 msgstr ""
 
-#: js/artist-editor.js:380
+#: js/artist-editor.js:548
 msgid "When enabled with a valid external URL, visiting this Artist page redirects to their official website instead of showing the fallback profile."
 msgstr ""
 
-#: js/artist-editor.js:388
+#: js/artist-editor.js:556
+msgid "Default Store / Buy Now URL"
+msgstr ""
+
+#: js/artist-editor.js:557
+msgid "Optional fallback Buy Now URL used automatically on Releases by this artist that do not set their own Buy Now link."
+msgstr ""
+
+#: js/artist-editor.js:568
 msgid "Routing is enabled, but the homepage URL is missing, invalid, or points to this artist page. Visitors will see the fallback artist page until a valid external URL is entered."
 msgstr ""
 
-#: js/artist-editor.js:395
+#: js/artist-editor.js:575
 msgid "Contact & Booking Information"
 msgstr ""
 
-#: js/artist-editor.js:402
+#: js/artist-editor.js:582
 msgid "Artist & Per-Release Routing"
 msgstr ""
 
-#: js/artist-editor.js:403
+#: js/artist-editor.js:583
 msgid "Set a default routing policy for every release belonging to this Artist, or override individual releases below. Changes saved here batch-sync automatically to all Multisite Spokes."
 msgstr ""
 
-#: js/artist-editor.js:404
+#: js/artist-editor.js:584
 msgid "Designer tip: All redirects use 302 Found and fall back gracefully to the Release Fallback Page (styled under Releases → Settings → Default Templates) if a target URL is missing."
 msgstr ""
 
-#: js/artist-editor.js:410
+#: js/artist-editor.js:590
 msgid "Default Routing Policy for All Releases"
 msgstr ""
 
-#: js/artist-editor.js:411
+#: js/artist-editor.js:591
 msgid "Applies to every release below set to \"Inherit Artist Default\"."
 msgstr ""
 
-#: js/artist-editor.js:425
+#: js/artist-editor.js:605
 msgid "No releases are currently linked to this Artist. Once releases are assigned to this Artist, you can manage their individual and bulk routing rules here."
 msgstr ""
 
-#: js/artist-editor.js:431
+#: js/artist-editor.js:611
 msgid "Bulk routing action"
 msgstr ""
 
-#: js/artist-editor.js:439
+#: js/artist-editor.js:619
 msgid "Apply"
 msgstr ""
 
-#: js/artist-editor.js:440
+#: js/artist-editor.js:620
 msgid "Reset All to Inherit"
 msgstr ""
 
-#: js/artist-editor.js:444
+#: js/artist-editor.js:624
 msgid "Filter releases by title or UPC"
 msgstr ""
 
-#: js/artist-editor.js:446
+#: js/artist-editor.js:626
 msgid "Filter releases by title or UPC…"
 msgstr ""
 
-#: js/artist-editor.js:461
+#: js/artist-editor.js:641
 msgid "Select all visible releases"
 msgstr ""
 
-#: js/artist-editor.js:465
+#: js/artist-editor.js:645
 msgid "Cover"
 msgstr ""
 
-#: js/artist-editor.js:467
+#: js/artist-editor.js:647
 msgid "UPC / EAN"
 msgstr ""
 
-#: js/artist-editor.js:468
+#: js/artist-editor.js:648
 msgid "Routing Mode"
 msgstr ""
 
-#: js/artist-editor.js:469
+#: js/artist-editor.js:649
 msgid "Custom URL / Resolved Destination"
 msgstr ""
 
-#: js/artist-editor.js:483
+#: js/artist-editor.js:663
 #, js-format
 msgid "Select %s"
 msgstr ""
 
-#: js/artist-editor.js:505
+#: js/artist-editor.js:685
 #, js-format
 msgid "Routing mode for %s"
 msgstr ""
 
-#: js/artist-editor.js:517
+#: js/artist-editor.js:697
 #, js-format
 msgid "Custom redirect URL for %s"
 msgstr ""
 
-#: js/artist-editor.js:548
+#: js/artist-editor.js:728
 msgid "Saving & syncing…"
 msgstr ""
 
-#: js/artist-editor.js:548
+#: js/artist-editor.js:728
 msgid "Save Routing Changes"
 msgstr ""
 
-#: js/artist-editor.js:563
+#: js/artist-editor.js:743
 msgid "Live Artist Preview closed."
 msgstr ""
 
-#: js/artist-editor.js:567
-#: js/release-editor.js:799
+#: js/artist-editor.js:747
+#: js/release-editor.js:1189
 msgid "Preview viewport"
 msgstr ""
 
-#: js/artist-editor.js:570
-#: js/release-editor.js:802
+#: js/artist-editor.js:750
+#: js/release-editor.js:1192
 msgid "Desktop"
 msgstr ""
 
-#: js/artist-editor.js:571
-#: js/release-editor.js:803
+#: js/artist-editor.js:751
+#: js/release-editor.js:1193
 msgid "Tablet (768px)"
 msgstr ""
 
-#: js/artist-editor.js:572
-#: js/release-editor.js:804
+#: js/artist-editor.js:752
+#: js/release-editor.js:1194
 msgid "Mobile (390px)"
 msgstr ""
 
-#: js/artist-editor.js:580
-#: js/release-editor.js:812
+#: js/artist-editor.js:760
+#: js/release-editor.js:1202
 #, js-format
 msgid "Preview viewport switched to %s."
 msgstr ""
 
-#: js/artist-editor.js:589
-#: js/release-editor.js:821
+#: js/artist-editor.js:769
+#: js/release-editor.js:1211
 msgid "Rendering live preview…"
+msgstr ""
+
+#: js/csv-wizard.js:63
+msgid "Request failed. Please try again."
+msgstr ""
+
+#: js/csv-wizard.js:210
+msgid "High"
+msgstr ""
+
+#: js/csv-wizard.js:211
+msgid "Medium"
+msgstr ""
+
+#: js/csv-wizard.js:212
+msgid "AI"
+msgstr ""
+
+#: js/csv-wizard.js:213
+msgid "Manual"
+msgstr ""
+
+#: js/csv-wizard.js:214
+msgid "Skipped"
+msgstr ""
+
+#: js/csv-wizard.js:335
+msgid "— Skip Column —"
+msgstr ""
+
+#. translators: %1$d: release count, %2$s: format name (JSON/XML).
+#: js/csv-wizard.js:517
+#, js-format
+msgid "Loaded %1$d releases from %2$s backup."
+msgstr ""
+
+#: js/csv-wizard.js:542
+msgid "The JSON file does not contain any releases to import."
+msgstr ""
+
+#: js/csv-wizard.js:553
+msgid "MDS JSON Backup Schema"
+msgstr ""
+
+#: js/csv-wizard.js:558
+msgid "The selected JSON file could not be parsed."
+msgstr ""
+
+#: js/csv-wizard.js:579
+msgid "The selected XML file could not be parsed. Please ensure it is a valid MDS XML export."
+msgstr ""
+
+#: js/csv-wizard.js:650
+msgid "The XML file does not contain any <release> entries under <mds_catalog>."
+msgstr ""
+
+#: js/csv-wizard.js:661
+msgid "MDS XML Catalog Schema"
+msgstr ""
+
+#: js/csv-wizard.js:666
+msgid "The selected XML file could not be parsed."
+msgstr ""
+
+#: js/csv-wizard.js:675
+msgid "The selected CSV file appears to be empty or has no data rows."
+msgstr ""
+
+#. translators: %1$d: row count, %2$d: column count.
+#: js/csv-wizard.js:698
+#, js-format
+msgid "Parsed %1$d rows and %2$d columns."
+msgstr ""
+
+#: js/csv-wizard.js:707
+msgid "Could not read the selected CSV file."
+msgstr ""
+
+#. translators: %s: AI provider label.
+#: js/csv-wizard.js:729
+#, js-format
+msgid "AI column mapping applied using %s."
+msgstr ""
+
+#: js/csv-wizard.js:754
+msgid "Manually selected"
+msgstr ""
+
+#. translators: %1$d: Hub deleted count, %2$d: Spoke deleted count.
+#: js/csv-wizard.js:824
+#, js-format
+msgid "Purged %1$d Hub records and %2$d Spoke records…"
+msgstr ""
+
+#. translators: %d: Hub deleted count.
+#: js/csv-wizard.js:830
+#, js-format
+msgid "Purged %d catalog records…"
+msgstr ""
+
+#. translators: %1$d: Hub deleted count, %2$d: Spoke deleted count.
+#: js/csv-wizard.js:839
+#, js-format
+msgid "Catalog purge complete: removed %1$d Hub entries and %2$d Spoke entries. WooCommerce products were left untouched."
+msgstr ""
+
+#. translators: %d: Hub deleted count.
+#: js/csv-wizard.js:845
+#, js-format
+msgid "Catalog purge complete: removed %d release and artist entries. WooCommerce products were left untouched."
+msgstr ""
+
+#: js/csv-wizard.js:911
+msgid "Purging existing artists and releases…"
+msgstr ""
+
+#. translators: %1$d: Hub deleted count, %2$d: Spoke deleted count.
+#: js/csv-wizard.js:920
+#, js-format
+msgid "Purging catalog (%1$d Hub, %2$d Spoke removed)…"
+msgstr ""
+
+#. translators: %d: Hub deleted count.
+#: js/csv-wizard.js:926
+#, js-format
+msgid "Purging catalog (%d removed)…"
+msgstr ""
+
+#. translators: %1$d: current processed count, %2$d: total rows.
+#: js/csv-wizard.js:953
+#, js-format
+msgid "Importing rows %1$d of %2$d…"
+msgstr ""
+
+#: js/csv-wizard.js:999
+msgid "Import complete"
+msgstr ""
+
+#. translators: %1$d: created count, %2$d: updated count, %3$d: unchanged/skipped count.
+#: js/csv-wizard.js:1015
+#, js-format
+msgid "CSV import complete: %1$d created, %2$d updated, %3$d unchanged or skipped."
+msgstr ""
+
+#: js/csv-wizard.js:1066
+msgid "CSV import and catalog purge are managed on the Hub site. Catalog updates sync automatically to this Spoke site."
+msgstr ""
+
+#: js/csv-wizard.js:1089
+msgid "CSV Import Steps"
+msgstr ""
+
+#: js/csv-wizard.js:1094
+msgid "Upload & Mode"
+msgstr ""
+
+#: js/csv-wizard.js:1100
+msgid "Map Columns & Validate"
+msgstr ""
+
+#: js/csv-wizard.js:1106
+msgid "Run Import"
+msgstr ""
+
+#. translators: %d: release count.
+#: js/csv-wizard.js:1119
+#, js-format
+msgid "Hub Releases: %d"
+msgstr ""
+
+#. translators: %d: artist count.
+#: js/csv-wizard.js:1128
+#, js-format
+msgid "Hub Artists: %d"
+msgstr ""
+
+#. translators: %d: spoke count.
+#: js/csv-wizard.js:1138
+#, js-format
+msgid "Configured Spokes: %d"
+msgstr ""
+
+#: js/csv-wizard.js:1187
+msgid "CSV File (or JSON / XML)"
+msgstr ""
+
+#. translators: %1$s: filename, %2$s: format, %3$d: release count, %4$d: artist count.
+#: js/csv-wizard.js:1206
+#, js-format
+msgid "Loaded %1$s (%2$s) — %3$d releases and %4$d Artist profiles ready to import."
+msgstr ""
+
+#. translators: %1$s: filename, %2$d: row count, %3$d: column count.
+#: js/csv-wizard.js:1214
+#, js-format
+msgid "Loaded %1$s — %2$d rows, %3$d columns detected."
+msgstr ""
+
+#: js/csv-wizard.js:1225
+msgid "Import Mode"
+msgstr ""
+
+#: js/csv-wizard.js:1245
+msgid "Upsert (Recommended)"
+msgstr ""
+
+#: js/csv-wizard.js:1249
+msgid "Create new releases and update existing ones matching UPC/EAN in place."
+msgstr ""
+
+#: js/csv-wizard.js:1267
+msgid "Purge & Reload"
+msgstr ""
+
+#: js/csv-wizard.js:1272
+msgid "Permanently delete ALL Release and Artist entries on the Hub and configured Spoke sites before importing this CSV. WooCommerce products are not deleted."
+msgstr ""
+
+#: js/csv-wizard.js:1276
+msgid "Permanently delete ALL Release and Artist entries before importing this CSV. WooCommerce products are not deleted."
+msgstr ""
+
+#: js/csv-wizard.js:1288
+msgid "Duplicate Rules"
+msgstr ""
+
+#: js/csv-wizard.js:1308
+msgid "Update changed fields only — skip identical records (Recommended)"
+msgstr ""
+
+#: js/csv-wizard.js:1313
+msgid "Skip all existing UPC/EANs — create new releases only"
+msgstr ""
+
+#: js/csv-wizard.js:1318
+msgid "Force overwrite all matching UPC/EANs"
+msgstr ""
+
+#: js/csv-wizard.js:1334
+msgid "Skip duplicate UPC/EAN rows within this CSV file (keep first occurrence)"
+msgstr ""
+
+#: js/csv-wizard.js:1344
+msgid "Purge Confirmation"
+msgstr ""
+
+#. translators: %1$d: release count, %2$d: artist count.
+#: js/csv-wizard.js:1350
+#, js-format
+msgid "Warning: This will permanently delete %1$d releases and %2$d artists before importing."
+msgstr ""
+
+#: js/csv-wizard.js:1358
+msgid "Export a CSV backup first if you may need to restore. Type PURGE below to unlock Purge & Reload."
+msgstr ""
+
+#: js/csv-wizard.js:1363
+msgid "Type PURGE to confirm"
+msgstr ""
+
+#: js/csv-wizard.js:1390
+msgid "Analyzing Columns…"
+msgstr ""
+
+#: js/csv-wizard.js:1391
+msgid "Next: Review Field Mapping"
+msgstr ""
+
+#: js/csv-wizard.js:1410
+msgid "Hide Danger Zone: Purge Catalog Only"
+msgstr ""
+
+#: js/csv-wizard.js:1411
+msgid "Danger Zone: Purge All Artists & Releases Without Importing…"
+msgstr ""
+
+#: js/csv-wizard.js:1420
+msgid "Purge All Artists & Releases"
+msgstr ""
+
+#: js/csv-wizard.js:1426
+msgid "Permanently deletes every Release and Artist entry on the Hub and all configured Spoke sites. Linked WooCommerce products remain untouched."
+msgstr ""
+
+#: js/csv-wizard.js:1430
+msgid "Permanently deletes every Release and Artist entry on this site. Linked WooCommerce products remain untouched."
+msgstr ""
+
+#: js/csv-wizard.js:1441
+msgid "Type PURGE to confirm standalone purge"
+msgstr ""
+
+#: js/csv-wizard.js:1465
+msgid "Purging…"
+msgstr ""
+
+#: js/csv-wizard.js:1466
+msgid "Purge Catalog Now"
+msgstr ""
+
+#: js/csv-wizard.js:1488
+msgid "AI CSV Column Auto-Mapper"
+msgstr ""
+
+#: js/csv-wizard.js:1489
+msgid "1 Credit / BYO-LLM"
+msgstr ""
+
+#: js/csv-wizard.js:1490
+msgid "Analyzes your CSV header row and sample values to automatically map columns to Release Manager catalog fields."
+msgstr ""
+
+#: js/csv-wizard.js:1491
+msgid "Preview-only column mapping — no posts or catalog records are imported until you review every mapped column and confirm the import."
+msgstr ""
+
+#. translators: %s: AI provider label.
+#: js/csv-wizard.js:1494
+#: js/csv-wizard.js:1514
+#, js-format
+msgid "Ask AI to Map Columns (%s)"
+msgstr ""
+
+#: js/csv-wizard.js:1497
+#: js/csv-wizard.js:1511
+msgid "Asking AI…"
+msgstr ""
+
+#: js/csv-wizard.js:1528
+msgid "Reset Auto-Mapping"
+msgstr ""
+
+#: js/csv-wizard.js:1537
+msgid "Default Release Type Fallback:"
+msgstr ""
+
+#: js/csv-wizard.js:1548
+msgid "— None (Require CSV Column) —"
+msgstr ""
+
+#: js/csv-wizard.js:1564
+msgid "Ready to Import"
+msgstr ""
+
+#: js/csv-wizard.js:1570
+msgid "Missing UPC/EAN"
+msgstr ""
+
+#: js/csv-wizard.js:1576
+msgid "Missing Release Type"
+msgstr ""
+
+#: js/csv-wizard.js:1582
+msgid "Duplicate UPCs in CSV"
+msgstr ""
+
+#: js/csv-wizard.js:1590
+msgid "Map a column to UPC/EAN and either map a Release Type column or choose a Default Release Type Fallback above to continue."
+msgstr ""
+
+#: js/csv-wizard.js:1605
+msgid "CSV Column"
+msgstr ""
+
+#: js/csv-wizard.js:1606
+msgid "Sample Values"
+msgstr ""
+
+#: js/csv-wizard.js:1607
+msgid "Target MDS Field"
+msgstr ""
+
+#: js/csv-wizard.js:1608
+msgid "Match"
+msgstr ""
+
+#: js/csv-wizard.js:1634
+msgid "(empty)"
+msgstr ""
+
+#. translators: %s: CSV column header name.
+#: js/csv-wizard.js:1644
+#, js-format
+msgid "Target MDS field for %s"
+msgstr ""
+
+#: js/csv-wizard.js:1681
+msgid "Back"
+msgstr ""
+
+#. translators: %d: row count.
+#: js/csv-wizard.js:1694
+#, js-format
+msgid "Purge Catalog & Import %d Releases"
+msgstr ""
+
+#. translators: %d: row count.
+#: js/csv-wizard.js:1699
+#, js-format
+msgid "Start Import (%d Releases)"
+msgstr ""
+
+#: js/csv-wizard.js:1711
+msgid "Running…"
+msgstr ""
+
+#: js/csv-wizard.js:1739
+msgid "Created"
+msgstr ""
+
+#: js/csv-wizard.js:1745
+msgid "Updated"
+msgstr ""
+
+#: js/csv-wizard.js:1752
+msgid "Artists Restored"
+msgstr ""
+
+#. translators: %1$d: identical count, %2$d: existing-skipped count, %3$d: duplicate CSV row count.
+#: js/csv-wizard.js:1771
+#, js-format
+msgid "Skipped (%1$d identical, %2$d existing, %3$d CSV dupes)"
+msgstr ""
+
+#: js/csv-wizard.js:1787
+msgid "Purged Before Import"
+msgstr ""
+
+#: js/csv-wizard.js:1797
+msgid "Errors"
+msgstr ""
+
+#. translators: %d: error count.
+#: js/csv-wizard.js:1810
+#, js-format
+msgid "Row Errors (%d)"
+msgstr ""
+
+#: js/csv-wizard.js:1833
+msgid "Import Another File"
+msgstr ""
+
+#: js/csv-wizard.js:1854
+msgid "Export to JSON"
+msgstr ""
+
+#: js/csv-wizard.js:1856
+msgid "Export to XML"
+msgstr ""
+
+#: js/dashboard.js:20
+#: js/dashboard.js:156
+msgid "View"
+msgstr ""
+
+#: js/dashboard.js:55
+msgid "Catalog overview, completeness health, archive routing, and active theme scheme."
+msgstr ""
+
+#: js/dashboard.js:60
+msgid "+ Add Release"
+msgstr ""
+
+#: js/dashboard.js:61
+msgid "+ Add Artist"
+msgstr ""
+
+#: js/dashboard.js:67
+msgid "Catalog Summary"
+msgstr ""
+
+#: js/dashboard.js:69
+msgid "Published Releases"
+msgstr ""
+
+#: js/dashboard.js:73
+#, js-format
+msgid "%d draft(s)"
+msgstr ""
+
+#: js/dashboard.js:74
+msgid "All releases published"
+msgstr ""
+
+#: js/dashboard.js:76
+msgid "Manage Releases"
+msgstr ""
+
+#: js/dashboard.js:81
+msgid "Published artist profiles"
+msgstr ""
+
+#: js/dashboard.js:83
+msgid "Manage Artists"
+msgstr ""
+
+#: js/dashboard.js:86
+msgid "Catalog Completeness"
+msgstr ""
+
+#: js/dashboard.js:89
+msgid "Cover art, UPC, and Artist metadata complete"
+msgstr ""
+
+#: js/dashboard.js:91
+#, js-format
+msgid "%d metadata item(s) need attention"
+msgstr ""
+
+#: js/dashboard.js:93
+msgid "Review Catalog"
+msgstr ""
+
+#: js/dashboard.js:97
+msgid "Catalog View"
+msgstr ""
+
+#: js/dashboard.js:100
+#: js/template-defaults.js:1320
+msgid "View Archive"
+msgstr ""
+
+#: js/dashboard.js:100
+msgid "Configure Archive"
+msgstr ""
+
+#: js/dashboard.js:108
+msgid "Catalog Health & Completeness"
+msgstr ""
+
+#: js/dashboard.js:112
+msgid "Every published release has Cover Art, a UPC/EAN barcode, and an assigned Artist."
+msgstr ""
+
+#: js/dashboard.js:115
+msgid "Missing Cover Art"
+msgstr ""
+
+#: js/dashboard.js:119
+msgid "Missing UPC / EAN"
+msgstr ""
+
+#: js/dashboard.js:123
+msgid "Missing Artist Assignment"
+msgstr ""
+
+#: js/dashboard.js:129
+msgid "Open Releases List"
+msgstr ""
+
+#: js/dashboard.js:135
+msgid "Recent Releases"
+msgstr ""
+
+#: js/dashboard.js:136
+msgid "View All"
+msgstr ""
+
+#: js/dashboard.js:140
+msgid "No releases yet. Add your first release or import a catalog to get started."
+msgstr ""
+
+#: js/dashboard.js:149
+msgid "(Untitled)"
+msgstr ""
+
+#: js/dashboard.js:155
+msgid "Edit"
+msgstr ""
+
+#: js/dashboard.js:167
+msgid "Active Theme Scheme & Templates"
+msgstr ""
+
+#: js/dashboard.js:184
+msgid "Colors adapt automatically to your active theme or page builder and reset cleanly if you switch schemes."
+msgstr ""
+
+#: js/dashboard.js:191
+msgid "Site Editor"
+msgstr ""
+
+#: js/dashboard.js:198
+msgid "Multisite Hub & Spoke"
+msgstr ""
+
+#: js/dashboard.js:204
+#, js-format
+msgid "This site is the Catalog Hub syncing to %d Spoke site(s)."
+msgstr ""
+
+#: js/dashboard.js:205
+msgid "This site is a read-only Spoke receiving synced releases and artists from the Hub."
+msgstr ""
+
+#: js/dashboard.js:209
+msgid "Network Settings"
 msgstr ""
 
 #: js/icon-picker.js:119
@@ -3214,8 +5054,8 @@ msgid "Choose Icon"
 msgstr ""
 
 #: js/icon-picker.js:200
-#: js/release-editor.js:460
-#: js/release-editor.js:615
+#: js/release-editor.js:756
+#: js/release-editor.js:911
 msgid "Clear"
 msgstr ""
 
@@ -3252,335 +5092,404 @@ msgstr ""
 msgid "Use Custom Class"
 msgstr ""
 
-#: js/release-editor.js:154
+#: js/release-editor.js:202
 msgid "This URL is already listed in Buy Now."
 msgstr ""
 
-#: js/release-editor.js:163
+#: js/release-editor.js:211
 msgid "Added URL to Buy Now formats."
 msgstr ""
 
-#: js/release-editor.js:188
-#: js/release-editor.js:791
-#: js/release-editor.js:825
+#: js/release-editor.js:327
+#: js/release-editor.js:1181
+#: js/release-editor.js:1215
 msgid "Live Release Preview"
 msgstr ""
 
-#: js/release-editor.js:209
+#: js/release-editor.js:344
+msgid "Release Tools ▾"
+msgstr ""
+
+#: js/release-editor.js:475
 msgid "Rendering live release preview…"
 msgstr ""
 
-#: js/release-editor.js:256
+#: js/release-editor.js:522
 msgid "Live Release Preview loaded."
 msgstr ""
 
-#: js/release-editor.js:302
+#: js/release-editor.js:572
 msgid "Choose Audio Preview"
 msgstr ""
 
-#: js/release-editor.js:310
+#: js/release-editor.js:580
 msgid "Audio preview selected."
 msgstr ""
 
-#: js/release-editor.js:321
+#: js/release-editor.js:591
 msgid "12 digits (UPC-A)"
 msgstr ""
 
-#: js/release-editor.js:324
+#: js/release-editor.js:594
 msgid "13 digits (EAN-13)"
 msgstr ""
 
-#: js/release-editor.js:327
+#: js/release-editor.js:597
 #, js-format
 msgid "%d digits"
 msgstr ""
 
-#: js/release-editor.js:338
+#: js/release-editor.js:605
+msgid "Release Fallback Page"
+msgstr ""
+
+#: js/release-editor.js:608
 #, js-format
 msgid "Custom URL (%s)"
 msgstr ""
 
-#: js/release-editor.js:339
+#: js/release-editor.js:609
 msgid "Custom URL (enter a URL above)"
 msgstr ""
 
-#: js/release-editor.js:343
+#: js/release-editor.js:613
 #, js-format
 msgid "Primary Buy Now URL (%s)"
 msgstr ""
 
-#: js/release-editor.js:344
+#: js/release-editor.js:614
 msgid "Release Fallback Page (no Buy Now URL configured)"
 msgstr ""
 
-#: js/release-editor.js:348
+#: js/release-editor.js:618
 #, js-format
 msgid "Artist Website (%s)"
 msgstr ""
 
-#: js/release-editor.js:349
+#: js/release-editor.js:619
 msgid "Release Fallback Page (Artist has no website configured)"
 msgstr ""
 
-#: js/release-editor.js:352
+#: js/release-editor.js:622
 msgid "Inherit Artist Policy"
 msgstr ""
 
-#: js/release-editor.js:359
+#: js/release-editor.js:629
 msgid "Select a release type"
 msgstr ""
 
-#: js/release-editor.js:364
+#: js/release-editor.js:634
 msgid "Select Provider"
 msgstr ""
 
-#: js/release-editor.js:369
+#: js/release-editor.js:639
 msgid "— Media Format —"
 msgstr ""
 
-#: js/release-editor.js:374
+#: js/release-editor.js:644
 msgid "Identity & Catalog"
 msgstr ""
 
-#: js/release-editor.js:375
+#: js/release-editor.js:645
 msgid "Streaming & Audio"
 msgstr ""
 
-#: js/release-editor.js:376
+#: js/release-editor.js:646
 msgid "Buy Now & Routing"
 msgstr ""
 
-#: js/release-editor.js:412
+#: js/release-editor.js:647
+msgid "Copyright"
+msgstr ""
+
+#: js/release-editor.js:648
+msgid "Registry IDs"
+msgstr ""
+
+#: js/release-editor.js:693
 msgid "Catalog Identity & Synchronization"
 msgstr ""
 
-#: js/release-editor.js:413
+#: js/release-editor.js:694
 msgid "The Barcode (UPC/EAN) and Release Type uniquely identify this release across your catalog, CSV exports, and Multisite Spoke sync. Assigning a Primary Artist automatically lists this release in their Discography and connects artist-level routing."
 msgstr ""
 
-#: js/release-editor.js:414
+#: js/release-editor.js:695
 msgid "Designer tip: These fields power the Release Meta block, [release-meta] shortcode, and Elementor tags. Configure field visibility and styling under Releases → Settings → Block Defaults."
 msgstr ""
 
-#: js/release-editor.js:417
+#: js/release-editor.js:698
 msgid "The existing release type conflicts with legacy data. Select the correct Release Type below to resolve it."
 msgstr ""
 
-#: js/release-editor.js:425
+#: js/release-editor.js:706
 msgid "Barcode (UPC / EAN) *"
 msgstr ""
 
-#: js/release-editor.js:426
+#: js/release-editor.js:707
 msgid "Unique 12-digit UPC or 13-digit EAN. Leading zeroes are preserved automatically."
 msgstr ""
 
-#: js/release-editor.js:437
+#: js/release-editor.js:733
 msgid "Release Type *"
 msgstr ""
 
-#: js/release-editor.js:438
+#: js/release-editor.js:734
 msgid "Primary classification for this UPC (Single, EP, Album, or Digital)."
 msgstr ""
 
-#: js/release-editor.js:450
-msgid "Edit Artist"
-msgstr ""
-
-#: js/release-editor.js:458
+#: js/release-editor.js:754
 msgid "Primary artist cleared."
 msgstr ""
 
-#: js/release-editor.js:463
+#: js/release-editor.js:759
 msgid "Primary Artist"
 msgstr ""
 
-#: js/release-editor.js:464
+#: js/release-editor.js:760
 msgid "Type at least 2 characters to search published Artist profiles."
 msgstr ""
 
-#: js/release-editor.js:474
+#: js/release-editor.js:770
 #, js-format
 msgid "Selected artist: %s"
 msgstr ""
 
-#: js/release-editor.js:488
-msgid "Record Label"
-msgstr ""
-
-#: js/release-editor.js:489
+#: js/release-editor.js:785
 msgid "e.g. Independent / Label Name"
 msgstr ""
 
-#: js/release-editor.js:497
+#: js/release-editor.js:793
 msgid "e.g. DistroKid, CD Baby, TuneCore"
 msgstr ""
 
-#: js/release-editor.js:505
-msgid "Release Tags"
-msgstr ""
-
-#: js/release-editor.js:522
+#: js/release-editor.js:818
 msgid "Streaming Platforms & Audio Preview"
 msgstr ""
 
-#: js/release-editor.js:523
+#: js/release-editor.js:819
 msgid "Add direct listening URLs for each streaming service where this release is available. The optional Local Audio Preview (.mp3/.m4a) powers the Unified Release Player directly and overrides automatic provider previews (Apple Music, Deezer, Bandcamp, SoundCloud, Spotify) when set."
 msgstr ""
 
-#: js/release-editor.js:524
+#: js/release-editor.js:820
 msgid "Designer tip: Customize streaming link icons and Release Player styling under Releases → Settings → Block Defaults, and manage audio provider priority under Releases → Settings → Audio Providers."
 msgstr ""
 
-#: js/release-editor.js:528
+#: js/release-editor.js:824
 msgid "Streaming Platforms"
 msgstr ""
 
-#: js/release-editor.js:530
+#: js/release-editor.js:826
 msgid "No streaming links added yet. Click \"+ Add Streaming Link\" to link Spotify, Apple Music, YouTube, or other providers."
 msgstr ""
 
-#: js/release-editor.js:538
+#: js/release-editor.js:834
 msgid "Provider"
 msgstr ""
 
-#: js/release-editor.js:551
+#: js/release-editor.js:847
 msgid "Streaming URL"
 msgstr ""
 
-#: js/release-editor.js:569
+#: js/release-editor.js:865
 msgid "Open streaming URL in a new tab"
 msgstr ""
 
-#: js/release-editor.js:576
+#: js/release-editor.js:872
 msgid "Streaming link removed."
 msgstr ""
 
-#: js/release-editor.js:586
+#: js/release-editor.js:874
+#: js/release-editor.js:1004
+msgid "Remove"
+msgstr ""
+
+#: js/release-editor.js:882
 msgid "Streaming link row added."
 msgstr ""
 
-#: js/release-editor.js:588
+#: js/release-editor.js:884
 msgid "+ Add Streaming Link"
 msgstr ""
 
-#: js/release-editor.js:594
+#: js/release-editor.js:890
 msgid "Local Audio Preview (.mp3 / .m4a)"
 msgstr ""
 
-#: js/release-editor.js:598
-msgid "Audio Preview URL (.mp3)"
-msgstr ""
-
-#: js/release-editor.js:607
+#: js/release-editor.js:903
 msgid "Select Audio"
 msgstr ""
 
-#: js/release-editor.js:613
+#: js/release-editor.js:909
 msgid "Audio preview cleared."
 msgstr ""
 
-#: js/release-editor.js:628
+#: js/release-editor.js:925
 msgid "Multi-Format Purchase Links"
 msgstr ""
 
-#: js/release-editor.js:629
+#: js/release-editor.js:926
 msgid "Configure one Buy Now URL per physical or digital Media Format (Digital Download, CD, Vinyl LP, etc.) and mark one as Primary for direct links and routing. When 2 or more formats are configured, visitors can choose a format in an accessible modal unless overridden below."
 msgstr ""
 
-#: js/release-editor.js:630
+#: js/release-editor.js:927
 msgid "Designer tip: Manage Media Formats and icons under Releases → Media Formats. Site-wide Buy Now styling and default behavior live under Releases → Settings → Block Defaults."
 msgstr ""
 
-#: js/release-editor.js:634
+#: js/release-editor.js:931
 msgid "Purchase Formats"
 msgstr ""
 
-#: js/release-editor.js:647
+#: js/release-editor.js:944
 msgid "Primary"
 msgstr ""
 
-#: js/release-editor.js:663
+#: js/release-editor.js:960
 msgid "Store / Edition"
 msgstr ""
 
-#: js/release-editor.js:665
+#: js/release-editor.js:962
 msgid "Store / Edition (optional)"
 msgstr ""
 
-#: js/release-editor.js:676
+#: js/release-editor.js:973
 msgid "Buy Now URL"
 msgstr ""
 
-#: js/release-editor.js:694
+#: js/release-editor.js:991
 msgid "Open Buy Now URL in a new tab"
 msgstr ""
 
-#: js/release-editor.js:705
+#: js/release-editor.js:1002
 msgid "Purchase format row removed."
 msgstr ""
 
-#: js/release-editor.js:718
+#: js/release-editor.js:1015
 msgid "Purchase format row added."
 msgstr ""
 
-#: js/release-editor.js:720
+#: js/release-editor.js:1017
 msgid "+ Add Media Format"
 msgstr ""
 
-#: js/release-editor.js:733
+#: js/release-editor.js:1030
 msgid "Buy Now Button Behavior"
 msgstr ""
 
-#: js/release-editor.js:734
+#: js/release-editor.js:1031
 msgid "Controls what happens when a visitor clicks Buy Now in the Release Links block or shortcode for this release."
 msgstr ""
 
-#: js/release-editor.js:737
+#: js/release-editor.js:1034
 msgid "Use site / block default"
 msgstr ""
 
-#: js/release-editor.js:738
+#: js/release-editor.js:1035
 msgid "Use Primary URL Only (direct link)"
 msgstr ""
 
-#: js/release-editor.js:739
+#: js/release-editor.js:1036
 msgid "Show Modal Popup (choose format)"
 msgstr ""
 
-#: js/release-editor.js:749
+#: js/release-editor.js:1046
 msgid "Advanced: Page Routing Override"
 msgstr ""
 
-#: js/release-editor.js:754
+#: js/release-editor.js:1051
 msgid "Per-Release Page Routing"
 msgstr ""
 
-#: js/release-editor.js:755
+#: js/release-editor.js:1052
 msgid "By default, this release inherits its Primary Artist’s routing policy (displaying the Release Fallback Template or redirecting with a 302 Found redirect). Choose a mode below only if this release needs an individual override."
 msgstr ""
 
-#: js/release-editor.js:756
+#: js/release-editor.js:1053
 msgid "Designer tip: Bulk-manage routing for all releases on the Artist Edit screen, or style the fallback page under Releases → Settings → Default Templates."
 msgstr ""
 
-#: js/release-editor.js:760
+#: js/release-editor.js:1057
 msgid "Destination Mode"
 msgstr ""
 
-#: js/release-editor.js:768
+#: js/release-editor.js:1065
 msgid "Custom Redirect URL"
 msgstr ""
 
-#: js/release-editor.js:779
+#: js/release-editor.js:1076
 msgid "Resolved destination:"
 msgstr ""
 
-#: js/release-editor.js:783
+#: js/release-editor.js:1080
 #, js-format
 msgid "Manage all routing for %s →"
 msgstr ""
 
-#: js/release-editor.js:795
+#: js/release-editor.js:1088
+msgid "Copyright Legal Notices (℗ / ©)"
+msgstr ""
+
+#: js/release-editor.js:1089
+msgid "Record who owns the master sound recording (℗) and the underlying composition/artwork (©). Saved directly with this Release post and synced across CWR, DDEX, and Image Syndication metadata."
+msgstr ""
+
+#: js/release-editor.js:1095
+msgid "℗ Master Recording Notice"
+msgstr ""
+
+#: js/release-editor.js:1096
+msgid "Year and owner of the recorded audio master (e.g. ℗ 2026 My Company)."
+msgstr ""
+
+#: js/release-editor.js:1104
+msgid "© Composition & Artwork Notice"
+msgstr ""
+
+#: js/release-editor.js:1105
+msgid "Year and owner of the written song, lyrics, and cover art (e.g. © 2026 My Company)."
+msgstr ""
+
+#: js/release-editor.js:1113
+msgid "Territory of First Publication (ISO 2-letter)"
+msgstr ""
+
+#: js/release-editor.js:1114
+msgid "Optional 2-letter ISO country code (e.g. US, GB, CA)."
+msgstr ""
+
+#: js/release-editor.js:1122
+msgid "Metadata Language (ISO 639-2)"
+msgstr ""
+
+#: js/release-editor.js:1123
+msgid "3-letter language code used in DDEX & CWR feeds (default: eng)."
+msgstr ""
+
+#: js/release-editor.js:1141
+msgid "Release Registry & Platform IDs"
+msgstr ""
+
+#: js/release-editor.js:1143
+msgid "Store verified platform and encyclopedia IDs directly on this Release post. Click \"Look Up\" to open Catalog Lookup and sync missing IDs automatically."
+msgstr ""
+
+#: js/release-editor.js:1144
+msgid "Store verified streaming platform and music encyclopedia IDs directly on this Release post to improve structured metadata and cross-platform attribution."
+msgstr ""
+
+#: js/release-editor.js:1150
+msgid "Linked"
+msgstr ""
+
+#: js/release-editor.js:1151
+msgid "Missing: "
+msgstr ""
+
+#: js/release-editor.js:1158
+msgid "Look Up"
+msgstr ""
+
+#: js/release-editor.js:1185
 msgid "Live Release Preview closed."
 msgstr ""
 
@@ -3708,6 +5617,10 @@ msgstr ""
 msgid "At least one provider must remain configured. Hide its toggle above if it should not appear by default."
 msgstr ""
 
+#: js/settings-defaults.js:351
+msgid "Provider Name"
+msgstr ""
+
 #: js/settings-defaults.js:357
 msgid "Enter a unique provider name without markup or encoded characters (maximum 200 characters)."
 msgstr ""
@@ -3820,7 +5733,7 @@ msgid "Sampler (%dms fade)"
 msgstr ""
 
 #: js/settings-defaults.js:863
-#: js/template-defaults.js:277
+#: js/template-defaults.js:320
 msgid "Year"
 msgstr ""
 
@@ -3828,38 +5741,19 @@ msgstr ""
 msgid "Format"
 msgstr ""
 
-#: js/settings-defaults.js:899
-#: js/settings-defaults.js:1142
-msgid "Release Player"
-msgstr ""
-
 #: js/settings-defaults.js:915
-#: js/template-defaults.js:1075
+#: js/template-defaults.js:1590
 #, js-format
 msgid "Active Theme (%s)"
 msgstr ""
 
-#: js/settings-defaults.js:915
-#: js/settings-defaults.js:1068
-#: js/template-defaults.js:297
-#: js/template-defaults.js:1075
-msgid "Dark"
-msgstr ""
-
-#: js/settings-defaults.js:915
-#: js/settings-defaults.js:1068
-#: js/template-defaults.js:297
-#: js/template-defaults.js:1075
-msgid "Light"
-msgstr ""
-
 #: js/settings-defaults.js:916
-#: js/template-defaults.js:1076
+#: js/template-defaults.js:1591
 msgid "Dark canvas"
 msgstr ""
 
 #: js/settings-defaults.js:916
-#: js/template-defaults.js:1076
+#: js/template-defaults.js:1591
 msgid "Light canvas"
 msgstr ""
 
@@ -3875,32 +5769,32 @@ msgid "Live Preview — %s"
 msgstr ""
 
 #: js/settings-defaults.js:937
-#: js/template-defaults.js:1146
+#: js/template-defaults.js:1672
 msgid "Updates in real time as you adjust controls. Click Save Settings to apply site-wide."
 msgstr ""
 
 #: js/settings-defaults.js:988
-#: js/template-defaults.js:1070
+#: js/template-defaults.js:1585
 msgid "Canvas: Active Theme"
 msgstr ""
 
 #: js/settings-defaults.js:989
-#: js/template-defaults.js:1071
+#: js/template-defaults.js:1586
 msgid "Canvas: Dark"
 msgstr ""
 
 #: js/settings-defaults.js:989
-#: js/template-defaults.js:1071
+#: js/template-defaults.js:1586
 msgid "Canvas: Light"
 msgstr ""
 
 #: js/settings-defaults.js:1011
-#: js/template-defaults.js:1104
+#: js/template-defaults.js:1636
 msgid "Hide Live Preview"
 msgstr ""
 
 #: js/settings-defaults.js:1011
-#: js/template-defaults.js:1104
+#: js/template-defaults.js:1636
 msgid "Show Live Preview"
 msgstr ""
 
@@ -3944,723 +5838,963 @@ msgstr ""
 msgid "Reset Release Links styles"
 msgstr ""
 
-#: js/settings-defaults.js:1072
-#: js/template-defaults.js:301
-msgid "Theme Background"
-msgstr ""
-
-#: js/settings-defaults.js:1073
-#: js/template-defaults.js:302
-msgid "Theme Text"
-msgstr ""
-
-#: js/settings-defaults.js:1074
-#: js/template-defaults.js:303
-msgid "Theme Accent"
-msgstr ""
-
-#. translators: 1: Active theme name. 2: Detected color scheme (Light or Dark).
-#: js/settings-defaults.js:1079
-#: js/template-defaults.js:308
-#, js-format
-msgid "Detected Theme Scheme: %1$s (%2$s)"
-msgstr ""
-
-#: js/settings-defaults.js:1082
-msgid "Unset colors automatically adapt to your active theme or style variation. Or override with a starter preset across all four blocks:"
-msgstr ""
-
-#: js/settings-defaults.js:1106
+#: js/settings-defaults.js:1071
 msgid "Live preview shown."
 msgstr ""
 
-#: js/settings-defaults.js:1106
+#: js/settings-defaults.js:1071
 msgid "Live preview hidden."
 msgstr ""
 
-#: js/settings-defaults.js:1113
-#: js/template-defaults.js:1053
+#: js/settings-defaults.js:1078
+#: js/template-defaults.js:1551
 #, js-format
 msgid "Preview canvas switched to %s."
 msgstr ""
 
-#. translators: %s: Preset name.
-#: js/settings-defaults.js:1136
-#, js-format
-msgid "Applied \"%s\" preset to Block Defaults. Click Save Settings to persist."
+#: js/settings-defaults.js:1114
+msgid "Reset block color overrides to the detected theme baseline. Click Save Settings to persist."
 msgstr ""
 
-#: js/template-defaults.js:177
+#: js/template-defaults.js:200
 msgid "Sticky"
 msgstr ""
 
-#: js/template-defaults.js:191
+#: js/template-defaults.js:224
+msgid "01. Neon Horizons (Preview)"
+msgstr ""
+
+#: js/template-defaults.js:234
 msgid "Recorded live in Seattle, this release blends analog warmth with cinematic percussion and layered vocal harmonies."
 msgstr ""
 
-#: js/template-defaults.js:260
-#: js/template-defaults.js:270
+#: js/template-defaults.js:303
+#: js/template-defaults.js:313
 msgid "Multi-instrumentalist and producer crafting atmospheric folk and electronic records since 2018."
 msgstr ""
 
-#: js/template-defaults.js:311
-msgid "Unset colors automatically adapt to your active theme or Twenty Twenty-Five variation. Or apply a starter preset to both templates:"
+#: js/template-defaults.js:368
+msgid "Search releases…"
 msgstr ""
 
-#: js/template-defaults.js:356
-msgid "Default"
+#: js/template-defaults.js:369
+msgid "All Artists ▾"
 msgstr ""
 
-#: js/template-defaults.js:383
-msgid "Release Fallback Template settings reset to defaults."
+#: js/template-defaults.js:370
+msgid "All Types ▾"
 msgstr ""
 
-#: js/template-defaults.js:384
-msgid "Artist Fallback Template settings reset to defaults."
-msgstr ""
-
-#: js/template-defaults.js:394
-msgid "Live template preview opened."
-msgstr ""
-
-#: js/template-defaults.js:395
-msgid "Live template preview closed."
+#: js/template-defaults.js:371
+msgid "Newest ▾"
 msgstr ""
 
 #: js/template-defaults.js:426
-#: js/template-defaults.js:717
-msgid "Layout & Page Container"
-msgstr ""
-
-#: js/template-defaults.js:431
-msgid "About Release Page Layout"
-msgstr ""
-
-#: js/template-defaults.js:432
-msgid "Controls the overall column structure, container width, padding, and spacing for automatic Release pages when no page builder is active."
-msgstr ""
-
-#: js/template-defaults.js:433
-msgid "Release Meta and Release Links internal styling are configured separately under their respective Block tabs."
+msgid "Listen"
 msgstr ""
 
 #: js/template-defaults.js:435
-#: js/template-defaults.js:726
+msgid "Load More"
+msgstr ""
+
+#: js/template-defaults.js:480
+msgid "Default"
+msgstr ""
+
+#: js/template-defaults.js:507
+msgid "Release Fallback Template settings reset to defaults."
+msgstr ""
+
+#: js/template-defaults.js:508
+msgid "Artist Fallback Template settings reset to defaults."
+msgstr ""
+
+#: js/template-defaults.js:518
+msgid "Live template preview opened."
+msgstr ""
+
+#: js/template-defaults.js:519
+msgid "Live template preview closed."
+msgstr ""
+
+#: js/template-defaults.js:553
+#: js/template-defaults.js:928
+msgid "Layout & Page Container"
+msgstr ""
+
+#: js/template-defaults.js:558
+msgid "About Release Page Layout"
+msgstr ""
+
+#: js/template-defaults.js:559
+msgid "Controls the overall column structure, container width, padding, and spacing for automatic Release pages when no page builder is active."
+msgstr ""
+
+#: js/template-defaults.js:560
+msgid "Release Meta and Release Links internal styling are configured separately under their respective Block tabs."
+msgstr ""
+
+#: js/template-defaults.js:562
+#: js/template-defaults.js:937
 msgid "Structure"
 msgstr ""
 
-#: js/template-defaults.js:437
+#: js/template-defaults.js:564
 msgid "Page Layout"
 msgstr ""
 
-#: js/template-defaults.js:438
+#: js/template-defaults.js:565
 msgid "Split places cover art beside details on desktop; Stacked places cover art above."
 msgstr ""
 
-#: js/template-defaults.js:441
+#: js/template-defaults.js:568
 msgid "Split"
 msgstr ""
 
-#: js/template-defaults.js:442
+#: js/template-defaults.js:569
 msgid "Stacked"
 msgstr ""
 
-#: js/template-defaults.js:447
+#: js/template-defaults.js:574
 msgid "Split Column Ratio"
 msgstr ""
 
-#: js/template-defaults.js:448
+#: js/template-defaults.js:575
 msgid "Adjusts the relative width of the cover art column versus the details column."
 msgstr ""
 
-#: js/template-defaults.js:451
+#: js/template-defaults.js:578
 msgid "40 / 60 (Default)"
 msgstr ""
 
-#: js/template-defaults.js:452
+#: js/template-defaults.js:579
 msgid "50 / 50 (Balanced)"
 msgstr ""
 
-#: js/template-defaults.js:453
+#: js/template-defaults.js:580
 msgid "35 / 65 (Content-focused)"
 msgstr ""
 
-#: js/template-defaults.js:458
+#: js/template-defaults.js:585
 msgid "Cover Art Side"
 msgstr ""
 
-#: js/template-defaults.js:459
+#: js/template-defaults.js:586
 msgid "Choose which side displays the cover artwork on desktop screens."
 msgstr ""
 
-#: js/template-defaults.js:462
-#: js/template-defaults.js:698
-#: js/template-defaults.js:742
-#: js/template-defaults.js:929
+#: js/template-defaults.js:589
+#: js/template-defaults.js:909
+#: js/template-defaults.js:953
+#: js/template-defaults.js:1140
 msgid "Left"
 msgstr ""
 
-#: js/template-defaults.js:463
-#: js/template-defaults.js:700
-#: js/template-defaults.js:744
+#: js/template-defaults.js:590
+#: js/template-defaults.js:911
+#: js/template-defaults.js:955
 msgid "Right"
 msgstr ""
 
-#: js/template-defaults.js:469
+#: js/template-defaults.js:596
 msgid "Sticky cover art while scrolling"
 msgstr ""
 
-#: js/template-defaults.js:470
+#: js/template-defaults.js:597
 msgid "Keeps the artwork visible on desktop as visitors read long tracklists or liner notes."
 msgstr ""
 
-#: js/template-defaults.js:477
+#: js/template-defaults.js:604
 msgid "Mobile Stacking Order"
 msgstr ""
 
-#: js/template-defaults.js:478
+#: js/template-defaults.js:605
 msgid "Determines whether artwork or release details appear first on small screens."
 msgstr ""
 
-#: js/template-defaults.js:481
+#: js/template-defaults.js:608
 msgid "Cover Art First"
 msgstr ""
 
-#: js/template-defaults.js:482
+#: js/template-defaults.js:609
 msgid "Content First"
 msgstr ""
 
-#: js/template-defaults.js:487
-#: js/template-defaults.js:759
+#: js/template-defaults.js:614
+#: js/template-defaults.js:970
 msgid "Width & Spacing"
 msgstr ""
 
-#: js/template-defaults.js:490
-#: js/template-defaults.js:762
+#: js/template-defaults.js:617
+#: js/template-defaults.js:973
 msgid "Maximum Content Width (px)"
 msgstr ""
 
-#: js/template-defaults.js:491
+#: js/template-defaults.js:618
 msgid "Caps the total width of the release template container."
 msgstr ""
 
-#: js/template-defaults.js:500
+#: js/template-defaults.js:627
 msgid "Column Gap (px)"
 msgstr ""
 
-#: js/template-defaults.js:501
+#: js/template-defaults.js:628
 msgid "Horizontal space between cover art and release details in Split layout."
 msgstr ""
 
-#: js/template-defaults.js:510
-#: js/template-defaults.js:772
+#: js/template-defaults.js:637
+#: js/template-defaults.js:983
 msgid "Section Spacing (px)"
 msgstr ""
 
-#: js/template-defaults.js:511
+#: js/template-defaults.js:638
 msgid "Vertical space between Release Meta, Description, and Release Links."
 msgstr ""
 
-#: js/template-defaults.js:520
-#: js/template-defaults.js:782
+#: js/template-defaults.js:647
+#: js/template-defaults.js:993
 msgid "Page Vertical Padding (px)"
 msgstr ""
 
-#: js/template-defaults.js:521
+#: js/template-defaults.js:648
 msgid "Top and bottom inner breathing room around the template container."
 msgstr ""
 
-#: js/template-defaults.js:530
-#: js/template-defaults.js:792
+#: js/template-defaults.js:657
+#: js/template-defaults.js:1003
 msgid "Page Horizontal Padding (px)"
 msgstr ""
 
-#: js/template-defaults.js:531
+#: js/template-defaults.js:658
 msgid "Left and right inner padding—helpful on full-width themes."
 msgstr ""
 
-#: js/template-defaults.js:539
-#: js/template-defaults.js:801
+#: js/template-defaults.js:666
+#: js/template-defaults.js:1012
 msgid "Container Surface (Optional)"
 msgstr ""
 
-#: js/template-defaults.js:542
-#: js/template-defaults.js:804
+#: js/template-defaults.js:669
+#: js/template-defaults.js:1015
 msgid "Leave unset to inherit the page background."
 msgstr ""
 
-#: js/template-defaults.js:549
+#: js/template-defaults.js:676
 msgid "Adds a subtle 1px frame around the release container when set."
 msgstr ""
 
-#: js/template-defaults.js:556
-#: js/template-defaults.js:818
+#: js/template-defaults.js:683
+#: js/template-defaults.js:1029
 msgid "Container Corner Radius (px)"
 msgstr ""
 
-#: js/template-defaults.js:557
+#: js/template-defaults.js:684
 msgid "Rounds the corners of the outer container when a background or border is set."
 msgstr ""
 
-#: js/template-defaults.js:567
+#: js/template-defaults.js:694
 msgid "Cover Art / Featured Image"
 msgstr ""
 
-#: js/template-defaults.js:571
+#: js/template-defaults.js:698
 msgid "Artwork Display"
 msgstr ""
 
-#: js/template-defaults.js:574
+#: js/template-defaults.js:701
 msgid "Show Cover Art in Template"
 msgstr ""
 
-#: js/template-defaults.js:575
+#: js/template-defaults.js:702
 msgid "Disable if your active theme already renders a featured image hero."
 msgstr ""
 
-#: js/template-defaults.js:582
-#: js/template-defaults.js:854
+#: js/template-defaults.js:709
+#: js/template-defaults.js:1065
 msgid "Aspect Ratio"
 msgstr ""
 
-#: js/template-defaults.js:583
+#: js/template-defaults.js:710
 msgid "Crops cover artwork consistently across releases or preserves original dimensions."
 msgstr ""
 
-#: js/template-defaults.js:586
-#: js/template-defaults.js:861
+#: js/template-defaults.js:713
+#: js/template-defaults.js:1072
 msgid "Original / Auto"
 msgstr ""
 
-#: js/template-defaults.js:587
+#: js/template-defaults.js:714
 msgid "Square (1:1)"
 msgstr ""
 
-#: js/template-defaults.js:588
+#: js/template-defaults.js:715
 msgid "Portrait (4:5)"
 msgstr ""
 
-#: js/template-defaults.js:589
+#: js/template-defaults.js:716
 msgid "Landscape (16:9)"
 msgstr ""
 
-#: js/template-defaults.js:596
+#: js/template-defaults.js:723
 msgid "Rounds the corners of the release artwork."
 msgstr ""
 
-#: js/template-defaults.js:604
+#: js/template-defaults.js:731
 msgid "Drop Shadow"
 msgstr ""
 
-#: js/template-defaults.js:605
+#: js/template-defaults.js:732
 msgid "Controls depth elevation behind the release artwork."
 msgstr ""
 
-#: js/template-defaults.js:611
+#: js/template-defaults.js:738
 msgid "Artwork Border Color"
 msgstr ""
 
-#: js/template-defaults.js:612
+#: js/template-defaults.js:739
 msgid "Optional 1px outline—useful for white album covers on light backgrounds."
 msgstr ""
 
-#: js/template-defaults.js:620
+#: js/template-defaults.js:747
 msgid "Component Visibility & Order"
 msgstr ""
 
-#: js/template-defaults.js:625
+#: js/template-defaults.js:752
 msgid "Automatic Block Composition"
 msgstr ""
 
-#: js/template-defaults.js:626
-msgid "Controls the order and visibility of automatic Release Meta and Release Links components inside the details column."
-msgstr ""
-
-#: js/template-defaults.js:627
-msgid "Manually inserted Release Meta or Release Links blocks/shortcodes in post content always take precedence."
-msgstr ""
-
-#: js/template-defaults.js:629
-msgid "Order & Toggles"
-msgstr ""
-
-#: js/template-defaults.js:631
-msgid "Component Order"
-msgstr ""
-
-#: js/template-defaults.js:632
-msgid "Choose where streaming/Buy Now links appear relative to metadata and description."
-msgstr ""
-
-#: js/template-defaults.js:635
-msgid "Release Meta → Description → Release Links (Default)"
-msgstr ""
-
-#: js/template-defaults.js:636
-msgid "Release Meta → Release Links → Description"
-msgstr ""
-
-#: js/template-defaults.js:637
-msgid "Release Links → Release Meta → Description"
-msgstr ""
-
-#: js/template-defaults.js:638
-msgid "Description → Release Meta → Release Links"
-msgstr ""
-
-#: js/template-defaults.js:644
-msgid "Show Automatic Release Meta"
-msgstr ""
-
-#: js/template-defaults.js:645
-msgid "Displays release year, label, distributor, and UPC automatically."
-msgstr ""
-
-#: js/template-defaults.js:651
-msgid "Show Automatic Release Links"
-msgstr ""
-
-#: js/template-defaults.js:652
-msgid "Displays streaming icons, Buy Now button, and audio preview automatically."
-msgstr ""
-
-#: js/template-defaults.js:661
-msgid "Description Typography"
-msgstr ""
-
-#: js/template-defaults.js:665
-#: js/template-defaults.js:896
-msgid "Text Appearance"
-msgstr ""
-
-#: js/template-defaults.js:668
-#: js/template-defaults.js:899
-msgid "Select a theme font preset or inherit the active theme body font."
-msgstr ""
-
-#: js/template-defaults.js:675
-msgid "Font Size (px)"
-msgstr ""
-
-#: js/template-defaults.js:676
-msgid "Base text size for release descriptions and liner notes."
-msgstr ""
-
-#: js/template-defaults.js:685
-#: js/template-defaults.js:916
-msgid "Line Height (%)"
-msgstr ""
-
-#: js/template-defaults.js:686
-msgid "Vertical line spacing for readability (160% = 1.6)."
-msgstr ""
-
-#: js/template-defaults.js:695
-msgid "Horizontal alignment for the release description text."
-msgstr ""
-
-#: js/template-defaults.js:706
-#: js/template-defaults.js:936
-msgid "Leave unset to inherit your theme text color."
-msgstr ""
-
-#: js/template-defaults.js:722
-msgid "About Artist Page Layout"
-msgstr ""
-
-#: js/template-defaults.js:723
-msgid "Controls the structure, section order, container width, and spacing for automatic Artist profile pages."
-msgstr ""
-
-#: js/template-defaults.js:724
-msgid "Table colors and typography for the discography are configured under the Artist Discography Block tab."
-msgstr ""
-
-#: js/template-defaults.js:728
-msgid "Header Layout"
-msgstr ""
-
-#: js/template-defaults.js:729
-msgid "Stacked centers the portrait above the bio; Split places portrait and bio side-by-side."
-msgstr ""
-
-#: js/template-defaults.js:732
-msgid "Centered Stacked"
-msgstr ""
-
-#: js/template-defaults.js:733
-msgid "Split (Portrait + Bio)"
-msgstr ""
-
-#: js/template-defaults.js:738
-msgid "Portrait Alignment"
-msgstr ""
-
-#: js/template-defaults.js:739
-msgid "Horizontal alignment of the artist portrait in Stacked layout."
-msgstr ""
-
-#: js/template-defaults.js:749
-msgid "Section Order"
-msgstr ""
-
-#: js/template-defaults.js:750
-msgid "Choose whether the Discography or Contact card appears first below the biography."
-msgstr ""
-
 #: js/template-defaults.js:753
-msgid "Discography First"
+msgid "Reorder and toggle automatic Release Meta, Release Player, Description, and Release Links components inside the details column."
 msgstr ""
 
 #: js/template-defaults.js:754
-msgid "Contact First"
+msgid "Manually inserted Release Meta, Release Player, or Release Links blocks/shortcodes in post content always take precedence."
 msgstr ""
 
-#: js/template-defaults.js:763
-msgid "Caps the total width of the artist profile layout."
+#: js/template-defaults.js:761
+msgid "Displays release year, label, distributor, format, and UPC/EAN automatically."
+msgstr ""
+
+#: js/template-defaults.js:767
+msgid "Displays the mobile-first audio preview player and tracklist automatically."
+msgstr ""
+
+#: js/template-defaults.js:772
+msgid "Description / Content"
 msgstr ""
 
 #: js/template-defaults.js:773
-msgid "Vertical gap between portrait, biography, discography, and contact card."
+msgid "Post body content and liner notes (automatically rendered when non-empty)."
 msgstr ""
 
-#: js/template-defaults.js:783
-msgid "Top and bottom inner padding for the artist container."
+#: js/template-defaults.js:779
+msgid "Displays streaming platform buttons and the Buy Now modal/link automatically."
 msgstr ""
 
-#: js/template-defaults.js:793
-msgid "Left and right inner padding for the artist container."
+#. translators: 1: Component name, 2: New 1-based position.
+#: js/template-defaults.js:797
+#, js-format
+msgid "Moved %1$s to position %2$d."
 msgstr ""
 
-#: js/template-defaults.js:811
-msgid "Adds a subtle 1px frame around the artist container when set."
+#: js/template-defaults.js:803
+msgid "Component Stack Order"
 msgstr ""
 
-#: js/template-defaults.js:819
-msgid "Rounds the outer container corners when a background or border is set."
-msgstr ""
-
-#: js/template-defaults.js:829
-msgid "Artist Portrait"
-msgstr ""
-
-#: js/template-defaults.js:833
-msgid "Portrait Display"
-msgstr ""
-
-#: js/template-defaults.js:836
-msgid "Show Artist Portrait"
+#: js/template-defaults.js:804
+msgid "Use the up and down arrows to arrange how components stack vertically on Release pages, and toggle automatic components on or off."
 msgstr ""
 
 #: js/template-defaults.js:837
-msgid "Disable if your theme already displays the Artist featured image."
+msgid "Post Content"
 msgstr ""
 
-#: js/template-defaults.js:845
-msgid "Portrait Size (px)"
-msgstr ""
-
-#: js/template-defaults.js:846
-msgid "Maximum width of the artist portrait image."
-msgstr ""
-
-#: js/template-defaults.js:855
-msgid "Square (1:1) pairs with 50% radius for circular portraits."
-msgstr ""
-
-#: js/template-defaults.js:858
-msgid "Square / Circle (1:1)"
-msgstr ""
-
-#: js/template-defaults.js:859
-msgid "Portrait (3:4)"
-msgstr ""
-
-#: js/template-defaults.js:860
-msgid "Landscape (4:3)"
-msgstr ""
-
-#: js/template-defaults.js:867
-msgid "Portrait Corner Radius (%)"
-msgstr ""
-
-#: js/template-defaults.js:868
-msgid "Use 50% for a circular portrait or 0% for sharp corners."
+#: js/template-defaults.js:872
+msgid "Description Typography"
 msgstr ""
 
 #: js/template-defaults.js:876
-msgid "Portrait Shadow"
+#: js/template-defaults.js:1107
+msgid "Text Appearance"
 msgstr ""
 
-#: js/template-defaults.js:877
-msgid "Elevation shadow displayed behind the artist portrait."
+#: js/template-defaults.js:879
+#: js/template-defaults.js:1110
+msgid "Select a theme font preset or inherit the active theme body font."
 msgstr ""
 
-#: js/template-defaults.js:883
-msgid "Portrait Border Color"
+#: js/template-defaults.js:886
+msgid "Font Size (px)"
 msgstr ""
 
-#: js/template-defaults.js:884
-msgid "Optional 2px ring/border around the artist portrait."
+#: js/template-defaults.js:887
+msgid "Base text size for release descriptions and liner notes."
 msgstr ""
 
-#: js/template-defaults.js:892
-msgid "Biography Typography"
+#: js/template-defaults.js:896
+#: js/template-defaults.js:1127
+msgid "Line Height (%)"
+msgstr ""
+
+#: js/template-defaults.js:897
+msgid "Vertical line spacing for readability (160% = 1.6)."
 msgstr ""
 
 #: js/template-defaults.js:906
-msgid "Font Size (px — 0 inherits theme)"
-msgstr ""
-
-#: js/template-defaults.js:907
-msgid "Set to 0 to inherit your theme’s default paragraph size."
+msgid "Horizontal alignment for the release description text."
 msgstr ""
 
 #: js/template-defaults.js:917
-msgid "Vertical line spacing for the artist biography (160% = 1.6)."
+#: js/template-defaults.js:1147
+msgid "Leave unset to inherit your theme text color."
 msgstr ""
 
-#: js/template-defaults.js:925
-msgid "Biography Alignment"
+#: js/template-defaults.js:933
+msgid "About Artist Page Layout"
 msgstr ""
 
-#: js/template-defaults.js:926
-msgid "Horizontal alignment for the artist biography copy."
+#: js/template-defaults.js:934
+msgid "Controls the structure, section order, container width, and spacing for automatic Artist profile pages."
 msgstr ""
 
 #: js/template-defaults.js:935
-msgid "Biography Text Color"
+msgid "Table colors and typography for the discography are configured under the Artist Discography Block tab."
+msgstr ""
+
+#: js/template-defaults.js:939
+msgid "Header Layout"
+msgstr ""
+
+#: js/template-defaults.js:940
+msgid "Stacked centers the portrait above the bio; Split places portrait and bio side-by-side."
+msgstr ""
+
+#: js/template-defaults.js:943
+msgid "Centered Stacked"
 msgstr ""
 
 #: js/template-defaults.js:944
-msgid "Discography Section"
+msgid "Split (Portrait + Bio)"
 msgstr ""
 
-#: js/template-defaults.js:948
-msgid "Automatic Discography"
+#: js/template-defaults.js:949
+msgid "Portrait Alignment"
 msgstr ""
 
-#: js/template-defaults.js:951
-msgid "Show Automatic Discography"
-msgstr ""
-
-#: js/template-defaults.js:952
-msgid "Renders the artist’s releases table automatically unless a Discography block/shortcode is already in the bio."
+#: js/template-defaults.js:950
+msgid "Horizontal alignment of the artist portrait in Stacked layout."
 msgstr ""
 
 #: js/template-defaults.js:960
-msgid "Section Heading (Optional)"
+msgid "Section Order"
 msgstr ""
 
 #: js/template-defaults.js:961
-msgid "Displayed as an H2 above the discography table (e.g. \"Discography\"). Leave blank to omit."
+msgid "Choose whether the Discography or Contact card appears first below the biography."
 msgstr ""
 
-#: js/template-defaults.js:969
-msgid "Contact Information Card"
+#: js/template-defaults.js:964
+msgid "Discography First"
 msgstr ""
 
-#: js/template-defaults.js:973
-msgid "Visibility & Heading"
+#: js/template-defaults.js:965
+msgid "Contact First"
 msgstr ""
 
-#: js/template-defaults.js:976
-msgid "Show Contact Information Card"
+#: js/template-defaults.js:974
+msgid "Caps the total width of the artist profile layout."
 msgstr ""
 
-#: js/template-defaults.js:977
-msgid "Displays the artist’s Contact / Booking details when populated on their profile."
+#: js/template-defaults.js:984
+msgid "Vertical gap between portrait, biography, discography, and contact card."
 msgstr ""
 
-#: js/template-defaults.js:985
-msgid "Contact Heading"
+#: js/template-defaults.js:994
+msgid "Top and bottom inner padding for the artist container."
 msgstr ""
 
-#: js/template-defaults.js:986
-msgid "Heading displayed inside the contact card (e.g. \"Booking & Press\"). Leave blank to hide heading."
-msgstr ""
-
-#: js/template-defaults.js:992
-msgid "Card Styling"
-msgstr ""
-
-#: js/template-defaults.js:996
-msgid "Space inside the contact card."
-msgstr ""
-
-#: js/template-defaults.js:1006
-msgid "Rounds the corners of the contact card."
-msgstr ""
-
-#: js/template-defaults.js:1014
-msgid "Card Background"
-msgstr ""
-
-#: js/template-defaults.js:1015
-msgid "Leave unset to automatically adapt to your active theme surface color (light or dark)."
+#: js/template-defaults.js:1004
+msgid "Left and right inner padding for the artist container."
 msgstr ""
 
 #: js/template-defaults.js:1022
-msgid "Card Text Color"
+msgid "Adds a subtle 1px frame around the artist container when set."
 msgstr ""
 
-#: js/template-defaults.js:1023
-msgid "Ensure accessible contrast against the card background."
-msgstr ""
-
-#: js/template-defaults.js:1031
-msgid "Set above 0 and choose a border color to outline the contact card."
+#: js/template-defaults.js:1030
+msgid "Rounds the outer container corners when a background or border is set."
 msgstr ""
 
 #: js/template-defaults.js:1040
-msgid "Color of the contact card border when border width is greater than 0."
+msgid "Artist Portrait"
 msgstr ""
 
-#. translators: %s: Preset name.
+#: js/template-defaults.js:1044
+msgid "Portrait Display"
+msgstr ""
+
+#: js/template-defaults.js:1047
+msgid "Show Artist Portrait"
+msgstr ""
+
+#: js/template-defaults.js:1048
+msgid "Disable if your theme already displays the Artist featured image."
+msgstr ""
+
+#: js/template-defaults.js:1056
+msgid "Portrait Size (px)"
+msgstr ""
+
+#: js/template-defaults.js:1057
+msgid "Maximum width of the artist portrait image."
+msgstr ""
+
 #: js/template-defaults.js:1066
-#, js-format
-msgid "Applied \"%s\" preset to Default Templates. Click Save Settings to persist."
+msgid "Square (1:1) pairs with 50% radius for circular portraits."
 msgstr ""
 
-#: js/template-defaults.js:1083
-msgid "Template to Customize"
+#: js/template-defaults.js:1069
+msgid "Square / Circle (1:1)"
 msgstr ""
 
-#: js/template-defaults.js:1086
-msgid "Release Fallback Template"
+#: js/template-defaults.js:1070
+msgid "Portrait (3:4)"
+msgstr ""
+
+#: js/template-defaults.js:1071
+msgid "Landscape (4:3)"
+msgstr ""
+
+#: js/template-defaults.js:1078
+msgid "Portrait Corner Radius (%)"
+msgstr ""
+
+#: js/template-defaults.js:1079
+msgid "Use 50% for a circular portrait or 0% for sharp corners."
 msgstr ""
 
 #: js/template-defaults.js:1087
-msgid "Artist Fallback Template"
+msgid "Portrait Shadow"
 msgstr ""
 
-#: js/template-defaults.js:1111
-msgid "Reset Release Template"
+#: js/template-defaults.js:1088
+msgid "Elevation shadow displayed behind the artist portrait."
 msgstr ""
 
-#: js/template-defaults.js:1112
-msgid "Reset Artist Template"
+#: js/template-defaults.js:1094
+msgid "Portrait Border Color"
 msgstr ""
 
-#: js/template-defaults.js:1131
-msgid "Release Fallback Template Live Preview"
+#: js/template-defaults.js:1095
+msgid "Optional 2px ring/border around the artist portrait."
 msgstr ""
 
-#: js/template-defaults.js:1132
-msgid "Artist Fallback Template Live Preview"
+#: js/template-defaults.js:1103
+msgid "Biography Typography"
+msgstr ""
+
+#: js/template-defaults.js:1117
+msgid "Font Size (px — 0 inherits theme)"
+msgstr ""
+
+#: js/template-defaults.js:1118
+msgid "Set to 0 to inherit your theme’s default paragraph size."
+msgstr ""
+
+#: js/template-defaults.js:1128
+msgid "Vertical line spacing for the artist biography (160% = 1.6)."
+msgstr ""
+
+#: js/template-defaults.js:1136
+msgid "Biography Alignment"
 msgstr ""
 
 #: js/template-defaults.js:1137
-msgid "Live Preview — Release Fallback"
+msgid "Horizontal alignment for the artist biography copy."
 msgstr ""
 
-#: js/template-defaults.js:1138
-msgid "Live Preview — Artist Fallback"
+#: js/template-defaults.js:1146
+msgid "Biography Text Color"
+msgstr ""
+
+#: js/template-defaults.js:1155
+msgid "Discography Section"
+msgstr ""
+
+#: js/template-defaults.js:1159
+msgid "Automatic Discography"
+msgstr ""
+
+#: js/template-defaults.js:1162
+msgid "Show Automatic Discography"
+msgstr ""
+
+#: js/template-defaults.js:1163
+msgid "Renders the artist’s releases table automatically unless a Discography block/shortcode is already in the bio."
+msgstr ""
+
+#: js/template-defaults.js:1171
+msgid "Section Heading (Optional)"
+msgstr ""
+
+#: js/template-defaults.js:1172
+msgid "Displayed as an H2 above the discography table (e.g. \"Discography\"). Leave blank to omit."
+msgstr ""
+
+#: js/template-defaults.js:1180
+msgid "Contact Information Card"
+msgstr ""
+
+#: js/template-defaults.js:1184
+msgid "Visibility & Heading"
+msgstr ""
+
+#: js/template-defaults.js:1187
+msgid "Show Contact Information Card"
+msgstr ""
+
+#: js/template-defaults.js:1188
+msgid "Displays the artist’s Contact / Booking details when populated on their profile."
+msgstr ""
+
+#: js/template-defaults.js:1196
+msgid "Contact Heading"
+msgstr ""
+
+#: js/template-defaults.js:1197
+msgid "Heading displayed inside the contact card (e.g. \"Booking & Press\"). Leave blank to hide heading."
+msgstr ""
+
+#: js/template-defaults.js:1203
+#: js/template-defaults.js:1428
+msgid "Card Styling"
+msgstr ""
+
+#: js/template-defaults.js:1207
+msgid "Space inside the contact card."
+msgstr ""
+
+#: js/template-defaults.js:1217
+msgid "Rounds the corners of the contact card."
+msgstr ""
+
+#: js/template-defaults.js:1225
+#: js/template-defaults.js:1434
+msgid "Card Background"
+msgstr ""
+
+#: js/template-defaults.js:1226
+msgid "Leave unset to automatically adapt to your active theme surface color (light or dark)."
+msgstr ""
+
+#: js/template-defaults.js:1233
+msgid "Card Text Color"
+msgstr ""
+
+#: js/template-defaults.js:1234
+msgid "Ensure accessible contrast against the card background."
+msgstr ""
+
+#: js/template-defaults.js:1242
+msgid "Set above 0 and choose a border color to outline the contact card."
+msgstr ""
+
+#: js/template-defaults.js:1251
+msgid "Color of the contact card border when border width is greater than 0."
+msgstr ""
+
+#: js/template-defaults.js:1263
+msgid "None — use default /release/ archive"
+msgstr ""
+
+#: js/template-defaults.js:1272
+msgid "Archive Routing & Page Assignment"
+msgstr ""
+
+#: js/template-defaults.js:1277
+msgid "About the Release Archive Page"
+msgstr ""
+
+#: js/template-defaults.js:1278
+msgid "Assign any published WordPress Page (in any language, with any title or slug) as your Release Archive Page. It automatically inherits the page’s URL slug, title, and navigation menu highlighting while keeping individual releases at /release/…"
+msgstr ""
+
+#: js/template-defaults.js:1279
+msgid "On Block Themes (WordPress 7.x), the native \"Release Archive\" block template is also registered in Appearance → Editor → Templates."
+msgstr ""
+
+#: js/template-defaults.js:1281
+msgid "Catalog Archive Activation"
+msgstr ""
+
+#: js/template-defaults.js:1284
+msgid "Enable Release Archive Catalog View"
+msgstr ""
+
+#: js/template-defaults.js:1285
+msgid "Renders the searchable, filterable Catalog Explorer grid on your Release Archive URL."
+msgstr ""
+
+#: js/template-defaults.js:1293
+msgid "Designated Archive Page"
+msgstr ""
+
+#: js/template-defaults.js:1294
+msgid "Choose any published WordPress Page to host the Release Archive URL, title, and navigation menu item. Permalinks refresh automatically on save."
+msgstr ""
+
+#: js/template-defaults.js:1308
+msgid "Create New Page"
+msgstr ""
+
+#: js/template-defaults.js:1314
+msgid "Edit Assigned Page"
+msgstr ""
+
+#: js/template-defaults.js:1326
+msgid "Open in Site Editor"
+msgstr ""
+
+#: js/template-defaults.js:1329
+msgid "Heading & Intro Content"
+msgstr ""
+
+#: js/template-defaults.js:1332
+msgid "Show Page / Archive Title"
+msgstr ""
+
+#: js/template-defaults.js:1340
+msgid "Show Assigned Page Intro Content"
+msgstr ""
+
+#: js/template-defaults.js:1341
+msgid "Displays any content added in the assigned WordPress Page editor above the catalog grid."
+msgstr ""
+
+#: js/template-defaults.js:1350
+msgid "Grid, Query & Container"
+msgstr ""
+
+#: js/template-defaults.js:1354
+msgid "Grid & Query Defaults"
+msgstr ""
+
+#: js/template-defaults.js:1356
+msgid "Desktop Columns"
+msgstr ""
+
+#: js/template-defaults.js:1374
+msgid "Title (Z–A)"
+msgstr ""
+
+#: js/template-defaults.js:1384
+msgid "Numbered Pages"
+msgstr ""
+
+#: js/template-defaults.js:1386
+msgid "None (Single Page)"
+msgstr ""
+
+#: js/template-defaults.js:1393
+msgid "Container & Spacing"
+msgstr ""
+
+#: js/template-defaults.js:1395
+msgid "Max Width (px)"
+msgstr ""
+
+#: js/template-defaults.js:1401
+msgid "Grid Gap (px)"
+msgstr ""
+
+#: js/template-defaults.js:1407
+msgid "Vertical Padding (px)"
+msgstr ""
+
+#: js/template-defaults.js:1413
+msgid "Horizontal Padding (px)"
+msgstr ""
+
+#: js/template-defaults.js:1419
+msgid "Container Background"
+msgstr ""
+
+#: js/template-defaults.js:1420
+msgid "Leave blank to inherit the detected theme background."
+msgstr ""
+
+#: js/template-defaults.js:1432
+msgid "Card Surface & Borders"
+msgstr ""
+
+#: js/template-defaults.js:1435
+msgid "Leave blank to inherit the detected theme surface."
+msgstr ""
+
+#: js/template-defaults.js:1441
+msgid "Card Border Color"
+msgstr ""
+
+#: js/template-defaults.js:1442
+msgid "Leave blank to inherit the detected theme border."
+msgstr ""
+
+#: js/template-defaults.js:1448
+msgid "Card Border Width (px)"
+msgstr ""
+
+#: js/template-defaults.js:1454
+msgid "Card Corner Radius (px)"
+msgstr ""
+
+#: js/template-defaults.js:1460
+msgid "Cover Aspect Ratio"
+msgstr ""
+
+#: js/template-defaults.js:1463
+msgid "1:1 Square"
+msgstr ""
+
+#: js/template-defaults.js:1464
+msgid "4:3 Landscape"
+msgstr ""
+
+#: js/template-defaults.js:1465
+msgid "Auto"
+msgstr ""
+
+#: js/template-defaults.js:1470
+msgid "Card Shadow"
+msgstr ""
+
+#: js/template-defaults.js:1481
+msgid "Subtle Hover Lift Effect"
+msgstr ""
+
+#: js/template-defaults.js:1490
+msgid "Toolbar & Card Modules"
+msgstr ""
+
+#: js/template-defaults.js:1494
+msgid "Visible Controls & Card Actions"
+msgstr ""
+
+#: js/template-defaults.js:1496
+msgid "Show Search Input"
+msgstr ""
+
+#: js/template-defaults.js:1502
+msgid "Show Artist Filter"
+msgstr ""
+
+#: js/template-defaults.js:1508
+msgid "Show Release Type Filter"
+msgstr ""
+
+#: js/template-defaults.js:1514
+msgid "Show Media Format Filter"
+msgstr ""
+
+#: js/template-defaults.js:1520
+msgid "Show Year Filter"
+msgstr ""
+
+#: js/template-defaults.js:1538
+msgid "Show Quick Buy / Listen Links"
+msgstr ""
+
+#: js/template-defaults.js:1581
+msgid "Reset template color overrides to the detected theme baseline. Click Save Settings to persist."
+msgstr ""
+
+#: js/template-defaults.js:1598
+msgid "Live Preview — Release Page"
+msgstr ""
+
+#: js/template-defaults.js:1600
+msgid "Live Preview — Artist Page"
+msgstr ""
+
+#: js/template-defaults.js:1601
+msgid "Live Preview — Release Archive"
+msgstr ""
+
+#: js/template-defaults.js:1604
+msgid "Reset Release Template"
+msgstr ""
+
+#: js/template-defaults.js:1606
+msgid "Reset Artist Template"
+msgstr ""
+
+#: js/template-defaults.js:1607
+msgid "Reset Archive Template"
+msgstr ""
+
+#: js/template-defaults.js:1614
+msgid "Template to Customize"
+msgstr ""
+
+#: js/template-defaults.js:1617
+msgid "Release Page Template"
+msgstr ""
+
+#: js/template-defaults.js:1618
+msgid "Artist Page Template"
+msgstr ""
+
+#: js/template-defaults.js:1619
+msgid "Release Archive Template"
 msgstr ""
 
 #: blocks/artist-discography/block.json
 msgctxt "block title"
 msgid "Artist Discography"
+msgstr ""
+
+#: blocks/catalog-explorer/block.json
+msgctxt "block title"
+msgid "Catalog / Discography Explorer"
+msgstr ""
+
+#: blocks/catalog-explorer/block.json
+msgctxt "block description"
+msgid "Searchable, filterable, paginated release catalog grid with optional inline audio previews."
+msgstr ""
+
+#: blocks/catalog-explorer/block.json
+msgctxt "block keyword"
+msgid "discography"
+msgstr ""
+
+#: blocks/catalog-explorer/block.json
+msgctxt "block keyword"
+msgid "catalog"
+msgstr ""
+
+#: blocks/catalog-explorer/block.json
+msgctxt "block keyword"
+msgid "releases"
+msgstr ""
+
+#: blocks/catalog-explorer/block.json
+msgctxt "block keyword"
+msgid "search"
+msgstr ""
+
+#: blocks/catalog-explorer/block.json
+msgctxt "block keyword"
+msgid "filter"
+msgstr ""
+
+#: blocks/catalog-explorer/block.json
+msgctxt "block keyword"
+msgid "grid"
+msgstr ""
+
+#: blocks/catalog-explorer/block.json
+#: blocks/release-player/block.json
+msgctxt "block keyword"
+msgid "music"
 msgstr ""
 
 #: blocks/release-links/block.json
@@ -4686,11 +6820,6 @@ msgstr ""
 #: blocks/release-player/block.json
 msgctxt "block keyword"
 msgid "audio"
-msgstr ""
-
-#: blocks/release-player/block.json
-msgctxt "block keyword"
-msgid "music"
 msgstr ""
 
 #: blocks/release-player/block.json

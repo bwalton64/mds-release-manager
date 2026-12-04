@@ -127,7 +127,7 @@ final class BrandIcon {
 	 * @param string $fill SVG fill color (default `black`, which WordPress `svg-painter.js` tints per admin color scheme).
 	 * @return string Data URI string, or empty string if the SVG asset is unreadable.
 	 */
-	public static function data_uri( string $fill = 'black' ): string {
+	public static function data_uri( string $fill = '#a7aaad' ): string {
 		$svg = self::svg(
 			array(
 				'fill'   => $fill,

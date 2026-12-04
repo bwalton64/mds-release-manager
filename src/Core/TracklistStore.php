@@ -122,11 +122,17 @@ final class TracklistStore {
 				continue;
 			}
 			$clean = array(
-				'disc'     => max( 1, (int) ( $row['disc'] ?? 1 ) ),
-				'number'   => max( 1, (int) ( $row['number'] ?? ( $idx + 1 ) ) ),
-				'title'    => $title,
-				'duration' => max( 0, (int) ( $row['duration'] ?? 0 ) ),
-				'isrc'     => self::normalize_isrc( (string) ( $row['isrc'] ?? '' ) ),
+				'disc'              => max( 1, (int) ( $row['disc'] ?? 1 ) ),
+				'number'            => max( 1, (int) ( $row['number'] ?? ( $idx + 1 ) ) ),
+				'title'             => $title,
+				'version_title'     => sanitize_text_field( (string) ( $row['version_title'] ?? '' ) ),
+				'duration'          => max( 0, (int) ( $row['duration'] ?? 0 ) ),
+				'isrc'              => self::normalize_isrc( (string) ( $row['isrc'] ?? '' ) ),
+				'explicit'          => ! empty( $row['explicit'] ),
+				'featured_artists'  => sanitize_text_field( (string) ( $row['featured_artists'] ?? '' ) ),
+				'remixer'           => sanitize_text_field( (string) ( $row['remixer'] ?? '' ) ),
+				'preview_start_sec' => max( 0, (int) ( $row['preview_start_sec'] ?? 0 ) ),
+				'language'          => sanitize_text_field( (string) ( $row['language'] ?? '' ) ),
 			);
 
 			/**

@@ -6,8 +6,8 @@
  *   - General & Catalog
  *   - Fallback Templates & Routing
  *   - AI & TDM Compliance
- *   - + Dynamic AddOn Settings Sub-Tabs injected via `window.MdsRmSettingsRegistry`
- *     (Audiohead, Commerce, Artist Profiles, Promote — zero separate AddOn settings pages!).
+ *   - + Dynamic Extension Settings Sub-Tabs injected via `window.MdsRmSettingsRegistry`
+ *     (zero separate extension settings pages).
  */
 ( function ( wp ) {
 	'use strict';
@@ -51,20 +51,32 @@
 		const [ injectedTabs, setInjectedTabs ] = useState( () => window.MdsRmSettingsRegistry.getSubTabs() );
 		const [ settings, setSettings ] = useState( null );
 		const [ saving, setSaving ] = useState( false );
-		const [ notice, setNotice ] = useState( '' );
+		const [ notice, setNotice ] = useState( null );
 
 		useEffect( () => window.MdsRmSettingsRegistry.subscribe( setInjectedTabs ), [] );
 
 		useEffect( () => {
+			let active = true;
 			wp.apiFetch( { path: '/mds/v1/settings' } )
-				.then( setSettings )
-				.catch( () => setNotice( 'Could not load Release Manager settings.' ) );
+				.then( ( res ) => {
+					if ( active ) {
+						setSettings( res );
+					}
+				} )
+				.catch( () => {
+					if ( active ) {
+						setNotice( { type: 'error', text: 'Could not load Release Manager settings.' } );
+					}
+				} );
+			return () => {
+				active = false;
+			};
 		}, [] );
 
 		const coreTabs = [
 			{ id: 'general', label: 'General & Catalog' },
 			{ id: 'templates', label: 'Fallback Templates & Routing' },
-			{ id: 'tdm', label: 'AI & TDM Compliance', ai: true },
+			{ id: 'tdm', label: 'AI & Content Protection', ai: true },
 			{ id: 'plugins', label: 'Installed Plugins' },
 		];
 		const allTabs = coreTabs.concat( injectedTabs.map( ( t ) => ( { id: t.id, label: t.label } ) ) );
@@ -81,7 +93,7 @@
 				return;
 			}
 			setSaving( true );
-			setNotice( '' );
+			setNotice( null );
 			wp.apiFetch( {
 				path: '/mds/v1/settings',
 				method: 'POST',
@@ -95,14 +107,14 @@
 					if ( res && res.settings ) {
 						setSettings( res.settings );
 					}
-					setNotice( 'Release Manager settings saved.' );
+					setNotice( { type: 'success', text: 'Release Manager settings saved.' } );
 					if ( wp.a11y && wp.a11y.speak ) {
 						wp.a11y.speak( 'Release Manager settings saved.' );
 					}
 				} )
 				.catch( ( e ) => {
 					const errMsg = ( e && e.message ) || 'Save failed.';
-					setNotice( errMsg );
+					setNotice( { type: 'error', text: errMsg } );
 					if ( wp.a11y && wp.a11y.speak ) {
 						wp.a11y.speak( errMsg, 'assertive' );
 					}
@@ -132,13 +144,15 @@
 						window.location.href = 'admin.php?page=mds-release-manager';
 					}
 				},
-				meta: settings && settings.backstage_active && el(
-					'a',
-					{ href: settings.backstage_url, className: 'mds-ui-ghost-btn' },
-					'MDS Backstage \u2192'
-				),
 			},
-			notice && el( 'div', { className: 'notice notice-success is-dismissible', role: 'status' }, el( 'p', null, notice ) ),
+			notice && el(
+				'div',
+				{
+					className: 'notice ' + ( 'error' === notice.type ? 'notice-error' : 'notice-success' ) + ' is-dismissible',
+					role: 'error' === notice.type ? 'alert' : 'status',
+				},
+				el( 'p', null, notice.text )
+			),
 			el(
 				'div',
 				{ className: 'mds-ui-card' },
@@ -149,7 +163,7 @@
 					null,
 				el( InfoBox, {
 					title: 'General & Catalog Settings',
-					text: 'Control core Release Manager catalog sorting, redirect behavior, icon library loading, and uninstall cleanup. Infrastructure settings (Multisite, Cache, Secrets Vault, Licensing) live in MDS Backstage.',
+					text: 'Control core Release Manager catalog sorting, redirect behavior, icon library loading, and uninstall cleanup.',
 				} ),
 				el( ToggleRow, {
 					label: 'Redirect Single Release to Primary Buy/Stream Link',
@@ -188,8 +202,8 @@
 							onChange: ( e ) => updateSection( 'general', 'fa_source', e.target.value ),
 							style: { display: 'block', width: '100%', maxWidth: '460px' },
 						},
-						el( 'option', { value: 'auto' }, 'Auto (Recommended \u2014 use active plugin if detected, else CDN)' ),
-						el( 'option', { value: 'cdn' }, 'Load Font Awesome Free via Public CDN' ),
+						el( 'option', { value: 'auto' }, 'Auto (Recommended \u2014 use active plugin if detected, no external CDN)' ),
+						el( 'option', { value: 'cdn' }, 'Load Font Awesome Free via Public CDN (Opt-In)' ),
 						el( 'option', { value: 'plugin' }, 'Use Existing Font Awesome Plugin' ),
 						el( 'option', { value: 'theme' }, 'Use Theme-Provided Font Awesome' ),
 						el( 'option', { value: 'none' }, 'Do Not Load Font Awesome' )
@@ -213,7 +227,7 @@
 				{ className: 'mds-ui-card' },
 				el( InfoBox, {
 					title: 'Fallback Templates & Routing',
-					text: 'Release Manager includes clean, zero-bloat fallback templates so solo WordPress.org sites render Releases cleanly out-of-the-box. When MDS Audiohead or a custom Block Theme template is active, you can toggle fallback templates off.',
+					text: 'Release Manager includes clean, zero-bloat fallback templates so sites render Releases cleanly out-of-the-box. When a custom Block Theme template or extension layout is active, you can toggle fallback templates off.',
 				} ),
 				el( ToggleRow, {
 					label: 'Enable Core Fallback Single Release Template',
@@ -258,12 +272,12 @@
 				{ className: 'mds-ui-card' },
 				el( InfoBox, {
 					ai: true,
-					title: 'AI & Text-and-Data-Mining (TDM) Compliance',
-					text: 'Declare machine-readable W3C TDM Reservation Protocol headers and meta tags on your Release and Artist pages to signal your rights regarding AI training crawlers.',
+					title: 'AI & Content Protection',
+					text: 'Control whether AI training bots are permitted to scrape your lyrics, liner notes, and artwork.',
 				} ),
 				el( ToggleRow, {
-					label: 'Send W3C TDM Reservation Header (EU DSM Art. 4)',
-					tip: 'Emits the standardized tdm-reservation: 1 HTTP header and HTML meta tag on catalog pages.',
+					label: 'Protect Catalog from AI Training Crawlers',
+					tip: 'Emits the standardized W3C tdm-reservation: 1 HTTP header (EU DSM Art. 4) and HTML meta tag on catalog pages.',
 					checked: settings.tdm.tdm_reservation,
 					onChange: ( v ) => updateSection( 'tdm', 'tdm_reservation', v ),
 				} ),
@@ -277,9 +291,9 @@
 							'aria-label': 'AI Crawler Policy',
 							value: settings.tdm.ai_crawler_policy,
 							onChange: ( e ) => updateSection( 'tdm', 'ai_crawler_policy', e.target.value ),
-							style: { marginTop: '6px', minWidth: '280px' },
+							style: { display: 'block', marginTop: '6px', minWidth: '300px' },
 						},
-						el( 'option', { value: 'opt_out' }, 'Opt Out of AI Training (Recommended for Rights Holders)' ),
+						el( 'option', { value: 'opt_out' }, 'Opt Out of AI Training (Recommended)' ),
 						el( 'option', { value: 'restricted' }, 'Restricted — Commercial Licensing Required' ),
 						el( 'option', { value: 'allow' }, 'Allow AI Crawlers' )
 					)
@@ -300,9 +314,9 @@
 				),
 				el( ImpactBox, {
 					ai: true,
-					text: 'Publishing standardized TDM headers protects your catalog\'s lyrics, liner notes, and metadata under EU DSM Article 4 and modern AI crawler opt-out frameworks.',
+					text: 'Signals your AI opt-out preferences to compliant crawlers across all Release and Artist pages.',
 				} ),
-				el( SaveBar, { saving, onSave: handleSave, label: 'Save TDM Compliance Settings' } )
+				el( SaveBar, { saving, onSave: handleSave, label: 'Save Protection Settings' } )
 			),
 			settings && 'plugins' === activeTab && el( DetectedPluginsTable, {
 				title: 'Installed MDS Plugins & AddOns',

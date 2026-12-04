@@ -116,8 +116,8 @@ class ReleaseMetaTag extends \Elementor\Core\DynamicTags\Data_Tag {
 		if ( 0 === strpos( $key, 'stream_' ) ) {
 			$provider = str_replace( 'stream_', '', $key );
 			$json     = get_post_meta( $post_id, 'streaming_links', true );
-			$links    = json_decode( $json, true );
-			return isset( $links[ $provider ] ) ? $links[ $provider ] : '';
+			$links    = is_string( $json ) && '' !== $json ? json_decode( $json, true ) : array();
+			return is_array( $links ) && isset( $links[ $provider ] ) ? $links[ $provider ] : '';
 		}
 
 		if ( 'release_type' === $key || 'release_format' === $key ) {
@@ -159,6 +159,11 @@ class ReleaseMetaTag extends \Elementor\Core\DynamicTags\Data_Tag {
 				'id'  => '',
 				'url' => $image ? $image : '',
 			);
+		}
+
+		$allowed_meta_keys = array( 'upc_ean', 'record_label', 'distributor', 'audio_preview_url', 'artist_contact' );
+		if ( is_protected_meta( $key, 'post' ) || ! in_array( $key, $allowed_meta_keys, true ) ) {
+			return '';
 		}
 
 		$value = get_post_meta( $post_id, $key, true );

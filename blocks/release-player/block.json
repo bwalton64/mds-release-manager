@@ -26,8 +26,20 @@
       "wide",
       "full"
     ],
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
     "spacing": {
-      "margin": true
+      "margin": true,
+      "padding": true
+    },
+    "shadow": true,
+    "__experimentalBorder": {
+      "color": true,
+      "radius": true,
+      "width": true
     }
   },
   "attributes": {

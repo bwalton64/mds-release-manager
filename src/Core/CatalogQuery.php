@@ -409,7 +409,8 @@ final class CatalogQuery {
 	public static function get_facets( string $scoped_artist_uuid = '' ): array {
 		global $wpdb;
 
-		$cache_key = self::FACET_TRANSIENT_PREFIX . md5( $scoped_artist_uuid );
+		$ver       = (string) get_option( 'mds_rm_catalog_facets_ver', '1' );
+		$cache_key = self::FACET_TRANSIENT_PREFIX . md5( $ver . '|' . $scoped_artist_uuid );
 		$cached    = get_transient( $cache_key );
 		if ( is_array( $cached ) ) {
 			return $cached;
@@ -528,6 +529,7 @@ final class CatalogQuery {
 	 * @since 2.1.0
 	 */
 	public static function clear_facet_cache(): void {
+		update_option( 'mds_rm_catalog_facets_ver', (string) time() . '_' . wp_rand( 1000, 9999 ), false );
 		global $wpdb;
 		if ( ! ( $wpdb instanceof \wpdb ) ) {
 			return;

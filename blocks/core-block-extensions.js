@@ -32,7 +32,9 @@
         });
     }
 
-    var mdsBlockPrefixes = ['mds-rm/', 'mds-frontstage/', 'mds-commerce/', 'mds-promote/', 'mds-spoke/'];
+    var mdsBlockPrefixes = ['mds-rm/'].concat(
+        Array.isArray(window.mdsRmBlockPrefixes) ? window.mdsRmBlockPrefixes : []
+    );
 
     addFilter('blocks.registerBlockType', 'mds-rm/add-attributes', function(settings, name) {
         if (mdsBlockPrefixes.some(function(prefix) { return name.indexOf(prefix) === 0; })) {

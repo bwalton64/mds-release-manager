@@ -294,3 +294,12 @@
 		flex-basis: calc(100% - 110px);
 	}
 }
+
+
+@media (prefers-reduced-motion: reduce) {
+	.mds-rm-player,
+	.mds-rm-player * {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}

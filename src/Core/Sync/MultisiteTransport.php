@@ -75,12 +75,12 @@ final class MultisiteTransport implements SyncTransportInterface {
 		}
 
 		switch_to_blog( $spoke_id );
-		$deferred = function_exists( 'wp_defer_term_counting' );
-		if ( $deferred ) {
-			wp_defer_term_counting( true );
-		}
-
+		$deferred = false;
 		try {
+			$deferred = function_exists( 'wp_defer_term_counting' );
+			if ( $deferred ) {
+				wp_defer_term_counting( true );
+			}
 			$shadow_maps = self::prefetch_shadow_maps( $entries );
 			foreach ( $entries as $entry ) {
 				$key             = (string) $entry['key'];

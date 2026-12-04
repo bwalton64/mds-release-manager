@@ -51,18 +51,23 @@ final class TdmCompliance {
 	/**
 	 * Returns sanitized site-wide TDM settings.
 	 *
-	 * @return array{enabled:bool,reservation:int,policy_url:string}
+	 * @return array{enabled:bool,reservation:int,ai_crawler_policy:string,policy_url:string}
 	 */
 	public static function get_settings(): array {
 		$raw = function_exists( 'get_option' ) ? get_option( self::OPTION_TDM, null ) : null;
 		if ( null === $raw || false === $raw ) {
 			$raw = function_exists( 'get_option' ) ? get_option( self::LEGACY_OPTION_TDM, array() ) : array();
 		}
-		$raw = is_array( $raw ) ? $raw : array();
+		$raw    = is_array( $raw ) ? $raw : array();
+		$policy = sanitize_key( (string) ( $raw['ai_crawler_policy'] ?? 'opt_out' ) );
+		if ( ! in_array( $policy, array( 'allow', 'opt_out', 'restricted' ), true ) ) {
+			$policy = 'opt_out';
+		}
 		return array(
-			'enabled'     => ! array_key_exists( 'enabled', $raw ) || ! empty( $raw['enabled'] ),
-			'reservation' => isset( $raw['reservation'] ) && 0 === (int) $raw['reservation'] ? 0 : 1,
-			'policy_url'  => esc_url_raw( (string) ( $raw['policy_url'] ?? '' ) ),
+			'enabled'           => ! array_key_exists( 'enabled', $raw ) || ! empty( $raw['enabled'] ),
+			'reservation'       => isset( $raw['reservation'] ) && 0 === (int) $raw['reservation'] ? 0 : 1,
+			'ai_crawler_policy' => $policy,
+			'policy_url'        => esc_url_raw( (string) ( $raw['policy_url'] ?? '' ) ),
 		);
 	}
 
@@ -121,7 +126,10 @@ final class TdmCompliance {
 		}
 		header( 'TDM-Reservation: ' . $settings['reservation'] );
 		if ( '' !== $settings['policy_url'] ) {
-			header( 'TDM-Policy: ' . $settings['policy_url'] );
+			$safe_policy_url = str_replace( array( "\r", "\n" ), '', $settings['policy_url'] );
+			if ( '' !== $safe_policy_url ) {
+				header( 'TDM-Policy: ' . $safe_policy_url );
+			}
 		}
 	}
 }

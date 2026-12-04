@@ -400,13 +400,15 @@ final class ReleasePlayer {
 		if ( is_string( $artist_uuid ) && '' !== $artist_uuid ) {
 			$posts = get_posts(
 				array(
-					'post_type'      => Config::CPT_ARTIST,
-					'posts_per_page' => 1,
-					'post_status'    => 'publish',
-					'meta_key'       => 'artist_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Single artist lookup by UUID.
-					'meta_value'     => $artist_uuid, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Single artist lookup by UUID.
-					'fields'         => 'ids',
-					'no_found_rows'  => true,
+					'post_type'              => Config::CPT_ARTIST,
+					'posts_per_page'         => 1,
+					'post_status'            => 'publish',
+					'meta_key'               => '_mds_artist_uuid', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Single artist lookup by UUID.
+					'meta_value'             => $artist_uuid, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Single artist lookup by UUID.
+					'fields'                 => 'ids',
+					'no_found_rows'          => true,
+					'update_post_meta_cache' => false,
+					'update_post_term_cache' => false,
 				)
 			);
 			if ( ! empty( $posts ) ) {

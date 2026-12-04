@@ -14,8 +14,8 @@
 .mds-ui-wrap {
 	--mds-ui-header-bg: var(--mds-admin-header-bg, #1d2327);
 	--mds-ui-header-text: var(--mds-admin-header-text, #ffffff);
-	--mds-ui-accent: var(--mds-admin-accent, #2271b1);
-	--mds-ui-accent-hover: var(--mds-admin-accent-hover, #135e96);
+	--mds-ui-accent: var(--mds-admin-accent, var(--wp-admin-theme-color, #2271b1));
+	--mds-ui-accent-hover: var(--mds-admin-accent-hover, var(--wp-admin-theme-color-darker-10, #135e96));
 	--mds-ui-surface: var(--mds-admin-surface, #ffffff);
 	--mds-ui-surface-alt: #f6f7f7;
 	--mds-ui-border: var(--mds-admin-border, #dcdcde);
@@ -299,11 +299,12 @@
 }
 
 .mds-ui-tip-btn:hover,
-.mds-ui-tip-btn:focus {
+.mds-ui-tip-btn:focus-visible {
 	background: var(--mds-ui-accent);
 	border-color: var(--mds-ui-accent);
 	color: #fff;
-	outline: 2px solid transparent;
+	outline: 2px solid var(--mds-ui-accent);
+	outline-offset: 2px;
 }
 
 .mds-ui-tip-pop {
@@ -333,6 +334,7 @@
 .mds-ui-tip-wrap:focus-within .mds-ui-tip-pop {
 	opacity: 1;
 	visibility: visible;
+	pointer-events: auto;
 }
 
 /* Inline Green Save Bar */
@@ -374,7 +376,7 @@
 	color: #2c3338;
 }
 
-.mds-ui-badge--dev { background: #d63638; color: #fff; }
+.mds-ui-badge--dev { background: #b32d2e; color: #fff; }
 .mds-ui-badge--pro { background: #6b46c1; color: #fff; }
 .mds-ui-badge--label { background: #8a5300; color: #fff; }
 .mds-ui-badge--agency { background: #1d2327; color: #fff; }
@@ -384,8 +386,8 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 12px;
-	flex-wrap: wrap;
+	gap: 14px;
+	flex-wrap: nowrap;
 	background: #f8f5ff;
 	border: 1px solid #d6c8f5;
 	border-left: 4px solid #6b46c1;
@@ -393,6 +395,17 @@
 	padding: 10px 14px;
 	margin-bottom: 14px;
 	font-size: 13px;
+}
+
+.mds-ui-locked-banner > button,
+.mds-ui-locked-banner > a {
+	flex-shrink: 0;
+}
+
+@media (max-width: 680px) {
+	.mds-ui-locked-banner {
+		flex-wrap: wrap;
+	}
 }
 
 .mds-ui-locked-surface {
@@ -581,7 +594,7 @@
 	font-weight: 700;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: rgba(255, 255, 255, 0.52);
+	color: color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 72%, transparent);
 	padding: 0 10px 6px;
 }
 
@@ -604,9 +617,9 @@
 
 .mds-ui-rail-item:hover,
 .mds-ui-rail-item:focus-visible {
-	background: rgba(255, 255, 255, 0.1);
-	color: #fff;
-	outline: 2px solid var(--mds-admin-accent, #2271b1);
+	background: color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 12%, transparent);
+	color: var(--mds-ui-header-text, #ffffff);
+	outline: 2px solid var(--mds-ui-accent);
 	outline-offset: -2px;
 }
 
@@ -764,9 +777,9 @@
    Unified High-Contrast Dark Header Controls & Pills (Suite v3.0 Parity)
    ========================================================================== */
 .mds-ui-header .button:not(.button-primary) {
-	background: rgba(255, 255, 255, 0.12);
-	border: 1px solid rgba(255, 255, 255, 0.28);
-	color: #ffffff;
+	background: color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 12%, transparent);
+	border: 1px solid color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 30%, transparent);
+	color: var(--mds-ui-header-text, #ffffff);
 	border-radius: 6px;
 	font-weight: 500;
 	transition: background 0.15s ease, border-color 0.15s ease;
@@ -774,9 +787,9 @@
 
 .mds-ui-header .button:not(.button-primary):hover,
 .mds-ui-header .button:not(.button-primary):focus {
-	background: rgba(255, 255, 255, 0.22);
-	border-color: rgba(255, 255, 255, 0.45);
-	color: #ffffff;
+	background: color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 22%, transparent);
+	border-color: color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 48%, transparent);
+	color: var(--mds-ui-header-text, #ffffff);
 }
 
 .mds-ui-header .button.button-primary {
@@ -792,9 +805,9 @@
 	font-size: 11.5px;
 	font-weight: 700;
 	letter-spacing: 0.04em;
-	background: rgba(255, 255, 255, 0.12);
-	border: 1px solid rgba(255, 255, 255, 0.22);
-	color: #ffffff;
+	background: color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 12%, transparent);
+	border: 1px solid color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 25%, transparent);
+	color: var(--mds-ui-header-text, #ffffff);
 }
 
 .mds-ui-header-pill.is-tier {
@@ -956,12 +969,12 @@ button.mds-ui-ghost-btn:focus-visible {
 }
 
 .mds-ui-app-modal-sep {
-	color: rgba(255, 255, 255, 0.45);
+	color: color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 50%, transparent);
 }
 
 .mds-ui-app-modal-record {
 	font-size: 14px;
-	color: rgba(255, 255, 255, 0.88);
+	color: color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 90%, transparent);
 	max-width: 360px;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -969,8 +982,8 @@ button.mds-ui-ghost-btn:focus-visible {
 }
 
 .mds-ui-app-modal-upc {
-	background: rgba(255, 255, 255, 0.14);
-	color: #ffffff;
+	background: color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 14%, transparent);
+	color: var(--mds-ui-header-text, #ffffff);
 	padding: 2px 7px;
 	border-radius: 4px;
 	font-size: 11.5px;
@@ -991,9 +1004,9 @@ button.mds-ui-ghost-btn:focus-visible {
 	width: 32px;
 	height: 32px;
 	border-radius: 6px;
-	background: rgba(255, 255, 255, 0.1);
-	border: 1px solid rgba(255, 255, 255, 0.28);
-	color: #ffffff;
+	background: color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 10%, transparent);
+	border: 1px solid color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 30%, transparent);
+	color: var(--mds-ui-header-text, #ffffff);
 	font-size: 16px;
 	line-height: 1;
 	cursor: pointer;
@@ -1001,8 +1014,8 @@ button.mds-ui-ghost-btn:focus-visible {
 
 .mds-ui-app-modal-close:hover,
 .mds-ui-app-modal-close:focus-visible {
-	background: rgba(255, 255, 255, 0.24);
-	outline: 2px solid #ffffff;
+	background: color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 22%, transparent);
+	outline: 2px solid var(--mds-ui-header-text, #ffffff);
 	outline-offset: 2px;
 }
 
@@ -1570,4 +1583,603 @@ body.post-type-artist .wrap > a.page-title-action {
 .mds-ui-mini-kpi-lbl {
 	font-size: 11.5px;
 	color: #50575e;
+}
+
+
+/* ==========================================================================
+   WCAG 2.2 AA Responsive Modal Layout & Reduced Motion (Phase 3.1)
+   ========================================================================== */
+.mds-ui-ghost-btn {
+	color: var(--mds-ui-header-text, #ffffff);
+	border-color: color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 30%, transparent);
+	background: color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 10%, transparent);
+}
+
+.mds-ui-ghost-btn:hover,
+.mds-ui-ghost-btn:focus-visible {
+	color: var(--mds-ui-header-text, #ffffff);
+	background: color-mix(in srgb, var(--mds-ui-header-text, #ffffff) 22%, transparent);
+}
+
+.mds-ui-tooltip-bubble {
+	pointer-events: auto;
+}
+
+@media (max-width: 782px) {
+	.mds-ui-app-modal-body {
+		flex-direction: column;
+	}
+	.mds-ui-app-modal-nav {
+		width: 100%;
+		border-right: 0;
+		border-bottom: 1px solid var(--mds-ui-border, #dcdcde);
+		flex-direction: row;
+		flex-wrap: wrap;
+		max-height: 150px;
+	}
+	.mds-ui-app-modal-nav-btn {
+		width: auto;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mds-ui-wrap *,
+	.mds-ui-wrap *::before,
+	.mds-ui-wrap *::after,
+	.mds-ui-app-modal-backdrop *,
+	.mds-ui-app-modal-backdrop *::before,
+	.mds-ui-app-modal-backdrop *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* ==========================================================================
+   MDS Admin UI v2.7.0 — Collapsible/Draggable Cards, Compact AI Accordion,
+   2-Tier Control Sizing (40px Standard / 32px Compact) & Double-Card Guard
+   ========================================================================== */
+
+/* Prevent double-nested card borders in AddOn Settings panels */
+.mds-ui-card .mds-ui-card {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	box-shadow: none;
+	background: transparent;
+}
+
+/* Segmented Control (Masonry Columns & Discrete Choices) */
+.mds-ui-seg-group {
+	display: inline-flex;
+	align-items: center;
+	border: 1px solid var(--mds-ui-border, #c3c4c7);
+	border-radius: 6px;
+	overflow: hidden;
+	background: var(--mds-ui-surface-alt, #f6f7f7);
+}
+
+.mds-ui-seg-btn {
+	appearance: none;
+	border: 0;
+	border-right: 1px solid var(--mds-ui-border, #c3c4c7);
+	background: transparent;
+	color: var(--mds-ui-text, #1d2327);
+	min-height: 32px;
+	padding: 0 12px;
+	font-size: 12.5px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.12s ease, color 0.12s ease;
+}
+
+.mds-ui-seg-btn:last-child {
+	border-right: 0;
+}
+
+.mds-ui-seg-btn:hover {
+	background: #e5e7eb;
+}
+
+.mds-ui-seg-btn.is-active {
+	background: var(--mds-ui-accent, #2271b1);
+	color: #ffffff;
+}
+
+.mds-ui-seg-btn:focus-visible {
+	outline: 2px solid var(--mds-ui-accent, #2271b1);
+	outline-offset: -2px;
+}
+
+/* Collapsible Dashboard AI Launcher Accordion */
+.mds-ui-dash-ai-accordion {
+	margin-bottom: 16px;
+	border: 1px solid #d6c8f5;
+	border-left: 4px solid #6b46c1;
+	border-radius: 6px;
+	background: linear-gradient(135deg, #f8f5ff 0%, #f0f6fc 100%);
+	overflow: hidden;
+}
+
+.mds-ui-dash-ai-toggle {
+	appearance: none;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 44px;
+	padding: 10px 16px;
+	background: transparent;
+	border: 0;
+	color: #1d2327;
+	font-size: 13.5px;
+	cursor: pointer;
+	text-align: left;
+}
+
+.mds-ui-dash-ai-toggle:hover {
+	background: rgba(107, 70, 193, 0.06);
+}
+
+.mds-ui-dash-ai-toggle:focus-visible {
+	outline: 2px solid #6b46c1;
+	outline-offset: -2px;
+}
+
+.mds-ui-dash-ai-chevron {
+	font-size: 12px;
+	font-weight: 600;
+	color: #4c1d95;
+}
+
+.mds-ui-dash-ai-accordion .mds-ui-dash-ai-band {
+	padding: 0 14px 14px;
+	margin-bottom: 0;
+}
+
+/* Collapsible & Draggable Dashboard Masonry Cards */
+.mds-ui-dash-masonry-item {
+	position: relative;
+}
+
+.mds-ui-dash-masonry-item.is-dragging {
+	opacity: 0.55;
+}
+
+.mds-ui-dash-item-tools {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	z-index: 2;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.mds-ui-dash-collapse-btn {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 6px;
+	border: 1px solid var(--mds-ui-border, #dcdcde);
+	background: var(--mds-ui-surface-alt, #f6f7f7);
+	color: var(--mds-ui-text, #1d2327);
+	font-size: 14px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.mds-ui-dash-collapse-btn:hover {
+	border-color: var(--mds-ui-accent, #2271b1);
+	color: var(--mds-ui-accent, #2271b1);
+}
+
+.mds-ui-dash-collapse-btn:focus-visible {
+	outline: 2px solid var(--mds-ui-accent, #2271b1);
+	outline-offset: 2px;
+}
+
+.mds-ui-dash-masonry-item .mds-ui-dash-card-head {
+	padding-right: 40px;
+}
+
+.mds-ui-dash-masonry-item.is-collapsed .mds-ui-progress-track,
+.mds-ui-dash-masonry-item.is-collapsed .mds-ui-goal-list,
+.mds-ui-dash-masonry-item.is-collapsed .mds-ui-dash-card-desc,
+.mds-ui-dash-masonry-item.is-collapsed .mds-ui-mini-kpi-row,
+.mds-ui-dash-masonry-item.is-collapsed .mds-ui-dash-card-body,
+.mds-ui-dash-masonry-item.is-collapsed .mds-ui-dash-card-footer,
+.mds-ui-dash-masonry-item.is-collapsed .mds-ui-impact-box {
+	display: none !important;
+}
+
+.mds-ui-dash-masonry-item.is-collapsed .mds-ui-dash-card-head {
+	margin-bottom: 0;
+}
+
+/* Unified 2-Tier Control Sizing (40px Standard / 32px Compact) & Chevron Clearance */
+.mds-ui-wrap input[type="text"],
+.mds-ui-wrap input[type="url"],
+.mds-ui-wrap input[type="email"],
+.mds-ui-wrap input[type="number"],
+.mds-ui-wrap input[type="password"],
+.mds-ui-wrap input[type="date"],
+.mds-ui-wrap input[type="search"],
+.mds-ui-wrap select,
+.mds-ui-app-modal-main input[type="text"],
+.mds-ui-app-modal-main input[type="url"],
+.mds-ui-app-modal-main input[type="email"],
+.mds-ui-app-modal-main input[type="number"],
+.mds-ui-app-modal-main input[type="password"],
+.mds-ui-app-modal-main input[type="date"],
+.mds-ui-app-modal-main input[type="search"],
+.mds-ui-app-modal-main select {
+	min-height: 40px;
+	box-sizing: border-box;
+	padding-left: 12px;
+	padding-right: 12px;
+	border-radius: 4px;
+}
+
+.mds-ui-wrap select,
+.mds-ui-app-modal-main select,
+.tablenav select {
+	padding-right: 32px !important;
+}
+
+.mds-ui-wrap .button:not(.button-link):not(.button-small):not(.mds-ui-screen-options-btn),
+.mds-ui-app-modal-main .button:not(.button-link):not(.button-small) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 40px;
+	padding: 0 16px;
+	line-height: 1.2;
+	box-sizing: border-box;
+}
+
+.mds-ui-wrap .button.button-small,
+.mds-ui-wrap .widefat .button:not(.button-link),
+.mds-ui-wrap .widefat .components-button:not(.is-link),
+.mds-ui-app-modal-main .button.button-small,
+.mds-ui-app-modal-main .widefat .button:not(.button-link),
+.mds-ui-wrap .mds-ui-screen-options-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 32px !important;
+	height: 32px;
+	padding: 0 12px !important;
+	font-size: 12.5px;
+	line-height: 1.2;
+	box-sizing: border-box;
+}
+
+/* Keep WP ToggleControl rows cleanly spaced */
+.mds-ui-wrap .components-toggle-control,
+.mds-ui-app-modal-main .components-toggle-control {
+	margin-top: 10px;
+	margin-bottom: 10px;
+}
+
+/* ==========================================================================
+   MDS Admin UI v2.8.0 — Native WordPress Core Screen Options Tray
+   ========================================================================== */
+#screen-meta-links:has(#screen-options-link-wrap) {
+	margin-bottom: 8px;
+}
+
+#screen-meta-links:has(#screen-options-link-wrap) ~ .wrap,
+.mds-ui-wrap {
+	clear: both;
+}
+
+#screen-options-wrap.mds-ui-wp-screen-options {
+	display: block;
+	padding: 12px 20px 16px;
+	color: #1d2327;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.mds-ui-wp-screen-options fieldset {
+	border: 0;
+	padding: 0;
+	margin: 0 0 14px;
+}
+
+.mds-ui-wp-screen-options fieldset:last-child {
+	margin-bottom: 0;
+}
+
+.mds-ui-wp-screen-options legend {
+	font-size: 13px;
+	font-weight: 600;
+	color: #1d2327;
+	padding: 0;
+	margin: 0 0 6px;
+	line-height: 1.4;
+}
+
+.mds-ui-wp-screen-options .mds-so-help {
+	margin: 0 0 10px;
+	color: #50575e;
+	font-size: 12.5px;
+	line-height: 1.45;
+}
+
+.mds-ui-wp-screen-options .mds-so-elements {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 18px;
+	align-items: center;
+}
+
+.mds-ui-wp-screen-options .mds-so-element-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.mds-ui-wp-screen-options .mds-so-check-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: #1d2327;
+	cursor: pointer;
+}
+
+.mds-ui-wp-screen-options .mds-so-check-label input[type="checkbox"] {
+	margin: 0;
+}
+
+.mds-ui-wp-screen-options .mds-so-order-btns {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.mds-ui-wp-screen-options .mds-so-order-btn {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border: 1px solid #c3c4c7;
+	border-radius: 3px;
+	background: #f6f7f7;
+	color: #2c3338;
+	font-size: 11px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.mds-ui-wp-screen-options .mds-so-order-btn:hover:not(:disabled) {
+	background: #f0f0f1;
+	border-color: #2271b1;
+	color: #2271b1;
+}
+
+.mds-ui-wp-screen-options .mds-so-order-btn:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 1px;
+}
+
+.mds-ui-wp-screen-options .mds-so-order-btn:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.mds-ui-wp-screen-options .mds-so-layout-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+}
+
+.mds-ui-wp-screen-options .mds-so-cols-label {
+	font-size: 13px;
+	color: #1d2327;
+}
+
+.mds-ui-wp-screen-options .columns-prefs label {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	font-size: 13px;
+	line-height: 1.5;
+	cursor: pointer;
+}
+
+.mds-ui-wp-screen-options .columns-prefs input[type="radio"] {
+	margin: 0;
+}
+
+.mds-ui-wp-screen-options .mds-so-reset-btn {
+	margin-left: 8px;
+	font-size: 12.5px;
+	color: #2271b1;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.mds-ui-wp-screen-options .mds-so-reset-btn:hover {
+	color: #135e96;
+}
+
+/* =========================================================================
+   Native #screen-meta AI Studio Drawer & Human-in-the-Loop Diff Modal
+   ========================================================================= */
+.mds-ai-studio-tray {
+	padding: 14px 20px 16px;
+	background: #ffffff;
+	border-top: 1px solid #dcdcde;
+	color: #1d2327;
+}
+
+.mds-ai-studio-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	margin-bottom: 10px;
+}
+
+.mds-ai-studio-meta {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.mds-ai-context-chip {
+	background: #f0f0f1;
+	color: #1d2327;
+	border: 1px solid #c3c4c7;
+	border-radius: 999px;
+	padding: 2px 10px;
+	font-size: 12px;
+}
+
+.mds-ai-provider-pill {
+	background: #6b46c1;
+	color: #ffffff;
+	border-radius: 999px;
+	padding: 2px 10px;
+	font-size: 11.5px;
+	font-weight: 600;
+}
+
+.mds-ai-studio-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.mds-ai-studio-result {
+	margin-top: 10px;
+	padding: 10px 12px;
+	border-radius: 4px;
+	font-size: 12.5px;
+}
+
+.mds-ai-studio-result.is-ok {
+	background: #f6f7f7;
+	border: 1px solid #c3c4c7;
+}
+
+.mds-ai-studio-result.is-err {
+	background: #fcf0f1;
+	border: 1px solid #d63638;
+	color: #8a1f21;
+}
+
+.mds-ai-studio-pre {
+	margin: 0;
+	max-height: 180px;
+	overflow: auto;
+	white-space: pre-wrap;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 12px;
+}
+
+.mds-ai-diff-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 100100;
+	background: rgba(16, 21, 23, 0.65);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+}
+
+.mds-ai-diff-dialog {
+	background: #ffffff;
+	color: #1d2327;
+	width: min(860px, 100%);
+	max-height: 85vh;
+	border-radius: 8px;
+	box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.mds-ai-diff-header,
+.mds-ai-diff-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 12px 18px;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.mds-ai-diff-footer {
+	border-bottom: 0;
+	border-top: 1px solid #dcdcde;
+	justify-content: flex-end;
+}
+
+.mds-ai-diff-title-row {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.mds-ai-diff-title {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.mds-ai-diff-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: 14px;
+	padding: 16px 18px;
+	overflow: auto;
+}
+
+.mds-ai-diff-col h3 {
+	margin: 0 0 6px;
+	font-size: 12.5px;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	color: #50575e;
+}
+
+.mds-ai-diff-pre {
+	margin: 0;
+	padding: 10px 12px;
+	border-radius: 4px;
+	background: #f6f7f7;
+	border: 1px solid #c3c4c7;
+	white-space: pre-wrap;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 12px;
+	max-height: 320px;
+	overflow: auto;
+}
+
+.mds-ai-diff-pre.is-after {
+	background: #f0f6fc;
+	border-color: #2271b1;
 }

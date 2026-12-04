@@ -52,7 +52,29 @@ final class ArtworkGallery {
 	 * @return void
 	 */
 	public static function register_hooks(): void {
-		add_action( 'mds_rm_after_sync_release', array( self::class, 'replicate_on_spoke_sync' ), 20, 3 );
+		add_action( 'mds_rm_after_shadow_sync', array( self::class, 'replicate_on_shadow_sync' ), 20, 5 );
+	}
+
+	/**
+	 * Adapter for `mds_rm_after_shadow_sync` to replicate Hub release artwork galleries to Spokes.
+	 *
+	 * @param int                  $shadow_post_id Spoke Release post ID.
+	 * @param int                  $spoke_id       Spoke blog ID.
+	 * @param int                  $hub_post_id    Hub Release post ID.
+	 * @param string               $post_type      Synced post type.
+	 * @param array<string, mixed> $meta           Synced meta payload.
+	 * @return void
+	 */
+	public static function replicate_on_shadow_sync( int $shadow_post_id, int $spoke_id, int $hub_post_id, string $post_type, array $meta = array() ): void {
+		unset( $spoke_id, $meta );
+		if ( 'release' !== $post_type || $shadow_post_id <= 0 || $hub_post_id <= 0 ) {
+			return;
+		}
+		$hub_blog_id = class_exists( Sync::class ) ? Sync::hub_id() : 0;
+		if ( $hub_blog_id <= 0 ) {
+			return;
+		}
+		self::replicate_on_spoke_sync( $shadow_post_id, $hub_post_id, $hub_blog_id );
 	}
 
 	/**

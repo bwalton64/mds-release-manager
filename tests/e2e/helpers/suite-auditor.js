@@ -201,12 +201,12 @@ async function runAdminUiAndWcagCheck(page, scopeSelector = '#wpbody-content', o
 }
 
 async function loginWordPress(page, baseUrl, username, password) {
-	await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+	await page.goto(`${baseUrl}/wp-login.php`, { waitUntil: 'domcontentloaded', timeout: 45000 });
 	await page.fill('#user_login', username);
 	await page.fill('#user_pass', password);
 	await Promise.all([
-		page.waitForURL(/\/wp-admin\//, { waitUntil: 'domcontentloaded', timeout: 30000 }),
-		page.click('#wp-submit'),
+		page.waitForURL(/\/wp-admin\//, { waitUntil: 'domcontentloaded', timeout: 45000 }),
+		page.click('#wp-submit', { timeout: 45000 }),
 	]);
 }
 

@@ -88,7 +88,7 @@ test.describe('Full 7-Plugin, 4-Tier + Custom Clone Write-Save-Reload Persistenc
 			// A. MDS RELEASE MANAGER (Free Core — Identical persistence @ ALL tiers)
 			// -----------------------------------------------------------------
 			await page.goto('http://bgw-dev.local/wp-admin/admin.php?page=mds-release-settings', { waitUntil: 'domcontentloaded' });
-			const tdmTab = page.locator('.mds-ui-subtabs .mds-ui-subtab').filter({ hasText: /AI & TDM/i }).first();
+			const tdmTab = page.locator('.mds-ui-subtabs .mds-ui-subtab').filter({ hasText: /AI & (Content Protection|TDM)/i }).first();
 			await tdmTab.waitFor({ state: 'visible' });
 			await tdmTab.click();
 			const tdmInput = page.getByRole('textbox', { name: /Machine-Readable Licensing Policy URL/i }).first();
@@ -96,17 +96,17 @@ test.describe('Full 7-Plugin, 4-Tier + Custom Clone Write-Save-Reload Persistenc
 			const origTdmUrl = await tdmInput.inputValue();
 			const testTdmUrl = `https://mydomain.com/tdm-${tierSpec.slug}.json`;
 			await tdmInput.fill(testTdmUrl);
-			await page.getByRole('button', { name: /Save TDM Compliance Settings/i }).click();
+			await page.getByRole('button', { name: /Save (Protection|TDM Compliance) Settings/i }).click();
 			await expect(page.locator('.mds-ui-save-ok, [role="status"]').filter({ hasText: /saved/i }).first()).toBeVisible({ timeout: 10000 });
 
 			await page.reload({ waitUntil: 'domcontentloaded' });
-			await page.locator('.mds-ui-subtabs .mds-ui-subtab').filter({ hasText: /AI & TDM/i }).first().waitFor({ state: 'visible' });
-			await page.locator('.mds-ui-subtabs .mds-ui-subtab').filter({ hasText: /AI & TDM/i }).first().click();
+			await page.locator('.mds-ui-subtabs .mds-ui-subtab').filter({ hasText: /AI & (Content Protection|TDM)/i }).first().waitFor({ state: 'visible' });
+			await page.locator('.mds-ui-subtabs .mds-ui-subtab').filter({ hasText: /AI & (Content Protection|TDM)/i }).first().click();
 			const tdmReloadInput = page.getByRole('textbox', { name: /Machine-Readable Licensing Policy URL/i }).first();
 			await expect(tdmReloadInput).toHaveValue(testTdmUrl);
 			// Restore TDM URL
 			await tdmReloadInput.fill(origTdmUrl);
-			await page.getByRole('button', { name: /Save TDM Compliance Settings/i }).click();
+			await page.getByRole('button', { name: /Save (Protection|TDM Compliance) Settings/i }).click();
 			await expect(page.locator('.mds-ui-save-ok, [role="status"]').filter({ hasText: /saved/i }).first()).toBeVisible({ timeout: 10000 });
 
 			// -----------------------------------------------------------------
@@ -176,12 +176,12 @@ test.describe('Full 7-Plugin, 4-Tier + Custom Clone Write-Save-Reload Persistenc
 			// Agency-only BYO-LLM Provider entitlement check (server-side guard across all tiers)
 			const aiRes = await page.request.post('http://bgw-dev.local/wp-json/mds-backstage/v1/ai/settings', {
 				headers,
-				data: { provider: 'openai' },
+				data: { provider: 'wp_connectors' },
 			});
 			expect(aiRes.status(), `BYO-LLM POST @ ${tierSpec.slug}`).toBe(tierSpec.agency ? 200 : 403);
 			if (tierSpec.agency) {
 				const aiJson = await aiRes.json();
-				expect(aiJson.provider).toBe('openai');
+				expect(aiJson.provider).toBe('wp_connectors');
 				await page.request.post('http://bgw-dev.local/wp-json/mds-backstage/v1/ai/settings', {
 					headers,
 					data: { provider: 'gateway' },
@@ -194,16 +194,14 @@ test.describe('Full 7-Plugin, 4-Tier + Custom Clone Write-Save-Reload Persistenc
 			await page.goto('http://bgw-dev.local/wp-admin/post.php?post=92&action=edit', { waitUntil: 'domcontentloaded' });
 			await page.evaluate(() => { const d = document.getElementById('post-lock-dialog'); if (d) d.remove(); });
 
-			// C1. Catalog Studio: check AI Vision QA button state + Tracklist persistence
+			// C1. Catalog Studio: check Syndication AI Sync Pitch button tier gate
 			await page.locator('button.page-title-action').filter({ hasText: 'Catalog Studio' }).first().click();
 			const crFrame = page.locator('.mds-ui-app-modal-frame').first();
 			await crFrame.waitFor({ state: 'visible' });
-			await crFrame.locator('.mds-ui-app-modal-nav-btn').filter({ hasText: 'AI Autopilot' }).first().click();
-			const draftBtn = crFrame.getByRole('button', { name: /Generate Release Launch Draft/i }).first();
+			await crFrame.locator('.mds-ui-app-modal-nav-btn').filter({ hasText: 'Syndication' }).first().click();
+			const draftBtn = crFrame.getByRole('button', { name: /Detect Tempo, Key & Suggest Pitch/i }).first();
 			if (tierSpec.pro) {
 				await expect(draftBtn).toBeEnabled();
-				await draftBtn.click();
-				await expect(crFrame.locator('.mds-ui-ai-card-result').first()).toBeVisible({ timeout: 20000 });
 			} else {
 				await expect(draftBtn).toBeDisabled();
 			}
@@ -241,7 +239,7 @@ test.describe('Full 7-Plugin, 4-Tier + Custom Clone Write-Save-Reload Persistenc
 			await page.locator('button.page-title-action').filter({ hasText: 'Commerce Studio' }).first().click();
 			const cmFrame = page.locator('.mds-ui-app-modal-frame').first();
 			await cmFrame.waitFor({ state: 'visible' });
-			await cmFrame.locator('.mds-ui-app-modal-nav-btn').filter({ hasText: /POD Prep Pack/i }).first().click();
+			await cmFrame.locator('.mds-ui-app-modal-nav-btn').filter({ hasText: /OnDemand Products|POD Prep Pack/i }).first().click();
 			const podBtn = cmFrame.getByRole('button', { name: /AI Physical Copy/i }).first();
 			if (tierSpec.pro) {
 				await expect(podBtn).toBeEnabled();

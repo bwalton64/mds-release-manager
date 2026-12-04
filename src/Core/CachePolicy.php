@@ -207,18 +207,19 @@ final class CachePolicy {
 		$wp_cache_const      = array_key_exists( 'wp_cache_constant', $ov )
 			? (bool) $ov['wp_cache_constant']
 			: ( defined( 'WP_CACHE' ) && WP_CACHE );
-		$server_software     = (string) ( $ov['server_software'] ?? ( $_SERVER['SERVER_SOFTWARE'] ?? '' ) );
+		$raw_srv_sw          = isset( $_SERVER['SERVER_SOFTWARE'] ) ? sanitize_text_field( wp_unslash( (string) $_SERVER['SERVER_SOFTWARE'] ) ) : '';
+		$server_software     = (string) ( $ov['server_software'] ?? $raw_srv_sw );
 		$is_litespeed_server = false !== stripos( $server_software, 'litespeed' ) || defined( 'LSCWP_V' );
 
-		$detected       = array_key_exists( 'detected_slugs', $ov ) && is_array( $ov['detected_slugs'] )
+		$detected      = array_key_exists( 'detected_slugs', $ov ) && is_array( $ov['detected_slugs'] )
 			? $ov['detected_slugs']
 			: array_keys( Cache::detected_adapters() );
-		$warnings       = array();
-		$has_w3tc       = in_array( 'w3tc', $detected, true );
-		$has_litespeed  = in_array( 'litespeed', $detected, true );
-		$w3tc_disk_db   = array_key_exists( 'w3tc_disk_db', $ov ) ? (bool) $ov['w3tc_disk_db'] : false;
-		$w3tc_disk_obj  = array_key_exists( 'w3tc_disk_obj', $ov ) ? (bool) $ov['w3tc_disk_obj'] : false;
-		$w3tc_pg_on     = array_key_exists( 'w3tc_pg_enabled', $ov ) ? (bool) $ov['w3tc_pg_enabled'] : null;
+		$warnings      = array();
+		$has_w3tc      = in_array( 'w3tc', $detected, true );
+		$has_litespeed = in_array( 'litespeed', $detected, true );
+		$w3tc_disk_db  = array_key_exists( 'w3tc_disk_db', $ov ) ? (bool) $ov['w3tc_disk_db'] : false;
+		$w3tc_disk_obj = array_key_exists( 'w3tc_disk_obj', $ov ) ? (bool) $ov['w3tc_disk_obj'] : false;
+		$w3tc_pg_on    = array_key_exists( 'w3tc_pg_enabled', $ov ) ? (bool) $ov['w3tc_pg_enabled'] : null;
 
 		if ( $has_w3tc && null === $w3tc_pg_on && class_exists( '\\W3TC\\Dispatcher' ) ) {
 			try {

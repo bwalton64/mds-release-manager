@@ -32,23 +32,7 @@ final class SecretRegistry {
 	 * @return array<string, array<string, mixed>> Schemas keyed by canonical namespace.
 	 */
 	public static function get_schemas(): array {
-		$defaults = array(
-			'github' => array(
-				'namespace'   => 'github',
-				'label'       => __( 'GitHub Auto-Updater', 'mds-release-manager' ),
-				'description' => __( 'Optional GitHub Personal Access Token for private plugin repositories or higher GitHub API rate limits.', 'mds-release-manager' ),
-				'plugin'      => __( 'MDS Release Manager', 'mds-release-manager' ),
-				'docs_url'    => 'https://github.com/settings/tokens',
-				'fields'      => array(
-					'token' => array(
-						'label'     => __( 'GitHub Personal Access Token', 'mds-release-manager' ),
-						'is_secret' => true,
-						'const'     => array( 'MDS_RM_GITHUB_TOKEN' ),
-						'env'       => array( 'MDS_RM_GITHUB_TOKEN' ),
-					),
-				),
-			),
-		);
+		$defaults = array();
 
 		/**
 		 * Filters the registered secret schemas displayed in Releases → Settings → Credentials.

@@ -52,7 +52,7 @@ final class SchemaPublisher {
 			return;
 		}
 		$payload = array_merge( array( '@context' => 'https://schema.org' ), $node );
-		$json    = wp_json_encode( $payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		$json    = wp_json_encode( $payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG );
 		if ( is_string( $json ) && '' !== $json ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD encoded via wp_json_encode().
 			echo "\n<script type=\"application/ld+json\" class=\"mds-rm-schema\">" . $json . "</script>\n";

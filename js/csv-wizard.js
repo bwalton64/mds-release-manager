@@ -774,12 +774,19 @@
 			var totalHub = 0;
 			var totalSpokes = 0;
 			var latestCounts = counts;
+			var iterations = 0;
+			var maxIterations = 500;
 
 			function nextPurgeBatch() {
+				iterations += 1;
+				if (iterations > maxIterations) {
+					return Promise.reject(new Error('Purge loop exceeded safety iteration limit. Please retry.'));
+				}
 				return postCsvApi('/purge', {
 					confirm: confirmText,
 					batch_size: 50,
 				}).then(function (res) {
+					var batchDeleted = Number(res.deleted_hub || 0) + Number(res.deleted_spokes || 0);
 					totalHub += Number(res.deleted_hub || 0);
 					totalSpokes += Number(res.deleted_spokes || 0);
 					if (res.counts) {
@@ -789,7 +796,7 @@
 					if (onProgress) {
 						onProgress(totalHub, totalSpokes, Boolean(res.done));
 					}
-					if (!res.done) {
+					if (!res.done && batchDeleted > 0) {
 						return nextPurgeBatch();
 					}
 					return {

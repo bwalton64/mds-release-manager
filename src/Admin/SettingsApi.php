@@ -106,7 +106,15 @@ final class SettingsApi {
 			array(
 				'methods'             => 'POST',
 				'callback'            => static function (): WP_REST_Response {
-					delete_option( 'mds_bs_design_tokens' );
+					delete_option( 'mds_rm_active_scheme_fingerprint' );
+					/**
+					 * Fires when the admin resets Release Manager color overrides to the active theme baseline.
+					 *
+					 * Companion extensions may hook this action to clear their own color token overrides.
+					 *
+					 * @since 3.1.2
+					 */
+					do_action( 'mds_rm_reset_style_colors' );
 					return new WP_REST_Response(
 						array(
 							'ok'       => true,
@@ -129,44 +137,65 @@ final class SettingsApi {
 	public static function get_settings_payload(): array {
 		$archive = TemplateDefaults::get( 'archive' );
 		$single  = TemplateDefaults::get( 'release' );
+		$tdm     = \MDS\ReleaseManager\Core\TdmCompliance::get_settings();
 
-		$pages_raw = get_pages( array( 'post_status' => 'publish', 'sort_column' => 'post_title' ) );
-		$pages     = array(
-			array( 'value' => 0, 'label' => __( 'Default Release Archive (/release/)', 'mds-release-manager' ) ),
+		$page_ids = get_posts(
+			array(
+				'post_type'              => 'page',
+				'post_status'            => 'publish',
+				'posts_per_page'         => 200,
+				'orderby'                => 'title',
+				'order'                  => 'ASC',
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
 		);
-		if ( is_array( $pages_raw ) ) {
-			foreach ( $pages_raw as $p ) {
-				$pages[] = array(
-					'value' => (int) $p->ID,
-					'label' => html_entity_decode( (string) $p->post_title, ENT_QUOTES, 'UTF-8' ),
-				);
-			}
+		$pages    = array(
+			array(
+				'value' => 0,
+				'label' => __( 'Default Release Archive (/release/)', 'mds-release-manager' ),
+			),
+		);
+		foreach ( $page_ids as $page_id ) {
+			$pages[] = array(
+				'value' => (int) $page_id,
+				'label' => html_entity_decode( (string) get_the_title( (int) $page_id ), ENT_QUOTES, 'UTF-8' ),
+			);
 		}
 
-		return array(
-			'general'   => array(
+		$payload = array(
+			'general'          => array(
 				'global_redirect'   => '1' === (string) get_option( 'mds_rm_global_redirect', '0' ),
 				'default_sort'      => (string) get_option( 'mds_rm_default_sort', 'date_desc' ),
 				'fa_source'         => Assets::sanitize_font_awesome_source( get_option( 'mds_rm_fa_support', 'auto' ) ),
 				'detected_fa'       => Assets::detect_font_awesome_plugin(),
-				'wipe_on_uninstall' => '1' === (string) get_option( 'mds_rm_wipe_on_uninstall', '0' ),
+				'wipe_on_uninstall' => '1' === (string) get_site_option( 'mds_rm_wipe_on_uninstall', '0' ),
 			),
-			'templates' => array(
+			'templates'        => array(
 				'single_enabled'  => ! empty( $single['enabled'] ),
 				'archive_enabled' => ! empty( $archive['enabled'] ),
 				'archive_page_id' => TemplateDefaults::get_archive_page_id(),
 				'artist_routing'  => '1' === (string) get_option( 'mds_rm_artist_routing_enabled', '1' ),
 				'pages'           => $pages,
 			),
-			'tdm'       => array(
-				'tdm_reservation'   => '1' === (string) get_option( 'mds_rm_tdm_reservation', '1' ),
-				'ai_crawler_policy' => (string) get_option( 'mds_rm_ai_crawler_policy', 'opt_out' ),
-				'tdm_policy_url'    => (string) get_option( 'mds_rm_tdm_policy_url', '' ),
+			'tdm'              => array(
+				'tdm_reservation'   => 1 === (int) $tdm['reservation'],
+				'ai_crawler_policy' => (string) $tdm['ai_crawler_policy'],
+				'tdm_policy_url'    => (string) $tdm['policy_url'],
 			),
-			'backstage_active' => class_exists( \MDS\Backstage\Api\LicenseBroker::class ),
-			'backstage_url'    => class_exists( \MDS\Backstage\Api\LicenseBroker::class ) ? admin_url( 'admin.php?page=mds-backstage&section=settings' ) : '',
 			'detected_plugins' => self::get_detected_plugins(),
 		);
+
+		/**
+		 * Filters the Release Manager Core settings payload.
+		 *
+		 * @since 3.1.2
+		 * @param array<string, mixed> $payload Settings payload.
+		 */
+		$filtered = apply_filters( 'mds_rm_settings_payload', $payload );
+		return is_array( $filtered ) ? $filtered : $payload;
 	}
 
 	/**
@@ -186,7 +215,7 @@ final class SettingsApi {
 	}
 
 	/**
-	 * List all detected MDS Core & AddOn plugins installed in WordPress with their active status and SemVer versions.
+	 * List installed Release Manager Core and registered extension plugins with active status and SemVer versions.
 	 *
 	 * @return array<int, array{slug: string, name: string, version: string, role: string, active: bool}>
 	 */
@@ -200,24 +229,30 @@ final class SettingsApi {
 		$active_site = (array) get_option( 'active_plugins', array() );
 		$active_net  = is_multisite() ? array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) : array();
 		$active_all  = array_unique( array_merge( $active_site, $active_net ) );
-		$retired     = array( 'mds-label-hub', 'mds-catalog-rights', 'mds-audio-providers', 'mds-page-builders' );
-		$cores       = array( 'mds-release-manager', 'mds-backstage', 'mds-cloud-gateway' );
+		$out         = array();
 
-		$out = array();
 		foreach ( get_plugins() as $file => $meta ) {
 			$slug = sanitize_key( dirname( (string) $file ) );
-			if ( ! str_starts_with( $slug, 'mds-' ) || in_array( $slug, $retired, true ) ) {
+			if ( 'mds-release-manager' !== $slug ) {
 				continue;
 			}
 			$out[] = array(
 				'slug'    => $slug,
 				'name'    => (string) ( $meta['Name'] ?? $slug ),
 				'version' => (string) ( $meta['Version'] ?? '0.0.0' ),
-				'role'    => in_array( $slug, $cores, true ) ? 'Core Plugin' : 'Release Manager AddOn',
+				'role'    => __( 'Core Plugin', 'mds-release-manager' ),
 				'active'  => in_array( $file, $active_all, true ),
 			);
 		}
-		return $out;
+
+		/**
+		 * Filters the list of detected companion extensions displayed on the Release Manager settings screen.
+		 *
+		 * @since 3.1.2
+		 * @param array<int, array{slug: string, name: string, version: string, role: string, active: bool}> $out Detected plugins.
+		 */
+		$filtered = apply_filters( 'mds_rm_detected_extensions', $out );
+		return is_array( $filtered ) ? $filtered : $out;
 	}
 
 	/**
@@ -238,7 +273,9 @@ final class SettingsApi {
 				update_option( 'mds_rm_default_sort', $sort, false );
 			}
 			update_option( 'mds_rm_fa_support', Assets::sanitize_font_awesome_source( $general['fa_source'] ?? 'auto' ), false );
-			update_option( 'mds_rm_wipe_on_uninstall', ! empty( $general['wipe_on_uninstall'] ) ? '1' : '0', false );
+			if ( ! is_multisite() || current_user_can( 'manage_network_options' ) ) {
+				update_site_option( 'mds_rm_wipe_on_uninstall', ! empty( $general['wipe_on_uninstall'] ) ? '1' : '0' );
+			}
 		}
 
 		if ( is_array( $templates ) ) {
@@ -257,12 +294,22 @@ final class SettingsApi {
 		}
 
 		if ( is_array( $tdm ) ) {
-			update_option( 'mds_rm_tdm_reservation', ! empty( $tdm['tdm_reservation'] ) ? '1' : '0', false );
 			$policy = sanitize_key( (string) ( $tdm['ai_crawler_policy'] ?? 'opt_out' ) );
-			if ( in_array( $policy, array( 'allow', 'opt_out', 'restricted' ), true ) ) {
-				update_option( 'mds_rm_ai_crawler_policy', $policy, false );
+			if ( ! in_array( $policy, array( 'allow', 'opt_out', 'restricted' ), true ) ) {
+				$policy = 'opt_out';
 			}
-			update_option( 'mds_rm_tdm_policy_url', esc_url_raw( trim( (string) ( $tdm['tdm_policy_url'] ?? '' ) ) ), false );
+			$reservation = ! empty( $tdm['tdm_reservation'] ) ? 1 : 0;
+			$policy_url  = esc_url_raw( trim( (string) ( $tdm['tdm_policy_url'] ?? '' ) ) );
+			update_option(
+				\MDS\ReleaseManager\Core\TdmCompliance::OPTION_TDM,
+				array(
+					'enabled'           => 1 === $reservation || '' !== $policy_url,
+					'reservation'       => $reservation,
+					'ai_crawler_policy' => $policy,
+					'policy_url'        => $policy_url,
+				),
+				false
+			);
 		}
 
 		return new WP_REST_Response(
@@ -308,12 +355,12 @@ final class SettingsApi {
 			'nonce'     => wp_create_nonce( 'wp_rest' ),
 			'iconSvg'   => BrandIcon::svg(),
 			'adminUrls' => array(
-				'dashboard'   => admin_url( 'admin.php?page=mds-release-manager' ),
-				'releases'    => admin_url( 'edit.php?post_type=release' ),
-				'artists'     => admin_url( 'edit.php?post_type=artist' ),
-				'addRelease'  => admin_url( 'post-new.php?post_type=release' ),
-				'addArtist'   => admin_url( 'post-new.php?post_type=artist' ),
-				'settings'    => admin_url( 'admin.php?page=mds-release-settings' ),
+				'dashboard'  => admin_url( 'admin.php?page=mds-release-manager' ),
+				'releases'   => admin_url( 'edit.php?post_type=release' ),
+				'artists'    => admin_url( 'edit.php?post_type=artist' ),
+				'addRelease' => admin_url( 'post-new.php?post_type=release' ),
+				'addArtist'  => admin_url( 'post-new.php?post_type=artist' ),
+				'settings'   => admin_url( 'admin.php?page=mds-release-settings' ),
 			),
 		);
 

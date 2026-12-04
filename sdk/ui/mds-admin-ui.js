@@ -11,8 +11,8 @@
 		return;
 	}
 
-	const { createElement: el, Fragment, useState, useEffect, useRef } = wp.element;
-	const { Button } = wp.components || {};
+	const { createElement: el, Fragment, useState, useEffect, useRef, createPortal } = wp.element;
+	const { Button, ToggleControl, CheckboxControl } = wp.components || {};
 	const { __ } = wp.i18n || { __: ( s ) => s };
 
 	function hexLuminance( hex ) {
@@ -454,7 +454,7 @@
 					role: 'tab',
 					tabIndex: activeTab === t.id ? 0 : -1,
 					'aria-selected': activeTab === t.id ? 'true' : 'false',
-					'aria-controls': 'mds-subpanel-' + t.id,
+					'aria-controls': t.panelId || undefined,
 					className: 'mds-ui-subtab' + ( activeTab === t.id ? ' is-active' : '' ),
 					onClick: () => onChange && onChange( t.id ),
 					onKeyDown: ( e ) => handleKeyDown( e, index ),
@@ -518,7 +518,7 @@
 		);
 	}
 
-	function PageShell( { title, subtitle, version, env, iconSvg, iconUrl, meta, tabs, activeTab, onTabChange, footerLeft, footerRight, style, children } ) {
+	function PageShell( { title, subtitle, version, env, iconSvg, iconUrl, meta, tabs, activeTab, onTabChange, footerLeft, footerRight, style, aiContext, aiContextLabel, aiEntityContext, onAiApplyResult, children } ) {
 		const brand = window.mdsAdminBrand || {};
 		const resolvedLogo = ( brand.is_whitelabel && brand.logo_url ) ? brand.logo_url : iconUrl;
 		const resolvedFooter = footerLeft
@@ -565,13 +565,29 @@
 			),
 			Array.isArray( tabs ) && tabs.length > 0 && el(
 				'nav',
-				{ className: 'mds-ui-tabs', role: 'tablist' },
+				{
+					className: 'mds-ui-tabs',
+					role: 'tablist',
+					onKeyDown: ( e ) => {
+						if ( ! [ 'ArrowRight', 'ArrowLeft', 'Home', 'End' ].includes( e.key ) ) { return; }
+						const idx = tabs.findIndex( ( x ) => x.id === activeTab );
+						if ( idx < 0 ) { return; }
+						e.preventDefault();
+						let nextIdx = idx;
+						if ( 'ArrowRight' === e.key ) { nextIdx = ( idx + 1 ) % tabs.length; }
+						else if ( 'ArrowLeft' === e.key ) { nextIdx = ( idx - 1 + tabs.length ) % tabs.length; }
+						else if ( 'Home' === e.key ) { nextIdx = 0; }
+						else if ( 'End' === e.key ) { nextIdx = tabs.length - 1; }
+						if ( onTabChange ) { onTabChange( tabs[ nextIdx ].id ); }
+					},
+				},
 				tabs.map( ( t ) => el(
 					'button',
 					{
 						key: t.id,
 						type: 'button',
 						role: 'tab',
+						tabIndex: activeTab === t.id ? 0 : -1,
 						'aria-selected': activeTab === t.id ? 'true' : 'false',
 						className: 'mds-ui-tab' + ( activeTab === t.id ? ' is-active' : '' ),
 						onClick: () => onTabChange && onTabChange( t.id ),
@@ -580,6 +596,12 @@
 					t.tier && el( TierBadge, { tier: t.tier, unlocked: t.unlocked } )
 				) )
 			),
+			aiContext && el( AiStudioDrawer, {
+				context: aiContext,
+				contextLabel: aiContextLabel || title || '',
+				entityContext: aiEntityContext || {},
+				onApplyResult: onAiApplyResult,
+			} ),
 			children,
 			el(
 				'footer',
@@ -600,12 +622,29 @@
 	 * @param {Object} props.children Active panel content.
 	 */
 	function NavRail( { groups, activeId, onSelect, children } ) {
+		const flatItems = ( groups || [] ).reduce( ( acc, g ) => acc.concat( g.items || [] ), [] );
 		return el(
 			'div',
 			{ className: 'mds-ui-rail-layout' },
 			el(
 				'aside',
-				{ className: 'mds-ui-rail', role: 'tablist', 'aria-orientation': 'vertical' },
+				{
+					className: 'mds-ui-rail',
+					role: 'tablist',
+					'aria-orientation': 'vertical',
+					onKeyDown: ( e ) => {
+						if ( ! [ 'ArrowDown', 'ArrowUp', 'Home', 'End' ].includes( e.key ) || ! flatItems.length ) { return; }
+						const idx = flatItems.findIndex( ( x ) => x.id === activeId );
+						if ( idx < 0 ) { return; }
+						e.preventDefault();
+						let nextIdx = idx;
+						if ( 'ArrowDown' === e.key ) { nextIdx = ( idx + 1 ) % flatItems.length; }
+						else if ( 'ArrowUp' === e.key ) { nextIdx = ( idx - 1 + flatItems.length ) % flatItems.length; }
+						else if ( 'Home' === e.key ) { nextIdx = 0; }
+						else if ( 'End' === e.key ) { nextIdx = flatItems.length - 1; }
+						if ( onSelect ) { onSelect( flatItems[ nextIdx ].id ); }
+					},
+				},
 				( groups || [] ).map( ( g ) => el(
 					'div',
 					{ key: g.group, className: 'mds-ui-rail-group' },
@@ -616,6 +655,7 @@
 							key: item.id,
 							type: 'button',
 							role: 'tab',
+							tabIndex: activeId === item.id ? 0 : -1,
 							'aria-selected': activeId === item.id ? 'true' : 'false',
 							className: 'mds-ui-rail-item' + ( activeId === item.id ? ' is-active' : '' ),
 							onClick: () => onSelect && onSelect( item.id ),
@@ -935,7 +975,7 @@
 	function GoalsCard( { title, subtitle, goals, impactText, style } ) {
 		const list = Array.isArray( goals ) ? goals : [];
 		const doneCount = list.filter( ( g ) => g.done || 'pass' === g.status ).length;
-		const pct = list.length > 0 ? Math.round( ( doneCount / list.length ) * 100 ) : 100;
+		const pct = list.length > 0 ? Math.round( ( doneCount / list.length ) * 100 ) : 0;
 		const heading = title || __( 'Priority Goals', 'mds-admin-ui' );
 		const valueText = doneCount + ' of ' + list.length + ' goals complete (' + pct + '%)';
 
@@ -1098,6 +1138,8 @@
 							columns: clampCols( parsed.columns ),
 							showInfo: parsed.showInfo !== false,
 							showAi: parsed.showAi !== false,
+							aiExpanded: parsed.aiExpanded === true,
+							collapsed: Array.isArray( parsed.collapsed ) ? parsed.collapsed : [],
 							hidden: Array.isArray( parsed.hidden ) ? parsed.hidden : [],
 							order: Array.isArray( parsed.order ) ? parsed.order : [],
 						};
@@ -1106,11 +1148,81 @@
 			} catch ( e ) {
 				// Ignore storage errors.
 			}
-			return { columns: clampCols( defaultColumns || 2 ), showInfo: true, showAi: true, hidden: [], order: [] };
+			return { columns: clampCols( defaultColumns || 2 ), showInfo: true, showAi: true, aiExpanded: false, collapsed: [], hidden: [], order: [] };
 		};
 
 		const [ prefs, setPrefs ] = useState( loadPrefs );
 		const [ drawerOpen, setDrawerOpen ] = useState( false );
+		const [ dragId, setDragId ] = useState( null );
+		const [ portalTargets, setPortalTargets ] = useState( null );
+		const toggleBtnRef = useRef( null );
+
+		// Mount into WordPress Core's native #screen-meta and #screen-meta-links at the top of #wpbody-content.
+		useEffect( () => {
+			if ( typeof document === 'undefined' || typeof createPortal !== 'function' ) {
+				return;
+			}
+			const wpbodyContent = document.getElementById( 'wpbody-content' );
+			if ( ! wpbodyContent ) {
+				return;
+			}
+
+			let createdMeta = false;
+			let createdLinks = false;
+			let screenMeta = document.getElementById( 'screen-meta' );
+			let screenMetaLinks = document.getElementById( 'screen-meta-links' );
+
+			if ( ! screenMeta ) {
+				screenMeta = document.createElement( 'div' );
+				screenMeta.id = 'screen-meta';
+				screenMeta.className = 'metabox-prefs';
+				screenMeta.setAttribute( 'data-mds-screen-meta', '1' );
+				wpbodyContent.insertBefore( screenMeta, wpbodyContent.firstChild );
+				createdMeta = true;
+			}
+
+			if ( ! screenMetaLinks ) {
+				screenMetaLinks = document.createElement( 'div' );
+				screenMetaLinks.id = 'screen-meta-links';
+				screenMetaLinks.setAttribute( 'data-mds-screen-meta', '1' );
+				screenMeta.parentNode.insertBefore( screenMetaLinks, screenMeta.nextSibling );
+				createdLinks = true;
+			}
+
+			setPortalTargets( { meta: screenMeta, links: screenMetaLinks } );
+
+			return () => {
+				if ( screenMeta ) {
+					screenMeta.style.display = '';
+				}
+				if ( createdLinks && screenMetaLinks && screenMetaLinks.parentNode && screenMetaLinks.children.length === 0 ) {
+					screenMetaLinks.parentNode.removeChild( screenMetaLinks );
+				}
+				if ( createdMeta && screenMeta && screenMeta.parentNode && screenMeta.children.length === 0 ) {
+					screenMeta.parentNode.removeChild( screenMeta );
+				}
+			};
+		}, [] );
+
+		// Sync #screen-meta visibility and Escape-to-close keyboard behavior.
+		useEffect( () => {
+			if ( portalTargets && portalTargets.meta ) {
+				portalTargets.meta.style.display = drawerOpen ? 'block' : '';
+			}
+			if ( ! drawerOpen ) {
+				return;
+			}
+			const onKeyDown = ( e ) => {
+				if ( e.key === 'Escape' ) {
+					setDrawerOpen( false );
+					if ( toggleBtnRef.current && typeof toggleBtnRef.current.focus === 'function' ) {
+						toggleBtnRef.current.focus();
+					}
+				}
+			};
+			document.addEventListener( 'keydown', onKeyDown );
+			return () => document.removeEventListener( 'keydown', onKeyDown );
+		}, [ drawerOpen, portalTargets ] );
 
 		const savePrefs = ( next ) => {
 			setPrefs( next );
@@ -1167,107 +1279,190 @@
 			speakMsg( 'Moved ' + ( label || id ) + ( dir < 0 ? ' up.' : ' down.' ) );
 		};
 
+		const toggleCollapse = ( id, label ) => {
+			const cur = Array.isArray( prefs.collapsed ) ? prefs.collapsed : [];
+			const isCol = cur.includes( id );
+			const collapsed = isCol ? cur.filter( ( x ) => x !== id ) : cur.concat( [ id ] );
+			savePrefs( { ...prefs, collapsed } );
+			speakMsg( ( label || id ) + ( isCol ? ' expanded.' : ' collapsed.' ) );
+		};
+
+		const reorderByDrop = ( fromId, toId ) => {
+			if ( ! fromId || ! toId || fromId === toId ) {
+				return;
+			}
+			const nextOrder = orderedIds.slice();
+			const fromIdx = nextOrder.indexOf( fromId );
+			const toIdx = nextOrder.indexOf( toId );
+			if ( fromIdx < 0 || toIdx < 0 ) {
+				return;
+			}
+			nextOrder.splice( fromIdx, 1 );
+			nextOrder.splice( toIdx, 0, fromId );
+			savePrefs( { ...prefs, order: nextOrder } );
+			speakMsg( __( 'Dashboard card order updated.', 'mds-admin-ui' ) );
+		};
+
 		const resetPrefs = () => {
-			savePrefs( { columns: clampCols( defaultColumns || 2 ), showInfo: true, showAi: true, hidden: [], order: [] } );
+			savePrefs( { columns: clampCols( defaultColumns || 2 ), showInfo: true, showAi: true, aiExpanded: false, collapsed: [], hidden: [], order: [] } );
 			speakMsg( 'Dashboard layout reset to default.' );
 		};
+
+		const colRadioName = 'mds_screen_columns_' + ( storageKey || 'default' ).replace( /[^a-z0-9_-]/gi, '_' );
+
+		const trayBody = el(
+			Fragment,
+			null,
+			el(
+				'fieldset',
+				{ className: 'metabox-prefs' },
+				el( 'legend', null, __( 'Screen elements', 'mds-admin-ui' ) ),
+				el(
+					'p',
+					{ className: 'mds-so-help' },
+					__( 'Show or hide cards with the checkboxes, collapse cards via their header arrows, and drag cards or use the arrows below to reorder.', 'mds-admin-ui' )
+				),
+				el(
+					'div',
+					{ className: 'metabox-prefs-container mds-so-elements' },
+					orderedWidgets.map( ( w, idx ) => {
+						const visible = ! prefs.hidden.includes( w.id );
+						return el(
+							'div',
+							{ key: w.id, className: 'mds-so-element-item' },
+							el(
+								'label',
+								{ className: 'mds-so-check-label' },
+								el( 'input', { type: 'checkbox', checked: visible, onChange: () => toggleVisible( w.id, w.title ) } ),
+								el( 'span', null, w.title || w.id )
+							),
+							el(
+								'span',
+								{ className: 'mds-so-order-btns' },
+								el( 'button', { type: 'button', className: 'mds-so-order-btn', disabled: idx === 0, 'aria-label': 'Move ' + ( w.title || w.id ) + ' up', title: __( 'Move up', 'mds-admin-ui' ), onClick: () => moveWidget( w.id, -1, w.title ) }, '↑' ),
+								el( 'button', { type: 'button', className: 'mds-so-order-btn', disabled: idx === orderedWidgets.length - 1, 'aria-label': 'Move ' + ( w.title || w.id ) + ' down', title: __( 'Move down', 'mds-admin-ui' ), onClick: () => moveWidget( w.id, 1, w.title ) }, '↓' )
+							)
+						);
+					} ),
+					infoBox && el(
+						'div',
+						{ className: 'mds-so-element-item' },
+						el(
+							'label',
+							{ className: 'mds-so-check-label' },
+							el( 'input', { type: 'checkbox', checked: prefs.showInfo, onChange: ( e ) => savePrefs( { ...prefs, showInfo: e.target.checked } ) } ),
+							el( 'span', null, __( 'Info Banner', 'mds-admin-ui' ) )
+						)
+					),
+					aiList.length > 0 && el(
+						'div',
+						{ className: 'mds-so-element-item' },
+						el(
+							'label',
+							{ className: 'mds-so-check-label' },
+							el( 'input', { type: 'checkbox', checked: prefs.showAi, onChange: ( e ) => savePrefs( { ...prefs, showAi: e.target.checked } ) } ),
+							el( 'span', null, __( 'AI Assistant', 'mds-admin-ui' ) )
+						)
+					)
+				)
+			),
+			el(
+				'fieldset',
+				{ className: 'columns-prefs' },
+				el( 'legend', null, __( 'Layout', 'mds-admin-ui' ) ),
+				el(
+					'div',
+					{ className: 'mds-so-layout-row' },
+					el( 'span', { className: 'mds-so-cols-label' }, __( 'Number of Columns:', 'mds-admin-ui' ) ),
+					[ 1, 2, 3, 4 ].map( ( n ) => el(
+						'label',
+						{ key: n, className: 'columns-prefs-' + n },
+						el( 'input', {
+							type: 'radio',
+							name: colRadioName,
+							value: String( n ),
+							checked: colCount === n,
+							onChange: () => {
+								savePrefs( { ...prefs, columns: n } );
+								speakMsg( 'Switched to ' + n + '-column layout.' );
+							},
+						} ),
+						' ' + n
+					) ),
+					el(
+						'button',
+						{ type: 'button', className: 'button-link mds-so-reset-btn', onClick: resetPrefs },
+						__( 'Reset Default Layout', 'mds-admin-ui' )
+					)
+				)
+			)
+		);
+
+		const nativeTogglePortal = portalTargets && portalTargets.links && createPortal(
+			el(
+				'div',
+				{ id: 'screen-options-link-wrap', className: 'hide-if-no-js screen-meta-toggle' },
+				el(
+					'button',
+					{
+						ref: toggleBtnRef,
+						type: 'button',
+						id: 'show-settings-link',
+						className: 'button button-compact show-settings mds-ui-screen-options-btn' + ( drawerOpen ? ' screen-meta-active' : '' ),
+						'aria-controls': 'screen-options-wrap',
+						'aria-expanded': drawerOpen ? 'true' : 'false',
+						onClick: () => setDrawerOpen( ( o ) => ! o ),
+					},
+					__( 'Screen Options', 'mds-admin-ui' )
+				)
+			),
+			portalTargets.links
+		);
+
+		const nativeTrayPortal = portalTargets && portalTargets.meta && drawerOpen && createPortal(
+			el(
+				'div',
+				{
+					id: 'screen-options-wrap',
+					className: 'mds-ui-wp-screen-options',
+					tabIndex: -1,
+					'aria-label': __( 'Screen Options Tab', 'mds-admin-ui' ),
+				},
+				trayBody
+			),
+			portalTargets.meta
+		);
 
 		return el(
 			'div',
 			{ className: 'mds-ui-dash-layout-wrap' },
-			el(
+			nativeTogglePortal,
+			nativeTrayPortal,
+			! portalTargets && el(
 				'div',
 				{ className: 'mds-ui-dash-toolbar' },
 				el(
 					'button',
 					{
+						ref: toggleBtnRef,
 						type: 'button',
 						className: 'button button-secondary button-small mds-ui-screen-options-btn',
 						'aria-expanded': drawerOpen ? 'true' : 'false',
 						'aria-controls': 'mds-screen-options-' + ( storageKey || 'default' ),
 						onClick: () => setDrawerOpen( ( o ) => ! o ),
 					},
-					el( StudioIcon, { name: 'backstage', size: 13 } ),
 					el( 'span', null, __( 'Screen Options', 'mds-admin-ui' ) )
 				)
 			),
-			drawerOpen && el(
+			! portalTargets && drawerOpen && el(
 				'div',
 				{
 					id: 'mds-screen-options-' + ( storageKey || 'default' ),
-					className: 'mds-ui-card mds-ui-screen-options-drawer',
+					className: 'mds-ui-card mds-ui-screen-options-drawer mds-ui-wp-screen-options',
 					role: 'region',
 					'aria-label': __( 'Dashboard Screen Options', 'mds-admin-ui' ),
 				},
-				el(
-					'div',
-					{ className: 'mds-ui-screen-options-row' },
-					el(
-						'div',
-						null,
-						el( 'strong', { style: { display: 'block', marginBottom: '6px', fontSize: '13px' } }, __( 'Masonry Columns', 'mds-admin-ui' ) ),
-						el(
-							'div',
-							{ style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
-							[ 1, 2, 3, 4 ].map( ( n ) => el(
-								'button',
-								{
-									key: n,
-									type: 'button',
-									className: 'button button-small ' + ( colCount === n ? 'button-primary' : 'button-secondary' ),
-									'aria-pressed': colCount === n ? 'true' : 'false',
-									onClick: () => { savePrefs( { ...prefs, columns: n } ); speakMsg( 'Switched to ' + n + '-column masonry layout.' ); },
-								},
-								n === 1 ? __( '1 Column', 'mds-admin-ui' ) : ( n + ' ' + __( 'Columns', 'mds-admin-ui' ) )
-							) )
-						)
-					),
-					el(
-						'div',
-						{ style: { display: 'flex', gap: '14px', alignItems: 'center', flexWrap: 'wrap' } },
-						infoBox && el(
-							'label',
-							{ style: { display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '13px' } },
-							el( 'input', { type: 'checkbox', checked: prefs.showInfo, onChange: ( e ) => savePrefs( { ...prefs, showInfo: e.target.checked } ) } ),
-							el( 'span', null, __( 'Show Info Banner', 'mds-admin-ui' ) )
-						),
-						aiList.length > 0 && el(
-							'label',
-							{ style: { display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '13px' } },
-							el( 'input', { type: 'checkbox', checked: prefs.showAi, onChange: ( e ) => savePrefs( { ...prefs, showAi: e.target.checked } ) } ),
-							el( 'span', null, __( 'Show AI Assistant Cards', 'mds-admin-ui' ) )
-						),
-						el(
-							'button',
-							{ type: 'button', className: 'button button-link', onClick: resetPrefs },
-							__( 'Reset Default Layout', 'mds-admin-ui' )
-						)
-					)
-				),
-				el( 'strong', { style: { display: 'block', margin: '12px 0 6px', fontSize: '13px' } }, __( 'Visible Cards & Order', 'mds-admin-ui' ) ),
-				el(
-					'ul',
-					{ className: 'mds-ui-screen-options-list' },
-					orderedWidgets.map( ( w, idx ) => {
-						const visible = ! prefs.hidden.includes( w.id );
-						return el(
-							'li',
-							{ key: w.id, className: 'mds-ui-screen-options-item' },
-							el(
-								'label',
-								{ style: { display: 'inline-flex', alignItems: 'center', gap: '8px', flex: 1, cursor: 'pointer' } },
-								el( 'input', { type: 'checkbox', checked: visible, onChange: () => toggleVisible( w.id, w.title ) } ),
-								el( 'span', null, w.title || w.id )
-							),
-							el(
-								'div',
-								{ style: { display: 'inline-flex', gap: '4px' } },
-								el( 'button', { type: 'button', className: 'button button-small', disabled: idx === 0, 'aria-label': 'Move ' + ( w.title || w.id ) + ' up', onClick: () => moveWidget( w.id, -1, w.title ) }, '↑' ),
-								el( 'button', { type: 'button', className: 'button button-small', disabled: idx === orderedWidgets.length - 1, 'aria-label': 'Move ' + ( w.title || w.id ) + ' down', onClick: () => moveWidget( w.id, 1, w.title ) }, '↓' )
-							)
-						);
-					} )
-				)
+				trayBody
 			),
 			Array.isArray( kpis ) && kpis.length > 0 && el( KpiGrid, { items: kpis } ),
 			prefs.showInfo && infoBox && ( infoBox.title || infoBox.text
@@ -1276,12 +1471,32 @@
 			),
 			prefs.showAi && aiList.length > 0 && el(
 				'div',
-				{ className: 'mds-ui-dash-ai-band' + ( aiList.length > 1 ? ' is-multi' : '' ) },
-				aiList.map( ( node, idx ) => el(
+				{ className: 'mds-ui-dash-ai-accordion' + ( prefs.aiExpanded ? ' is-open' : '' ) },
+				el(
+					'button',
+					{
+						type: 'button',
+						className: 'mds-ui-dash-ai-toggle',
+						'aria-expanded': prefs.aiExpanded ? 'true' : 'false',
+						onClick: () => savePrefs( { ...prefs, aiExpanded: ! prefs.aiExpanded } ),
+					},
+					el(
+						'span',
+						{ style: { display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: 600 } },
+						el( AiIcon, { size: 16 } ),
+						el( 'span', null, aiList.length > 1 ? __( 'AI Assistants & Diagnostics', 'mds-admin-ui' ) + ' (' + aiList.length + ')' : __( 'AI Assistant & Diagnostics', 'mds-admin-ui' ) )
+					),
+					el( 'span', { className: 'mds-ui-dash-ai-chevron', 'aria-hidden': 'true' }, prefs.aiExpanded ? '▾ ' + __( 'Hide', 'mds-admin-ui' ) : '▸ ' + __( 'Expand', 'mds-admin-ui' ) )
+				),
+				prefs.aiExpanded && el(
 					'div',
-					{ key: 'ai-' + idx, className: 'mds-ui-dash-ai-cell' },
-					node
-				) )
+					{ className: 'mds-ui-dash-ai-band' + ( aiList.length > 1 ? ' is-multi' : '' ) },
+					aiList.map( ( node, idx ) => el(
+						'div',
+						{ key: 'ai-' + idx, className: 'mds-ui-dash-ai-cell' },
+						node
+					) )
+				)
 			),
 			el(
 				'div',
@@ -1289,11 +1504,42 @@
 				masonryCols.map( ( colItems, colIdx ) => el(
 					'div',
 					{ key: 'col-' + colIdx, className: 'mds-ui-dash-masonry-col' },
-					colItems.map( ( w ) => el(
-						'div',
-						{ key: w.id, className: 'mds-ui-dash-masonry-item' },
-						typeof w.render === 'function' ? w.render() : null
-					) )
+					colItems.map( ( w ) => {
+						const isCol = Array.isArray( prefs.collapsed ) && prefs.collapsed.includes( w.id );
+						return el(
+							'div',
+							{
+								key: w.id,
+								className: 'mds-ui-dash-masonry-item' + ( isCol ? ' is-collapsed' : '' ) + ( dragId === w.id ? ' is-dragging' : '' ),
+								draggable: true,
+								onDragStart: () => setDragId( w.id ),
+								onDragOver: ( e ) => { e.preventDefault(); },
+								onDrop: ( e ) => {
+									e.preventDefault();
+									reorderByDrop( dragId, w.id );
+									setDragId( null );
+								},
+								onDragEnd: () => setDragId( null ),
+							},
+							el(
+								'div',
+								{ className: 'mds-ui-dash-item-tools' },
+								el(
+									'button',
+									{
+										type: 'button',
+										className: 'mds-ui-dash-collapse-btn',
+										'aria-expanded': isCol ? 'false' : 'true',
+										'aria-label': ( isCol ? __( 'Expand', 'mds-admin-ui' ) : __( 'Collapse', 'mds-admin-ui' ) ) + ' ' + ( w.title || w.id ),
+										title: isCol ? __( 'Expand card', 'mds-admin-ui' ) : __( 'Collapse card', 'mds-admin-ui' ),
+										onClick: () => toggleCollapse( w.id, w.title ),
+									},
+									isCol ? '▸' : '▾'
+								)
+							),
+							typeof w.render === 'function' ? w.render() : null
+						);
+					} )
 				) )
 			)
 		);
@@ -1550,7 +1796,7 @@
 					{ className: 'mds-ui-app-modal-body' },
 					hasNav && el(
 						'nav',
-						{ className: 'mds-ui-app-modal-nav', role: 'tablist', 'aria-label': ( title || 'Studio' ) + ' sections' },
+						{ className: 'mds-ui-app-modal-nav', role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': ( title || 'Studio' ) + ' sections' },
 						hasGroups
 							? navGroups.map( ( grp ) => el(
 								wp.element.Fragment,
@@ -1561,8 +1807,8 @@
 							: navItems.map( renderNavButton )
 					),
 					el(
-						'main',
-						{ className: 'mds-ui-app-modal-main' },
+						'div',
+						{ className: 'mds-ui-app-modal-main', role: 'tabpanel' },
 						children
 					)
 				),
@@ -1576,11 +1822,667 @@
 		);
 	}
 
+	/**
+	 * Optional neutral REST API `?_envelope=1` inspector middleware for Query Monitor SPA telemetry.
+	 * Only activates when explicitly invoked by a host admin SPA; strips the envelope transparently
+	 * before returning `res.body` to callers so application code is unaffected.
+	 *
+	 * @param {Object} opts Configuration (`enabled`, `verbose`, `prefixes`).
+	 * @return {boolean} Whether middleware is active.
+	 */
+	let restInspectorRegistered = false;
+	function initRestEnvelopeInspector( opts ) {
+		const cfg = opts || {};
+		if ( ! cfg.enabled || ! window.wp || ! window.wp.apiFetch || restInspectorRegistered ) {
+			return restInspectorRegistered;
+		}
+		const prefixes = Array.isArray( cfg.prefixes ) && cfg.prefixes.length
+			? cfg.prefixes
+			: [ '/mds-', '/mds/' ];
+		window.MdsRestInspectorLog = window.MdsRestInspectorLog || [];
+		restInspectorRegistered = true;
+
+		window.wp.apiFetch.use( ( options, next ) => {
+			const rawPath = String( options && ( options.path || options.url ) || '' );
+			const matches = prefixes.some( ( p ) => rawPath.indexOf( p ) !== -1 );
+			if ( ! matches || rawPath.indexOf( '_envelope=' ) !== -1 || ( options && options.parse === false ) ) {
+				return next( options );
+			}
+			const sep = rawPath.indexOf( '?' ) === -1 ? '?' : '&';
+			const nextOpts = Object.assign( {}, options );
+			if ( nextOpts.path ) {
+				nextOpts.path = nextOpts.path + sep + '_envelope=1';
+			} else if ( nextOpts.url ) {
+				nextOpts.url = nextOpts.url + sep + '_envelope=1';
+			}
+
+			return next( nextOpts ).then( ( res ) => {
+				if ( res && typeof res === 'object' && Object.prototype.hasOwnProperty.call( res, 'body' ) && Object.prototype.hasOwnProperty.call( res, 'status' ) ) {
+					if ( res.qm ) {
+						const entry = {
+							ts: new Date().toISOString(),
+							method: ( options && options.method ) || 'GET',
+							path: rawPath,
+							status: res.status,
+							qm: res.qm,
+						};
+						window.MdsRestInspectorLog.unshift( entry );
+						if ( window.MdsRestInspectorLog.length > 50 ) {
+							window.MdsRestInspectorLog.length = 50;
+						}
+						if ( window.console && window.console.groupCollapsed ) {
+							const qCount = res.qm.db_queries && res.qm.db_queries.total_qs ? res.qm.db_queries.total_qs : 0;
+							const errCount = res.qm.php_errors && res.qm.php_errors.errors ? Object.keys( res.qm.php_errors.errors ).length : 0;
+							window.console.groupCollapsed(
+								'[MDS QM REST] ' + entry.method + ' ' + rawPath + ' (' + res.status + ') — ' + qCount + ' queries' + ( errCount ? ', ' + errCount + ' PHP errors' : '' )
+							);
+							window.console.log( 'QM Telemetry:', res.qm );
+							window.console.groupEnd();
+						}
+					}
+					if ( res.status >= 400 ) {
+						return Promise.reject( res.body );
+					}
+					return res.body;
+				}
+				return res;
+			} );
+		} );
+
+		return true;
+	}
+
+	/**
+	 * Neutral reusable Debug Flags & Safety Override management card.
+	 *
+	 * @param {Object} props Component props (`title`, `subtitle`, `state`, `busy`, `showTierSim`, `onSave`, `onReset`, `onArm`).
+	 */
+	function DebugFlagsCard( props ) {
+		const {
+			title,
+			subtitle,
+			state,
+			busy,
+			showTierSim,
+			onSave,
+			onReset,
+			onArm,
+		} = props || {};
+
+		const [ localFlags, setLocalFlags ] = useState( ( state && state.flags ) || {} );
+		const [ simTier, setSimTier ] = useState( ( state && state.sim_tier ) || '' );
+		const [ armHours, setArmHours ] = useState( '4' );
+
+		useEffect( () => {
+			if ( state && state.flags ) {
+				setLocalFlags( Object.assign( {}, state.flags ) );
+			}
+			if ( state && typeof state.sim_tier === 'string' ) {
+				setSimTier( state.sim_tier );
+			}
+		}, [ state ] );
+
+		if ( ! state || ! state.schema ) {
+			return el( 'div', { className: 'mds-ui-card' }, el( 'p', { className: 'description' }, 'Loading debug controls…' ) );
+		}
+
+		const schema = state.schema || {};
+		const keys = Object.keys( schema );
+		const armed = !! state.armed;
+		const isProd = !! state.is_prod;
+		const activeCount = Number( state.active_count || 0 );
+
+		const handleToggle = ( key, val ) => {
+			setLocalFlags( ( prev ) => Object.assign( {}, prev, { [ key ]: !! val } ) );
+		};
+
+		const handleSubmit = () => {
+			const payload = Object.assign( {}, localFlags );
+			if ( showTierSim ) {
+				payload.sim_tier = simTier;
+			}
+			if ( onSave ) {
+				onSave( payload );
+			}
+		};
+
+		return el(
+			'div',
+			{ className: 'mds-ui-card' },
+			el(
+				'div',
+				{ style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' } },
+				el(
+					'div',
+					null,
+					el( 'h3', { style: { margin: '0 0 4px' } }, title || 'Unified Debug & Override Controls' ),
+					subtitle && el( 'p', { className: 'description', style: { margin: 0 } }, subtitle )
+				),
+				el(
+					'div',
+					{ style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
+					el(
+						'span',
+						{
+							style: {
+								padding: '3px 10px',
+								borderRadius: '12px',
+								fontSize: '11px',
+								fontWeight: 600,
+								background: state.qm_active ? '#166534' : '#475569',
+								color: '#ffffff',
+							},
+						},
+						state.qm_active ? 'Query Monitor: Active' : 'Query Monitor: Inactive'
+					),
+					activeCount > 0 && el(
+						'span',
+						{
+							style: {
+								padding: '3px 10px',
+								borderRadius: '12px',
+								fontSize: '11px',
+								fontWeight: 600,
+								background: '#8a5300',
+								color: '#ffffff',
+							},
+						},
+						activeCount + ' Active Override' + ( activeCount === 1 ? '' : 's' )
+					)
+				)
+			),
+			isProd && el(
+				'div',
+				{
+					className: 'notice ' + ( armed ? 'notice-warning' : 'notice-info' ) + ' inline',
+					style: { margin: '0 0 14px', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' },
+				},
+				el(
+					'span',
+					null,
+					armed
+						? 'Production debug window is ARMED' + ( state.armed_until ? ' until ' + new Date( state.armed_until * 1000 ).toLocaleString() : ' via MDS_DEBUG_PANEL' ) + '.'
+						: 'Production safety lock is active: non-default overrides are disabled until you arm a temporary debug window.'
+				),
+				onArm && el(
+					'div',
+					{ style: { display: 'flex', gap: '6px', alignItems: 'center' } },
+					! armed && el(
+						'select',
+						{
+							value: armHours,
+							onChange: ( e ) => setArmHours( e.target.value ),
+							'aria-label': 'Debug window duration',
+						},
+						el( 'option', { value: '1' }, '1 hour' ),
+						el( 'option', { value: '4' }, '4 hours' ),
+						el( 'option', { value: '24' }, '24 hours' )
+					),
+					el(
+						'button',
+						{
+							type: 'button',
+							className: 'button ' + ( armed ? 'button-secondary' : 'button-primary' ),
+							disabled: !! busy,
+							onClick: () => onArm( armed ? 0 : parseInt( armHours, 10 ) ),
+						},
+						armed ? 'Disarm Window' : 'Arm Debug Window'
+					)
+				)
+			),
+			el(
+				'div',
+				{ style: { display: 'grid', gap: '10px', marginBottom: '14px' } },
+				keys.map( ( key ) => {
+					const meta = schema[ key ] || {};
+					const checked = !! localFlags[ key ];
+					const isNonDefault = checked !== !! meta.default;
+					return el(
+						'div',
+						{
+							key,
+							style: {
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'space-between',
+								gap: '12px',
+								padding: '10px 12px',
+								border: '1px solid ' + ( isNonDefault && armed ? '#8a5300' : '#dcdcde' ),
+								borderRadius: '6px',
+								background: isNonDefault && armed ? '#fffbeb' : '#ffffff',
+							},
+						},
+						el(
+							'div',
+							null,
+							el(
+								'div',
+								{ style: { fontWeight: 600, fontSize: '13px', color: armed ? '#1d2327' : '#50575e' } },
+								meta.label || key,
+								isNonDefault && armed && el(
+									'span',
+									{ style: { marginLeft: '8px', fontSize: '11px', color: '#8a5300', fontWeight: 700 } },
+									'(Override)'
+								)
+							),
+							meta.desc && el( 'div', { style: { fontSize: '12px', color: '#50575e', marginTop: '2px' } }, meta.desc )
+						),
+						ToggleControl
+							? el( ToggleControl, {
+								label: '',
+								'aria-label': meta.label || key,
+								checked,
+								disabled: ! armed || !! busy,
+								onChange: ( val ) => handleToggle( key, !! val ),
+								__nextHasNoMarginBottom: true,
+							} )
+							: el( 'input', {
+								type: 'checkbox',
+								'aria-label': meta.label || key,
+								checked,
+								disabled: ! armed || !! busy,
+								onChange: ( e ) => handleToggle( key, e.target.checked ),
+							} )
+					);
+				} )
+			),
+			showTierSim && ! isProd && el(
+				'div',
+				{ style: { padding: '10px 12px', border: '1px solid #dcdcde', borderRadius: '6px', marginBottom: '14px', background: '#f6f7f7' } },
+				el( 'label', { htmlFor: 'mds-debug-sim-tier', style: { fontWeight: 600, display: 'block', marginBottom: '4px' } }, 'Session Tier Preview Simulator (Non-Prod Only)' ),
+				el(
+					'select',
+					{
+						id: 'mds-debug-sim-tier',
+						value: simTier,
+						disabled: !! busy,
+						onChange: ( e ) => setSimTier( e.target.value ),
+					},
+					el( 'option', { value: '' }, 'Off (Use Real Active Tier)' ),
+					el( 'option', { value: 'free' }, 'Simulate: Free' ),
+					el( 'option', { value: 'pro' }, 'Simulate: Pro' ),
+					el( 'option', { value: 'label' }, 'Simulate: Label' ),
+					el( 'option', { value: 'agency' }, 'Simulate: Agency' ),
+					el( 'option', { value: 'enterprise' }, 'Simulate: Enterprise' )
+				),
+				el( 'p', { className: 'description', style: { margin: '4px 0 0' } }, 'Overrides tier preview strictly for your current admin user session without changing any stored license key.' )
+			),
+			el(
+				'div',
+				{ style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+				el(
+					'button',
+					{
+						type: 'button',
+						className: 'button button-primary',
+						disabled: ! armed || !! busy,
+						onClick: handleSubmit,
+					},
+					busy ? 'Saving…' : 'Save Debug Flags'
+				),
+				onReset && el(
+					'button',
+					{
+						type: 'button',
+						className: 'button button-secondary',
+						disabled: !! busy,
+						onClick: onReset,
+					},
+					'Reset All to Safe Defaults'
+				)
+			)
+		);
+	}
+
+	/**
+	 * Human-in-the-loop side-by-side AI Diff Modal (never silently overwrites data).
+	 *
+	 * @param {Object}   props
+	 * @param {boolean}  props.isOpen    Whether the modal is visible.
+	 * @param {string}   props.title     Modal heading.
+	 * @param {string}   props.before    Existing text/JSON before AI edit.
+	 * @param {string}   props.after     Proposed AI draft text/JSON.
+	 * @param {string}   props.provider  Provider badge text (e.g. 'gemini', 'openrouter').
+	 * @param {Function} props.onApply   Callback when editor clicks Apply Draft.
+	 * @param {Function} props.onClose   Callback when editor discards or presses Escape.
+	 */
+	function AiDiffModal( {
+		isOpen = false,
+		title = __( 'Review AI Draft Before Applying', 'mds-admin-ui' ),
+		before = '',
+		after = '',
+		provider = '',
+		onApply,
+		onClose,
+	} ) {
+		useEffect( () => {
+			if ( ! isOpen ) {
+				return;
+			}
+			const onKey = ( e ) => {
+				if ( 'Escape' === e.key && onClose ) {
+					onClose();
+				}
+			};
+			document.addEventListener( 'keydown', onKey );
+			return () => document.removeEventListener( 'keydown', onKey );
+		}, [ isOpen, onClose ] );
+
+		if ( ! isOpen ) {
+			return null;
+		}
+
+		const formatVal = ( v ) => ( 'string' === typeof v ? v : JSON.stringify( v, null, 2 ) );
+
+		return el(
+			'div',
+			{
+				className: 'mds-ai-diff-backdrop',
+				role: 'dialog',
+				'aria-modal': 'true',
+				'aria-label': title,
+				onClick: ( e ) => {
+					if ( e.target === e.currentTarget && onClose ) {
+						onClose();
+					}
+				},
+			},
+			el(
+				'div',
+				{ className: 'mds-ai-diff-dialog' },
+				el(
+					'div',
+					{ className: 'mds-ai-diff-header' },
+					el(
+						'div',
+						{ className: 'mds-ai-diff-title-row' },
+						el( AiIcon, { size: 18 } ),
+						el( 'h2', { className: 'mds-ai-diff-title' }, title ),
+						provider && el( 'span', { className: 'mds-ai-provider-pill' }, provider )
+					),
+					el(
+						'button',
+						{
+							type: 'button',
+							className: 'button button-secondary',
+							onClick: onClose,
+							'aria-label': __( 'Close AI diff preview', 'mds-admin-ui' ),
+						},
+						'×'
+					)
+				),
+				el(
+					'div',
+					{ className: 'mds-ai-diff-grid' },
+					el(
+						'div',
+						{ className: 'mds-ai-diff-col' },
+						el( 'h3', null, __( 'Current Value', 'mds-admin-ui' ) ),
+						el( 'pre', { className: 'mds-ai-diff-pre is-before' }, formatVal( before ) || __( '(Empty)', 'mds-admin-ui' ) )
+					),
+					el(
+						'div',
+						{ className: 'mds-ai-diff-col' },
+						el( 'h3', null, __( 'Proposed AI Draft', 'mds-admin-ui' ) ),
+						el( 'pre', { className: 'mds-ai-diff-pre is-after' }, formatVal( after ) )
+					)
+				),
+				el(
+					'div',
+					{ className: 'mds-ai-diff-footer' },
+					el(
+						'button',
+						{ type: 'button', className: 'button button-secondary', onClick: onClose },
+						__( 'Discard', 'mds-admin-ui' )
+					),
+					onApply && el(
+						'button',
+						{ type: 'button', className: 'button button-primary', onClick: () => onApply( after ) },
+						__( 'Apply Draft', 'mds-admin-ui' )
+					)
+				)
+			)
+		);
+	}
+
+	/**
+	 * Native WordPress `#screen-meta` / `#screen-meta-links` AI Studio Slide-Down Drawer.
+	 *
+	 * Lazy-fetches `/mds-backstage/v1/ai/hub` only when opened so idle admin pages incur zero API overhead.
+	 *
+	 * @param {Object}   props
+	 * @param {string}   props.context       Screen context slug (`global`, `release`, `artist`, `campaign`, `commerce`, `backstage`).
+	 * @param {string}   props.contextLabel  Human-readable label for the active screen/entity.
+	 * @param {Object}   props.entityContext Grounded metadata payload passed when running a quick action.
+	 * @param {Function} props.onApplyResult Optional callback `(taskSlug, output)` when editor accepts a diff.
+	 */
+	function AiStudioDrawer( {
+		context = 'global',
+		contextLabel = '',
+		entityContext = {},
+		onApplyResult,
+	} ) {
+		const [ drawerOpen, setDrawerOpen ] = useState( false );
+		const [ hubData, setHubData ] = useState( null );
+		const [ loading, setLoading ] = useState( false );
+		const [ runningSlug, setRunningSlug ] = useState( '' );
+		const [ lastResult, setLastResult ] = useState( null );
+		const [ diffState, setDiffState ] = useState( null );
+		const [ portalTargets, setPortalTargets ] = useState( null );
+		const toggleBtnRef = useRef( null );
+
+		useEffect( () => {
+			let screenMeta = document.getElementById( 'screen-meta' );
+			let screenMetaLinks = document.getElementById( 'screen-meta-links' );
+			if ( ! screenMeta || ! screenMetaLinks ) {
+				const wpbody = document.getElementById( 'wpbody-content' );
+				if ( ! wpbody ) {
+					return;
+				}
+				if ( ! screenMeta ) {
+					screenMeta = document.createElement( 'div' );
+					screenMeta.id = 'screen-meta';
+					screenMeta.className = 'metabox-prefs';
+					screenMeta.setAttribute( 'data-mds-screen-meta', '1' );
+					wpbody.insertBefore( screenMeta, wpbody.firstChild );
+				}
+				if ( ! screenMetaLinks ) {
+					screenMetaLinks = document.createElement( 'div' );
+					screenMetaLinks.id = 'screen-meta-links';
+					screenMetaLinks.setAttribute( 'data-mds-screen-meta', '1' );
+					screenMeta.parentNode.insertBefore( screenMetaLinks, screenMeta.nextSibling );
+				}
+			}
+			setPortalTargets( { meta: screenMeta, links: screenMetaLinks } );
+		}, [] );
+
+		useEffect( () => {
+			if ( ! portalTargets || ! portalTargets.meta ) {
+				return;
+			}
+			if ( drawerOpen ) {
+				portalTargets.meta.style.display = 'block';
+			} else if ( ! portalTargets.meta.querySelector( '#screen-options-wrap' ) ) {
+				portalTargets.meta.style.display = '';
+			}
+			if ( ! drawerOpen ) {
+				return;
+			}
+			const onKey = ( e ) => {
+				if ( 'Escape' === e.key ) {
+					setDrawerOpen( false );
+					if ( toggleBtnRef.current ) {
+						toggleBtnRef.current.focus();
+					}
+				}
+			};
+			document.addEventListener( 'keydown', onKey );
+			return () => document.removeEventListener( 'keydown', onKey );
+		}, [ drawerOpen, portalTargets ] );
+
+		useEffect( () => {
+			if ( ! drawerOpen || hubData || loading || ! wp.apiFetch ) {
+				return;
+			}
+			setLoading( true );
+			wp.apiFetch( { path: '/mds-backstage/v1/ai/hub?context=' + encodeURIComponent( context || 'global' ) } )
+				.then( ( res ) => setHubData( res ) )
+				.catch( () => setHubData( { ok: false, enabled: true, tasks: [], provider_badge: { label: 'Offline' } } ) )
+				.finally( () => setLoading( false ) );
+		}, [ drawerOpen, hubData, loading, context ] );
+
+		const runQuickTask = ( task ) => {
+			if ( ! wp.apiFetch || runningSlug ) {
+				return;
+			}
+			setRunningSlug( task.slug );
+			setLastResult( null );
+			wp.apiFetch( {
+				path: '/mds-backstage/v1/ai/run',
+				method: 'POST',
+				data: {
+					task: task.slug,
+					context: entityContext || {},
+				},
+			} )
+				.then( ( res ) => {
+					setLastResult( res );
+					if ( res && res.ok && task.requires_diff && onApplyResult ) {
+						setDiffState( {
+							taskSlug: task.slug,
+							title: task.label,
+							before: entityContext && entityContext.current_value ? entityContext.current_value : '',
+							after: res.output || res,
+							provider: res.provider || '',
+						} );
+					}
+				} )
+				.catch( ( err ) => {
+					setLastResult( { ok: false, error: ( err && err.message ) || __( 'AI request failed.', 'mds-admin-ui' ) } );
+				} )
+				.finally( () => setRunningSlug( '' ) );
+		};
+
+		if ( hubData && false === hubData.enabled ) {
+			return null;
+		}
+
+		const togglePortal = portalTargets && portalTargets.links && createPortal(
+			el(
+				'div',
+				{ id: 'mds-ai-studio-link-wrap', className: 'hide-if-no-js screen-meta-toggle' },
+				el(
+					'button',
+					{
+						ref: toggleBtnRef,
+						type: 'button',
+						id: 'mds-ai-studio-toggle-link',
+						className: 'button button-compact show-settings mds-ai-studio-toggle-btn' + ( drawerOpen ? ' screen-meta-active' : '' ),
+						'aria-controls': 'mds-ai-studio-wrap',
+						'aria-expanded': drawerOpen ? 'true' : 'false',
+						onClick: () => setDrawerOpen( ( o ) => ! o ),
+					},
+					el( AiIcon, { size: 13, style: { marginRight: '5px', verticalAlign: '-2px' } } ),
+					__( 'AI Studio', 'mds-admin-ui' )
+				)
+			),
+			portalTargets.links
+		);
+
+		const trayPortal = portalTargets && portalTargets.meta && drawerOpen && createPortal(
+			el(
+				'div',
+				{
+					id: 'mds-ai-studio-wrap',
+					className: 'mds-ai-studio-tray',
+					tabIndex: -1,
+					'aria-label': __( 'MDS AI Studio Drawer', 'mds-admin-ui' ),
+				},
+				el(
+					'div',
+					{ className: 'mds-ai-studio-bar' },
+					el(
+						'div',
+						{ className: 'mds-ai-studio-meta' },
+						el( AiIcon, { size: 16 } ),
+						el( 'strong', null, __( 'MDS AI Studio', 'mds-admin-ui' ) ),
+						contextLabel && el( 'span', { className: 'mds-ai-context-chip' }, contextLabel ),
+						hubData && hubData.provider_badge && el(
+							'span',
+							{ className: 'mds-ai-provider-pill' },
+							hubData.provider_badge.label
+						)
+					),
+					el(
+						'div',
+						{ className: 'mds-ai-studio-links' },
+						hubData && hubData.openrouter_connect_url && ! ( hubData.provider_badge && hubData.provider_badge.openrouter_connected ) && el(
+							'a',
+							{
+								href: hubData.openrouter_connect_url,
+								className: 'button button-small',
+							},
+							__( 'Connect OpenRouter (1-Click BYOK)', 'mds-admin-ui' )
+						)
+					)
+				),
+				loading && el( 'p', { className: 'mds-ai-studio-status' }, __( 'Loading AI Studio tasks…', 'mds-admin-ui' ) ),
+				! loading && hubData && Array.isArray( hubData.tasks ) && el(
+					'div',
+					{ className: 'mds-ai-studio-actions' },
+					hubData.tasks.map( ( task ) => el(
+						'button',
+						{
+							key: task.slug,
+							type: 'button',
+							className: 'button button-secondary mds-ai-task-chip',
+							disabled: '' !== runningSlug,
+							title: task.description || task.label,
+							onClick: () => runQuickTask( task ),
+						},
+						runningSlug === task.slug ? __( 'Running…', 'mds-admin-ui' ) : task.label
+					) )
+				),
+				lastResult && el(
+					'div',
+					{ className: 'mds-ai-studio-result ' + ( lastResult.ok ? 'is-ok' : 'is-err' ) },
+					lastResult.ok
+						? el( 'pre', { className: 'mds-ai-studio-pre' }, JSON.stringify( lastResult.output || lastResult, null, 2 ) )
+						: el( 'span', null, lastResult.error || __( 'Task could not complete.', 'mds-admin-ui' ) )
+				)
+			),
+			portalTargets.meta
+		);
+
+		return el(
+			Fragment,
+			null,
+			togglePortal,
+			trayPortal,
+			el( AiDiffModal, {
+				isOpen: !! diffState,
+				title: diffState ? diffState.title : '',
+				before: diffState ? diffState.before : '',
+				after: diffState ? diffState.after : '',
+				provider: diffState ? diffState.provider : '',
+				onApply: ( val ) => {
+					if ( onApplyResult && diffState ) {
+						onApplyResult( diffState.taskSlug, val );
+					}
+					setDiffState( null );
+				},
+				onClose: () => setDiffState( null ),
+			} )
+		);
+	}
+
 	window.MdsAdminUi = {
-		version: '2.5.0',
+		version: '2.8.0',
 		AI_ICON_SVG,
 		AiIcon,
 		AiActionCard,
+		AiDiffModal,
+		AiStudioDrawer,
 		STUDIO_ICONS,
 		StudioIcon,
 		StudioDashboard,
@@ -1606,5 +2508,7 @@
 		ContrastBadge,
 		THEME_PRESETS,
 		PresetPicker,
+		initRestEnvelopeInspector,
+		DebugFlagsCard,
 	};
 } )( window.wp );

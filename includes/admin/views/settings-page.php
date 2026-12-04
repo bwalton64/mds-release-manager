@@ -35,8 +35,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 		<?php
 	};
-	$brand_cfg   = apply_filters( 'mds_admin_brand_config', array() );
-	$brand_logo  = ( is_array( $brand_cfg ) && ! empty( $brand_cfg['logo_url'] ) ) ? esc_url( (string) $brand_cfg['logo_url'] ) : '';
+	$brand_cfg           = apply_filters( 'mds_admin_brand_config', array() );
+	$brand_logo          = ( is_array( $brand_cfg ) && ! empty( $brand_cfg['logo_url'] ) ) ? esc_url( (string) $brand_cfg['logo_url'] ) : '';
 	?>
 <div class="wrap mds-settings-wrap">
 	<div class="mds-spa">

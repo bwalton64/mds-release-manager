@@ -157,8 +157,10 @@ final class TemplateLoader {
 			wp_enqueue_style( $handle );
 			wp_add_inline_style( $handle, $db_templates[ $rel_path ] );
 		} else {
-			$asset = '' === $fallback ? $rel_path : $fallback;
-			wp_register_style( $handle, MDS_RM_URL . $asset, $deps, filemtime( MDS_RM_PATH . $asset ) );
+			$asset      = '' === $fallback ? $rel_path : $fallback;
+			$asset_path = MDS_RM_PATH . $asset;
+			$ver        = file_exists( $asset_path ) ? filemtime( $asset_path ) : MDS_RM_VERSION;
+			wp_register_style( $handle, MDS_RM_URL . $asset, $deps, $ver );
 			wp_enqueue_style( $handle );
 		}
 	}
@@ -180,7 +182,8 @@ final class TemplateLoader {
 			wp_add_inline_script( $handle, $db_templates[ $rel_path ] );
 		} else {
 			$asset_path = MDS_RM_PATH . $rel_path;
-			wp_register_script( $handle, MDS_RM_URL . $rel_path, $deps, filemtime( $asset_path ), $in_footer );
+			$ver        = file_exists( $asset_path ) ? filemtime( $asset_path ) : MDS_RM_VERSION;
+			wp_register_script( $handle, MDS_RM_URL . $rel_path, $deps, $ver, $in_footer );
 			wp_enqueue_script( $handle );
 		}
 	}

@@ -60,6 +60,16 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 		'mds_rm_media_formats_seeded',
 		'mds_rm_normalized_upc_migration_complete',
 		'mds_rm_artist_image_cleanup_complete',
+		'mds_rm_tdm_settings',
+		'mds_rm_tdm_reservation',
+		'mds_rm_ai_crawler_policy',
+		'mds_rm_tdm_policy_url',
+		'mds_rm_default_sort',
+		'mds_rm_archive_page_id',
+		'mds_rm_artist_routing_enabled',
+		'mds_rm_cache_last_purge',
+		'mds_rm_obj_cache_salt',
+		'mds_rm_catalog_facets_ver',
 	);
 
 	$delete_local_options = static function () use ( $options ): void {
@@ -71,17 +81,24 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 			delete_transient( 'mds_rm_release_audit' );
 			delete_transient( 'mds_rm_scheme_reset_notice' );
 		}
+		if ( function_exists( 'delete_site_transient' ) ) {
+			delete_site_transient( 'mds_rm_network_topology_v1' );
+		}
 
 		global $wpdb;
 		if ( isset( $wpdb ) && is_object( $wpdb ) && method_exists( $wpdb, 'query' ) ) {
-			$like_val     = $wpdb->esc_like( '_transient_mds_rm_audio_' ) . '%';
-			$like_timeout = $wpdb->esc_like( '_transient_timeout_mds_rm_audio_' ) . '%';
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Targeted uninstall cleanup of MDS Release Manager audio transients.
+			$like_audio_val     = $wpdb->esc_like( '_transient_mds_rm_audio_' ) . '%';
+			$like_audio_timeout = $wpdb->esc_like( '_transient_timeout_mds_rm_audio_' ) . '%';
+			$like_facet_val     = $wpdb->esc_like( '_transient_mds_rm_catalog_facets_' ) . '%';
+			$like_facet_timeout = $wpdb->esc_like( '_transient_timeout_mds_rm_catalog_facets_' ) . '%';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Targeted uninstall cleanup of MDS Release Manager transients.
 			$wpdb->query(
 				$wpdb->prepare(
-					"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-					$like_val,
-					$like_timeout
+					"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
+					$like_audio_val,
+					$like_audio_timeout,
+					$like_facet_val,
+					$like_facet_timeout
 				)
 			);
 		}
@@ -94,24 +111,32 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	}
 
 	$delete_plugin_posts = static function (): void {
-		$post_ids = get_posts(
-			array(
-				'post_type'              => array( 'release', 'artist' ),
-				'numberposts'            => -1,
-				'post_status'            => array_keys( get_post_stati() ), // Unlike 'any', this includes Trash.
-				'fields'                 => 'ids',
-				'update_post_meta_cache' => false,
-				'update_post_term_cache' => false,
-			)
-		);
-		foreach ( $post_ids as $post_id ) {
-			wp_delete_post( $post_id, true );
-		}
+		$statuses = array_keys( get_post_stati() ); // Unlike 'any', this includes Trash.
+		$batches  = 0;
+		do {
+			$post_ids = get_posts(
+				array(
+					'post_type'              => array( 'release', 'artist' ),
+					'numberposts'            => 200,
+					'post_status'            => $statuses,
+					'fields'                 => 'ids',
+					'no_found_rows'          => true,
+					'update_post_meta_cache' => false,
+					'update_post_term_cache' => false,
+				)
+			);
+			foreach ( $post_ids as $post_id ) {
+				wp_delete_post( $post_id, true );
+			}
+			$batch_count = count( $post_ids );
+			++$batches;
+		} while ( 200 === $batch_count && $batches < 500 );
 	};
 
 	delete_site_option( 'mds_rm_master_blog_id' );
 	delete_site_option( 'mds_rm_db_templates' );
 	delete_site_option( 'mds_rm_wipe_on_uninstall' );
+	delete_site_option( 'mds_rm_excluded_spokes' );
 
 	if ( ! is_multisite() ) {
 		$delete_plugin_posts();

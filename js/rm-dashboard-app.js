@@ -2,8 +2,8 @@
  * MDS Release Manager Core — 100% AJAX/SPA Dashboard (`sdk/ui/` v2.5.0).
  *
  * Displays live catalog KPIs, Catalog Completeness Goals, Recent Releases,
- * and a live AddOn Dashboard Widget Slot (`window.MdsRmDashboardRegistry`)
- * where Audiohead, Commerce, Artist Profiles, and Promote inject their cards.
+ * and a live Extension Dashboard Widget Slot (`window.MdsRmDashboardRegistry`)
+ * where registered extensions can inject their cards.
  */
 ( function ( wp ) {
 	'use strict';
@@ -32,38 +32,77 @@
 		useEffect( () => ext.subscribe( () => setAddonWidgets( ext.getDashboardWidgets( 'release-manager' ) ) ), [] );
 
 		useEffect( () => {
+			let active = true;
 			wp.apiFetch( { path: '/mds/v1/dashboard' } )
-				.then( setData )
-				.catch( ( e ) => setError( ( e && e.message ) || 'Could not load dashboard metrics.' ) );
+				.then( ( res ) => {
+					if ( active ) {
+						setData( res );
+					}
+				} )
+				.catch( ( e ) => {
+					if ( active ) {
+						setError( ( e && e.message ) || 'Could not load dashboard metrics.' );
+					}
+				} );
+			return () => {
+				active = false;
+			};
 		}, [] );
 
-		const counts = ( data && data.counts ) || {};
-		const comp   = ( data && data.completeness ) || { score: 100, missingCover: 0, missingUpc: 0, missingArtist: 0 };
-		const recent = ( data && data.recentReleases ) || [];
+		const counts        = ( data && data.counts ) || {};
+		const totalPublished = Number( counts.releasesPublished || 0 );
+		const totalArtists   = Number( counts.artistsPublished || 0 );
+		const rawComp       = ( data && data.completeness ) || { score: 0, missingCover: 0, missingUpc: 0, missingArtist: 0 };
+		const comp          = totalPublished === 0 ? { score: 0, missingCover: 0, missingUpc: 0, missingArtist: 0 } : rawComp;
+		const recent        = ( data && data.recentReleases ) || [];
 
-		const goals = [
-			{
-				id: 'cover-art',
-				label: 'Every published release has Cover Art',
-				done: 0 === ( comp.missingCover || 0 ),
-				detail: comp.missingCover > 0 ? comp.missingCover + ' release(s) missing cover art' : 'All published releases have artwork',
-				href: 'edit.php?post_type=release',
-			},
-			{
-				id: 'upc-ean',
-				label: 'Every published release has a UPC / EAN barcode',
-				done: 0 === ( comp.missingUpc || 0 ),
-				detail: comp.missingUpc > 0 ? comp.missingUpc + ' release(s) missing UPC/EAN' : 'All published releases have UPC/EAN',
-				href: 'edit.php?post_type=release',
-			},
-			{
-				id: 'artist-link',
-				label: 'Every published release is linked to an Artist',
-				done: 0 === ( comp.missingArtist || 0 ),
-				detail: comp.missingArtist > 0 ? comp.missingArtist + ' release(s) missing an Artist' : 'All published releases have an Artist',
-				href: 'edit.php?post_type=release',
-			},
-		];
+		const goals = totalPublished === 0
+			? [
+				{
+					id: 'first-artist',
+					label: 'Step 1: Create your Artist Profile',
+					done: totalArtists > 0,
+					detail: totalArtists > 0 ? 'Artist profile created' : 'Add your artist name, bio, and photo',
+					href: ( cfg.adminUrls && cfg.adminUrls.addArtist ) || 'post-new.php?post_type=artist',
+				},
+				{
+					id: 'first-release',
+					label: 'Step 2: Publish your first Release with cover art & audio',
+					done: false,
+					detail: 'Upload artwork, tracks, and streaming links',
+					href: ( cfg.adminUrls && cfg.adminUrls.addRelease ) || 'post-new.php?post_type=release',
+				},
+				{
+					id: 'share-catalog',
+					label: 'Step 3: Add a Release Player or Smart Link to your site',
+					done: false,
+					detail: 'Use the Release Player block or shortcode on any page',
+					href: ( cfg.adminUrls && cfg.adminUrls.settings ) || 'admin.php?page=mds-rm-settings',
+				},
+			]
+			: [
+				{
+					id: 'cover-art',
+					label: 'Every published release has Cover Art',
+					done: 0 === ( comp.missingCover || 0 ),
+					detail: comp.missingCover > 0 ? comp.missingCover + ' release(s) missing cover art' : 'All published releases have artwork',
+					href: 'edit.php?post_type=release',
+				},
+				{
+					id: 'upc-ean',
+					label: 'Every published release has a UPC / EAN barcode',
+					done: 0 === ( comp.missingUpc || 0 ),
+					detail: comp.missingUpc > 0 ? comp.missingUpc + ' release(s) missing UPC/EAN' : 'All published releases have UPC/EAN',
+					href: 'edit.php?post_type=release',
+				},
+				{
+					id: 'artist-link',
+					label: 'Every published release is linked to an Artist',
+					done: 0 === ( comp.missingArtist || 0 ),
+					detail: comp.missingArtist > 0 ? comp.missingArtist + ' release(s) missing an Artist' : 'All published releases have an Artist',
+					href: 'edit.php?post_type=release',
+				},
+			];
 
 		const dashboardWidgets = [
 			{
@@ -163,12 +202,12 @@
 				kpis: [
 					{ label: 'Published Releases', value: String( counts.releasesPublished || 0 ), sub: ( counts.releasesDraft || 0 ) + ' drafts' },
 					{ label: 'Published Artists', value: String( counts.artistsPublished || 0 ), sub: 'Active catalog roster' },
-					{ label: 'Catalog Readiness', value: String( comp.score || 0 ) + '%', sub: 'Artwork, UPC & Artist checks' },
-					{ label: 'Active AddOn Widgets', value: String( addonWidgets.length ), sub: 'Injected into this dashboard' },
+					{ label: 'Catalog Readiness', value: String( comp.score || 0 ) + '%', sub: totalPublished === 0 ? 'Add your first release to start' : 'Artwork, UPC & Artist checks' },
+					{ label: 'Releases In Progress', value: String( counts.releasesDraft || 0 ), sub: 'Drafts & upcoming drops' },
 				],
 				infoBox: {
 					title: 'Music Catalog Command Center',
-					text: 'Monitor your catalog completeness, jump straight into Releases and Artists, and review live metrics injected by your active Release Manager AddOns (Frontstage, Commerce, Promote).',
+					text: 'Monitor your catalog completeness, jump straight into Releases and Artists, and review live metrics injected by any active companion extensions.',
 				},
 				widgets: dashboardWidgets,
 			} )

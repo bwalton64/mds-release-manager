@@ -66,9 +66,13 @@ final class Assets {
 		\MDS\ReleaseManager\Core\TemplateLoader::enqueue_editable_style( 'mds-release-links-css', 'css/frontend.css' );
 		wp_add_inline_style( 'mds-release-links-css', ThemeScheme::css_variables() );
 		if ( is_singular( 'release' ) ) {
+			$primary_color = sanitize_hex_color( (string) get_theme_mod( 'mds_rm_primary_color', '#2271b1' ) );
+			if ( ! $primary_color ) {
+				$primary_color = '#2271b1';
+			}
 			wp_add_inline_style(
 				'mds-release-links-css',
-				'.mds-title { color: ' . esc_attr( get_theme_mod( 'mds_rm_primary_color', '#2271b1' ) ) . '; }'
+				'.mds-title { color: ' . $primary_color . '; }'
 			);
 		}
 	}
@@ -153,7 +157,7 @@ final class Assets {
 		);
 
 		if ( 'auto' === $mode ) {
-			return null !== self::detect_font_awesome_plugin() ? 'plugin' : 'cdn';
+			return null !== self::detect_font_awesome_plugin() ? 'plugin' : 'none';
 		}
 
 		return $mode;
@@ -274,7 +278,6 @@ final class Assets {
 		$is_dashboard_screen = $screen && 'toplevel_page_' . \MDS\ReleaseManager\Admin\Dashboard::MENU_SLUG === $screen->id;
 		$is_settings_screen  = $screen && str_ends_with( (string) $screen->id, '_page_mds-release-settings' );
 		$is_csv_screen       = $screen && str_ends_with( (string) $screen->id, '_page_mds-release-csv' );
-		$is_network_screen   = false;
 
 		if ( $is_dashboard_screen || $is_settings_screen || $is_csv_screen || $is_content_screen || $is_taxonomy_screen ) {
 			$sdk_ui = MDS_RM_PATH . 'sdk/ui/AdminUiLoader.php';
@@ -313,12 +316,10 @@ final class Assets {
 			}
 		}
 
-		if ( $is_content_screen || $is_settings_screen || $is_csv_screen || $is_network_screen ) {
+		if ( $is_content_screen || $is_settings_screen || $is_csv_screen ) {
 			$stylesheet = 'css/admin-styles.css';
 			wp_enqueue_style( 'mds-admin-view-styles', MDS_RM_URL . $stylesheet, array(), filemtime( MDS_RM_PATH . $stylesheet ) );
-			if ( $is_content_screen || $is_settings_screen || $is_csv_screen ) {
-				\MDS\ReleaseManager\Core\TemplateLoader::enqueue_editable_style( 'mds-admin-styles', $stylesheet, array( 'mds-admin-view-styles' ), 'css/admin-defaults.css' );
-			}
+			\MDS\ReleaseManager\Core\TemplateLoader::enqueue_editable_style( 'mds-admin-styles', $stylesheet, array( 'mds-admin-view-styles' ), 'css/admin-defaults.css' );
 		}
 
 		if ( $is_content_screen ) {
@@ -435,134 +436,6 @@ final class Assets {
 				'before'
 			);
 			wp_set_script_translations( 'mds-rm-csv-wizard', 'mds-release-manager', MDS_RM_PATH . 'languages' );
-		}
-
-		if ( $is_settings_screen || $is_network_screen ) {
-			$tabs_script = 'js/settings-tabs.js';
-			wp_enqueue_script( 'mds-settings-tabs', MDS_RM_URL . $tabs_script, array( 'jquery' ), filemtime( MDS_RM_PATH . $tabs_script ), true );
-		}
-
-		if ( $is_settings_screen ) {
-			self::enqueue_font_awesome();
-			\MDS\ReleaseManager\Blocks\ReleaseMeta::enqueue_assets();
-			\MDS\ReleaseManager\Blocks\ReleaseLinks::enqueue_assets();
-			$player_css = 'css/release-player.css';
-			if ( file_exists( MDS_RM_PATH . $player_css ) ) {
-				wp_enqueue_style(
-					'mds-rm-release-player',
-					MDS_RM_URL . $player_css,
-					array(),
-					(string) filemtime( MDS_RM_PATH . $player_css )
-				);
-				wp_add_inline_style( 'mds-rm-release-player', ThemeScheme::css_variables() );
-			}
-			$discography_css = 'blocks/artist-discography/style.css';
-			if ( file_exists( MDS_RM_PATH . $discography_css ) ) {
-				wp_enqueue_style(
-					'mds-rm-artist-discography-preview',
-					MDS_RM_URL . $discography_css,
-					array(),
-					(string) filemtime( MDS_RM_PATH . $discography_css )
-				);
-			}
-			wp_enqueue_style( 'wp-color-picker' );
-			wp_enqueue_style( 'wp-components' );
-			wp_enqueue_style( 'wp-block-editor' );
-			$defaults_script = 'js/settings-defaults.js';
-			wp_enqueue_script(
-				'mds-settings-defaults',
-				MDS_RM_URL . $defaults_script,
-				array( 'wp-element', 'wp-components', 'wp-block-editor', 'wp-i18n', 'wp-a11y', 'mds-rm-icon-picker', 'mds-rm-release-meta-controls', 'mds-rm-release-links-controls', 'mds-rm-discography-table-controls' ),
-				filemtime( MDS_RM_PATH . $defaults_script ),
-				true
-			);
-			$context = new \WP_Block_Editor_Context( array( 'name' => 'mds-rm/settings' ) );
-			wp_add_inline_script(
-				'mds-settings-defaults',
-				'var mdsRmDefaultsSettings = ' . wp_json_encode(
-					array(
-						'editorSettings' => get_block_editor_settings( array(), $context ),
-						'defaults'       => get_option( 'mds_rm_block_defaults', array() ),
-						'metaItems'      => \MDS\ReleaseManager\Blocks\ReleaseMeta::default_items(),
-						'metaFields'     => \MDS\ReleaseManager\Blocks\ReleaseMeta::fields(),
-						'providers'      => \MDS\ReleaseManager\Blocks\ReleaseLinks::providers(),
-						'audioProviders' => \MDS\ReleaseManager\Core\Audio\AudioApi::get_provider_descriptors(),
-						'themeScheme'    => ThemeScheme::detect(),
-						'stylePresets'   => ThemeScheme::presets(),
-					)
-				) . ';',
-				'before'
-			);
-			wp_set_script_translations( 'mds-settings-defaults', 'mds-release-manager', MDS_RM_PATH . 'languages' );
-
-			$template_defaults_script = 'js/template-defaults.js';
-			wp_enqueue_script(
-				'mds-template-defaults',
-				MDS_RM_URL . $template_defaults_script,
-				array( 'wp-element', 'wp-components', 'wp-block-editor', 'wp-i18n', 'wp-a11y', 'mds-rm-color-control', 'mds-rm-release-meta-controls' ),
-				filemtime( MDS_RM_PATH . $template_defaults_script ),
-				true
-			);
-			$archive_pages = array();
-			if ( function_exists( 'get_pages' ) ) {
-				$pages = get_pages(
-					array(
-						'post_status' => 'publish',
-						'sort_column' => 'post_title',
-					)
-				);
-				foreach ( $pages as $pg ) {
-					$archive_pages[] = array(
-						'id'      => (int) $pg->ID,
-						'title'   => (string) $pg->post_title,
-						'uri'     => trim( (string) get_page_uri( $pg->ID ), '/' ),
-						'editUrl' => (string) get_edit_post_link( $pg->ID, 'raw' ),
-						'viewUrl' => (string) get_permalink( $pg->ID ),
-					);
-				}
-			}
-
-			wp_add_inline_script(
-				'mds-template-defaults',
-				'window.mdsRmThemeScheme = ' . wp_json_encode( ThemeScheme::detect() ) . '; var mdsRmTemplateDefaultsData = ' . wp_json_encode(
-					array(
-						'editorSettings'    => get_block_editor_settings( array(), $context ),
-						'values'            => TemplateDefaults::get_all(),
-						'defaults'          => TemplateDefaults::defaults(),
-						'themeScheme'       => ThemeScheme::detect(),
-						'templatePresets'   => ThemeScheme::template_presets(),
-						'archivePages'      => $archive_pages,
-						'createPageUrl'     => admin_url( 'post-new.php?post_type=page' ),
-						'siteEditorUrl'     => ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) ? admin_url( 'site-editor.php?path=%2Fwp_template' ) : '',
-						'defaultArchiveUrl' => (string) get_post_type_archive_link( 'release' ),
-					)
-				) . ';',
-				'before'
-			);
-			wp_set_script_translations( 'mds-template-defaults', 'mds-release-manager', MDS_RM_PATH . 'languages' );
-			\MDS\ReleaseManager\Core\TemplateLoader::enqueue_editable_script(
-				'mds-settings-js',
-				'js/settings.js',
-				array( 'jquery', 'wp-color-picker', 'jquery-ui-sortable' ),
-				true
-			);
-			wp_add_inline_script(
-				'mds-settings-js',
-				'var mds_rm_data = ' . wp_json_encode(
-					array(
-						'rest_url'           => esc_url_raw( rest_url( 'mds/v1/settings' ) ),
-						'nonce'              => wp_create_nonce( 'wp_rest' ),
-						'provider_name'      => __( 'Provider Name', 'mds-release-manager' ),
-						'hex_color'          => __( 'Hex Color', 'mds-release-manager' ),
-						'remove'             => __( 'Remove', 'mds-release-manager' ),
-						'saving'             => __( 'Saving...', 'mds-release-manager' ),
-						'save_settings'      => __( 'Save Settings', 'mds-release-manager' ),
-						'save_error'         => __( 'Error saving settings.', 'mds-release-manager' ),
-						'unsaved_after_save' => __( 'Settings were saved, but newer changes have not been saved.', 'mds-release-manager' ),
-					)
-				) . ';',
-				'before'
-			);
 		}
 	}
 }

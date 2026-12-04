@@ -137,7 +137,7 @@ final class Abilities {
 						'destructive' => false,
 						'idempotent'  => true,
 					),
-					'mcp' => array(
+					'mcp'         => array(
 						'public' => true,
 					),
 				),
@@ -301,7 +301,7 @@ final class Abilities {
 						'destructive' => false,
 						'idempotent'  => true,
 					),
-					'mcp' => array(
+					'mcp'         => array(
 						'public' => true,
 					),
 				),
@@ -351,7 +351,7 @@ final class Abilities {
 						'destructive' => false,
 						'idempotent'  => true,
 					),
-					'mcp' => array(
+					'mcp'         => array(
 						'public' => true,
 					),
 				),
@@ -425,7 +425,7 @@ final class Abilities {
 						'destructive' => false,
 						'idempotent'  => true,
 					),
-					'mcp' => array(
+					'mcp'         => array(
 						'public' => true,
 					),
 				),
@@ -489,7 +489,7 @@ final class Abilities {
 		$data     = array();
 
 		foreach ( $releases as $rel ) {
-			$format_terms = wp_get_post_terms( $rel->ID, 'release_format', array( 'fields' => 'names' ) );
+			$format_terms = wp_get_post_terms( $rel->ID, 'release_type', array( 'fields' => 'names' ) );
 			$format       = ! is_wp_error( $format_terms ) && ! empty( $format_terms ) ? $format_terms[0] : '';
 
 			$data[] = array(
@@ -516,11 +516,11 @@ final class Abilities {
 	 */
 	public static function ability_save_settings( $input ): array {
 		try {
-			$providers = array();
 			if ( isset( $input['providers'] ) && is_array( $input['providers'] ) ) {
-				$names  = isset( $input['providers']['name'] ) ? (array) $input['providers']['name'] : array();
-				$icons  = isset( $input['providers']['icon'] ) ? (array) $input['providers']['icon'] : array();
-				$colors = isset( $input['providers']['color'] ) ? (array) $input['providers']['color'] : array();
+				$providers = array();
+				$names     = isset( $input['providers']['name'] ) ? (array) $input['providers']['name'] : array();
+				$icons     = isset( $input['providers']['icon'] ) ? (array) $input['providers']['icon'] : array();
+				$colors    = isset( $input['providers']['color'] ) ? (array) $input['providers']['color'] : array();
 
 				$count = count( $names );
 				for ( $i = 0; $i < $count; $i++ ) {
@@ -534,13 +534,11 @@ final class Abilities {
 						'color' => sanitize_text_field( wp_unslash( $colors[ $i ] ?? '' ) ),
 					);
 				}
+				update_option( 'mds_rm_providers', $providers );
 			}
-			update_option( 'mds_rm_providers', $providers );
 
-			if ( isset( $input['global_redirect'] ) && $input['global_redirect'] ) {
-				update_option( 'mds_rm_global_redirect', '1' );
-			} else {
-				update_option( 'mds_rm_global_redirect', '0' );
+			if ( array_key_exists( 'global_redirect', (array) $input ) ) {
+				update_option( 'mds_rm_global_redirect', ! empty( $input['global_redirect'] ) ? '1' : '0' );
 			}
 
 			if ( isset( $input['fa_support'] ) ) {
@@ -646,7 +644,7 @@ final class Abilities {
 			'id'           => $post->ID,
 			'title'        => get_the_title( $post ),
 			'upc'          => (string) get_post_meta( $post->ID, 'upc_ean', true ),
-			'release_date' => (string) get_post_meta( $post->ID, 'release_date', true ),
+			'release_date' => '0000-00-00 00:00:00' !== (string) $post->post_date ? substr( (string) $post->post_date, 0, 10 ) : '',
 			'record_label' => (string) get_post_meta( $post->ID, 'record_label', true ),
 			'permalink'    => (string) get_permalink( $post ),
 		);

@@ -109,11 +109,15 @@ final class SyncQueue {
 		$result = Sync::run_network_sync_batch( $job_id );
 		if ( is_wp_error( $result ) ) {
 			if ( 'mds_sync_busy' === $result->get_error_code() ) {
-				// Another worker holds the lock; retry shortly.
+				// Another worker holds the lock; retry shortly (guarded against duplicate schedules).
 				if ( 'action_scheduler' === self::driver() && function_exists( 'as_schedule_single_action' ) ) {
-					as_schedule_single_action( time() + 15, self::HOOK, array( 'job_id' => $job_id ), self::GROUP );
+					if ( ! function_exists( 'as_has_scheduled_action' ) || ! as_has_scheduled_action( self::HOOK, array( 'job_id' => $job_id ), self::GROUP ) ) {
+						as_schedule_single_action( time() + 15, self::HOOK, array( 'job_id' => $job_id ), self::GROUP );
+					}
 				} elseif ( function_exists( 'wp_schedule_single_event' ) ) {
-					wp_schedule_single_event( time() + 15, self::HOOK, array( $job_id ) );
+					if ( ! function_exists( 'wp_next_scheduled' ) || ! wp_next_scheduled( self::HOOK, array( $job_id ) ) ) {
+						wp_schedule_single_event( time() + 15, self::HOOK, array( $job_id ) );
+					}
 				}
 				return;
 			}

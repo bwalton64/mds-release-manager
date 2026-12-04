@@ -32,10 +32,14 @@
 			};
 		}, [] );
 
+		const hostNamespaces = Array.isArray( cfg.modalHosts ) && cfg.modalHosts.length
+			? cfg.modalHosts
+			: [ 'release-manager' ];
 		const modals = window.MdsExtensionRegistry
-			? []
-				.concat( window.MdsExtensionRegistry.getCptModals( 'release-manager', cfg.postType ) )
-				.concat( window.MdsExtensionRegistry.getCptModals( 'backstage', cfg.postType ) )
+			? hostNamespaces.reduce(
+				( acc, ns ) => acc.concat( window.MdsExtensionRegistry.getCptModals( ns, cfg.postType ) ),
+				[]
+			)
 			: [];
 
 		// Deduplicate by modal id.
@@ -59,7 +63,7 @@
 			uniqueModals.map( ( m ) => el(
 				'button',
 				{
-					key: m.id + '-' + regTick,
+					key: m.id,
 					type: 'button',
 					className: 'page-title-action mds-cr-header-btn mds-cpt-modal-trigger',
 					'aria-haspopup': 'dialog',
@@ -91,8 +95,8 @@
 					upc: cfg.upc,
 					version: activeDef.version || cfg.version,
 					env: cfg.env,
-					tier: activeDef.tier || ( window.mdsBackstageStudio && window.mdsBackstageStudio.tier ) || '',
-					tierLabel: activeDef.tierLabel || ( window.mdsBackstageStudio && window.mdsBackstageStudio.tierName ) || '',
+					tier: activeDef.tier || '',
+					tierLabel: activeDef.tierLabel || '',
 					faIcon: activeDef.faIcon || '',
 					iconSvg: cfg.iconSvg,
 					navItems: resolvedNavItems,
@@ -116,18 +120,32 @@
 
 	function mount() {
 		const anchor = document.querySelector( '.wrap .page-title-action' ) || document.querySelector( '.wrap h1' );
-		if ( ! anchor || document.getElementById( 'mds-rm-cpt-host-mount' ) ) {
-			return;
-		}
-		const host = document.createElement( 'span' );
-		host.id = 'mds-rm-cpt-host-mount';
-		host.style.marginLeft = '6px';
-		anchor.insertAdjacentElement( 'afterend', host );
+		if ( anchor && ! document.getElementById( 'mds-rm-cpt-host-mount' ) ) {
+			const host = document.createElement( 'span' );
+			host.id = 'mds-rm-cpt-host-mount';
+			host.style.marginLeft = '6px';
+			anchor.insertAdjacentElement( 'afterend', host );
 
-		if ( wp.element.createRoot ) {
-			wp.element.createRoot( host ).render( el( CptModalHost ) );
-		} else if ( wp.element.render ) {
-			wp.element.render( el( CptModalHost ), host );
+			if ( wp.element.createRoot ) {
+				wp.element.createRoot( host ).render( el( CptModalHost ) );
+			} else if ( wp.element.render ) {
+				wp.element.render( el( CptModalHost ), host );
+			}
+		}
+
+		// Block Editor support for both `release` and `artist` CPTs via PluginDocumentSettingPanel.
+		const pluginsApi = wp.plugins;
+		const editorApi  = wp.editor || wp.editPost;
+		const Panel      = editorApi && editorApi.PluginDocumentSettingPanel;
+		if ( pluginsApi && pluginsApi.registerPlugin && Panel && ! pluginsApi.getPlugin( 'mds-rm-studio-panel' ) ) {
+			const studioTitle = 'artist' === cfg.postType ? 'Artist Studio' : 'Release Studio';
+			pluginsApi.registerPlugin( 'mds-rm-studio-panel', {
+				render: () => el(
+					Panel,
+					{ name: 'mds-rm-studio-panel', title: studioTitle, className: 'mds-rm-studio-doc-panel' },
+					el( CptModalHost )
+				),
+			} );
 		}
 	}
 

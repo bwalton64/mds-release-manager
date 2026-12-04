@@ -273,8 +273,26 @@
 			}
 
 			if ( ( ! manifest.tracks || manifest.tracks.length === 0 ) && manifest.embedHtml && this.embedEl ) {
-				this.embedEl.innerHTML = manifest.embedHtml;
-				this.embedEl.hidden = false;
+				this.embedEl.textContent = '';
+				const doc = new DOMParser().parseFromString( String( manifest.embedHtml ), 'text/html' );
+				const iframe = doc.querySelector( 'iframe' );
+				if ( iframe ) {
+					const rawSrc = ( iframe.getAttribute( 'src' ) || '' ).trim();
+					if ( /^https?:\/\//i.test( rawSrc ) ) {
+						const safeFrame = document.createElement( 'iframe' );
+						safeFrame.src = rawSrc;
+						safeFrame.loading = 'lazy';
+						safeFrame.referrerPolicy = 'no-referrer-when-downgrade';
+						[ 'title', 'width', 'height', 'allow', 'sandbox' ].forEach( ( attr ) => {
+							const v = iframe.getAttribute( attr );
+							if ( v ) {
+								safeFrame.setAttribute( attr, v );
+							}
+						} );
+						this.embedEl.appendChild( safeFrame );
+						this.embedEl.hidden = false;
+					}
+				}
 				if ( this.playBtn ) {
 					this.playBtn.disabled = true;
 				}

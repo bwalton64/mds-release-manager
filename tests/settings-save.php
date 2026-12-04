@@ -126,8 +126,8 @@ $result = RestApi::save_settings_api(
 if ( ! $result instanceof WP_REST_Response || 'cdn' !== ( $GLOBALS['updates']['mds_rm_fa_support'] ?? '' ) ) {
 	throw new RuntimeException( 'Legacy internal FA source must normalize to cdn.' );
 }
-if ( 'cdn' !== Assets::resolve_font_awesome_source( 'auto' ) ) {
-	throw new RuntimeException( 'Auto FA mode must resolve to cdn when no FA plugin is detected.' );
+if ( 'none' !== Assets::resolve_font_awesome_source( 'auto' ) ) {
+	throw new RuntimeException( 'Auto FA mode must resolve to none (no default external CDN) when no FA plugin is detected.' );
 }
 $GLOBALS['filters']['mds_rm_detected_font_awesome_plugin'] = 'Font Awesome (Official)';
 if ( 'plugin' !== Assets::resolve_font_awesome_source( 'auto' ) ) {

@@ -8,9 +8,14 @@
 .stylelintrc*
 .agents
 .vscode
+.env*
 node_modules
 tests
+test-results
+playwright*.js
+playwright-report
 dist
+releases
 composer.lock
 package.json
 package-lock.json
@@ -20,6 +25,11 @@ phpstan.neon
 phpstan.neon.dist
 phpunit.xml
 phpunit.xml.dist
+LICENSE.txt
+src/Core/GitHubUpdater.php
+js/dashboard.js
+js/admin-credentials.js
+includes/admin/views/settings-page.php
 *.log
 *.zip
 *.sha256

@@ -18,9 +18,7 @@ declare(strict_types=1);
 namespace MDS\ReleaseManager\Admin;
 
 use MDS\ReleaseManager\Core\BrandIcon;
-use MDS\ReleaseManager\Core\Sync;
 use MDS\ReleaseManager\Frontend\TemplateDefaults;
-use MDS\ReleaseManager\Frontend\ThemeScheme;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -79,40 +77,40 @@ final class Dashboard {
 
 		add_submenu_page(
 			self::MENU_SLUG,
-			__( 'All Releases', 'mds-release-manager' ),
-			__( 'All Releases', 'mds-release-manager' ),
+			__( 'Releases', 'mds-release-manager' ),
+			__( 'Releases', 'mds-release-manager' ),
 			'edit_posts',
 			'edit.php?post_type=release'
 		);
 
 		add_submenu_page(
 			self::MENU_SLUG,
-			__( 'All Artists', 'mds-release-manager' ),
-			__( 'All Artists', 'mds-release-manager' ),
+			__( 'Artists', 'mds-release-manager' ),
+			__( 'Artists', 'mds-release-manager' ),
 			'edit_posts',
 			'edit.php?post_type=artist'
 		);
 
 		add_submenu_page(
 			self::MENU_SLUG,
-			__( 'Release Types', 'mds-release-manager' ),
-			__( 'Release Types', 'mds-release-manager' ),
+			__( 'Types', 'mds-release-manager' ),
+			__( 'Types', 'mds-release-manager' ),
 			'manage_categories',
 			'edit-tags.php?taxonomy=release_type&post_type=release'
 		);
 
 		add_submenu_page(
 			self::MENU_SLUG,
-			__( 'Media Formats', 'mds-release-manager' ),
-			__( 'Media Formats', 'mds-release-manager' ),
+			__( 'Formats', 'mds-release-manager' ),
+			__( 'Formats', 'mds-release-manager' ),
 			'manage_categories',
 			'edit-tags.php?taxonomy=release_media_format&post_type=release'
 		);
 
 		add_submenu_page(
 			self::MENU_SLUG,
-			__( 'Release Tags', 'mds-release-manager' ),
-			__( 'Release Tags', 'mds-release-manager' ),
+			__( 'Tags', 'mds-release-manager' ),
+			__( 'Tags', 'mds-release-manager' ),
 			'manage_categories',
 			'edit-tags.php?taxonomy=release_tag&post_type=release'
 		);
@@ -133,7 +131,7 @@ final class Dashboard {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin navigation redirect.
 		$page = isset( $_GET['page'] ) ? sanitize_key( (string) wp_unslash( $_GET['page'] ) ) : '';
 
-		if ( 'release' === $post_type && in_array( $page, array( 'mds-release-settings', 'mds-release-csv' ), true ) ) {
+		if ( 'release' === $post_type && 'mds-release-settings' === $page ) {
 			wp_safe_redirect( admin_url( 'admin.php?page=' . $page ) );
 			exit;
 		}
@@ -153,7 +151,8 @@ final class Dashboard {
 			return $parent_file;
 		}
 
-		if ( in_array( $screen->post_type, array( 'release', 'artist', 'mds_campaign' ), true ) ) {
+		$post_types = apply_filters( 'mds_rm_parent_menu_post_types', array( 'release', 'artist' ) );
+		if ( is_array( $post_types ) && in_array( $screen->post_type, $post_types, true ) ) {
 			return self::MENU_SLUG;
 		}
 		if ( in_array( $screen->taxonomy, array( 'release_type', 'release_media_format', 'release_tag' ), true ) ) {

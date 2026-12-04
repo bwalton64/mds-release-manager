@@ -29,11 +29,11 @@ if ( ! class_exists( __NAMESPACE__ . '\AdminUiLoader', false ) ) {
 	 */
 	final class AdminUiLoader {
 
-		public const VERSION              = '2.6.0';
-		public const STYLE_HANDLE         = 'mds-admin-ui-css';
-		public const SCRIPT_HANDLE        = 'mds-admin-ui-js';
-		public const ENTITLEMENTS_HANDLE  = 'mds-entitlements-js';
-		public const DIAGNOSTICS_HANDLE   = 'mds-diagnostics-js';
+		public const VERSION             = '2.8.0';
+		public const STYLE_HANDLE        = 'mds-admin-ui-css';
+		public const SCRIPT_HANDLE       = 'mds-admin-ui-js';
+		public const ENTITLEMENTS_HANDLE = 'mds-entitlements-js';
+		public const DIAGNOSTICS_HANDLE  = 'mds-diagnostics-js';
 
 		/**
 		 * Highest registered version string.
@@ -126,7 +126,7 @@ if ( ! class_exists( __NAMESPACE__ . '\AdminUiLoader', false ) ) {
 					);
 				}
 
-				$brand = apply_filters(
+				$brand   = apply_filters(
 					'mds_admin_brand_config',
 					array(
 						'name'              => 'Musty Dungeon Studios',

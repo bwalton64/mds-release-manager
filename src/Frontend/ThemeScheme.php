@@ -109,6 +109,13 @@ final class ThemeScheme {
 		if ( ! is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 			return;
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen check for MDS admin routes.
+		$page = isset( $_GET['page'] ) ? sanitize_key( (string) wp_unslash( $_GET['page'] ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only post type check for MDS admin routes.
+		$post_type = isset( $_GET['post_type'] ) ? sanitize_key( (string) wp_unslash( $_GET['post_type'] ) ) : '';
+		if ( ! str_starts_with( $page, 'mds-' ) && ! in_array( $post_type, array( 'release', 'artist' ), true ) ) {
+			return;
+		}
 		self::maybe_sync_scheme_baseline();
 	}
 

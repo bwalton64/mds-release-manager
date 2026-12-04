@@ -1297,7 +1297,13 @@ final class ImportExportHandler {
 
 		$fh = fopen( 'php://temp', 'r+' );
 		if ( false === $fh ) {
-			return new \WP_REST_Response( array( 'ok' => false, 'error' => __( 'Failed to initialize export stream.', 'mds-release-manager' ) ), 500 );
+			return new \WP_REST_Response(
+				array(
+					'ok'    => false,
+					'error' => __( 'Failed to initialize export stream.', 'mds-release-manager' ),
+				),
+				500
+			);
 		}
 		if ( $include_bom ) {
 			fwrite( $fh, "\xEF\xBB\xBF" );
@@ -1853,6 +1859,25 @@ final class ImportExportHandler {
 			self::csv_redirect_with_message(
 				'mds_csv_file_error',
 				__( 'The uploaded CSV file could not be opened.', 'mds-release-manager' ),
+				'error'
+			);
+		}
+
+		$orig_name = isset( $_FILES['mds_csv_file']['name'] ) ? sanitize_file_name( (string) wp_unslash( $_FILES['mds_csv_file']['name'] ) ) : '';
+		$file_size = isset( $_FILES['mds_csv_file']['size'] ) ? absint( $_FILES['mds_csv_file']['size'] ) : 0;
+		$ext_check = wp_check_filetype(
+			$orig_name,
+			array(
+				'csv'  => 'text/csv',
+				'txt'  => 'text/plain',
+				'json' => 'application/json',
+				'xml'  => 'application/xml',
+			)
+		);
+		if ( empty( $ext_check['ext'] ) || $file_size <= 0 || $file_size > 10 * 1024 * 1024 ) {
+			self::csv_redirect_with_message(
+				'mds_csv_invalid_file',
+				__( 'Invalid file type or file exceeds the 10 MB import limit.', 'mds-release-manager' ),
 				'error'
 			);
 		}

@@ -381,9 +381,27 @@ final class AudioApi {
 
 		$embed_html = '';
 		if ( isset( $raw['embedHtml'] ) && is_string( $raw['embedHtml'] ) && '' !== trim( $raw['embedHtml'] ) ) {
-			$embed_html = class_exists( TemplateLoader::class )
-				? TemplateLoader::kses_shortcode_html( $raw['embedHtml'] )
-				: $raw['embedHtml'];
+			if ( class_exists( TemplateLoader::class ) ) {
+				$embed_html = TemplateLoader::kses_shortcode_html( $raw['embedHtml'] );
+			} elseif ( function_exists( 'wp_kses' ) ) {
+				$embed_html = wp_kses(
+					$raw['embedHtml'],
+					array(
+						'iframe' => array(
+							'src'             => true,
+							'width'           => true,
+							'height'          => true,
+							'title'           => true,
+							'allow'           => true,
+							'loading'         => true,
+							'referrerpolicy'  => true,
+							'sandbox'         => true,
+							'frameborder'     => true,
+							'allowfullscreen' => true,
+						),
+					)
+				);
+			}
 		}
 
 		if ( empty( $tracks ) && '' === $embed_html ) {
@@ -610,22 +628,43 @@ final class AudioApi {
 			return '';
 		}
 		$artist_ids = get_post_meta( $post_id, 'artist_ids', true );
-		if ( ! is_array( $artist_ids ) || empty( $artist_ids ) ) {
-			return '';
-		}
-
-		$names = array();
-		foreach ( $artist_ids as $artist_id ) {
-			$id = (int) $artist_id;
-			if ( $id > 0 && function_exists( 'get_the_title' ) ) {
-				$name = trim( (string) get_the_title( $id ) );
-				if ( '' !== $name ) {
-					$names[] = $name;
+		$names      = array();
+		if ( is_array( $artist_ids ) && ! empty( $artist_ids ) ) {
+			foreach ( $artist_ids as $artist_id ) {
+				$id = (int) $artist_id;
+				if ( $id > 0 && function_exists( 'get_the_title' ) ) {
+					$name = trim( (string) get_the_title( $id ) );
+					if ( '' !== $name ) {
+						$names[] = $name;
+					}
 				}
+			}
+			if ( ! empty( $names ) ) {
+				return implode( ', ', $names );
 			}
 		}
 
-		return implode( ', ', $names );
+		$artist_uuid = get_post_meta( $post_id, 'artist_id', true );
+		if ( is_string( $artist_uuid ) && '' !== $artist_uuid && function_exists( 'get_posts' ) ) {
+			$posts = get_posts(
+				array(
+					'post_type'              => 'artist',
+					'posts_per_page'         => 1,
+					'post_status'            => 'publish',
+					'meta_key'               => '_mds_artist_uuid', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Single artist lookup by UUID.
+					'meta_value'             => $artist_uuid, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Single artist lookup by UUID.
+					'fields'                 => 'ids',
+					'no_found_rows'          => true,
+					'update_post_meta_cache' => false,
+					'update_post_term_cache' => false,
+				)
+			);
+			if ( ! empty( $posts ) && function_exists( 'get_the_title' ) ) {
+				return trim( (string) get_the_title( (int) $posts[0] ) );
+			}
+		}
+
+		return '';
 	}
 
 	/**

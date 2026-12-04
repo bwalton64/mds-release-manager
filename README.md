@@ -2,14 +2,13 @@
 
 Comprehensive WordPress music catalog, artist discography, streaming links, and unified audio preview manager — built for single-site installs and Hub-and-Spoke WordPress Multisite networks.
 
-- **Version:** `3.0.0` (Extension API `3.0.0`)
+- **Version:** `3.1.1` (Extension API `3.0.0`)
 - **Requirements:** WordPress `7.0+` (Tested up to `7.x`) · PHP `8.0+`
 - **Author:** Musty Dungeon Studios (a wholly owned subsidiary of Walton International Business Group LLC)
 - **License:** GPL-3.0-or-later
 
 > Looking for end-user and site-admin instructions? See [USER-MANUAL.md](USER-MANUAL.md).  
-> Looking for version history? See [changelog.md](changelog.md).  
-> Looking for deep suite architectural contracts? See [technical-blueprint.md](../mds-cloud-gateway/.agents/technical-blueprint.md).
+> Looking for version history? See [changelog.md](changelog.md).
 
 ---
 
@@ -79,4 +78,4 @@ Add-on plugins (`mds-backstage`, `mds-frontstage`, `mds-commerce`, `mds-promote`
 - Settings & UI extensibility: `mds_rm_dashboard_enqueue`, `mds_rm_settings_enqueue`, `mds_rm_cpt_enqueue`, `mds_rm_site_settings_tabs`, `mds_rm_dynamic_block_context_attrs`.
 - Audio & Sync extensibility: `mds_rm_audio_providers`, `mds_rm_audio_manifest`, `mds_rm_sync_target_sites`, `mds_rm_spoke_protected_meta_keys`, `mds_rm_after_shadow_sync`, `mds_rm_purge_cache`.
 
-See [technical-blueprint.md](../mds-cloud-gateway/.agents/technical-blueprint.md) for the complete suite hook, REST, and option contract.
+See [USER-MANUAL.md](USER-MANUAL.md) for full configuration and integration guidance.

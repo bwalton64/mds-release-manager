@@ -81,8 +81,9 @@ final class RestApi {
 			return $result;
 		}
 
-		$public_routes = array( '/mds/v1/releases', '/mds/v1/artists', '/mds/v1/catalog' );
+		$public_routes = array( '/mds/v1/releases', '/mds/v1/catalog' );
 		$is_public_get = 'GET' === strtoupper( $request->get_method() )
+			&& 200 === (int) $result->get_status()
 			&& in_array( $route, $public_routes, true )
 			&& ! ( function_exists( 'is_user_logged_in' ) && is_user_logged_in() );
 
@@ -204,25 +205,6 @@ final class RestApi {
 				'permission_callback' => static function ( \WP_REST_Request $request ): bool {
 					return current_user_can( 'edit_post', (int) $request->get_param( 'id' ) );
 				},
-			)
-		);
-
-		register_rest_route(
-			'mds/v1',
-			'/settings',
-			array(
-				'methods'             => 'POST',
-				'callback'            => array( self::class, 'save_settings_api' ),
-				'permission_callback' =>
-					/**
-					 * Checks whether the current user can manage plugin settings.
-					 *
-					 * @since 0.9.0
-					 * @return bool Whether the current user can manage settings.
-					 */
-					function () {
-						return current_user_can( 'manage_options' );
-					},
 			)
 		);
 
@@ -532,7 +514,7 @@ final class RestApi {
 			update_option( 'mds_rm_fa_support', \MDS\ReleaseManager\Frontend\Assets::sanitize_font_awesome_source( wp_unslash( $params['mds_rm_fa_support'] ) ) );
 		}
 
-		if ( isset( $params['mds_rm_topology_present'] ) && is_multisite() && \MDS\ReleaseManager\Core\Sync::is_hub() ) {
+		if ( isset( $params['mds_rm_topology_present'] ) && is_multisite() && \MDS\ReleaseManager\Core\Sync::is_hub() && current_user_can( 'manage_network_options' ) ) {
 			if ( isset( $params['mds_rm_master_blog_id'] ) ) {
 				$master_id = absint( $params['mds_rm_master_blog_id'] );
 				if ( $master_id > 0 ) {
@@ -546,7 +528,7 @@ final class RestApi {
 			\MDS\ReleaseManager\Core\Sync::flush_topology_cache();
 		}
 
-		if ( isset( $params['mds_rm_wipe_on_uninstall_present'] ) && \MDS\ReleaseManager\Core\Sync::is_hub() ) {
+		if ( isset( $params['mds_rm_wipe_on_uninstall_present'] ) && \MDS\ReleaseManager\Core\Sync::is_hub() && ( ! is_multisite() || current_user_can( 'manage_network_options' ) ) ) {
 			update_site_option(
 				'mds_rm_wipe_on_uninstall',
 				! empty( $params['mds_rm_wipe_on_uninstall'] ) ? '1' : '0'
@@ -750,13 +732,17 @@ final class RestApi {
 			remove_filter( 'get_the_terms', $terms_filter, 99 );
 		}
 
-		$css_urls = array(
+		$asset_ver = static function ( string $rel ): string {
+			$path = MDS_RM_PATH . $rel;
+			return file_exists( $path ) ? (string) filemtime( $path ) : MDS_RM_VERSION;
+		};
+		$css_urls  = array(
 			includes_url( 'css/dashicons.min.css' ),
-			MDS_RM_URL . 'css/release-fallback.css?ver=' . filemtime( MDS_RM_PATH . 'css/release-fallback.css' ),
-			MDS_RM_URL . 'css/release-meta.css?ver=' . filemtime( MDS_RM_PATH . 'css/release-meta.css' ),
-			MDS_RM_URL . 'css/release-links.css?ver=' . filemtime( MDS_RM_PATH . 'css/release-links.css' ),
+			MDS_RM_URL . 'css/release-fallback.css?ver=' . $asset_ver( 'css/release-fallback.css' ),
+			MDS_RM_URL . 'css/release-meta.css?ver=' . $asset_ver( 'css/release-meta.css' ),
+			MDS_RM_URL . 'css/release-links.css?ver=' . $asset_ver( 'css/release-links.css' ),
 		);
-		if ( 'none' !== \MDS\ReleaseManager\Frontend\Assets::resolve_font_awesome_source() ) {
+		if ( 'cdn' === \MDS\ReleaseManager\Frontend\Assets::resolve_font_awesome_source() ) {
 			$css_urls[] = (string) apply_filters( 'mds_rm_font_awesome_cdn_url', \MDS\ReleaseManager\Frontend\Assets::FA_CDN_URL );
 		}
 
@@ -774,7 +760,7 @@ final class RestApi {
 				'title'            => $title,
 				'html'             => $rendered,
 				'css_urls'         => $css_urls,
-				'buy_now_modal_js' => MDS_RM_URL . 'js/buy-now-modal.js?ver=' . filemtime( MDS_RM_PATH . 'js/buy-now-modal.js' ),
+				'buy_now_modal_js' => MDS_RM_URL . 'js/buy-now-modal.js?ver=' . $asset_ver( 'js/buy-now-modal.js' ),
 				'routing_notice'   => $routing_notice,
 			)
 		);
@@ -875,6 +861,8 @@ final class RestApi {
 	 * Immediately executes the configured cache purge strategy for testing/manual clearing.
 	 *
 	 * @since 1.1.0
+	 *
+	 * @param WP_REST_Request|null $request Optional REST request.
 	 * @return WP_REST_Response
 	 */
 	public static function purge_cache_api( ?WP_REST_Request $request = null ): WP_REST_Response {

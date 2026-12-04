@@ -771,6 +771,7 @@
 						className: 'mds-preview-dialog__frame',
 						'data-viewport': viewport,
 						title: __('Live Artist Preview', 'mds-release-manager'),
+						sandbox: '',
 						srcDoc: buildSrcdoc(previewRes),
 					})
 				)

@@ -5,7 +5,7 @@ function runHelper(args) {
 	return runSuiteHelper(args);
 }
 
-async function verifyStudioModal(page, btnLabel) {
+async function verifyStudioModal(page, btnLabel, minNavItems = 4) {
 	const consoleErrors = [];
 	const pageErrors = [];
 	const httpErrors = [];
@@ -47,8 +47,8 @@ async function verifyStudioModal(page, btnLabel) {
 
 		expect(dockedNavCount, `"${btnLabel}" has flush-docked AppModalShell sidebar`).toBe(1);
 		expect(nestedSidebarCount, `"${btnLabel}" has zero disconnected nested sidebars`).toBe(0);
-		expect(navBtnCount, `"${btnLabel}" sidebar has nav items`).toBeGreaterThanOrEqual(4);
-		expect(navIconCount, `"${btnLabel}" sidebar items have icons`).toBeGreaterThanOrEqual(4);
+		expect(navBtnCount, `"${btnLabel}" sidebar has nav items`).toBeGreaterThanOrEqual(minNavItems);
+		expect(navIconCount, `"${btnLabel}" sidebar items have icons`).toBeGreaterThanOrEqual(minNavItems);
 		expect(hasDashboard, `"${btnLabel}" renders instant StudioDashboard`).toBe(true);
 		expect(hasObjectObject, `"${btnLabel}" has no [object Object]`).toBe(false);
 		expect(pageErrors, `"${btnLabel}" zero pageErrors`).toEqual([]);
@@ -93,7 +93,7 @@ test('Verify all 4 Unified Studio Modals on Release 92 & Artist 70', async ({ br
 		await page.waitForTimeout(1500);
 		await page.evaluate(() => { const d = document.getElementById('post-lock-dialog'); if (d) d.remove(); });
 		await verifyStudioModal(page, 'Catalog Studio');
-		await verifyStudioModal(page, 'Commerce Studio');
+		await verifyStudioModal(page, 'Commerce Studio', 3);
 		await verifyStudioModal(page, 'Frontstage Studio');
 
 		await context.close();

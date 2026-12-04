@@ -213,7 +213,7 @@ final class GitHubUpdater {
 				'description' => sprintf(
 					/* translators: %s: Plugin name. */
 					esc_html__( '%s — managed via GitHub Releases.', 'mds-release-manager' ),
-					$config['name']
+					esc_html( (string) $config['name'] )
 				),
 				'changelog'   => $changelog,
 			),

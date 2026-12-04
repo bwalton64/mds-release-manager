@@ -18,10 +18,11 @@ final class Discography {
 	/**
 	 * Render discography from shortcode.
 	 *
-	 * @param array<string, mixed> $attributes Shortcode attributes.
+	 * @param array<string, mixed>|string $attributes Shortcode attributes.
 	 * @return string The rendered HTML.
 	 */
-	public static function shortcode( array $attributes ): string {
+	public static function shortcode( array|string $attributes = array() ): string {
+		$attributes     = is_array( $attributes ) ? $attributes : array();
 		$style_fields   = array(
 			'link-color',
 			'link-decoration',
