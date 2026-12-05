@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [3.2.1] - 2026-12-05
+
+### Changed
+- Synced shared UI SDK v2.0 updates from `mds-cloud-gateway`.
+
 ## [3.2.0] - 2026-12-04
 
 ### Changed
