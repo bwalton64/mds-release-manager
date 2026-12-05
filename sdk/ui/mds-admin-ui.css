@@ -1870,15 +1870,67 @@ body.post-type-artist .wrap > a.page-title-action {
 }
 
 /* ==========================================================================
-   MDS Admin UI v2.8.0 — Native WordPress Core Screen Options Tray
+   MDS Admin UI v2.9.0 — Unified WordPress Screen Meta Tray Bar & Panels
    ========================================================================== */
-#screen-meta-links:has(#screen-options-link-wrap) {
-	margin-bottom: 8px;
+#screen-meta-links.mds-screen-meta-bar {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: nowrap;
+	align-items: flex-start;
+	justify-content: flex-end;
+	gap: 6px;
+	float: right;
+	margin: 0 20px 8px 0;
 }
 
+#screen-meta-links.mds-screen-meta-bar .screen-meta-toggle {
+	float: none;
+	margin: 0;
+	order: 50;
+	visibility: visible !important;
+}
+
+#screen-meta-links.mds-screen-meta-bar #screen-options-link-wrap {
+	order: 90;
+}
+
+#screen-meta-links.mds-screen-meta-bar #contextual-help-link-wrap {
+	order: 100;
+}
+
+#screen-meta-links.mds-screen-meta-bar ~ .wrap,
 #screen-meta-links:has(#screen-options-link-wrap) ~ .wrap,
 .mds-ui-wrap {
 	clear: both;
+}
+
+.mds-ai-inline-feedback {
+	display: inline-flex;
+	align-items: center;
+	font-size: 12.5px;
+	font-weight: 600;
+	padding: 3px 10px;
+	border-radius: 4px;
+	line-height: 1.4;
+}
+
+.mds-ai-inline-feedback.is-ok {
+	background: #edfaef;
+	color: #005c14;
+	border: 1px solid #008a20;
+}
+
+.mds-ai-inline-feedback.is-err {
+	background: #fcf0f1;
+	color: #8a1f21;
+	border: 1px solid #d63638;
+}
+
+@media (max-width: 600px) {
+	#screen-meta-links.mds-screen-meta-bar {
+		flex-wrap: wrap;
+		margin-right: 10px;
+	}
 }
 
 #screen-options-wrap.mds-ui-wp-screen-options {

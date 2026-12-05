@@ -29,7 +29,7 @@ if ( ! class_exists( __NAMESPACE__ . '\AdminUiLoader', false ) ) {
 	 */
 	final class AdminUiLoader {
 
-		public const VERSION             = '2.8.0';
+		public const VERSION             = '2.9.0';
 		public const STYLE_HANDLE        = 'mds-admin-ui-css';
 		public const SCRIPT_HANDLE       = 'mds-admin-ui-js';
 		public const ENTITLEMENTS_HANDLE = 'mds-entitlements-js';
@@ -143,6 +143,13 @@ if ( ! class_exists( __NAMESPACE__ . '\AdminUiLoader', false ) ) {
 					'window.mdsAdminBrand = ' . ( is_string( $encoded ) ? $encoded : '{}' ) . ';',
 					'before'
 				);
+				$registry_file = self::$best_path . 'ScreenMetaRegistry.php';
+				if ( file_exists( $registry_file ) ) {
+					require_once $registry_file;
+					if ( class_exists( __NAMESPACE__ . '\ScreenMetaRegistry' ) ) {
+						ScreenMetaRegistry::init();
+					}
+				}
 			}
 
 			return true;

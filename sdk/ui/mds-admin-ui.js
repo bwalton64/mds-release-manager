@@ -518,6 +518,481 @@
 		);
 	}
 
+	/* ==========================================================================
+	   Unified WordPress #screen-meta / #screen-meta-links Tray Coordinator (v2.9.0)
+	   ========================================================================== */
+	const screenMetaTrays = ( () => {
+		let activeId = null;
+		let hosts = null;
+		let bridgeBound = false;
+		let escapeBound = false;
+		let activeContext = { context: '', label: '', activeTab: '', title: '' };
+		let imperativeTrays = [];
+		let imperativeHostMounted = false;
+		const listeners = new Set();
+		const imperativeListeners = new Set();
+		const toggleRefs = new Map();
+		const mountedIds = new Set();
+
+		function notify() {
+			listeners.forEach( ( fn ) => {
+				try { fn( activeId ); } catch ( e ) { /* noop */ }
+			} );
+		}
+
+		function notifyImperative() {
+			imperativeListeners.forEach( ( fn ) => {
+				try { fn( imperativeTrays.slice() ); } catch ( e ) { /* noop */ }
+			} );
+		}
+
+		function restoreSiblingVisibility() {
+			const links = document.getElementById( 'screen-meta-links' );
+			if ( ! links ) {
+				return;
+			}
+			links.querySelectorAll( '.screen-meta-toggle' ).forEach( ( node ) => {
+				if ( node.style && node.style.visibility === 'hidden' ) {
+					node.style.visibility = '';
+				}
+			} );
+		}
+
+		function closeNativeHelp() {
+			const helpWrap = document.getElementById( 'contextual-help-wrap' );
+			const helpLink = document.getElementById( 'contextual-help-link' );
+			if ( helpWrap ) {
+				helpWrap.style.display = 'none';
+				helpWrap.classList.add( 'hidden' );
+			}
+			if ( helpLink ) {
+				helpLink.classList.remove( 'screen-meta-active' );
+				helpLink.setAttribute( 'aria-expanded', 'false' );
+			}
+			restoreSiblingVisibility();
+		}
+
+		function isNativeHelpVisible() {
+			const helpWrap = document.getElementById( 'contextual-help-wrap' );
+			if ( ! helpWrap ) {
+				return false;
+			}
+			return ! helpWrap.classList.contains( 'hidden' ) && helpWrap.style.display !== 'none';
+		}
+
+		function syncMetaDisplay() {
+			const meta = document.getElementById( 'screen-meta' );
+			if ( ! meta ) {
+				return;
+			}
+			if ( activeId && activeId !== 'wp-help' ) {
+				meta.style.display = 'block';
+			} else if ( ! activeId && ! isNativeHelpVisible() ) {
+				meta.style.display = '';
+			}
+		}
+
+		function bindWpBridge() {
+			if ( bridgeBound || typeof document === 'undefined' ) {
+				return;
+			}
+			bridgeBound = true;
+
+			// Capture click on native WordPress #contextual-help-link so any open MDS tray unmounts cleanly first.
+			document.addEventListener( 'click', ( e ) => {
+				const target = e.target && e.target.closest ? e.target.closest( '#contextual-help-link' ) : null;
+				if ( ! target ) {
+					return;
+				}
+				if ( activeId && activeId !== 'wp-help' ) {
+					activeId = 'wp-help';
+					notify();
+				}
+				window.setTimeout( restoreSiblingVisibility, 0 );
+			}, true );
+
+			// Listen to WP Core common.js jQuery events for native Help open/close.
+			if ( window.jQuery ) {
+				window.jQuery( document ).on( 'screen:options:open', () => {
+					const helpLink = document.getElementById( 'contextual-help-link' );
+					const helpWrap = document.getElementById( 'contextual-help-wrap' );
+					const helpOpening = ( helpLink && helpLink.classList.contains( 'screen-meta-active' ) )
+						|| ( helpWrap && ! helpWrap.classList.contains( 'hidden' ) )
+						|| ( activeId === 'wp-help' );
+					if ( helpOpening ) {
+						activeId = 'wp-help';
+						notify();
+					}
+					restoreSiblingVisibility();
+					window.setTimeout( restoreSiblingVisibility, 50 );
+				} );
+				window.jQuery( document ).on( 'screen:options:close', () => {
+					if ( activeId === 'wp-help' ) {
+						activeId = null;
+						notify();
+					}
+					restoreSiblingVisibility();
+				} );
+			}
+		}
+
+		function bindEscapeKey() {
+			if ( escapeBound || typeof document === 'undefined' ) {
+				return;
+			}
+			escapeBound = true;
+			document.addEventListener( 'keydown', ( e ) => {
+				if ( e.key !== 'Escape' || ! activeId ) {
+					return;
+				}
+				const closingId = activeId;
+				if ( closingId === 'wp-help' ) {
+					closeNativeHelp();
+					activeId = null;
+					syncMetaDisplay();
+					notify();
+					const helpLink = document.getElementById( 'contextual-help-link' );
+					if ( helpLink && typeof helpLink.focus === 'function' ) {
+						helpLink.focus();
+					}
+					return;
+				}
+				close( closingId );
+				const btn = toggleRefs.get( closingId );
+				if ( btn && typeof btn.focus === 'function' ) {
+					btn.focus();
+				}
+			} );
+		}
+
+		function ensureHosts() {
+			if ( typeof document === 'undefined' ) {
+				return null;
+			}
+			const wpbodyContent = document.getElementById( 'wpbody-content' );
+			if ( ! wpbodyContent ) {
+				return null;
+			}
+
+			let screenMeta = document.getElementById( 'screen-meta' );
+			let screenMetaLinks = document.getElementById( 'screen-meta-links' );
+
+			if ( ! screenMeta ) {
+				screenMeta = document.createElement( 'div' );
+				screenMeta.id = 'screen-meta';
+				screenMeta.className = 'metabox-prefs';
+				screenMeta.setAttribute( 'data-mds-screen-meta', '1' );
+				wpbodyContent.insertBefore( screenMeta, wpbodyContent.firstChild );
+			}
+
+			if ( ! screenMetaLinks ) {
+				screenMetaLinks = document.createElement( 'div' );
+				screenMetaLinks.id = 'screen-meta-links';
+				screenMetaLinks.setAttribute( 'data-mds-screen-meta', '1' );
+				screenMeta.parentNode.insertBefore( screenMetaLinks, screenMeta.nextSibling );
+			}
+
+			screenMetaLinks.classList.add( 'mds-screen-meta-bar' );
+			bindWpBridge();
+			bindEscapeKey();
+
+			hosts = { meta: screenMeta, links: screenMetaLinks };
+			return hosts;
+		}
+
+		function open( id ) {
+			if ( ! id ) {
+				return;
+			}
+			ensureHosts();
+			if ( id !== 'wp-help' ) {
+				closeNativeHelp();
+			}
+			activeId = id;
+			syncMetaDisplay();
+			restoreSiblingVisibility();
+			notify();
+		}
+
+		function close( id ) {
+			if ( id && activeId !== id ) {
+				return;
+			}
+			if ( activeId === 'wp-help' ) {
+				closeNativeHelp();
+			}
+			activeId = null;
+			syncMetaDisplay();
+			restoreSiblingVisibility();
+			notify();
+		}
+
+		function toggle( id ) {
+			if ( activeId === id ) {
+				close( id );
+			} else {
+				open( id );
+			}
+		}
+
+		function setActiveContext( ctx ) {
+			activeContext = Object.assign( {}, activeContext, ctx || {} );
+			if ( typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' ) {
+				try {
+					window.dispatchEvent( new window.CustomEvent( 'mds:screen-context-change', { detail: activeContext } ) );
+				} catch ( e ) { /* noop */ }
+			}
+		}
+
+		function mountImperativeHost() {
+			if ( imperativeHostMounted || typeof document === 'undefined' ) {
+				return;
+			}
+			const wpbody = document.getElementById( 'wpbody-content' );
+			if ( ! wpbody ) {
+				return;
+			}
+			imperativeHostMounted = true;
+			const hostEl = document.createElement( 'div' );
+			hostEl.setAttribute( 'data-mds-screen-meta-host', '1' );
+			hostEl.style.display = 'none';
+			wpbody.appendChild( hostEl );
+			if ( typeof wp.element.createRoot === 'function' ) {
+				wp.element.createRoot( hostEl ).render( el( ImperativeScreenMetaHost ) );
+			} else if ( typeof wp.element.render === 'function' ) {
+				wp.element.render( el( ImperativeScreenMetaHost ), hostEl );
+			}
+		}
+
+		function registerImperative( cfg ) {
+			if ( ! cfg || ! cfg.id || ! cfg.label ) {
+				return function () {};
+			}
+			imperativeTrays = imperativeTrays.filter( ( t ) => t.id !== cfg.id ).concat( [ cfg ] );
+			notifyImperative();
+			if ( document.readyState === 'loading' ) {
+				document.addEventListener( 'DOMContentLoaded', mountImperativeHost, { once: true } );
+			} else {
+				mountImperativeHost();
+			}
+			return function unregister() {
+				imperativeTrays = imperativeTrays.filter( ( t ) => t.id !== cfg.id );
+				if ( activeId === cfg.id ) {
+					close( cfg.id );
+				}
+				notifyImperative();
+			};
+		}
+
+		return {
+			ensureHosts,
+			open,
+			close,
+			toggle,
+			getActiveId: () => activeId,
+			subscribe: ( fn ) => {
+				listeners.add( fn );
+				return () => listeners.delete( fn );
+			},
+			registerMount: ( id, btnEl ) => {
+				mountedIds.add( id );
+				if ( btnEl ) {
+					toggleRefs.set( id, btnEl );
+				}
+			},
+			unregisterMount: ( id ) => {
+				mountedIds.delete( id );
+				toggleRefs.delete( id );
+				if ( activeId === id ) {
+					close( id );
+				}
+			},
+			setActiveContext,
+			getActiveContext: () => Object.assign( {}, activeContext ),
+			registerImperative,
+			getImperativeTrays: () => imperativeTrays.slice(),
+			subscribeImperative: ( fn ) => {
+				imperativeListeners.add( fn );
+				return () => imperativeListeners.delete( fn );
+			},
+			mountImperativeHost,
+		};
+	} )();
+
+	/**
+	 * Reusable WordPress `#screen-meta` / `#screen-meta-links` Dropdown Tray component.
+	 *
+	 * Ensures single horizontal right-aligned bar with deterministic ordering:
+	 * Custom Trays (priority 10–79) -> Screen Options (90) -> WP Core Help (100).
+	 */
+	function ScreenMetaTray( {
+		id,
+		label,
+		icon,
+		priority = 50,
+		linkWrapId,
+		toggleId,
+		panelId,
+		buttonClassName = '',
+		panelClassName = '',
+		panelAriaLabel = '',
+		onOpen,
+		onClose,
+		fallbackInline = false,
+		children,
+	} ) {
+		const [ targets, setTargets ] = useState( null );
+		const [ activeId, setActiveId ] = useState( () => screenMetaTrays.getActiveId() );
+		const btnRef = useRef( null );
+		const prevOpenRef = useRef( false );
+
+		const isOpen = activeId === id;
+		const resolvedOrder = id === 'screen-options'
+			? 90
+			: Math.max( 10, Math.min( 79, parseInt( priority, 10 ) || 50 ) );
+
+		useEffect( () => {
+			const h = screenMetaTrays.ensureHosts();
+			setTargets( h );
+			const unsub = screenMetaTrays.subscribe( ( nextId ) => setActiveId( nextId ) );
+			return () => {
+				unsub();
+				screenMetaTrays.unregisterMount( id );
+			};
+		}, [ id ] );
+
+		useEffect( () => {
+			if ( btnRef.current ) {
+				screenMetaTrays.registerMount( id, btnRef.current );
+			}
+		}, [ id, targets ] );
+
+		useEffect( () => {
+			if ( isOpen && ! prevOpenRef.current && typeof onOpen === 'function' ) {
+				onOpen();
+			} else if ( ! isOpen && prevOpenRef.current && typeof onClose === 'function' ) {
+				onClose();
+			}
+			prevOpenRef.current = isOpen;
+		}, [ isOpen, onOpen, onClose ] );
+
+		const resolvedPanelId = panelId || ( 'mds-tray-panel-' + id );
+		const resolvedWrapId = linkWrapId || ( 'mds-tray-link-wrap-' + id );
+		const resolvedToggleId = toggleId || ( 'mds-tray-toggle-' + id );
+
+		if ( targets && targets.links && targets.meta && typeof createPortal === 'function' ) {
+			const togglePortal = createPortal(
+				el(
+					'div',
+					{
+						id: resolvedWrapId,
+						className: 'hide-if-no-js screen-meta-toggle',
+						style: { order: resolvedOrder },
+					},
+					el(
+						'button',
+						{
+							ref: btnRef,
+							type: 'button',
+							id: resolvedToggleId,
+							className: 'button button-compact show-settings' + ( buttonClassName ? ' ' + buttonClassName : '' ) + ( isOpen ? ' screen-meta-active' : '' ),
+							'aria-controls': resolvedPanelId,
+							'aria-expanded': isOpen ? 'true' : 'false',
+							onClick: () => screenMetaTrays.toggle( id ),
+						},
+						icon || null,
+						label
+					)
+				),
+				targets.links
+			);
+
+			const panelPortal = isOpen && createPortal(
+				el(
+					'div',
+					{
+						id: resolvedPanelId,
+						className: panelClassName || 'mds-ui-wp-screen-options',
+						tabIndex: -1,
+						'aria-label': panelAriaLabel || ( label + ' Tab' ),
+					},
+					children
+				),
+				targets.meta
+			);
+
+			return el( Fragment, null, togglePortal, panelPortal );
+		}
+
+		if ( ! fallbackInline ) {
+			return null;
+		}
+
+		return el(
+			Fragment,
+			null,
+			el(
+				'div',
+				{ className: 'mds-ui-dash-toolbar' },
+				el(
+					'button',
+					{
+						ref: btnRef,
+						type: 'button',
+						className: 'button button-secondary button-small ' + buttonClassName,
+						'aria-expanded': isOpen ? 'true' : 'false',
+						'aria-controls': resolvedPanelId,
+						onClick: () => screenMetaTrays.toggle( id ),
+					},
+					icon || null,
+					el( 'span', null, label )
+				)
+			),
+			isOpen && el(
+				'div',
+				{
+					id: resolvedPanelId,
+					className: 'mds-ui-card mds-ui-screen-options-drawer ' + panelClassName,
+					role: 'region',
+					'aria-label': panelAriaLabel || label,
+				},
+				children
+			)
+		);
+	}
+
+	function ImperativeScreenMetaHost() {
+		const [ trays, setTrays ] = useState( () => screenMetaTrays.getImperativeTrays() );
+		useEffect( () => screenMetaTrays.subscribeImperative( setTrays ), [] );
+		return el(
+			Fragment,
+			null,
+			trays.map( ( t ) => el(
+				ScreenMetaTray,
+				{
+					key: t.id,
+					id: t.id,
+					label: t.label,
+					icon: t.icon || null,
+					priority: t.priority || 50,
+					buttonClassName: t.buttonClass || '',
+					panelClassName: t.panelClass || 'mds-ui-wp-screen-options',
+					panelAriaLabel: t.panelAriaLabel || ( t.label + ' Tab' ),
+					onOpen: t.onOpen,
+					onClose: t.onClose,
+				},
+				typeof t.renderPanel === 'function'
+					? t.renderPanel()
+					: el( 'div', { dangerouslySetInnerHTML: { __html: t.html || '' } } )
+			) )
+		);
+	}
+
+	// Auto-hydrate any PHP-registered trays from ScreenMetaRegistry::output_boot_payload().
+	if ( typeof window !== 'undefined' && Array.isArray( window.mdsScreenMetaTraysBoot ) && window.mdsScreenMetaTraysBoot.length > 0 ) {
+		window.mdsScreenMetaTraysBoot.forEach( ( cfg ) => screenMetaTrays.registerImperative( cfg ) );
+	}
+
 	function PageShell( { title, subtitle, version, env, iconSvg, iconUrl, meta, tabs, activeTab, onTabChange, footerLeft, footerRight, style, aiContext, aiContextLabel, aiEntityContext, onAiApplyResult, children } ) {
 		const brand = window.mdsAdminBrand || {};
 		const resolvedLogo = ( brand.is_whitelabel && brand.logo_url ) ? brand.logo_url : iconUrl;
@@ -530,11 +1005,24 @@
 		const envLabel = 'dev' === normEnv ? 'DEV' : ( 'sqa' === normEnv || 'staging' === normEnv ? 'SQA' : ( normEnv ? 'PRODUCTION' : '' ) );
 		const envClass = 'dev' === normEnv ? 'is-dev' : ( 'sqa' === normEnv || 'staging' === normEnv ? 'is-sqa' : 'is-prod' );
 
+		useEffect( () => {
+			const activeTabObj = Array.isArray( tabs ) ? tabs.find( ( t ) => t.id === activeTab ) : null;
+			const tabLabel = activeTabObj && activeTabObj.label ? activeTabObj.label : ( activeTab || '' );
+			const label = aiContextLabel || ( title ? ( tabLabel ? ( title + ' · ' + tabLabel ) : title ) : tabLabel );
+			screenMetaTrays.setActiveContext( {
+				context: aiContext || '',
+				label,
+				activeTab: activeTab || '',
+				tabLabel,
+				title: title || '',
+			} );
+		}, [ title, activeTab, aiContext, aiContextLabel ] );
+
 		return el(
 			'div',
 			{ className: 'mds-ui-wrap', style: style || undefined },
 			el(
-				'header',
+				'div',
 				{ className: 'mds-ui-header' },
 				el(
 					'div',
@@ -604,7 +1092,7 @@
 			} ),
 			children,
 			el(
-				'footer',
+				'div',
 				{ className: 'mds-ui-footer' },
 				el( 'span', null, resolvedFooter ),
 				resolvedFooterRight && el( 'span', null, resolvedFooterRight )
@@ -1152,77 +1640,7 @@
 		};
 
 		const [ prefs, setPrefs ] = useState( loadPrefs );
-		const [ drawerOpen, setDrawerOpen ] = useState( false );
 		const [ dragId, setDragId ] = useState( null );
-		const [ portalTargets, setPortalTargets ] = useState( null );
-		const toggleBtnRef = useRef( null );
-
-		// Mount into WordPress Core's native #screen-meta and #screen-meta-links at the top of #wpbody-content.
-		useEffect( () => {
-			if ( typeof document === 'undefined' || typeof createPortal !== 'function' ) {
-				return;
-			}
-			const wpbodyContent = document.getElementById( 'wpbody-content' );
-			if ( ! wpbodyContent ) {
-				return;
-			}
-
-			let createdMeta = false;
-			let createdLinks = false;
-			let screenMeta = document.getElementById( 'screen-meta' );
-			let screenMetaLinks = document.getElementById( 'screen-meta-links' );
-
-			if ( ! screenMeta ) {
-				screenMeta = document.createElement( 'div' );
-				screenMeta.id = 'screen-meta';
-				screenMeta.className = 'metabox-prefs';
-				screenMeta.setAttribute( 'data-mds-screen-meta', '1' );
-				wpbodyContent.insertBefore( screenMeta, wpbodyContent.firstChild );
-				createdMeta = true;
-			}
-
-			if ( ! screenMetaLinks ) {
-				screenMetaLinks = document.createElement( 'div' );
-				screenMetaLinks.id = 'screen-meta-links';
-				screenMetaLinks.setAttribute( 'data-mds-screen-meta', '1' );
-				screenMeta.parentNode.insertBefore( screenMetaLinks, screenMeta.nextSibling );
-				createdLinks = true;
-			}
-
-			setPortalTargets( { meta: screenMeta, links: screenMetaLinks } );
-
-			return () => {
-				if ( screenMeta ) {
-					screenMeta.style.display = '';
-				}
-				if ( createdLinks && screenMetaLinks && screenMetaLinks.parentNode && screenMetaLinks.children.length === 0 ) {
-					screenMetaLinks.parentNode.removeChild( screenMetaLinks );
-				}
-				if ( createdMeta && screenMeta && screenMeta.parentNode && screenMeta.children.length === 0 ) {
-					screenMeta.parentNode.removeChild( screenMeta );
-				}
-			};
-		}, [] );
-
-		// Sync #screen-meta visibility and Escape-to-close keyboard behavior.
-		useEffect( () => {
-			if ( portalTargets && portalTargets.meta ) {
-				portalTargets.meta.style.display = drawerOpen ? 'block' : '';
-			}
-			if ( ! drawerOpen ) {
-				return;
-			}
-			const onKeyDown = ( e ) => {
-				if ( e.key === 'Escape' ) {
-					setDrawerOpen( false );
-					if ( toggleBtnRef.current && typeof toggleBtnRef.current.focus === 'function' ) {
-						toggleBtnRef.current.focus();
-					}
-				}
-			};
-			document.addEventListener( 'keydown', onKeyDown );
-			return () => document.removeEventListener( 'keydown', onKeyDown );
-		}, [ drawerOpen, portalTargets ] );
 
 		const savePrefs = ( next ) => {
 			setPrefs( next );
@@ -1398,69 +1816,22 @@
 			)
 		);
 
-		const nativeTogglePortal = portalTargets && portalTargets.links && createPortal(
-			el(
-				'div',
-				{ id: 'screen-options-link-wrap', className: 'hide-if-no-js screen-meta-toggle' },
-				el(
-					'button',
-					{
-						ref: toggleBtnRef,
-						type: 'button',
-						id: 'show-settings-link',
-						className: 'button button-compact show-settings mds-ui-screen-options-btn' + ( drawerOpen ? ' screen-meta-active' : '' ),
-						'aria-controls': 'screen-options-wrap',
-						'aria-expanded': drawerOpen ? 'true' : 'false',
-						onClick: () => setDrawerOpen( ( o ) => ! o ),
-					},
-					__( 'Screen Options', 'mds-admin-ui' )
-				)
-			),
-			portalTargets.links
-		);
-
-		const nativeTrayPortal = portalTargets && portalTargets.meta && drawerOpen && createPortal(
-			el(
-				'div',
-				{
-					id: 'screen-options-wrap',
-					className: 'mds-ui-wp-screen-options',
-					tabIndex: -1,
-					'aria-label': __( 'Screen Options Tab', 'mds-admin-ui' ),
-				},
-				trayBody
-			),
-			portalTargets.meta
-		);
-
 		return el(
 			'div',
 			{ className: 'mds-ui-dash-layout-wrap' },
-			nativeTogglePortal,
-			nativeTrayPortal,
-			! portalTargets && el(
-				'div',
-				{ className: 'mds-ui-dash-toolbar' },
-				el(
-					'button',
-					{
-						ref: toggleBtnRef,
-						type: 'button',
-						className: 'button button-secondary button-small mds-ui-screen-options-btn',
-						'aria-expanded': drawerOpen ? 'true' : 'false',
-						'aria-controls': 'mds-screen-options-' + ( storageKey || 'default' ),
-						onClick: () => setDrawerOpen( ( o ) => ! o ),
-					},
-					el( 'span', null, __( 'Screen Options', 'mds-admin-ui' ) )
-				)
-			),
-			! portalTargets && drawerOpen && el(
-				'div',
+			el(
+				ScreenMetaTray,
 				{
-					id: 'mds-screen-options-' + ( storageKey || 'default' ),
-					className: 'mds-ui-card mds-ui-screen-options-drawer mds-ui-wp-screen-options',
-					role: 'region',
-					'aria-label': __( 'Dashboard Screen Options', 'mds-admin-ui' ),
+					id: 'screen-options',
+					linkWrapId: 'screen-options-link-wrap',
+					toggleId: 'show-settings-link',
+					panelId: 'screen-options-wrap',
+					label: __( 'Screen Options', 'mds-admin-ui' ),
+					priority: 90,
+					buttonClassName: 'mds-ui-screen-options-btn',
+					panelClassName: 'mds-ui-wp-screen-options',
+					panelAriaLabel: __( 'Screen Options Tab', 'mds-admin-ui' ),
+					fallbackInline: true,
 				},
 				trayBody
 			),
@@ -2264,72 +2635,33 @@
 	} ) {
 		const [ drawerOpen, setDrawerOpen ] = useState( false );
 		const [ hubData, setHubData ] = useState( null );
+		const [ loadedContext, setLoadedContext ] = useState( '' );
 		const [ loading, setLoading ] = useState( false );
 		const [ runningSlug, setRunningSlug ] = useState( '' );
 		const [ lastResult, setLastResult ] = useState( null );
+		const [ statusNote, setStatusNote ] = useState( null );
 		const [ diffState, setDiffState ] = useState( null );
-		const [ portalTargets, setPortalTargets ] = useState( null );
-		const toggleBtnRef = useRef( null );
 
 		useEffect( () => {
-			let screenMeta = document.getElementById( 'screen-meta' );
-			let screenMetaLinks = document.getElementById( 'screen-meta-links' );
-			if ( ! screenMeta || ! screenMetaLinks ) {
-				const wpbody = document.getElementById( 'wpbody-content' );
-				if ( ! wpbody ) {
-					return;
-				}
-				if ( ! screenMeta ) {
-					screenMeta = document.createElement( 'div' );
-					screenMeta.id = 'screen-meta';
-					screenMeta.className = 'metabox-prefs';
-					screenMeta.setAttribute( 'data-mds-screen-meta', '1' );
-					wpbody.insertBefore( screenMeta, wpbody.firstChild );
-				}
-				if ( ! screenMetaLinks ) {
-					screenMetaLinks = document.createElement( 'div' );
-					screenMetaLinks.id = 'screen-meta-links';
-					screenMetaLinks.setAttribute( 'data-mds-screen-meta', '1' );
-					screenMeta.parentNode.insertBefore( screenMetaLinks, screenMeta.nextSibling );
-				}
-			}
-			setPortalTargets( { meta: screenMeta, links: screenMetaLinks } );
-		}, [] );
-
-		useEffect( () => {
-			if ( ! portalTargets || ! portalTargets.meta ) {
+			if ( ! drawerOpen || loading || ! wp.apiFetch ) {
 				return;
 			}
-			if ( drawerOpen ) {
-				portalTargets.meta.style.display = 'block';
-			} else if ( ! portalTargets.meta.querySelector( '#screen-options-wrap' ) ) {
-				portalTargets.meta.style.display = '';
-			}
-			if ( ! drawerOpen ) {
-				return;
-			}
-			const onKey = ( e ) => {
-				if ( 'Escape' === e.key ) {
-					setDrawerOpen( false );
-					if ( toggleBtnRef.current ) {
-						toggleBtnRef.current.focus();
-					}
-				}
-			};
-			document.addEventListener( 'keydown', onKey );
-			return () => document.removeEventListener( 'keydown', onKey );
-		}, [ drawerOpen, portalTargets ] );
-
-		useEffect( () => {
-			if ( ! drawerOpen || hubData || loading || ! wp.apiFetch ) {
+			const nextCtx = context || 'global';
+			if ( hubData && loadedContext === nextCtx ) {
 				return;
 			}
 			setLoading( true );
-			wp.apiFetch( { path: '/mds-backstage/v1/ai/hub?context=' + encodeURIComponent( context || 'global' ) } )
-				.then( ( res ) => setHubData( res ) )
-				.catch( () => setHubData( { ok: false, enabled: true, tasks: [], provider_badge: { label: 'Offline' } } ) )
+			wp.apiFetch( { path: '/mds-backstage/v1/ai/hub?context=' + encodeURIComponent( nextCtx ) } )
+				.then( ( res ) => {
+					setHubData( res );
+					setLoadedContext( nextCtx );
+				} )
+				.catch( () => {
+					setHubData( { ok: false, enabled: true, tasks: [], provider_badge: { label: 'Offline' } } );
+					setLoadedContext( nextCtx );
+				} )
 				.finally( () => setLoading( false ) );
-		}, [ drawerOpen, hubData, loading, context ] );
+		}, [ drawerOpen, hubData, loadedContext, loading, context ] );
 
 		const runQuickTask = ( task ) => {
 			if ( ! wp.apiFetch || runningSlug ) {
@@ -2337,16 +2669,24 @@
 			}
 			setRunningSlug( task.slug );
 			setLastResult( null );
+			setStatusNote( null );
 			wp.apiFetch( {
 				path: '/mds-backstage/v1/ai/run',
 				method: 'POST',
 				data: {
 					task: task.slug,
-					context: entityContext || {},
+					context: Object.assign( {}, entityContext || {}, { screen_label: contextLabel || '' } ),
 				},
 			} )
 				.then( ( res ) => {
 					setLastResult( res );
+					const okMsg = res && res.ok
+						? ( task.label + ' — ' + __( 'completed.', 'mds-admin-ui' ) )
+						: ( ( res && res.error ) || __( 'Task could not complete.', 'mds-admin-ui' ) );
+					setStatusNote( { ok: !! ( res && res.ok ), text: okMsg } );
+					if ( wp.a11y && typeof wp.a11y.speak === 'function' ) {
+						wp.a11y.speak( okMsg, 'polite' );
+					}
 					if ( res && res.ok && task.requires_diff && onApplyResult ) {
 						setDiffState( {
 							taskSlug: task.slug,
@@ -2358,7 +2698,12 @@
 					}
 				} )
 				.catch( ( err ) => {
-					setLastResult( { ok: false, error: ( err && err.message ) || __( 'AI request failed.', 'mds-admin-ui' ) } );
+					const errMsg = ( err && err.message ) || __( 'AI request failed.', 'mds-admin-ui' );
+					setLastResult( { ok: false, error: errMsg } );
+					setStatusNote( { ok: false, text: errMsg } );
+					if ( wp.a11y && typeof wp.a11y.speak === 'function' ) {
+						wp.a11y.speak( errMsg, 'assertive' );
+					}
 				} )
 				.finally( () => setRunningSlug( '' ) );
 		};
@@ -2367,98 +2712,94 @@
 			return null;
 		}
 
-		const togglePortal = portalTargets && portalTargets.links && createPortal(
+		const panelBody = el(
+			Fragment,
+			null,
 			el(
 				'div',
-				{ id: 'mds-ai-studio-link-wrap', className: 'hide-if-no-js screen-meta-toggle' },
-				el(
-					'button',
-					{
-						ref: toggleBtnRef,
-						type: 'button',
-						id: 'mds-ai-studio-toggle-link',
-						className: 'button button-compact show-settings mds-ai-studio-toggle-btn' + ( drawerOpen ? ' screen-meta-active' : '' ),
-						'aria-controls': 'mds-ai-studio-wrap',
-						'aria-expanded': drawerOpen ? 'true' : 'false',
-						onClick: () => setDrawerOpen( ( o ) => ! o ),
-					},
-					el( AiIcon, { size: 13, style: { marginRight: '5px', verticalAlign: '-2px' } } ),
-					__( 'AI Studio', 'mds-admin-ui' )
-				)
-			),
-			portalTargets.links
-		);
-
-		const trayPortal = portalTargets && portalTargets.meta && drawerOpen && createPortal(
-			el(
-				'div',
-				{
-					id: 'mds-ai-studio-wrap',
-					className: 'mds-ai-studio-tray',
-					tabIndex: -1,
-					'aria-label': __( 'MDS AI Studio Drawer', 'mds-admin-ui' ),
-				},
+				{ className: 'mds-ai-studio-bar' },
 				el(
 					'div',
-					{ className: 'mds-ai-studio-bar' },
-					el(
-						'div',
-						{ className: 'mds-ai-studio-meta' },
-						el( AiIcon, { size: 16 } ),
-						el( 'strong', null, __( 'MDS AI Studio', 'mds-admin-ui' ) ),
-						contextLabel && el( 'span', { className: 'mds-ai-context-chip' }, contextLabel ),
-						hubData && hubData.provider_badge && el(
-							'span',
-							{ className: 'mds-ai-provider-pill' },
-							hubData.provider_badge.label
-						)
-					),
-					el(
-						'div',
-						{ className: 'mds-ai-studio-links' },
-						hubData && hubData.openrouter_connect_url && ! ( hubData.provider_badge && hubData.provider_badge.openrouter_connected ) && el(
-							'a',
-							{
-								href: hubData.openrouter_connect_url,
-								className: 'button button-small',
-							},
-							__( 'Connect OpenRouter (1-Click BYOK)', 'mds-admin-ui' )
-						)
+					{ className: 'mds-ai-studio-meta' },
+					el( AiIcon, { size: 16 } ),
+					el( 'strong', null, __( 'MDS AI Studio', 'mds-admin-ui' ) ),
+					contextLabel && el( 'span', { className: 'mds-ai-context-chip' }, contextLabel ),
+					hubData && hubData.provider_badge && el(
+						'span',
+						{ className: 'mds-ai-provider-pill' },
+						hubData.provider_badge.label
 					)
 				),
-				loading && el( 'p', { className: 'mds-ai-studio-status' }, __( 'Loading AI Studio tasks…', 'mds-admin-ui' ) ),
-				! loading && hubData && Array.isArray( hubData.tasks ) && el(
+				el(
 					'div',
-					{ className: 'mds-ai-studio-actions' },
-					hubData.tasks.map( ( task ) => el(
-						'button',
+					{ className: 'mds-ai-studio-links' },
+					hubData && hubData.openrouter_connect_url && ! ( hubData.provider_badge && hubData.provider_badge.openrouter_connected ) && el(
+						'a',
 						{
-							key: task.slug,
-							type: 'button',
-							className: 'button button-secondary mds-ai-task-chip',
-							disabled: '' !== runningSlug,
-							title: task.description || task.label,
-							onClick: () => runQuickTask( task ),
+							href: hubData.openrouter_connect_url,
+							className: 'button button-small',
 						},
-						runningSlug === task.slug ? __( 'Running…', 'mds-admin-ui' ) : task.label
-					) )
-				),
-				lastResult && el(
-					'div',
-					{ className: 'mds-ai-studio-result ' + ( lastResult.ok ? 'is-ok' : 'is-err' ) },
-					lastResult.ok
-						? el( 'pre', { className: 'mds-ai-studio-pre' }, JSON.stringify( lastResult.output || lastResult, null, 2 ) )
-						: el( 'span', null, lastResult.error || __( 'Task could not complete.', 'mds-admin-ui' ) )
+						__( 'Connect OpenRouter (1-Click BYOK)', 'mds-admin-ui' )
+					)
 				)
 			),
-			portalTargets.meta
+			loading && el( 'p', { className: 'mds-ai-studio-status', role: 'status', 'aria-live': 'polite' }, __( 'Loading AI Studio tasks…', 'mds-admin-ui' ) ),
+			! loading && hubData && Array.isArray( hubData.tasks ) && el(
+				'div',
+				{ className: 'mds-ai-studio-actions' },
+				hubData.tasks.map( ( task ) => el(
+					'button',
+					{
+						key: task.slug,
+						type: 'button',
+						className: 'button button-secondary mds-ai-task-chip' + ( runningSlug === task.slug ? ' is-busy' : '' ),
+						'aria-busy': runningSlug === task.slug ? 'true' : 'false',
+						'aria-disabled': '' !== runningSlug ? 'true' : 'false',
+						title: task.description || task.label,
+						onClick: () => runQuickTask( task ),
+					},
+					runningSlug === task.slug ? __( 'Running…', 'mds-admin-ui' ) : task.label
+				) ),
+				statusNote && el(
+					'span',
+					{
+						role: statusNote.ok ? 'status' : 'alert',
+						'aria-live': statusNote.ok ? 'polite' : 'assertive',
+						className: 'mds-ai-inline-feedback ' + ( statusNote.ok ? 'is-ok' : 'is-err' ),
+					},
+					( statusNote.ok ? '✓ ' : '⚠ ' ) + statusNote.text
+				)
+			),
+			lastResult && el(
+				'div',
+				{ className: 'mds-ai-studio-result ' + ( lastResult.ok ? 'is-ok' : 'is-err' ) },
+				lastResult.ok
+					? el( 'pre', { className: 'mds-ai-studio-pre' }, JSON.stringify( lastResult.output || lastResult, null, 2 ) )
+					: el( 'span', null, lastResult.error || __( 'Task could not complete.', 'mds-admin-ui' ) )
+			)
 		);
 
 		return el(
 			Fragment,
 			null,
-			togglePortal,
-			trayPortal,
+			el(
+				ScreenMetaTray,
+				{
+					id: 'ai-studio',
+					linkWrapId: 'mds-ai-studio-link-wrap',
+					toggleId: 'mds-ai-studio-toggle-link',
+					panelId: 'mds-ai-studio-wrap',
+					label: __( 'AI Studio', 'mds-admin-ui' ),
+					icon: el( AiIcon, { size: 13, style: { marginRight: '5px', verticalAlign: '-2px' } } ),
+					priority: 20,
+					buttonClassName: 'mds-ai-studio-toggle-btn',
+					panelClassName: 'mds-ai-studio-tray',
+					panelAriaLabel: __( 'MDS AI Studio Drawer', 'mds-admin-ui' ),
+					onOpen: () => setDrawerOpen( true ),
+					onClose: () => setDrawerOpen( false ),
+				},
+				panelBody
+			),
 			el( AiDiffModal, {
 				isOpen: !! diffState,
 				title: diffState ? diffState.title : '',
@@ -2477,7 +2818,10 @@
 	}
 
 	window.MdsAdminUi = {
-		version: '2.8.0',
+		version: '2.9.0',
+		ScreenMetaTray,
+		screenMetaTrays,
+		registerScreenMetaTray: screenMetaTrays.registerImperative,
 		AI_ICON_SVG,
 		AiIcon,
 		AiActionCard,
