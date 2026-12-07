@@ -38,7 +38,10 @@ final class Editor {
 	 */
 	public static function register_hooks(): void {
 		add_filter( 'use_block_editor_for_post_type', array( self::class, 'disable_block_editor' ), 10, 2 );
+		add_action( 'load-post.php', array( self::class, 'relocate_classic_content_editor' ) );
+		add_action( 'load-post-new.php', array( self::class, 'relocate_classic_content_editor' ) );
 		add_action( 'add_meta_boxes', array( self::class, 'remove_slug_box' ), 20 );
+		add_action( 'add_meta_boxes', array( self::class, 'move_excerpt_to_sidebar' ), 25 );
 		add_filter( 'map_meta_cap', array( self::class, 'deny_editing_on_spokes' ), 10, 4 );
 		add_action( 'admin_notices', array( self::class, 'render_spoke_notice' ) );
 		add_filter( 'bulk_actions-edit-release', array( self::class, 'remove_bulk_actions_on_spokes' ) );
@@ -46,7 +49,53 @@ final class Editor {
 		add_filter( 'enter_title_here', array( self::class, 'title_placeholder' ), 10, 2 );
 		add_filter( 'get_user_option_meta-box-order_release', array( self::class, 'default_release_box_order' ) );
 		add_filter( 'get_user_option_meta-box-order_artist', array( self::class, 'default_artist_box_order' ) );
-		add_filter( 'default_hidden_meta_boxes', array( self::class, 'show_excerpt_by_default' ), 10, 2 );
+		add_filter( 'get_user_option_metaboxhidden_release', array( self::class, 'filter_release_hidden_boxes' ) );
+		add_filter( 'get_user_option_metaboxhidden_artist', array( self::class, 'filter_artist_hidden_boxes' ) );
+		add_filter( 'default_hidden_meta_boxes', array( self::class, 'default_hidden_editor_boxes' ), 10, 2 );
+		add_action( 'edit_form_after_title', array( self::class, 'render_editor_guidance_banner' ) );
+		add_filter( 'admin_post_thumbnail_html', array( self::class, 'enhance_featured_image_dropzone' ), 10, 3 );
+	}
+
+	/**
+	 * Removes the standalone Classic Editor box above the metabox on Release/Artist edit screens
+	 * so `the_content` renders cleanly inside the Release Manager / Artist Manager metabox tab.
+	 *
+	 * Keeps `'editor'` support intact for REST API, frontend, and WP-CLI.
+	 *
+	 * @since 3.2.2
+	 * @return void
+	 */
+	public static function relocate_classic_content_editor(): void {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || ! in_array( $screen->post_type, self::POST_TYPES, true ) ) {
+			return;
+		}
+		if ( method_exists( $screen, 'is_block_editor' ) && $screen->is_block_editor() ) {
+			return;
+		}
+		remove_post_type_support( $screen->post_type, 'editor' );
+	}
+
+	/**
+	 * Moves the Excerpt meta box from the main column to the right-hand sidebar.
+	 *
+	 * @since 3.2.2
+	 * @param string $post_type Post type slug.
+	 * @return void
+	 */
+	public static function move_excerpt_to_sidebar( string $post_type ): void {
+		if ( ! in_array( $post_type, self::POST_TYPES, true ) ) {
+			return;
+		}
+		remove_meta_box( 'postexcerpt', $post_type, 'normal' );
+		add_meta_box(
+			'postexcerpt',
+			__( 'Short Summary (Excerpt)', 'mds-release-manager' ),
+			'post_excerpt_meta_box',
+			$post_type,
+			'side',
+			'low'
+		);
 	}
 
 	/**
@@ -189,49 +238,316 @@ final class Editor {
 	 * @param mixed $order The saved order, or false when the user has none.
 	 * @return mixed The default order, or the user's saved order.
 	 */
-	public static function default_release_box_order( $order ) {
-		if ( ! empty( $order ) ) {
-			return $order;
+	/**
+	 * Returns the canonical CPT editor layout configuration for Releases and Artists.
+	 *
+	 * Centralizes meta-box column placement, visibility defaults, and default workspace tab
+	 * so every site and new install renders an identical layout while remaining filterable
+	 * via `mds_rm_editor_layout_config` for future customization.
+	 *
+	 * @since 3.2.2
+	 * @param string $post_type Post type slug (`release` or `artist`).
+	 * @return array<string, mixed>
+	 */
+	public static function get_layout_config( string $post_type ): array {
+		if ( 'artist' === $post_type ) {
+			$config = array(
+				'normal'               => array( 'mds_artist_settings' ),
+				'side'                 => array( 'submitdiv', 'postimagediv', 'postexcerpt' ),
+				'default_hidden_boxes' => array( 'pageparentdiv' ),
+				'always_visible_boxes' => array( 'postexcerpt' ),
+				'enforce_order'        => true,
+				'default_tab'          => 'bio',
+			);
+		} else {
+			$config = array(
+				'normal'               => array( 'mds_release_identity' ),
+				'side'                 => array( 'submitdiv', 'postimagediv', 'postexcerpt' ),
+				'default_hidden_boxes' => array( 'pageparentdiv' ),
+				'always_visible_boxes' => array( 'postexcerpt' ),
+				'enforce_order'        => true,
+				'default_tab'          => 'story',
+			);
 		}
 
-		return array(
-			'normal' => 'mds_release_identity,postexcerpt',
-		);
+		/**
+		 * Filters the canonical Release/Artist CPT editor layout configuration.
+		 *
+		 * @since 3.2.2
+		 * @param array<string, mixed> $config    Layout configuration array.
+		 * @param string               $post_type Post type slug (`release` or `artist`).
+		 */
+		$filtered = apply_filters( 'mds_rm_editor_layout_config', $config, $post_type );
+		return is_array( $filtered ) ? array_merge( $config, $filtered ) : $config;
 	}
 
 	/**
-	 * Orders the artist meta boxes until the user saves their own order.
+	 * Applies the canonical meta-box column order for Release edit screens.
 	 *
 	 * @since 1.0.0
 	 * @param mixed $order The saved order, or false when the user has none.
-	 * @return mixed The default order, or the user's saved order.
+	 * @return array<string, string> The resolved meta-box order.
 	 */
-	public static function default_artist_box_order( $order ) {
-		if ( ! empty( $order ) ) {
-			return $order;
-		}
-
-		return array(
-			'normal' => 'mds_artist_settings,postexcerpt',
-		);
+	public static function default_release_box_order( $order ) {
+		return self::apply_layout_box_order( $order, 'release' );
 	}
 
 	/**
-	 * Shows the excerpt box by default on the catalog edit screens.
-	 *
-	 * WordPress hides the classic excerpt box until the user enables it in
-	 * Screen Options; the catalog types treat the excerpt as a primary field.
+	 * Applies the canonical meta-box column order for Artist edit screens.
 	 *
 	 * @since 1.0.0
+	 * @param mixed $order The saved order, or false when the user has none.
+	 * @return array<string, string> The resolved meta-box order.
+	 */
+	public static function default_artist_box_order( $order ) {
+		return self::apply_layout_box_order( $order, 'artist' );
+	}
+
+	/**
+	 * Ensures required boxes remain visible on Release edit screens even with legacy user meta.
+	 *
+	 * @since 3.2.2
+	 * @param mixed $hidden Saved hidden meta-box IDs, or false.
+	 * @return mixed
+	 */
+	public static function filter_release_hidden_boxes( $hidden ) {
+		return self::apply_hidden_boxes_policy( $hidden, 'release' );
+	}
+
+	/**
+	 * Ensures required boxes remain visible on Artist edit screens even with legacy user meta.
+	 *
+	 * @since 3.2.2
+	 * @param mixed $hidden Saved hidden meta-box IDs, or false.
+	 * @return mixed
+	 */
+	public static function filter_artist_hidden_boxes( $hidden ) {
+		return self::apply_hidden_boxes_policy( $hidden, 'artist' );
+	}
+
+	/**
+	 * Enforces canonical column placement from `get_layout_config()` while preserving
+	 * third-party and extension meta boxes after the pinned MDS boxes.
+	 *
+	 * @since 3.2.2
+	 * @param mixed  $order     Saved meta-box order array or false.
+	 * @param string $post_type Post type slug (`release` or `artist`).
+	 * @return array<string, string>
+	 */
+	private static function apply_layout_box_order( $order, string $post_type ): array {
+		$config        = self::get_layout_config( $post_type );
+		$pinned_normal = array_values( array_filter( array_map( 'strval', (array) ( $config['normal'] ?? array() ) ) ) );
+		$pinned_side   = array_values( array_filter( array_map( 'strval', (array) ( $config['side'] ?? array() ) ) ) );
+		$enforce       = ! empty( $config['enforce_order'] );
+
+		if ( ! is_array( $order ) || empty( $order ) ) {
+			return array(
+				'normal' => implode( ',', $pinned_normal ),
+				'side'   => implode( ',', $pinned_side ),
+			);
+		}
+
+		$all_pinned = array_unique( array_merge( $pinned_normal, $pinned_side ) );
+
+		if ( $enforce ) {
+			$extra_normal = array();
+			if ( ! empty( $order['normal'] ) && is_string( $order['normal'] ) ) {
+				$extra_normal = array_values(
+					array_diff(
+						array_filter( array_map( 'trim', explode( ',', $order['normal'] ) ) ),
+						$all_pinned
+					)
+				);
+			}
+
+			$extra_side = array();
+			if ( ! empty( $order['side'] ) && is_string( $order['side'] ) ) {
+				$extra_side = array_values(
+					array_diff(
+						array_filter( array_map( 'trim', explode( ',', $order['side'] ) ) ),
+						$all_pinned
+					)
+				);
+			}
+
+			if ( ! empty( $order['advanced'] ) && is_string( $order['advanced'] ) ) {
+				$adv_items         = array_values(
+					array_diff(
+						array_filter( array_map( 'trim', explode( ',', $order['advanced'] ) ) ),
+						$all_pinned
+					)
+				);
+				$order['advanced'] = implode( ',', $adv_items );
+			}
+
+			$order['normal'] = implode( ',', array_merge( $pinned_normal, $extra_normal ) );
+			$order['side']   = implode( ',', array_merge( $pinned_side, $extra_side ) );
+			return $order;
+		}
+
+		// When `enforce_order` is disabled via filter, still keep `postexcerpt` in `side`.
+		foreach ( array( 'normal', 'advanced' ) as $col ) {
+			if ( empty( $order[ $col ] ) || ! is_string( $order[ $col ] ) ) {
+				continue;
+			}
+			$items = array_filter( array_map( 'trim', explode( ',', $order[ $col ] ) ) );
+			if ( in_array( 'postexcerpt', $items, true ) ) {
+				$order[ $col ] = implode( ',', array_values( array_diff( $items, array( 'postexcerpt' ) ) ) );
+			}
+		}
+
+		$side_items = ! empty( $order['side'] ) && is_string( $order['side'] )
+			? array_filter( array_map( 'trim', explode( ',', $order['side'] ) ) )
+			: $pinned_side;
+
+		if ( ! in_array( 'postexcerpt', $side_items, true ) ) {
+			$side_items[]  = 'postexcerpt';
+			$order['side'] = implode( ',', $side_items );
+		}
+
+		return $order;
+	}
+
+	/**
+	 * Strips `always_visible_boxes` from a user's saved `metaboxhidden_*` array when layout locking is active.
+	 *
+	 * @since 3.2.2
+	 * @param mixed  $hidden    Saved hidden box IDs or false.
+	 * @param string $post_type Post type slug.
+	 * @return mixed
+	 */
+	private static function apply_hidden_boxes_policy( $hidden, string $post_type ) {
+		if ( ! is_array( $hidden ) ) {
+			return $hidden;
+		}
+		$config = self::get_layout_config( $post_type );
+		if ( empty( $config['enforce_order'] ) ) {
+			return $hidden;
+		}
+		$always_visible = array_values( array_filter( array_map( 'strval', (array) ( $config['always_visible_boxes'] ?? array() ) ) ) );
+		if ( empty( $always_visible ) ) {
+			return $hidden;
+		}
+		return array_values( array_diff( $hidden, $always_visible ) );
+	}
+
+	/**
+	 * Hides developer-oriented WordPress meta boxes (`Post Attributes`) by default
+	 * on Release and Artist edit screens (still available anytime via Screen Options).
+	 *
+	 * @since 3.2.2
 	 * @param string[]   $hidden Meta box IDs hidden by default.
 	 * @param \WP_Screen $screen The current screen.
 	 * @return string[] The filtered hidden meta box IDs.
 	 */
-	public static function show_excerpt_by_default( $hidden, $screen ) {
+	public static function default_hidden_editor_boxes( $hidden, $screen ) {
 		if ( $screen instanceof \WP_Screen && in_array( $screen->post_type, self::POST_TYPES, true ) ) {
-			$hidden = array_values( array_diff( (array) $hidden, array( 'postexcerpt' ) ) );
+			$config         = self::get_layout_config( $screen->post_type );
+			$always_visible = array_values( array_filter( array_map( 'strval', (array) ( $config['always_visible_boxes'] ?? array() ) ) ) );
+			$default_hidden = array_values( array_filter( array_map( 'strval', (array) ( $config['default_hidden_boxes'] ?? array() ) ) ) );
+
+			$hidden = array_values( array_diff( (array) $hidden, $always_visible ) );
+			$hidden = array_values( array_unique( array_merge( $hidden, $default_hidden ) ) );
 		}
 
 		return $hidden;
+	}
+
+	/**
+	 * Renders a compact Readiness Checklist strip (relocated inline onto the Edit Release / Edit Artist header line).
+	 *
+	 * @since 3.2.2
+	 * @param \WP_Post $post Current post object.
+	 * @return void
+	 */
+	public static function render_editor_guidance_banner( \WP_Post $post ): void {
+		if ( ! in_array( $post->post_type, self::POST_TYPES, true ) ) {
+			return;
+		}
+
+		if ( 'release' === $post->post_type ) {
+			$has_art    = has_post_thumbnail( $post->ID );
+			$has_upc    = '' !== trim( (string) get_post_meta( $post->ID, 'upc_ean', true ) );
+			$has_artist = '' !== trim( (string) get_post_meta( $post->ID, 'artist_id', true ) );
+			$raw_links  = json_decode( (string) get_post_meta( $post->ID, 'streaming_links', true ), true );
+			$has_links  = is_array( $raw_links ) && ! empty( $raw_links );
+
+			$checks = array(
+				array(
+					'label' => __( 'Cover Art', 'mds-release-manager' ),
+					'done'  => $has_art,
+				),
+				array(
+					'label' => __( 'UPC', 'mds-release-manager' ),
+					'done'  => $has_upc,
+				),
+				array(
+					'label' => __( 'Artist', 'mds-release-manager' ),
+					'done'  => $has_artist,
+				),
+				array(
+					'label' => __( 'Links', 'mds-release-manager' ),
+					'done'  => $has_links,
+				),
+			);
+		} else {
+			$has_photo   = has_post_thumbnail( $post->ID );
+			$has_bio     = '' !== trim( wp_strip_all_tags( (string) $post->post_content ) );
+			$has_website = '' !== trim( (string) get_post_meta( $post->ID, 'artist_homepage_url', true ) );
+
+			$checks = array(
+				array(
+					'label' => __( 'Photo', 'mds-release-manager' ),
+					'done'  => $has_photo,
+				),
+				array(
+					'label' => __( 'Bio', 'mds-release-manager' ),
+					'done'  => $has_bio,
+				),
+				array(
+					'label' => __( 'Website', 'mds-release-manager' ),
+					'done'  => $has_website,
+				),
+			);
+		}
+
+		echo '<span id="mds-editor-readiness-strip" class="mds-editor-readiness-inline" role="region" aria-label="' . esc_attr__( 'Readiness Checklist', 'mds-release-manager' ) . '">';
+		foreach ( $checks as $c ) {
+			$cls  = $c['done'] ? 'is-done' : 'is-todo';
+			$icon = $c['done'] ? '&#10003;' : '&#9675;';
+			printf(
+				'<span class="mds-editor-readiness-pill %1$s"><span aria-hidden="true">%2$s</span> %3$s</span>',
+				esc_attr( $cls ),
+				$icon, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static HTML entity.
+				esc_html( $c['label'] )
+			);
+		}
+		echo '</span>';
+	}
+
+	/**
+	 * Enhances the empty Cover Art / Artist Photo sidebar box with a clear 1:1 visual hint.
+	 *
+	 * @since 3.2.2
+	 * @param string   $content      Featured image meta box HTML.
+	 * @param int      $post_id      Post ID.
+	 * @param int|null $thumbnail_id Current thumbnail ID if set.
+	 * @return string
+	 */
+	public static function enhance_featured_image_dropzone( string $content, int $post_id, $thumbnail_id ): string {
+		$post_type = get_post_type( $post_id );
+		if ( ! in_array( $post_type, self::POST_TYPES, true ) || ! empty( $thumbnail_id ) ) {
+			return $content;
+		}
+
+		$hint = 'release' === $post_type
+			? __( 'Square cover art recommended (3000×3000 px JPG or PNG).', 'mds-release-manager' )
+			: __( 'Square artist portrait recommended (JPG or PNG).', 'mds-release-manager' );
+
+		return '<div class="mds-art-dropzone">'
+			. '<span class="dashicons ' . ( 'release' === $post_type ? 'dashicons-format-audio' : 'dashicons-admin-users' ) . ' mds-art-dropzone__icon" aria-hidden="true"></span>'
+			. $content
+			. '<p class="mds-art-dropzone__hint">' . esc_html( $hint ) . '</p>'
+			. '</div>';
 	}
 }

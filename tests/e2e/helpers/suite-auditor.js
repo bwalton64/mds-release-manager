@@ -156,13 +156,14 @@ async function runAdminUiAndWcagCheck(page, scopeSelector = '#wpbody-content', o
 			}
 		});
 
-		// Check AI cards placement & structure (AiIcon + InfoBox + ImpactBox + primary button).
+		// Check AI cards structure (AiIcon + Title + either inline primary button or collapsible aria-expanded toggle).
 		const aiCards = Array.from(root.querySelectorAll('.mds-ui-ai-card'));
 		const malformedAiCards = aiCards.filter((card) => {
 			const hasIcon = !!card.querySelector('.mds-ui-ai-icon svg');
-			const hasInfo = !!card.querySelector('.mds-ui-info-box');
-			const hasImpact = !!card.querySelector('.mds-ui-impact-box');
-			return !(hasIcon && hasInfo && hasImpact);
+			const hasTitle = !!card.querySelector('.mds-ui-ai-card-title');
+			const isInlineValid = card.classList.contains('mds-ui-ai-card--inline') && !!card.querySelector('.mds-ui-ai-btn');
+			const isCollapsibleValid = card.classList.contains('mds-ui-ai-card--collapsible') && !!card.querySelector('.mds-ui-ai-card-toggle[aria-expanded]');
+			return !(hasIcon && hasTitle && (isInlineValid || isCollapsibleValid));
 		}).length;
 
 		// Check WCAG 2.5.8 target size (>= 24x24px) on visible MDS interactive buttons/tabs.

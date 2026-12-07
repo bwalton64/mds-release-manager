@@ -33,20 +33,23 @@ final class AdminInterface {
 	public static function register_hooks(): void {
 		add_filter( 'manage_release_posts_columns', array( self::class, 'add_featured_image_column' ), 10 );
 		add_filter( 'manage_release_posts_columns', array( self::class, 'order_release_columns' ), 99 );
+		add_filter( 'default_hidden_columns', array( self::class, 'default_hidden_release_columns' ), 10, 2 );
 		add_filter( 'manage_edit-release_sortable_columns', array( self::class, 'add_sortable_release_taxonomy_columns' ) );
-		add_filter( 'manage_artist_posts_columns', array( self::class, 'add_featured_image_column' ), 10 );
+		add_filter( 'manage_artist_posts_columns', array( self::class, 'add_artist_overview_columns' ), 10 );
+		add_filter( 'views_edit-release', array( self::class, 'add_needs_attention_view' ) );
 		add_action( 'pre_get_posts', array( self::class, 'prepare_release_taxonomy_sorting' ) );
+		add_action( 'pre_get_posts', array( self::class, 'filter_releases_by_artist_or_readiness' ) );
 		add_filter( 'posts_orderby', array( self::class, 'order_release_taxonomy_posts' ), 10, 2 );
 		add_action( 'restrict_manage_posts', array( self::class, 'render_release_taxonomy_filters' ), 10, 2 );
-		add_action( 'manage_release_posts_custom_column', array( self::class, 'render_featured_image_column' ), 5, 2 );
-		add_action( 'manage_artist_posts_custom_column', array( self::class, 'render_featured_image_column' ), 5, 2 );
+		add_action( 'manage_release_posts_custom_column', array( self::class, 'render_release_overview_columns' ), 5, 2 );
+		add_action( 'manage_artist_posts_custom_column', array( self::class, 'render_artist_overview_columns' ), 5, 2 );
 		add_action( 'add_meta_boxes', array( self::class, 'add_meta_boxes' ), 10, 2 );
 		add_action( 'save_post_artist', array( self::class, 'save_artist_meta_data' ) );
 		add_action( 'admin_init', array( self::class, 'remove_legacy_artist_images' ) );
 		add_action( 'save_post_release', array( self::class, 'save_release_meta_data' ) );
 		add_action( 'admin_menu', array( self::class, 'register_settings_page' ) );
 		add_action( 'admin_menu', array( self::class, 'organize_releases_submenu' ), 999 );
-		add_action( 'in_admin_header', array( self::class, 'render_core_screen_header' ) );
+		add_action( 'all_admin_notices', array( self::class, 'render_core_screen_header' ), 1 );
 		add_filter( 'admin_body_class', array( self::class, 'add_catalog_body_class' ) );
 	}
 
@@ -86,7 +89,7 @@ final class AdminInterface {
 
 
 	/**
-	 * Adds the image column to release and artist listings.
+	 * Adds the cover art, artist, and readiness columns to release listings.
 	 *
 	 * @since 0.9.0
 	 * @param array<string, string> $columns Existing columns.
@@ -96,7 +99,33 @@ final class AdminInterface {
 		$new_columns = array();
 		foreach ( $columns as $key => $title ) {
 			if ( 'title' === $key ) {
-				$new_columns['mds_thumb'] = 'Image';
+				$new_columns['mds_thumb'] = __( 'Cover', 'mds-release-manager' );
+			}
+			$new_columns[ $key ] = $title;
+			if ( 'title' === $key ) {
+				$new_columns['mds_artist']    = __( 'Artist', 'mds-release-manager' );
+				$new_columns['mds_readiness'] = __( 'Readiness', 'mds-release-manager' );
+			}
+		}
+		return $new_columns;
+	}
+
+	/**
+	 * Adds photo, artist name, release count, and profile status columns to artist listings.
+	 *
+	 * @since 3.2.2
+	 * @param array<string, string> $columns Existing columns.
+	 * @return array<string, string> The updated columns.
+	 */
+	public static function add_artist_overview_columns( array $columns ): array {
+		$new_columns = array();
+		foreach ( $columns as $key => $title ) {
+			if ( 'title' === $key ) {
+				$new_columns['mds_thumb']           = __( 'Photo', 'mds-release-manager' );
+				$new_columns['title']               = __( 'Artist Name', 'mds-release-manager' );
+				$new_columns['mds_artist_releases'] = __( 'Releases', 'mds-release-manager' );
+				$new_columns['mds_artist_status']   = __( 'Profile Status', 'mds-release-manager' );
+				continue;
 			}
 			$new_columns[ $key ] = $title;
 		}
@@ -111,7 +140,7 @@ final class AdminInterface {
 	 * @return array<string, string> The reordered columns.
 	 */
 	public static function order_release_columns( array $columns ): array {
-		$column_order = array( 'cb', 'mds_thumb', 'title', 'taxonomy-release_type', 'taxonomy-release_media_format', 'taxonomy-release_tag', 'date' );
+		$column_order = array( 'cb', 'mds_thumb', 'title', 'mds_artist', 'taxonomy-release_type', 'mds_readiness', 'taxonomy-release_media_format', 'taxonomy-release_tag', 'date' );
 		$ordered      = array();
 
 		foreach ( $column_order as $column ) {
@@ -127,6 +156,117 @@ final class AdminInterface {
 		}
 
 		return $ordered;
+	}
+
+	/**
+	 * Hides noisy taxonomy columns by default on the Releases overview (re-enable anytime in Screen Options).
+	 *
+	 * @since 3.2.2
+	 * @param string[]   $hidden Default hidden column keys.
+	 * @param \WP_Screen $screen Active admin screen.
+	 * @return string[]
+	 */
+	public static function default_hidden_release_columns( array $hidden, \WP_Screen $screen ): array {
+		if ( 'edit-release' === $screen->id ) {
+			$hidden = array_values(
+				array_unique(
+					array_merge(
+						$hidden,
+						array( 'taxonomy-release_media_format', 'taxonomy-release_tag' )
+					)
+				)
+			);
+		}
+		return $hidden;
+	}
+
+	/**
+	 * Adds a "Needs Attention" quick filter view to the Releases list screen.
+	 *
+	 * @since 3.2.2
+	 * @param array<string, string> $views Existing view links.
+	 * @return array<string, string>
+	 */
+	public static function add_needs_attention_view( array $views ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view highlight check.
+		$is_active = isset( $_GET['mds_readiness'] ) && 'needs_attention' === sanitize_key( (string) wp_unslash( $_GET['mds_readiness'] ) );
+		$url       = add_query_arg(
+			array(
+				'post_type'     => 'release',
+				'mds_readiness' => 'needs_attention',
+			),
+			admin_url( 'edit.php' )
+		);
+
+		$views['mds_needs_attention'] = sprintf(
+			'<a href="%1$s"%2$s>%3$s</a>',
+			esc_url( $url ),
+			$is_active ? ' class="current" aria-current="page"' : '',
+			esc_html__( 'Needs Attention', 'mds-release-manager' )
+		);
+
+		return $views;
+	}
+
+	/**
+	 * Filters the Releases list query by artist UUID or readiness status.
+	 *
+	 * @since 3.2.2
+	 * @param WP_Query $query Active query.
+	 * @return void
+	 */
+	public static function filter_releases_by_artist_or_readiness( WP_Query $query ): void {
+		if ( ! is_admin() || ! $query->is_main_query() || 'release' !== $query->get( 'post_type' ) ) {
+			return;
+		}
+
+		$meta_query = (array) $query->get( 'meta_query' );
+		$changed    = false;
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list table filter.
+		$artist_uuid = isset( $_GET['mds_artist'] ) && is_string( $_GET['mds_artist'] ) ? sanitize_text_field( wp_unslash( $_GET['mds_artist'] ) ) : '';
+		if ( '' !== $artist_uuid ) {
+			$meta_query[] = array(
+				'key'   => 'artist_id',
+				'value' => $artist_uuid,
+			);
+			$changed      = true;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list table filter.
+		$readiness = isset( $_GET['mds_readiness'] ) && is_string( $_GET['mds_readiness'] ) ? sanitize_key( wp_unslash( $_GET['mds_readiness'] ) ) : '';
+		if ( 'needs_attention' === $readiness ) {
+			$meta_query[] = array(
+				'relation' => 'OR',
+				array(
+					'key'     => '_thumbnail_id',
+					'compare' => 'NOT EXISTS',
+				),
+				array(
+					'key'     => 'upc_ean',
+					'compare' => 'NOT EXISTS',
+				),
+				array(
+					'key'     => 'upc_ean',
+					'value'   => '',
+					'compare' => '=',
+				),
+				array(
+					'key'     => 'artist_id',
+					'compare' => 'NOT EXISTS',
+				),
+				array(
+					'key'     => 'artist_id',
+					'value'   => '',
+					'compare' => '=',
+				),
+			);
+			$changed      = true;
+		}
+
+		if ( $changed ) {
+			$query->set( 'meta_query', $meta_query );
+		}
 	}
 
 	/**
@@ -208,6 +348,38 @@ final class AdminInterface {
 			&& is_string( $_GET['_mds_rm_filter_nonce'] )
 			&& wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_mds_rm_filter_nonce'] ) ), 'mds_rm_filter_releases' );
 
+		// Artist filter dropdown.
+		$artists = get_posts(
+			array(
+				'post_type'      => 'artist',
+				'post_status'    => array( 'publish', 'draft', 'private' ),
+				'posts_per_page' => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Bounded artist filter list.
+				'orderby'        => 'title',
+				'order'          => 'ASC',
+				'no_found_rows'  => true,
+			)
+		);
+		if ( ! empty( $artists ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only dropdown selection state.
+			$selected_artist = isset( $_GET['mds_artist'] ) && is_string( $_GET['mds_artist'] ) ? sanitize_text_field( wp_unslash( $_GET['mds_artist'] ) ) : '';
+			echo '<label for="filter-by-mds-artist" class="screen-reader-text">' . esc_html__( 'Filter by Artist', 'mds-release-manager' ) . '</label>';
+			echo '<select name="mds_artist" id="filter-by-mds-artist">';
+			echo '<option value="">' . esc_html__( 'All Artists', 'mds-release-manager' ) . '</option>';
+			foreach ( $artists as $artist_post ) {
+				$a_uuid = (string) get_post_meta( $artist_post->ID, '_mds_artist_uuid', true );
+				if ( '' === $a_uuid ) {
+					continue;
+				}
+				printf(
+					'<option value="%1$s"%2$s>%3$s</option>',
+					esc_attr( $a_uuid ),
+					selected( $selected_artist, $a_uuid, false ),
+					esc_html( get_the_title( $artist_post ) )
+				);
+			}
+			echo '</select>';
+		}
+
 		foreach ( array( 'release_type', 'release_media_format', 'release_tag' ) as $taxonomy ) {
 			$taxonomy_object = get_taxonomy( $taxonomy );
 			if ( ! $taxonomy_object ) {
@@ -241,7 +413,154 @@ final class AdminInterface {
 	}
 
 	/**
-	 * Renders the featured image column.
+	 * Renders custom columns for the Releases overview screen.
+	 *
+	 * @since 3.2.2
+	 * @param string $column  Column name.
+	 * @param int    $post_id Post ID.
+	 * @return void
+	 */
+	public static function render_release_overview_columns( string $column, int $post_id ): void {
+		if ( 'mds_thumb' === $column ) {
+			if ( has_post_thumbnail( $post_id ) ) {
+				echo get_the_post_thumbnail( $post_id, array( 48, 48 ), array( 'class' => 'mds-list-thumb' ) );
+			} else {
+				echo '<span class="mds-list-thumb-placeholder" role="img" title="' . esc_attr__( 'No cover art yet', 'mds-release-manager' ) . '" aria-label="' . esc_attr__( 'No cover art', 'mds-release-manager' ) . '"><span class="dashicons dashicons-format-audio" aria-hidden="true"></span></span>';
+			}
+			return;
+		}
+
+		if ( 'mds_artist' === $column ) {
+			$artist_uuid = (string) get_post_meta( $post_id, 'artist_id', true );
+			if ( '' === $artist_uuid ) {
+				echo '<span class="mds-muted-dash">—</span>';
+				return;
+			}
+			static $artist_map = null;
+			if ( null === $artist_map ) {
+				$artist_map  = array();
+				$all_artists = get_posts(
+					array(
+						'post_type'      => 'artist',
+						'post_status'    => 'any',
+						'posts_per_page' => 500, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Bounded lookup cache.
+						'no_found_rows'  => true,
+					)
+				);
+				foreach ( $all_artists as $ap ) {
+					$u = (string) get_post_meta( $ap->ID, '_mds_artist_uuid', true );
+					if ( '' !== $u ) {
+						$artist_map[ $u ] = array(
+							'id'    => (int) $ap->ID,
+							'title' => get_the_title( $ap ),
+						);
+					}
+				}
+			}
+			if ( isset( $artist_map[ $artist_uuid ] ) ) {
+				$filter_url = add_query_arg(
+					array(
+						'post_type'  => 'release',
+						'mds_artist' => $artist_uuid,
+					),
+					admin_url( 'edit.php' )
+				);
+				printf(
+					'<a href="%1$s">%2$s</a>',
+					esc_url( $filter_url ),
+					esc_html( $artist_map[ $artist_uuid ]['title'] )
+				);
+			} else {
+				echo '<span class="mds-muted-dash">—</span>';
+			}
+			return;
+		}
+
+		if ( 'mds_readiness' === $column ) {
+			$missing = array();
+			if ( ! has_post_thumbnail( $post_id ) ) {
+				$missing[] = __( 'Cover Art', 'mds-release-manager' );
+			}
+			if ( '' === trim( (string) get_post_meta( $post_id, 'upc_ean', true ) ) ) {
+				$missing[] = __( 'UPC', 'mds-release-manager' );
+			}
+			if ( '' === trim( (string) get_post_meta( $post_id, 'artist_id', true ) ) ) {
+				$missing[] = __( 'Artist', 'mds-release-manager' );
+			}
+			if ( empty( $missing ) ) {
+				echo '<span class="mds-readiness-pill is-ready">&#10003; ' . esc_html__( 'Ready', 'mds-release-manager' ) . '</span>';
+			} else {
+				echo '<span class="mds-readiness-pill is-warn">&#9888; ' . esc_html( sprintf( /* translators: %s: comma-separated missing items */ __( 'Missing: %s', 'mds-release-manager' ), implode( ', ', $missing ) ) ) . '</span>';
+			}
+		}
+	}
+
+	/**
+	 * Renders custom columns for the Artists overview screen.
+	 *
+	 * @since 3.2.2
+	 * @param string $column  Column name.
+	 * @param int    $post_id Post ID.
+	 * @return void
+	 */
+	public static function render_artist_overview_columns( string $column, int $post_id ): void {
+		if ( 'mds_thumb' === $column ) {
+			if ( has_post_thumbnail( $post_id ) ) {
+				echo get_the_post_thumbnail( $post_id, array( 48, 48 ), array( 'class' => 'mds-list-thumb mds-list-thumb--round' ) );
+			} else {
+				echo '<span class="mds-list-thumb-placeholder mds-list-thumb--round" role="img" title="' . esc_attr__( 'No artist photo yet', 'mds-release-manager' ) . '" aria-label="' . esc_attr__( 'No artist photo', 'mds-release-manager' ) . '"><span class="dashicons dashicons-admin-users" aria-hidden="true"></span></span>';
+			}
+			return;
+		}
+
+		if ( 'mds_artist_releases' === $column ) {
+			$uuid = (string) get_post_meta( $post_id, '_mds_artist_uuid', true );
+			if ( '' === $uuid ) {
+				echo '<span class="mds-muted-dash">0</span>';
+				return;
+			}
+			global $wpdb;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Lightweight per-row count on Artists overview.
+			$count = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT COUNT(p.ID) FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id WHERE p.post_type = 'release' AND p.post_status NOT IN ('trash', 'auto-draft') AND pm.meta_key = 'artist_id' AND pm.meta_value = %s",
+					$uuid
+				)
+			);
+			$url   = add_query_arg(
+				array(
+					'post_type'  => 'release',
+					'mds_artist' => $uuid,
+				),
+				admin_url( 'edit.php' )
+			);
+			printf(
+				'<a href="%1$s" class="mds-count-link">%2$s</a>',
+				esc_url( $url ),
+				esc_html( sprintf( /* translators: %d: release count */ _n( '%d Release', '%d Releases', $count, 'mds-release-manager' ), $count ) )
+			);
+			return;
+		}
+
+		if ( 'mds_artist_status' === $column ) {
+			$post    = get_post( $post_id );
+			$missing = array();
+			if ( ! has_post_thumbnail( $post_id ) ) {
+				$missing[] = __( 'Photo', 'mds-release-manager' );
+			}
+			if ( ! $post || '' === trim( wp_strip_all_tags( (string) $post->post_content ) ) ) {
+				$missing[] = __( 'Bio', 'mds-release-manager' );
+			}
+			if ( empty( $missing ) ) {
+				echo '<span class="mds-readiness-pill is-ready">&#10003; ' . esc_html__( 'Complete', 'mds-release-manager' ) . '</span>';
+			} else {
+				echo '<span class="mds-readiness-pill is-warn">&#9888; ' . esc_html( sprintf( /* translators: %s: missing profile items */ __( 'Missing: %s', 'mds-release-manager' ), implode( ', ', $missing ) ) ) . '</span>';
+			}
+		}
+	}
+
+	/**
+	 * Backwards-compatible wrapper for featured image column rendering.
 	 *
 	 * @since 0.9.0
 	 * @param string $column  Column name.
@@ -249,9 +568,7 @@ final class AdminInterface {
 	 * @return void
 	 */
 	public static function render_featured_image_column( string $column, int $post_id ): void {
-		if ( 'mds_thumb' === $column ) {
-			echo get_the_post_thumbnail( $post_id, array( 50, 50 ) );
-		}
+		self::render_release_overview_columns( $column, $post_id );
 	}
 
 
@@ -353,11 +670,15 @@ final class AdminInterface {
 
 		return array(
 			'postId'                    => (int) $post->ID,
+			'defaultTab'                => (string) ( Editor::get_layout_config( 'artist' )['default_tab'] ?? 'bio' ),
 			'restBase'                  => esc_url_raw( rest_url( 'mds/v1/' ) ),
 			'nonce'                     => wp_create_nonce( 'wp_rest' ),
 			'permalink'                 => (string) get_permalink( $post->ID ),
 			'homepageUrl'               => (string) get_post_meta( $post->ID, 'artist_homepage_url', true ),
 			'defaultStoreUrl'           => (string) get_post_meta( $post->ID, 'artist_default_store_url', true ),
+			'bookingEmail'              => (string) get_post_meta( $post->ID, 'artist_booking_email', true ),
+			'managementContact'         => (string) get_post_meta( $post->ID, 'artist_management_contact', true ),
+			'contactNotes'              => trim( wp_strip_all_tags( (string) preg_replace( '/<\/p>\s*<p>|<br\s*\/?>/i', "\n", (string) get_post_meta( $post->ID, 'artist_contact', true ) ) ) ),
 			'homepageRouting'           => '1' === (string) get_post_meta( $post->ID, 'artist_homepage_routing', true ),
 			'artistReleasesRoutingMode' => \MDS\ReleaseManager\Frontend\ArtistRouting::sanitize_artist_release_mode( get_post_meta( $post->ID, 'artist_releases_routing_mode', true ) ),
 			'artistModes'               => $artist_modes,
@@ -375,23 +696,23 @@ final class AdminInterface {
 	 * @return void
 	 */
 	public static function render_artist_settings_box( WP_Post $post ): void {
-		$contact = get_post_meta( $post->ID, 'artist_contact', true );
-
 		ob_start();
 		wp_editor(
-			wp_kses_post( ! empty( $contact ) ? $contact : '' ),
-			'artist_contact',
+			(string) $post->post_content,
+			'content',
 			array(
-				'media_buttons' => false,
-				'textarea_rows' => 5,
+				'textarea_name' => 'content',
+				'media_buttons' => true,
+				'textarea_rows' => 10,
+				'tinymce'       => array( 'height' => 260 ),
 			)
 		);
-		$editor_html = ob_get_clean();
+		$content_editor_html = (string) ob_get_clean();
 
 		$args = array(
-			'nonce_field' => wp_nonce_field( 'mds_save_artist_data', 'mds_artist_meta_nonce', true, false ),
-			'editor_html' => $editor_html,
-			'post_id'     => $post->ID,
+			'nonce_field'         => wp_nonce_field( 'mds_save_artist_data', 'mds_artist_meta_nonce', true, false ),
+			'content_editor_html' => $content_editor_html,
+			'post_id'             => $post->ID,
 		);
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The template escapes values and emits WordPress-generated HTML.
 		echo \MDS\ReleaseManager\Core\TemplateLoader::render_admin_view( 'artist-workspace-box.php', $args );
@@ -405,8 +726,22 @@ final class AdminInterface {
 	 * @return void
 	 */
 	public static function render_release_workspace_box( WP_Post $post ): void {
+		$args = self::release_box_args( $post );
+		ob_start();
+		wp_editor(
+			(string) $post->post_content,
+			'content',
+			array(
+				'textarea_name' => 'content',
+				'media_buttons' => true,
+				'textarea_rows' => 10,
+				'tinymce'       => array( 'height' => 240 ),
+			)
+		);
+		$args['content_editor_html'] = (string) ob_get_clean();
+
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The template escapes values and emits WordPress-generated HTML.
-		echo \MDS\ReleaseManager\Core\TemplateLoader::render_admin_view( 'release-workspace-box.php', self::release_box_args( $post ) );
+		echo \MDS\ReleaseManager\Core\TemplateLoader::render_admin_view( 'release-workspace-box.php', $args );
 	}
 
 	/**
@@ -511,6 +846,8 @@ final class AdminInterface {
 
 		return array(
 			'postId'              => (int) $post->ID,
+			'defaultTab'          => (string) ( Editor::get_layout_config( 'release' )['default_tab'] ?? 'story' ),
+			'permalink'           => (string) get_permalink( $post->ID ),
 			'restBase'            => esc_url_raw( rest_url( 'mds/v1/' ) ),
 			'nonce'               => wp_create_nonce( 'wp_rest' ),
 			'upcEan'              => (string) $args['upc_ean'],
@@ -727,6 +1064,14 @@ final class AdminInterface {
 		if ( isset( $_POST['artist_contact'] ) && is_string( $_POST['artist_contact'] ) ) {
 			$artist_contact = wp_kses_post( wp_unslash( $_POST['artist_contact'] ) );
 			update_post_meta( $post_id, 'artist_contact', $artist_contact );
+		}
+
+		if ( isset( $_POST['artist_booking_email'] ) && is_string( $_POST['artist_booking_email'] ) ) {
+			update_post_meta( $post_id, 'artist_booking_email', sanitize_email( wp_unslash( $_POST['artist_booking_email'] ) ) );
+		}
+
+		if ( isset( $_POST['artist_management_contact'] ) && is_string( $_POST['artist_management_contact'] ) ) {
+			update_post_meta( $post_id, 'artist_management_contact', sanitize_text_field( wp_unslash( $_POST['artist_management_contact'] ) ) );
 		}
 
 		if ( isset( $_POST['artist_homepage_url'] ) && is_string( $_POST['artist_homepage_url'] ) ) {

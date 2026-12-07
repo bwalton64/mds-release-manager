@@ -11,7 +11,7 @@
 		return;
 	}
 
-	const { createElement: el, Fragment, useState, useEffect, useRef, createPortal } = wp.element;
+	const { createElement: el, Fragment, useState, useEffect, useMemo, useRef, createPortal } = wp.element;
 	const { Button, ToggleControl, CheckboxControl } = wp.components || {};
 	const { __ } = wp.i18n || { __: ( s ) => s };
 
@@ -302,9 +302,59 @@
 
 	/**
 	 * Unified AI Action Card (`.mds-ui-ai-card`) — canonical container for every AI action
-	 * across the 7-plugin MDS Suite. Pairs an InfoBox (what action will run), an ImpactBox
-	 * (operational/data/credit impact), optional inputs, a 1-click AI button, and inline result slot.
+	/**
+	 * Live Screen AI Actions Registry (`MdsScreenAiActions`) so legacy `AiActionCard` instances
+	 * automatically declutter from admin forms into the native `#screen-meta` AI Studio drawer
+	 * without breaking any plugin's local state or `onAction` callbacks.
 	 */
+	const MdsScreenAiActions = ( function () {
+		const actions = new Map();
+		let drawerCount = 0;
+		const listeners = new Set();
+		const notify = () => listeners.forEach( ( fn ) => {
+			try { fn(); } catch ( e ) {}
+		} );
+		return {
+			registerDrawer: () => {
+				drawerCount += 1;
+				notify();
+				return () => {
+					drawerCount = Math.max( 0, drawerCount - 1 );
+					notify();
+				};
+			},
+			hasDrawer: () => drawerCount > 0,
+			upsert: ( id, item ) => {
+				actions.set( id, item );
+				notify();
+			},
+			remove: ( id ) => {
+				if ( actions.delete( id ) ) {
+					notify();
+				}
+			},
+			list: () => Array.from( actions.values() ),
+			subscribe: ( fn ) => {
+				if ( 'function' !== typeof fn ) {
+					return () => {};
+				}
+				listeners.add( fn );
+				return () => listeners.delete( fn );
+			},
+		};
+	} )();
+
+	/**
+	 * Standardized AI Feature Card (`AiActionCard`).
+	 *
+	 * - Simple cards (short description, no `impactText`, no extra `children` or `secondaryActions`)
+	 *   render as a compact 1-line inline bar (`mds-ui-ai-card--inline`).
+	 * - Rich cards (with `children`, `impactText`, `secondaryActions`, or long description)
+	 *   render as a collapsed-by-default accordion (`mds-ui-ai-card--collapsible`) with the
+	 *   description right in the header row, auto-expanding when `result` is populated.
+	 * - Coexists with the `#screen-meta` `AI Studio` global launcher without hiding inline cards.
+	 */
+	let aiActionCardSeq = 0;
 	function AiActionCard( {
 		title,
 		tier,
@@ -323,66 +373,158 @@
 		children,
 		result,
 		style,
+		collapsible,
+		defaultExpanded = false,
 	} ) {
-		const headingTag = 'h3';
-		return el(
-			'section',
-			{ className: 'mds-ui-ai-card', style: style || undefined },
-			el(
-				'div',
-				{ className: 'mds-ui-ai-card-head' },
-				el(
-					headingTag,
-					{ className: 'mds-ui-ai-card-title mds-ui-ai-heading' },
-					el( AiIcon, { size: 18 } ),
-					el( 'span', null, title || 'AI Assistant' )
-				),
+		const idRef = useRef( '' );
+		if ( ! idRef.current ) {
+			aiActionCardSeq += 1;
+			idRef.current = 'mds_screen_ai_' + aiActionCardSeq;
+		}
+		const [ expanded, setExpanded ] = useState( Boolean( defaultExpanded ) );
+
+		useEffect( () => {
+			if ( result ) {
+				setExpanded( true );
+			}
+		}, [ result ] );
+
+		useEffect( () => {
+			const id = idRef.current;
+			if ( 'function' !== typeof onAction || children ) {
+				MdsScreenAiActions.remove( id );
+				return;
+			}
+			MdsScreenAiActions.upsert( id, {
+				id,
+				title: title || 'AI Assistant',
+				actionLabel: actionLabel || title || 'Run AI',
+				busyLabel: busyLabel || 'Running…',
+				description: infoText || impactText || '',
+				creditLabel: creditLabel || '',
+				tier: tier || '',
+				unlocked: !! unlocked,
+				busy: !! busy,
+				disabled: !! disabled,
+				onAction,
+				secondaryActions: Array.isArray( secondaryActions ) ? secondaryActions : [],
+			} );
+			return () => MdsScreenAiActions.remove( id );
+		}, [ title, actionLabel, busyLabel, infoText, impactText, creditLabel, tier, unlocked, busy, disabled, onAction, children ] );
+
+		const cleanSecondary = Array.isArray( secondaryActions ) ? secondaryActions.filter( Boolean ) : [];
+		const infoStr = typeof infoText === 'string' ? infoText.trim() : '';
+		const hasRichBody = Boolean( children || impactText || cleanSecondary.length > 0 || infoStr.length > 140 );
+		const isInline = ( collapsible !== true ) && ! hasRichBody && ( 'function' === typeof onAction );
+
+		if ( isInline ) {
+			return el(
+				'section',
+				{ className: 'mds-ui-ai-card mds-ui-ai-card--inline', style: style || undefined },
 				el(
 					'div',
+					{ className: 'mds-ui-ai-inline-row' },
+					el(
+						'div',
+						{ className: 'mds-ui-ai-inline-main' },
+						el( AiIcon, { size: 16 } ),
+						el( 'h3', { className: 'mds-ui-ai-card-title' }, title || 'AI Assistant' ),
+						infoStr && el( 'span', { className: 'mds-ui-ai-inline-desc' }, infoStr ),
+						( creditLabel || tier ) && el(
+							'span',
+							{ className: 'mds-ui-ai-card-badges' },
+							creditLabel && el( 'span', { className: 'mds-ui-ai-credit-pill' }, creditLabel ),
+							tier && el( TierBadge, { tier, unlocked: !! unlocked, alwaysShow: true } )
+						)
+					),
+					el(
+						'div',
+						{ className: 'mds-ui-ai-inline-action' },
+						el(
+							'button',
+							{
+								type: 'button',
+								className: 'button button-primary mds-ui-ai-btn',
+								'aria-busy': busy ? 'true' : undefined,
+								disabled: Boolean( busy || disabled ),
+								onClick: onAction,
+							},
+							el( AiIcon, { size: 15 } ),
+							busy ? ( busyLabel || 'Working…' ) : ( actionLabel || 'Run AI Action' )
+						)
+					)
+				),
+				result && el( 'div', { className: 'mds-ui-ai-card-result', role: 'status', 'aria-live': 'polite' }, result )
+			);
+		}
+
+		const bodyId = idRef.current + '_body';
+		return el(
+			'section',
+			{ className: 'mds-ui-ai-card mds-ui-ai-card--collapsible' + ( expanded ? ' is-open' : '' ), style: style || undefined },
+			el(
+				'button',
+				{
+					type: 'button',
+					className: 'mds-ui-ai-card-toggle',
+					'aria-expanded': expanded ? 'true' : 'false',
+					'aria-controls': bodyId,
+					onClick: () => setExpanded( ( prev ) => ! prev ),
+				},
+				el(
+					'span',
+					{ className: 'mds-ui-ai-card-toggle-main' },
+					el( AiIcon, { size: 17 } ),
+					el( 'span', { className: 'mds-ui-ai-card-title' }, title || 'AI Assistant' ),
+					infoStr && el( 'span', { className: 'mds-ui-ai-card-summary' }, infoStr )
+				),
+				el(
+					'span',
 					{ className: 'mds-ui-ai-card-badges' },
 					creditLabel && el( 'span', { className: 'mds-ui-ai-credit-pill' }, creditLabel ),
-					tier && el( TierBadge, { tier, unlocked: !! unlocked, alwaysShow: true } )
+					tier && el( TierBadge, { tier, unlocked: !! unlocked, alwaysShow: true } ),
+					el( 'span', { className: 'mds-ui-ai-card-chevron', 'aria-hidden': 'true' }, expanded ? '▴' : '▾' )
 				)
 			),
-			infoText && el( InfoBox, {
-				ai: true,
-				title: infoTitle || 'What This Action Does:',
-				text: infoText,
-			} ),
-			impactText && el( ImpactBox, {
-				ai: true,
-				title: impactTitle || 'Impact & Safety:',
-				text: impactText,
-			} ),
-			children && el( 'div', { className: 'mds-ui-ai-card-controls' }, children ),
-			( onAction || ( Array.isArray( secondaryActions ) && secondaryActions.length > 0 ) ) && el(
+			expanded && el(
 				'div',
-				{ className: 'mds-ui-ai-card-actions' },
-				onAction && el(
-					'button',
-					{
-						type: 'button',
-						className: 'button button-primary mds-ui-ai-btn',
-						disabled: Boolean( busy || disabled ),
-						onClick: onAction,
-					},
-					el( AiIcon, { size: 15 } ),
-					busy ? ( busyLabel || 'Working…' ) : ( actionLabel || 'Run AI Action' )
+				{ id: bodyId, className: 'mds-ui-ai-card-body' },
+				impactText && el( ImpactBox, {
+					ai: true,
+					title: impactTitle || 'Impact & Safety:',
+					text: impactText,
+				} ),
+				children && el( 'div', { className: 'mds-ui-ai-card-controls' }, children ),
+				( onAction || cleanSecondary.length > 0 ) && el(
+					'div',
+					{ className: 'mds-ui-ai-card-actions' },
+					onAction && el(
+						'button',
+						{
+							type: 'button',
+							className: 'button button-primary mds-ui-ai-btn',
+							'aria-busy': busy ? 'true' : undefined,
+							disabled: Boolean( busy || disabled ),
+							onClick: onAction,
+						},
+						el( AiIcon, { size: 15 } ),
+						busy ? ( busyLabel || 'Working…' ) : ( actionLabel || 'Run AI Action' )
+					),
+					cleanSecondary.map( ( act, idx ) => el(
+						'button',
+						{
+							key: act.key || idx,
+							type: 'button',
+							className: ( act.className || 'button' ) + ( act.ai ? ' mds-ui-ai-btn' : '' ),
+							disabled: Boolean( act.disabled || busy ),
+							onClick: act.onClick,
+						},
+						act.ai && el( AiIcon, { size: 15 } ),
+						act.label
+					) )
 				),
-				Array.isArray( secondaryActions ) && secondaryActions.map( ( act, idx ) => act && el(
-					'button',
-					{
-						key: act.key || idx,
-						type: 'button',
-						className: ( act.className || 'button' ) + ( act.ai ? ' mds-ui-ai-btn' : '' ),
-						disabled: Boolean( act.disabled || busy ),
-						onClick: act.onClick,
-					},
-					act.ai && el( AiIcon, { size: 15 } ),
-					act.label
-				) )
-			),
-			result && el( 'div', { className: 'mds-ui-ai-card-result' }, result )
+				result && el( 'div', { className: 'mds-ui-ai-card-result', role: 'status', 'aria-live': 'polite' }, result )
+			)
 		);
 	}
 
@@ -1390,6 +1532,8 @@
 		getDashboardWidgets: ( core ) => readExt( 'dashboard', core ),
 		registerSettingsTab: ( core, tab ) => upsertExt( 'settings', core, tab ),
 		getSettingsTabs: ( core ) => readExt( 'settings', core ),
+		registerBackplaneTab: ( tab ) => upsertExt( 'settings', 'cloud-broker', tab ),
+		getBackplaneTabs: () => readExt( 'settings', 'cloud-broker' ),
 		registerCptModal: ( core, modal ) => upsertExt( 'cpt', core, modal ),
 		getCptModals: ( core, postType ) => readExt( 'cpt', core ).filter( ( m ) => ! postType || ! Array.isArray( m.postTypes ) || m.postTypes.includes( postType ) ),
 		subscribe( fn ) {
@@ -1397,6 +1541,120 @@
 			return () => extListeners.delete( fn );
 		},
 	};
+
+	/**
+	 * Unified Backplane Settings Shell (`Settings -> MDS Cloud Broker`).
+	 * Merges core backplane tabs with extension tabs registered via
+	 * `window.MdsExtensionRegistry.registerBackplaneTab( { id, label, order, render } )`
+	 * (e.g. `mds-docs`), syncing the active tab with `?tab=<id>`.
+	 */
+	function BackplaneSettingsShell( {
+		title = 'MDS Cloud Broker',
+		subtitle = '',
+		version = '',
+		env = '',
+		iconSvg = '',
+		iconUrl = '',
+		meta = null,
+		coreTabs = [],
+		defaultTab = '',
+		renderCoreTab = null,
+		headerActions = null,
+		children = null,
+	} ) {
+		const [ extVersion, setExtVersion ] = useState( 0 );
+		useEffect( () => {
+			if ( ! window.MdsExtensionRegistry || typeof window.MdsExtensionRegistry.subscribe !== 'function' ) {
+				return undefined;
+			}
+			return window.MdsExtensionRegistry.subscribe( () => setExtVersion( ( v ) => v + 1 ) );
+		}, [] );
+
+		const extTabs = useMemo( () => {
+			if ( ! window.MdsExtensionRegistry || typeof window.MdsExtensionRegistry.getBackplaneTabs !== 'function' ) {
+				return [];
+			}
+			return window.MdsExtensionRegistry.getBackplaneTabs();
+		}, [ extVersion ] );
+
+		const mergedTabs = useMemo( () => {
+			const seen = new Set();
+			const out = [];
+			( Array.isArray( coreTabs ) ? coreTabs : [] ).forEach( ( t ) => {
+				if ( t && t.id && ! seen.has( t.id ) ) {
+					seen.add( t.id );
+					out.push( { id: t.id, label: t.label || t.id, badge: t.badge || null, isExt: false, item: t } );
+				}
+			} );
+			extTabs.forEach( ( t ) => {
+				if ( t && t.id && ! seen.has( t.id ) ) {
+					seen.add( t.id );
+					out.push( { id: t.id, label: t.label || t.id, badge: t.badge || null, isExt: true, item: t } );
+				}
+			} );
+			return out;
+		}, [ coreTabs, extTabs ] );
+
+		const initialTab = () => {
+			try {
+				const params = new URLSearchParams( window.location.search );
+				const q = params.get( 'tab' ) || params.get( 'section' ) || '';
+				if ( q && mergedTabs.some( ( t ) => t.id === q ) ) {
+					return q;
+				}
+			} catch ( _e ) {
+				// Ignore URLSearchParams errors.
+			}
+			return defaultTab || ( mergedTabs[ 0 ] ? mergedTabs[ 0 ].id : '' );
+		};
+
+		const [ activeTab, setActiveTab ] = useState( initialTab );
+
+		useEffect( () => {
+			if ( ! activeTab && mergedTabs[ 0 ] ) {
+				setActiveTab( mergedTabs[ 0 ].id );
+			}
+		}, [ activeTab, mergedTabs ] );
+
+		const handleTabChange = ( nextId ) => {
+			setActiveTab( nextId );
+			try {
+				const url = new URL( window.location.href );
+				url.searchParams.set( 'tab', nextId );
+				window.history.replaceState( {}, '', url.toString() );
+			} catch ( _e ) {
+				// Ignore history errors.
+			}
+		};
+
+		const activeEntry = mergedTabs.find( ( t ) => t.id === activeTab ) || mergedTabs[ 0 ] || null;
+		let content = children;
+		if ( activeEntry ) {
+			if ( activeEntry.isExt && typeof activeEntry.item.render === 'function' ) {
+				content = activeEntry.item.render( { activeTab: activeEntry.id, setActiveTab: handleTabChange } );
+			} else if ( ! activeEntry.isExt && typeof renderCoreTab === 'function' ) {
+				content = renderCoreTab( activeEntry.id, handleTabChange );
+			}
+		}
+
+		return el(
+			PageShell,
+			{
+				title,
+				subtitle,
+				version,
+				env,
+				iconSvg,
+				iconUrl,
+				meta,
+				tabs: mergedTabs.map( ( t ) => ( { id: t.id, label: t.label, badge: t.badge } ) ),
+				activeTab: activeEntry ? activeEntry.id : activeTab,
+				onTabChange: handleTabChange,
+				headerActions,
+			},
+			content
+		);
+	}
 
 	/**
 	 * Canonical Font Awesome 6 Free SVG icon map (mirrored from `sdk/ui/studio-icons.json`).
@@ -2621,6 +2879,402 @@
 	 *
 	 * Lazy-fetches `/mds-backstage/v1/ai/hub` only when opened so idle admin pages incur zero API overhead.
 	 *
+	/**
+	 * Reactive entity context store (`window.MdsAiContext`) so CPT Studio modals & tabs
+	 * automatically bind `#screen-meta` AI Studio and `Ctrl+K` to the active Release/Artist/Campaign.
+	 */
+	const MdsAiContext = ( function () {
+		let state = null;
+		const listeners = new Set();
+		const notify = () => listeners.forEach( ( fn ) => {
+			try { fn( state ); } catch ( e ) {}
+		} );
+		return {
+			get: () => state,
+			set: ( next ) => {
+				state = next && 'object' === typeof next ? Object.assign( {}, next ) : null;
+				notify();
+			},
+			clear: () => {
+				state = null;
+				notify();
+			},
+			subscribe: ( fn ) => {
+				if ( 'function' !== typeof fn ) {
+					return () => {};
+				}
+				listeners.add( fn );
+				return () => listeners.delete( fn );
+			},
+		};
+	} )();
+	window.MdsAiContext = MdsAiContext;
+
+	/**
+	 * 0ms instant local pre-checks run in the browser before cloud AI steps complete.
+	 *
+	 * @param {Object} ctx Active entity context.
+	 * @return {Array<{ok: boolean, label: string}>}
+	 */
+	function runInstantLocalPreChecks( ctx ) {
+		const checks = [];
+		const text = String( ( ctx && ( ctx.lyrics || ctx.text || '' ) ) || '' );
+		if ( text.trim() ) {
+			const hasExplicit = /\b(fuck(?:ing|ed|er|s)?|shit(?:ty|ting|s)?|bitch(?:es)?|motherfucker|cunt)\b/i.test( text );
+			checks.push( {
+				ok: ! hasExplicit,
+				label: hasExplicit
+					? __( '0ms Local Check: Explicit language detected in lyrics', 'mds-admin-ui' )
+					: __( '0ms Local Check: Lyrics look clean', 'mds-admin-ui' ),
+			} );
+		}
+		const w = parseInt( ( ctx && ctx.artwork_width ) || 0, 10 );
+		const h = parseInt( ( ctx && ctx.artwork_height ) || 0, 10 );
+		if ( w > 0 && h > 0 ) {
+			const dspReady = w >= 3000 && h >= 3000 && Math.abs( w - h ) <= 4;
+			checks.push( {
+				ok: dspReady,
+				label: dspReady
+					? __( '0ms Local Check: Artwork is 3000×3000px DSP-ready', 'mds-admin-ui' )
+					: __( '0ms Local Check: Artwork below 3000×3000px square standard', 'mds-admin-ui' ),
+			} );
+		}
+		return checks;
+	}
+
+	/**
+	 * Unified Multi-Field Diff Checklist Modal for Studio Recipes (with selective checkbox apply).
+	 */
+	function AiRecipeDiffModal( {
+		isOpen = false,
+		title = __( 'Review Studio Recipe Results', 'mds-admin-ui' ),
+		items = [],
+		onApplySelected,
+		onClose,
+	} ) {
+		const [ selected, setSelected ] = useState( {} );
+
+		useEffect( () => {
+			if ( ! isOpen ) {
+				return;
+			}
+			const init = {};
+			( items || [] ).forEach( ( it ) => {
+				if ( it && it.ok ) {
+					init[ it.key ] = true;
+				}
+			} );
+			setSelected( init );
+		}, [ isOpen, items ] );
+
+		useEffect( () => {
+			if ( ! isOpen ) {
+				return;
+			}
+			const onKey = ( e ) => {
+				if ( 'Escape' === e.key && onClose ) {
+					onClose();
+				}
+			};
+			document.addEventListener( 'keydown', onKey );
+			return () => document.removeEventListener( 'keydown', onKey );
+		}, [ isOpen, onClose ] );
+
+		if ( ! isOpen ) {
+			return null;
+		}
+
+		const formatVal = ( v ) => ( 'string' === typeof v ? v : JSON.stringify( v, null, 2 ) );
+		const chosenCount = Object.keys( selected ).filter( ( k ) => selected[ k ] ).length;
+
+		return el(
+			'div',
+			{
+				className: 'mds-ai-diff-backdrop',
+				role: 'dialog',
+				'aria-modal': 'true',
+				'aria-label': title,
+				onClick: ( e ) => {
+					if ( e.target === e.currentTarget && onClose ) {
+						onClose();
+					}
+				},
+			},
+			el(
+				'div',
+				{ className: 'mds-ai-diff-dialog' },
+				el(
+					'div',
+					{ className: 'mds-ai-diff-header' },
+					el(
+						'div',
+						{ className: 'mds-ai-diff-title-row' },
+						el( AiIcon, { size: 18 } ),
+						el( 'h2', { className: 'mds-ai-diff-title' }, title )
+					),
+					el(
+						'button',
+						{ type: 'button', className: 'button button-secondary', onClick: onClose, 'aria-label': __( 'Close', 'mds-admin-ui' ) },
+						'×'
+					)
+				),
+				el(
+					'div',
+					{ className: 'mds-ui-ai-recipe-checklist' },
+					( items || [] ).map( ( it ) => el(
+						'div',
+						{ key: it.key, className: 'mds-ui-ai-recipe-item ' + ( it.ok ? 'is-ok' : 'is-err' ) },
+						el(
+							'label',
+							{ className: 'mds-ui-ai-recipe-item-head' },
+							it.ok && el( 'input', {
+								type: 'checkbox',
+								checked: !! selected[ it.key ],
+								onChange: ( e ) => setSelected( ( prev ) => Object.assign( {}, prev, { [ it.key ]: e.target.checked } ) ),
+							} ),
+							el( 'strong', null, it.label ),
+							it.provider && el( 'span', { className: 'mds-ai-provider-pill' }, it.provider ),
+							it.durationMs && el( 'span', { className: 'mds-ui-ai-duration-pill' }, ( it.durationMs / 1000 ).toFixed( 1 ) + 's' )
+						),
+						it.ok
+							? el( 'pre', { className: 'mds-ai-diff-pre is-after' }, formatVal( it.output ) )
+							: el( 'p', { className: 'mds-ui-ai-recipe-err' }, it.error || __( 'Step skipped or unavailable.', 'mds-admin-ui' ) )
+					) )
+				),
+				el(
+					'div',
+					{ className: 'mds-ai-diff-footer' },
+					el( 'button', { type: 'button', className: 'button button-secondary', onClick: onClose }, __( 'Discard All', 'mds-admin-ui' ) ),
+					onApplySelected && el(
+						'button',
+						{
+							type: 'button',
+							className: 'button button-primary',
+							disabled: 0 === chosenCount,
+							onClick: () => {
+								const chosen = ( items || [] ).filter( ( it ) => it.ok && selected[ it.key ] );
+								onApplySelected( chosen );
+							},
+						},
+						__( 'Apply Selected', 'mds-admin-ui' ) + ' (' + chosenCount + ')'
+					)
+				)
+			)
+		);
+	}
+
+	/**
+	 * Focus-Only "Ghost Assist" wrapper for narrative textareas (0px AI clutter at rest).
+	 *
+	 * @param {Object}   props
+	 * @param {string}   props.taskSlug     Primary AI Hub task slug (`draft_artist_bio`, `draft_release_notes`, `moderate_lyrics`).
+	 * @param {string}   props.fieldLabel   Human-readable label for the Diff modal.
+	 * @param {string}   props.value        Current textarea value.
+	 * @param {Object}   props.context      Grounded entity context.
+	 * @param {Function} props.onApply      Callback `(newValue, prevValue)` when editor accepts a draft.
+	 * @param {Object}   props.children     The wrapped textarea element.
+	 */
+	function AiGhostAssist( {
+		taskSlug = 'draft_release_notes',
+		fieldLabel = __( 'Field Draft', 'mds-admin-ui' ),
+		value = '',
+		context = {},
+		onApply,
+		children,
+	} ) {
+		const [ focused, setFocused ] = useState( false );
+		const [ busy, setBusy ] = useState( false );
+		const [ diff, setDiff ] = useState( null );
+		const [ undoVal, setUndoVal ] = useState( null );
+		const blurTimerRef = useRef( null );
+
+		useEffect( () => () => {
+			if ( blurTimerRef.current ) {
+				clearTimeout( blurTimerRef.current );
+			}
+		}, [] );
+
+		const triggerAssist = ( slugOverride ) => {
+			if ( ! wp.apiFetch || busy ) {
+				return;
+			}
+			setBusy( true );
+			wp.apiFetch( {
+				path: '/mds-backstage/v1/ai/run',
+				method: 'POST',
+				data: {
+					task: slugOverride || taskSlug,
+					context: Object.assign( {}, context || {}, { current_value: value, text: value } ),
+				},
+			} )
+				.then( ( res ) => {
+					if ( res && res.ok ) {
+						const out = res.output || res;
+						const nextText = 'string' === typeof out
+							? out
+							: ( out.long_bio || out.short_bio || out.summary || out.translated_text || JSON.stringify( out, null, 2 ) );
+						setDiff( { before: value, after: nextText, provider: res.provider || '' } );
+					}
+				} )
+				.catch( () => {} )
+				.finally( () => setBusy( false ) );
+		};
+
+		return el(
+			'div',
+			{
+				className: 'mds-ui-ai-ghost-wrap' + ( focused ? ' is-focused' : '' ),
+				onFocus: () => {
+					if ( blurTimerRef.current ) {
+						clearTimeout( blurTimerRef.current );
+					}
+					setFocused( true );
+				},
+				onBlur: () => {
+					blurTimerRef.current = setTimeout( () => setFocused( false ), 180 );
+				},
+			},
+			children,
+			focused && el(
+				'div',
+				{ className: 'mds-ui-ai-ghost-pill', role: 'toolbar', 'aria-label': __( 'AI Writing Assist', 'mds-admin-ui' ) },
+				el(
+					'button',
+					{
+						type: 'button',
+						className: 'mds-ui-ai-ghost-btn',
+						'aria-busy': busy ? 'true' : undefined,
+						disabled: busy,
+						onMouseDown: ( e ) => e.preventDefault(),
+						onClick: () => triggerAssist( taskSlug ),
+					},
+					el( AiIcon, { size: 12 } ),
+					busy ? __( 'Drafting…', 'mds-admin-ui' ) : __( 'Assist', 'mds-admin-ui' )
+				)
+			),
+			null !== undoVal && el(
+				'div',
+				{ className: 'mds-ui-ai-undo-toast', role: 'status', 'aria-live': 'polite' },
+				el( 'span', null, __( 'AI draft applied.', 'mds-admin-ui' ) ),
+				el(
+					'button',
+					{
+						type: 'button',
+						className: 'button-link',
+						onClick: () => {
+							if ( onApply ) {
+								onApply( undoVal );
+							}
+							setUndoVal( null );
+						},
+					},
+					__( 'Undo', 'mds-admin-ui' )
+				)
+			),
+			el( AiDiffModal, {
+				isOpen: !! diff,
+				title: fieldLabel,
+				before: diff ? diff.before : '',
+				after: diff ? diff.after : '',
+				provider: diff ? diff.provider : '',
+				onApply: ( nextVal ) => {
+					const prev = value;
+					if ( onApply ) {
+						onApply( nextVal, prev );
+					}
+					setDiff( null );
+					setUndoVal( prev );
+					setTimeout( () => setUndoVal( null ), 10000 );
+				},
+				onClose: () => setDiff( null ),
+			} )
+		);
+	}
+
+	/**
+	 * Zero-overhead WordPress 7.0 Command Palette (`Ctrl+K` / `Cmd+K`) registration.
+	 * Registers static entry points at 0ms without firing any REST requests on page load.
+	 */
+	let mdsAiCommandsRegistered = false;
+	function registerMdsAiCommands() {
+		if ( mdsAiCommandsRegistered || ! wp.data || ! wp.data.dispatch ) {
+			return;
+		}
+		const cmdDispatch = wp.data.dispatch( 'core/commands' );
+		if ( ! cmdDispatch || 'function' !== typeof cmdDispatch.registerCommand ) {
+			return;
+		}
+		mdsAiCommandsRegistered = true;
+
+		const openDrawer = () => {
+			const btn = document.getElementById( 'mds-ai-studio-toggle-link' );
+			if ( btn && 'true' !== btn.getAttribute( 'aria-expanded' ) ) {
+				btn.click();
+			}
+		};
+
+		[
+			{ name: 'mds/ai-open-studio', label: __( 'MDS AI Studio: Open Producer Console', 'mds-admin-ui' ) },
+			{ name: 'mds/ai-release-launch', label: __( 'MDS AI Studio: Run Release Launch-Prep Recipe', 'mds-admin-ui' ) },
+			{ name: 'mds/ai-sync-brief', label: __( 'MDS AI Studio: Match Sync Supervisor Brief', 'mds-admin-ui' ) },
+			{ name: 'mds/ai-settings', label: __( 'MDS Backstage: Open AI Studio Settings & Connectors', 'mds-admin-ui' ), url: 'admin.php?page=mds-backstage&tab=settings&subtab=ai' },
+		].forEach( ( cmd ) => {
+			try {
+				cmdDispatch.registerCommand( {
+					name: cmd.name,
+					label: cmd.label,
+					category: 'mds-ai',
+					callback: ( { close } ) => {
+						if ( cmd.url ) {
+							window.location.href = cmd.url;
+						} else {
+							openDrawer();
+						}
+						if ( 'function' === typeof close ) {
+							close();
+						}
+					},
+				} );
+			} catch ( e ) {}
+		} );
+	}
+
+	const MDS_BYOK_COST_HINTS = {
+		extract_stems_demucs: '~$0.015 Replicate',
+		transcribe_lyrics_assemblyai: '~$0.009 AssemblyAI',
+		generate_pod_mockup_fal: '~$0.003 fal.ai',
+		translate_epk_deepl: 'DeepL BYOK',
+		semantic_sync_search: '~$0.00001 OpenAI',
+		moderate_lyrics: '$0 Free',
+	};
+
+	const MDS_STUDIO_RECIPES = [
+		{
+			id: 'release_launch_prep',
+			label: __( '▶ Release Launch-Prep', 'mds-admin-ui' ),
+			contexts: [ 'release', 'backstage', 'commerce', 'global' ],
+			steps: [
+				{ slug: 'moderate_lyrics', label: __( 'Explicit Lyrics & Safety ($0)', 'mds-admin-ui' ) },
+				{ slug: 'draft_release_notes', label: __( 'Grounded Release Notes', 'mds-admin-ui' ) },
+				{ slug: 'catalog_health_audit', label: __( 'Catalog Health Triage', 'mds-admin-ui' ) },
+			],
+		},
+		{
+			id: 'press_bio_refresh',
+			label: __( '▶ Press & Bio Refresh', 'mds-admin-ui' ),
+			contexts: [ 'artist', 'frontstage', 'backstage', 'global' ],
+			steps: [
+				{ slug: 'draft_artist_bio', label: __( 'Grounded Artist Bio', 'mds-admin-ui' ) },
+				{ slug: 'translate_epk_deepl', label: __( 'Multilingual EPK Draft (DeepL)', 'mds-admin-ui' ) },
+			],
+		},
+	];
+
+	/**
+	 * Native WordPress `#screen-meta` / `#screen-meta-links` AI Studio Slide-Down Drawer.
+	 *
+	 * Lazy-fetches `/mds-backstage/v1/ai/hub` only when opened so idle admin pages incur zero API overhead.
+	 *
 	 * @param {Object}   props
 	 * @param {string}   props.context       Screen context slug (`global`, `release`, `artist`, `campaign`, `commerce`, `backstage`).
 	 * @param {string}   props.contextLabel  Human-readable label for the active screen/entity.
@@ -2638,30 +3292,120 @@
 		const [ loadedContext, setLoadedContext ] = useState( '' );
 		const [ loading, setLoading ] = useState( false );
 		const [ runningSlug, setRunningSlug ] = useState( '' );
+		const [ recipeProgress, setRecipeProgress ] = useState( [] );
+		const [ recipeDiff, setRecipeDiff ] = useState( null );
+		const [ undoBanner, setUndoBanner ] = useState( null );
 		const [ lastResult, setLastResult ] = useState( null );
 		const [ statusNote, setStatusNote ] = useState( null );
 		const [ diffState, setDiffState ] = useState( null );
+		const [ syncBrief, setSyncBrief ] = useState( '' );
+		const [ syncMatches, setSyncMatches ] = useState( null );
+		const [ syncBusy, setSyncBusy ] = useState( false );
+		const [ liveCtx, setLiveCtx ] = useState( () => MdsAiContext.get() );
+		const [ screenActions, setScreenActions ] = useState( () => MdsScreenAiActions.list() );
+
+		useEffect( () => {
+			registerMdsAiCommands();
+			const unregDrawer = MdsScreenAiActions.registerDrawer();
+			const unsubCtx = MdsAiContext.subscribe( ( next ) => setLiveCtx( next ) );
+			const unsubActs = MdsScreenAiActions.subscribe( () => setScreenActions( MdsScreenAiActions.list() ) );
+			return () => {
+				unregDrawer();
+				unsubCtx();
+				unsubActs();
+			};
+		}, [] );
+
+		const activeContextSlug = ( liveCtx && liveCtx.context ) || context || 'global';
+		const activeContextLabel = ( liveCtx && liveCtx.label ) || contextLabel || '';
+		const activeEntityPayload = Object.assign( {}, entityContext || {}, ( liveCtx && liveCtx.payload ) || {}, { screen_label: activeContextLabel } );
+		const localPreChecks = drawerOpen ? runInstantLocalPreChecks( activeEntityPayload ) : [];
 
 		useEffect( () => {
 			if ( ! drawerOpen || loading || ! wp.apiFetch ) {
 				return;
 			}
-			const nextCtx = context || 'global';
-			if ( hubData && loadedContext === nextCtx ) {
+			if ( hubData && loadedContext === activeContextSlug ) {
 				return;
 			}
 			setLoading( true );
-			wp.apiFetch( { path: '/mds-backstage/v1/ai/hub?context=' + encodeURIComponent( nextCtx ) } )
+			wp.apiFetch( { path: '/mds-backstage/v1/ai/hub?context=' + encodeURIComponent( activeContextSlug ) } )
 				.then( ( res ) => {
 					setHubData( res );
-					setLoadedContext( nextCtx );
+					setLoadedContext( activeContextSlug );
 				} )
 				.catch( () => {
 					setHubData( { ok: false, enabled: true, tasks: [], provider_badge: { label: 'Offline' } } );
-					setLoadedContext( nextCtx );
+					setLoadedContext( activeContextSlug );
 				} )
 				.finally( () => setLoading( false ) );
-		}, [ drawerOpen, hubData, loadedContext, loading, context ] );
+		}, [ drawerOpen, hubData, loadedContext, loading, activeContextSlug ] );
+
+		const runStudioRecipe = ( recipe ) => {
+			if ( ! wp.apiFetch || runningSlug ) {
+				return;
+			}
+			setRunningSlug( recipe.id );
+			setLastResult( null );
+			setStatusNote( null );
+			setRecipeProgress( recipe.steps.map( ( s ) => ( { key: s.slug, label: s.label, state: 'running' } ) ) );
+
+			const promises = recipe.steps.map( ( step ) => {
+				const t0 = Date.now();
+				return wp.apiFetch( {
+					path: '/mds-backstage/v1/ai/run',
+					method: 'POST',
+					data: { task: step.slug, context: activeEntityPayload },
+				} )
+					.then( ( res ) => {
+						const ms = Date.now() - t0;
+						const ok = !! ( res && res.ok );
+						setRecipeProgress( ( prev ) => prev.map( ( p ) => ( p.key === step.slug ? Object.assign( {}, p, { state: ok ? 'done' : 'err', ms } ) : p ) ) );
+						return { key: step.slug, label: step.label, ok, output: res && ( res.output || res ), provider: ( res && res.provider ) || '', error: ( res && res.error ) || '', durationMs: ms };
+					} )
+					.catch( ( err ) => {
+						const ms = Date.now() - t0;
+						setRecipeProgress( ( prev ) => prev.map( ( p ) => ( p.key === step.slug ? Object.assign( {}, p, { state: 'err', ms } ) : p ) ) );
+						return { key: step.slug, label: step.label, ok: false, error: ( err && err.message ) || __( 'Step failed.', 'mds-admin-ui' ), durationMs: ms };
+					} );
+			} );
+
+			Promise.all( promises ).then( ( items ) => {
+				setRunningSlug( '' );
+				setRecipeDiff( { title: recipe.label, items } );
+				const okCount = items.filter( ( i ) => i.ok ).length;
+				const msg = recipe.label + ': ' + okCount + '/' + items.length + ' ' + __( 'steps ready for review.', 'mds-admin-ui' );
+				setStatusNote( { ok: okCount > 0, text: msg } );
+				if ( wp.a11y && 'function' === typeof wp.a11y.speak ) {
+					wp.a11y.speak( msg, 'polite' );
+				}
+			} );
+		};
+
+		const runSyncBriefMatch = () => {
+			if ( ! wp.apiFetch || syncBusy || ! syncBrief.trim() ) {
+				return;
+			}
+			setSyncBusy( true );
+			setSyncMatches( null );
+			setLastResult( null );
+			wp.apiFetch( {
+				path: '/mds-backstage/v1/ai/sync-search',
+				method: 'POST',
+				data: { brief: syncBrief.trim(), limit: 6 },
+			} )
+				.then( ( res ) => {
+					if ( res && res.ok ) {
+						setSyncMatches( Array.isArray( res.matches ) ? res.matches : [] );
+					} else {
+						setLastResult( res || { ok: false, error: __( 'Sync search failed.', 'mds-admin-ui' ) } );
+					}
+				} )
+				.catch( ( err ) => {
+					setLastResult( { ok: false, code: ( err && err.code ) || '', error: ( err && err.message ) || __( 'Sync search failed.', 'mds-admin-ui' ) } );
+				} )
+				.finally( () => setSyncBusy( false ) );
+		};
 
 		const runQuickTask = ( task ) => {
 			if ( ! wp.apiFetch || runningSlug ) {
@@ -2675,7 +3419,7 @@
 				method: 'POST',
 				data: {
 					task: task.slug,
-					context: Object.assign( {}, entityContext || {}, { screen_label: contextLabel || '' } ),
+					context: activeEntityPayload,
 				},
 			} )
 				.then( ( res ) => {
@@ -2691,7 +3435,7 @@
 						setDiffState( {
 							taskSlug: task.slug,
 							title: task.label,
-							before: entityContext && entityContext.current_value ? entityContext.current_value : '',
+							before: activeEntityPayload && activeEntityPayload.current_value ? activeEntityPayload.current_value : '',
 							after: res.output || res,
 							provider: res.provider || '',
 						} );
@@ -2699,7 +3443,7 @@
 				} )
 				.catch( ( err ) => {
 					const errMsg = ( err && err.message ) || __( 'AI request failed.', 'mds-admin-ui' );
-					setLastResult( { ok: false, error: errMsg } );
+					setLastResult( { ok: false, code: ( err && err.code ) || '', error: errMsg } );
 					setStatusNote( { ok: false, text: errMsg } );
 					if ( wp.a11y && typeof wp.a11y.speak === 'function' ) {
 						wp.a11y.speak( errMsg, 'assertive' );
@@ -2712,6 +3456,9 @@
 			return null;
 		}
 
+		const matchingRecipes = MDS_STUDIO_RECIPES.filter( ( r ) => r.contexts.includes( activeContextSlug ) || r.contexts.includes( 'global' ) );
+		const isByokPrompt = lastResult && ! lastResult.ok && 'byok_connector_required' === lastResult.code;
+
 		const panelBody = el(
 			Fragment,
 			null,
@@ -2723,7 +3470,7 @@
 					{ className: 'mds-ai-studio-meta' },
 					el( AiIcon, { size: 16 } ),
 					el( 'strong', null, __( 'MDS AI Studio', 'mds-admin-ui' ) ),
-					contextLabel && el( 'span', { className: 'mds-ai-context-chip' }, contextLabel ),
+					activeContextLabel && el( 'span', { className: 'mds-ai-context-chip' }, activeContextLabel ),
 					hubData && hubData.provider_badge && el(
 						'span',
 						{ className: 'mds-ai-provider-pill' },
@@ -2733,33 +3480,135 @@
 				el(
 					'div',
 					{ className: 'mds-ai-studio-links' },
+					el( 'span', { className: 'mds-ui-ai-kbd-hint' }, 'Ctrl+K' ),
+					el(
+						'a',
+						{ href: 'admin.php?page=mds-backstage&tab=settings&subtab=ai', className: 'button button-small' },
+						__( 'AI Settings', 'mds-admin-ui' )
+					),
 					hubData && hubData.openrouter_connect_url && ! ( hubData.provider_badge && hubData.provider_badge.openrouter_connected ) && el(
 						'a',
 						{
 							href: hubData.openrouter_connect_url,
 							className: 'button button-small',
 						},
-						__( 'Connect OpenRouter (1-Click BYOK)', 'mds-admin-ui' )
+						__( 'Connect OpenRouter (1-Click)', 'mds-admin-ui' )
 					)
 				)
 			),
+			localPreChecks.length > 0 && el(
+				'div',
+				{ className: 'mds-ui-ai-prechecks' },
+				localPreChecks.map( ( c, idx ) => el(
+					'span',
+					{ key: idx, className: 'mds-ui-ai-precheck-pill ' + ( c.ok ? 'is-ok' : 'is-warn' ) },
+					( c.ok ? '✓ ' : '⚠ ' ) + c.label
+				) )
+			),
+			matchingRecipes.length > 0 && el(
+				'div',
+				{ className: 'mds-ui-ai-recipes-row' },
+				el( 'span', { className: 'mds-ui-ai-section-label' }, __( 'Studio Recipes:', 'mds-admin-ui' ) ),
+				matchingRecipes.map( ( r ) => el(
+					'button',
+					{
+						key: r.id,
+						type: 'button',
+						className: 'button button-primary button-small mds-ui-ai-recipe-btn',
+						disabled: '' !== runningSlug,
+						onClick: () => runStudioRecipe( r ),
+					},
+					runningSlug === r.id ? __( 'Running Recipe…', 'mds-admin-ui' ) : r.label
+				) ),
+				el(
+					'div',
+					{ style: { display: 'inline-flex', gap: '6px', alignItems: 'center', marginLeft: 'auto', flexWrap: 'wrap' } },
+					el( 'input', {
+						type: 'search',
+						'aria-label': __( 'Match Sync Supervisor Brief', 'mds-admin-ui' ),
+						value: syncBrief,
+						placeholder: __( 'Match sync brief (e.g. "moody synthwave night drive")…', 'mds-admin-ui' ),
+						style: { minWidth: '260px', fontSize: '12px' },
+						onChange: ( e ) => setSyncBrief( e.target.value ),
+						onKeyDown: ( e ) => { if ( 'Enter' === e.key ) { e.preventDefault(); runSyncBriefMatch(); } },
+					} ),
+					el(
+						'button',
+						{
+							type: 'button',
+							className: 'button button-secondary button-small',
+							disabled: syncBusy || ! syncBrief.trim(),
+							onClick: runSyncBriefMatch,
+						},
+						syncBusy ? __( 'Matching…', 'mds-admin-ui' ) : __( '▶ Match Brief', 'mds-admin-ui' )
+					)
+				)
+			),
+			Array.isArray( syncMatches ) && el(
+				'div',
+				{ className: 'mds-ai-studio-result is-ok', style: { marginBottom: '10px' } },
+				syncMatches.length === 0
+					? el( 'span', null, __( 'No indexed releases matched yet. Index releases via Sync Hub to populate the Int8 vector index.', 'mds-admin-ui' ) )
+					: el(
+						'div',
+						{ style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } },
+						syncMatches.map( ( m ) => el(
+							'span',
+							{ key: m.post_id, className: 'mds-ui-ai-precheck-pill is-ok' },
+							m.title + ' — ' + m.match_pct + '%'
+						) )
+					)
+			),
+			recipeProgress.length > 0 && el(
+				'div',
+				{ className: 'mds-ui-ai-progress-strip', role: 'status', 'aria-live': 'polite' },
+				recipeProgress.map( ( p ) => el(
+					'span',
+					{ key: p.key, className: 'mds-ui-ai-step-pill is-' + p.state },
+					( 'done' === p.state ? '✓ ' : ( 'err' === p.state ? '⚠ ' : '⟳ ' ) )
+						+ p.label
+						+ ( p.ms ? ( ' (' + ( p.ms / 1000 ).toFixed( 1 ) + 's)' ) : '' )
+				) )
+			),
 			loading && el( 'p', { className: 'mds-ai-studio-status', role: 'status', 'aria-live': 'polite' }, __( 'Loading AI Studio tasks…', 'mds-admin-ui' ) ),
+			screenActions.length > 0 && el(
+				'div',
+				{ className: 'mds-ui-ai-recipes-row', style: { marginBottom: '10px' } },
+				el( 'span', { className: 'mds-ui-ai-section-label' }, __( 'This Screen:', 'mds-admin-ui' ) ),
+				screenActions.map( ( act ) => el(
+					'button',
+					{
+						key: act.id,
+						type: 'button',
+						className: 'button button-secondary button-small mds-ai-task-chip' + ( act.busy ? ' is-busy' : '' ),
+						disabled: !! act.disabled || !! act.busy,
+						title: act.description || act.title,
+						onClick: () => act.onAction && act.onAction(),
+					},
+					act.busy ? act.busyLabel : ( act.actionLabel || act.title ),
+					act.creditLabel && el( 'span', { className: 'mds-ui-ai-cost-pill' }, act.creditLabel )
+				) )
+			),
 			! loading && hubData && Array.isArray( hubData.tasks ) && el(
 				'div',
 				{ className: 'mds-ai-studio-actions' },
-				hubData.tasks.map( ( task ) => el(
-					'button',
-					{
-						key: task.slug,
-						type: 'button',
-						className: 'button button-secondary mds-ai-task-chip' + ( runningSlug === task.slug ? ' is-busy' : '' ),
-						'aria-busy': runningSlug === task.slug ? 'true' : 'false',
-						'aria-disabled': '' !== runningSlug ? 'true' : 'false',
-						title: task.description || task.label,
-						onClick: () => runQuickTask( task ),
-					},
-					runningSlug === task.slug ? __( 'Running…', 'mds-admin-ui' ) : task.label
-				) ),
+				hubData.tasks.map( ( task ) => {
+					const costHint = MDS_BYOK_COST_HINTS[ task.slug ] || '';
+					return el(
+						'button',
+						{
+							key: task.slug,
+							type: 'button',
+							className: 'button button-secondary mds-ai-task-chip' + ( runningSlug === task.slug ? ' is-busy' : '' ),
+							'aria-busy': runningSlug === task.slug ? 'true' : 'false',
+							'aria-disabled': '' !== runningSlug ? 'true' : 'false',
+							title: task.description || task.label,
+							onClick: () => runQuickTask( task ),
+						},
+						runningSlug === task.slug ? __( 'Running…', 'mds-admin-ui' ) : task.label,
+						costHint && el( 'span', { className: 'mds-ui-ai-cost-pill' }, costHint )
+					);
+				} ),
 				statusNote && el(
 					'span',
 					{
@@ -2770,12 +3619,42 @@
 					( statusNote.ok ? '✓ ' : '⚠ ' ) + statusNote.text
 				)
 			),
+			undoBanner && el(
+				'div',
+				{ className: 'mds-ui-ai-undo-toast', role: 'status', 'aria-live': 'polite' },
+				el( 'span', null, undoBanner.message ),
+				el(
+					'button',
+					{
+						type: 'button',
+						className: 'button-link',
+						onClick: () => {
+							if ( undoBanner.onUndo ) {
+								undoBanner.onUndo();
+							}
+							setUndoBanner( null );
+						},
+					},
+					__( 'Undo', 'mds-admin-ui' )
+				)
+			),
 			lastResult && el(
 				'div',
-				{ className: 'mds-ai-studio-result ' + ( lastResult.ok ? 'is-ok' : 'is-err' ) },
+				{ className: 'mds-ai-studio-result ' + ( lastResult.ok ? 'is-ok' : ( isByokPrompt ? 'is-byok' : 'is-err' ) ) },
 				lastResult.ok
 					? el( 'pre', { className: 'mds-ai-studio-pre' }, JSON.stringify( lastResult.output || lastResult, null, 2 ) )
-					: el( 'span', null, lastResult.error || __( 'Task could not complete.', 'mds-admin-ui' ) )
+					: ( isByokPrompt
+						? el(
+							'div',
+							{ className: 'mds-ui-ai-byok-prompt' },
+							el( 'span', null, lastResult.error ),
+							el(
+								'a',
+								{ href: 'admin.php?page=mds-backstage&tab=settings&subtab=ai', className: 'button button-small button-primary' },
+								__( 'Configure in AI Settings →', 'mds-admin-ui' )
+							)
+						)
+						: el( 'span', null, lastResult.error || __( 'Task could not complete.', 'mds-admin-ui' ) ) )
 			)
 		);
 
@@ -2789,7 +3668,9 @@
 					linkWrapId: 'mds-ai-studio-link-wrap',
 					toggleId: 'mds-ai-studio-toggle-link',
 					panelId: 'mds-ai-studio-wrap',
-					label: __( 'AI Studio', 'mds-admin-ui' ),
+					label: screenActions.length > 0
+						? ( __( 'AI Studio', 'mds-admin-ui' ) + ' (' + screenActions.length + ')' )
+						: __( 'AI Studio', 'mds-admin-ui' ),
 					icon: el( AiIcon, { size: 13, style: { marginRight: '5px', verticalAlign: '-2px' } } ),
 					priority: 20,
 					buttonClassName: 'mds-ai-studio-toggle-btn',
@@ -2807,25 +3688,53 @@
 				after: diffState ? diffState.after : '',
 				provider: diffState ? diffState.provider : '',
 				onApply: ( val ) => {
+					const prev = diffState ? diffState.before : '';
+					const slug = diffState ? diffState.taskSlug : '';
 					if ( onApplyResult && diffState ) {
-						onApplyResult( diffState.taskSlug, val );
+						onApplyResult( slug, val );
+						setUndoBanner( {
+							message: __( 'Applied AI draft.', 'mds-admin-ui' ),
+							onUndo: () => onApplyResult( slug, prev ),
+						} );
+						setTimeout( () => setUndoBanner( null ), 10000 );
 					}
 					setDiffState( null );
 				},
 				onClose: () => setDiffState( null ),
+			} ),
+			el( AiRecipeDiffModal, {
+				isOpen: !! recipeDiff,
+				title: recipeDiff ? recipeDiff.title : '',
+				items: recipeDiff ? recipeDiff.items : [],
+				onApplySelected: ( chosen ) => {
+					if ( onApplyResult && Array.isArray( chosen ) ) {
+						chosen.forEach( ( item ) => onApplyResult( item.key, item.output ) );
+						setUndoBanner( {
+							message: __( 'Applied', 'mds-admin-ui' ) + ' ' + chosen.length + ' ' + __( 'recipe fields.', 'mds-admin-ui' ),
+							onUndo: null,
+						} );
+						setTimeout( () => setUndoBanner( null ), 10000 );
+					}
+					setRecipeDiff( null );
+				},
+				onClose: () => setRecipeDiff( null ),
 			} )
 		);
 	}
 
 	window.MdsAdminUi = {
-		version: '2.9.0',
+		version: '2.11.0',
 		ScreenMetaTray,
 		screenMetaTrays,
 		registerScreenMetaTray: screenMetaTrays.registerImperative,
+		MdsAiContext,
+		registerMdsAiCommands,
 		AI_ICON_SVG,
 		AiIcon,
 		AiActionCard,
 		AiDiffModal,
+		AiRecipeDiffModal,
+		AiGhostAssist,
 		AiStudioDrawer,
 		STUDIO_ICONS,
 		StudioIcon,
@@ -2835,6 +3744,7 @@
 		DashboardWidgetCard,
 		DashboardLayout,
 		PageShell,
+		BackplaneSettingsShell,
 		SubTabs,
 		NavRail,
 		StudioModal,

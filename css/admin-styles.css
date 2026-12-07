@@ -2445,3 +2445,499 @@ body.mds-rm-editor-screen .postbox[id^="mds_"] .button-primary:hover {
 	object-fit: contain;
 	flex-shrink: 0;
 }
+
+/* ==========================================================================
+   Release & Artist Overview / Editor Layman-First UX & WCAG 2.2 AA Styles
+   ========================================================================== */
+body.mds-rm-catalog-screen .mds-core-header {
+	margin: 8px 20px 12px 0;
+	border-radius: 6px;
+	clear: both;
+}
+
+.mds-list-thumb {
+	width: 48px;
+	height: 48px;
+	object-fit: cover;
+	border-radius: 4px;
+	display: block;
+}
+
+.mds-list-thumb--round {
+	border-radius: 50%;
+}
+
+.mds-list-thumb-placeholder {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 4px;
+	border: 1px dashed #c3c4c7;
+	background: #f6f7f7;
+	color: #50575e;
+}
+
+.mds-list-thumb-placeholder.mds-list-thumb--round {
+	border-radius: 50%;
+}
+
+.mds-muted-dash {
+	color: #50575e;
+}
+
+.mds-readiness-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 3px 9px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.mds-readiness-pill.is-ready {
+	background: #edfaef;
+	color: #005c14;
+	border: 1px solid #8fd19e;
+}
+
+.mds-readiness-pill.is-warn {
+	background: #fef8ee;
+	color: #8a5300;
+	border: 1px solid #f0c987;
+}
+
+.mds-count-link {
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.mds-count-link:hover {
+	text-decoration: underline;
+}
+
+/* Readiness Strip & Clear Editor Heading */
+.mds-editor-readiness-strip {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 12px 0 10px;
+	padding: 10px 14px;
+	background: #ffffff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+}
+
+.mds-editor-readiness-strip__title {
+	font-size: 12.5px;
+	font-weight: 600;
+	color: #1d2327;
+	margin-right: 4px;
+}
+
+.mds-editor-readiness-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.mds-editor-readiness-pill.is-done {
+	background: #edfaef;
+	color: #005c14;
+	border: 1px solid #8fd19e;
+}
+
+.mds-editor-readiness-pill.is-todo {
+	background: #f6f7f7;
+	color: #50575e;
+	border: 1px solid #c3c4c7;
+}
+
+.mds-editor-body-heading {
+	margin: 12px 0 6px;
+}
+
+.mds-editor-body-heading__title {
+	margin: 0 !important;
+	padding: 0 !important;
+	font-size: 14px !important;
+	font-weight: 600 !important;
+	color: #1d2327;
+	line-height: 1.4;
+}
+
+.mds-editor-body-heading__hint {
+	margin: 2px 0 0;
+	font-size: 12.5px;
+	color: #50575e;
+}
+
+/* Unified Studios Dropdown & Inline Header Checklist */
+.mds-cpt-studios-dropdown {
+	position: relative;
+	display: inline-block;
+	vertical-align: middle;
+}
+
+.mds-cpt-studios-trigger {
+	display: inline-flex !important;
+	align-items: center;
+	gap: 5px;
+	vertical-align: middle;
+}
+
+.mds-cpt-studios-trigger .dashicons {
+	font-size: 15px;
+	width: 15px;
+	height: 15px;
+	line-height: 15px;
+}
+
+.mds-cpt-toolkit-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 15px;
+	height: 15px;
+	flex-shrink: 0;
+}
+
+.mds-cpt-toolkit-icon svg {
+	width: 15px;
+	height: 15px;
+	display: block;
+	fill: currentColor;
+}
+
+.mds-cpt-studios-caret {
+	font-size: 11px;
+	margin-left: 2px;
+}
+
+.mds-cpt-studios-menu {
+	position: absolute;
+	top: calc(100% + 4px);
+	left: 0;
+	z-index: 10000;
+	min-width: 210px;
+	padding: 6px;
+	background: #ffffff;
+	border: 1px solid #c3c4c7;
+	border-radius: 6px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.mds-cpt-studios-item {
+	appearance: none;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: #1d2327;
+	font-size: 13px;
+	font-weight: 500;
+	text-align: left;
+	cursor: pointer;
+}
+
+.mds-cpt-studios-item:hover,
+.mds-cpt-studios-item:focus-visible {
+	background: #f0f6fc;
+	color: #2271b1;
+	outline: none;
+}
+
+.mds-editor-readiness-inline {
+	display: inline-flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-left: 10px;
+	vertical-align: middle;
+}
+
+/* Overhauled Live Preview Modal Toolbar & Device Icons */
+.mds-wp-preview-modal .mds-preview-modal-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	padding: 10px 14px;
+	margin-bottom: 12px;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+}
+
+.mds-preview-dialog__viewports {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.mds-preview-vp-btn {
+	display: inline-flex !important;
+	align-items: center;
+	gap: 6px;
+}
+
+.mds-preview-vp-btn .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	line-height: 16px;
+}
+
+.mds-preview-vp-btn__size {
+	font-size: 11px;
+	opacity: 0.78;
+}
+
+.mds-preview-modal-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.mds-wp-preview-modal .mds-preview-dialog__stage {
+	flex: 1 1 auto;
+	display: flex;
+	justify-content: center;
+	align-items: stretch;
+	padding: 16px;
+	background: #f0f0f1;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	overflow: auto;
+	min-height: 520px;
+}
+
+/* Styled Classic TinyMCE Editor inside MDS Workspace Tabs */
+.mds-content-editor-slot .wp-editor-wrap {
+	margin-top: 0;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	overflow: hidden;
+	background: #ffffff;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mds-content-editor-slot .wp-editor-wrap:focus-within {
+	border-color: #2271b1;
+	box-shadow: 0 0 0 1px #2271b1;
+}
+
+.mds-content-editor-slot .wp-editor-tools {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 12px;
+	background: #f6f7f7;
+	border-bottom: 1px solid #e2e4e7;
+}
+
+.mds-content-editor-slot .wp-editor-tools::after {
+	display: none;
+}
+
+.mds-content-editor-slot .wp-media-buttons {
+	float: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.mds-content-editor-slot .wp-media-buttons .button {
+	margin: 0;
+	min-height: 30px;
+	line-height: 28px;
+	border-radius: 4px;
+	border-color: #c3c4c7;
+	background: #ffffff;
+	color: #1d2327;
+	font-weight: 500;
+}
+
+.mds-content-editor-slot .wp-media-buttons .button:hover {
+	border-color: #2271b1;
+	color: #2271b1;
+	background: #f0f6fc;
+}
+
+.mds-content-editor-slot .wp-editor-tabs {
+	float: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding: 2px;
+	background: #e9ecef;
+	border-radius: 5px;
+}
+
+.mds-content-editor-slot .wp-switch-editor {
+	float: none;
+	top: 0;
+	margin: 0;
+	height: 26px;
+	padding: 0 11px;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background: transparent;
+	color: #50575e;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 24px;
+	transition: background 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.mds-content-editor-slot .wp-switch-editor:hover {
+	color: #1d2327;
+}
+
+.mds-content-editor-slot .tmce-active .switch-tmce,
+.mds-content-editor-slot .html-active .switch-html {
+	background: #ffffff;
+	color: #1d2327;
+	border-color: #dcdcde;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.mds-content-editor-slot .wp-editor-container {
+	border: 0 !important;
+	box-shadow: none !important;
+	background: #ffffff;
+}
+
+.mds-content-editor-slot .mce-tinymce {
+	box-shadow: none !important;
+	border: 0 !important;
+}
+
+.mds-content-editor-slot .mce-top-part::before {
+	box-shadow: none !important;
+}
+
+.mds-content-editor-slot div.mce-toolbar-grp {
+	background: #fcfcfc;
+	border-bottom: 1px solid #e2e4e7;
+	padding: 4px 8px;
+}
+
+.mds-content-editor-slot .mce-toolbar .mce-btn-group .mce-btn {
+	border-radius: 4px;
+}
+
+.mds-content-editor-slot .mce-toolbar .mce-btn-group .mce-btn:hover,
+.mds-content-editor-slot .mce-toolbar .mce-btn-group .mce-btn.mce-active {
+	background: #f0f6fc;
+	border-color: #c5d9ed;
+}
+
+.mds-content-editor-slot .mce-statusbar {
+	background: #f6f7f7;
+	border-top: 1px solid #e2e4e7 !important;
+}
+
+.mds-content-editor-slot .quicktags-toolbar {
+	background: #fcfcfc;
+	border-bottom: 1px solid #e2e4e7;
+	padding: 6px 10px;
+}
+
+.mds-content-editor-slot textarea.wp-editor-area {
+	border: 0;
+	padding: 14px 16px;
+	font-size: 13.5px;
+	line-height: 1.6;
+	color: #1d2327;
+	background: #ffffff;
+}
+
+/* Primary Artist Selected Card */
+.mds-artist-selected-card {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	padding: 10px 14px;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+}
+
+.mds-artist-selected-card__info {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.mds-artist-selected-card__label {
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: #50575e;
+}
+
+.mds-artist-selected-card__name {
+	font-size: 14px;
+	color: #1d2327;
+}
+
+.mds-artist-selected-card__actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+/* Empty Cover Art / Artist Photo Dropzone */
+.mds-art-dropzone {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: 20px 14px;
+	border: 2px dashed #c3c4c7;
+	border-radius: 6px;
+	background: #f6f7f7;
+	gap: 6px;
+}
+
+.mds-art-dropzone__icon {
+	font-size: 28px;
+	width: 28px;
+	height: 28px;
+	color: #50575e;
+}
+
+.mds-art-dropzone p {
+	margin: 0;
+}
+
+.mds-art-dropzone__hint {
+	font-size: 12px;
+	color: #50575e;
+	line-height: 1.4;
+}

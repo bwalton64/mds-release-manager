@@ -52,6 +52,7 @@ final class Plugin {
 		\MDS\ReleaseManager\Admin\AdminInterface::register_hooks();
 		\MDS\ReleaseManager\Admin\SettingsApi::register_hooks();
 		\MDS\ReleaseManager\Admin\Editor::register_hooks();
+		\MDS\ReleaseManager\Admin\StudioHost::register_hooks();
 		\MDS\ReleaseManager\Frontend\FrontendTemplates::register_hooks();
 		\MDS\ReleaseManager\Frontend\BlockTemplates::register_hooks();
 		\MDS\ReleaseManager\Blocks\BlockDefaults::register_hooks();

@@ -102,6 +102,19 @@
 		);
 	}
 
+	function ReleaseContentEditorSlot() {
+		const hostRef = useRef(null);
+		useEffect(() => {
+			const source = document.getElementById('mds-release-content-editor-slot-source');
+			const host = hostRef.current;
+			if (!source || !host) return;
+			while (source.firstChild) {
+				host.appendChild(source.firstChild);
+			}
+		}, []);
+		return el('div', { ref: hostRef, className: 'mds-content-editor-slot' });
+	}
+
 	function ExtensionSlot({ active }) {
 		const hostRef = useRef(null);
 		useEffect(() => {
@@ -129,6 +142,7 @@
 		const [releaseType, setReleaseType] = useState(String(data.releaseType || ''));
 		const [artistId, setArtistId] = useState(data.artistId || '');
 		const [artistTitle, setArtistTitle] = useState(data.artistTitle || '');
+		const [changingArtist, setChangingArtist] = useState(false);
 		const [artistOptions, setArtistOptions] = useState(() =>
 			data.artistId && data.artistTitle
 				? [{ value: data.artistId, label: data.artistTitle }]
@@ -179,7 +193,10 @@
 		const [previewLoading, setPreviewLoading] = useState(false);
 		const [previewError, setPreviewError] = useState('');
 		const [previewRes, setPreviewRes] = useState(null);
+		const [previewTick, setPreviewTick] = useState(0);
 		const [viewport, setViewport] = useState('desktop');
+		const initialTab = data.defaultTab || 'story';
+		const [activeTab, setActiveTab] = useState(initialTab);
 
 		const searchTimerRef = useRef(null);
 		const audioUploaderRef = useRef(null);
@@ -268,6 +285,9 @@
 				}
 				if (typeof detail.distributor === 'string') {
 					setDistributor(detail.distributor);
+				}
+				if (typeof detail.audio_preview_url === 'string' && typeof setAudioPreviewUrl === 'function') {
+					setAudioPreviewUrl(detail.audio_preview_url);
 				}
 				if (detail.external_ids && typeof detail.external_ids === 'object') {
 					setExternalIds((prev) => Object.assign({}, prev, detail.external_ids));
@@ -525,7 +545,7 @@
 					setPreviewError(__('Could not render preview. Please save draft once or try again.', 'mds-release-manager'));
 					setPreviewLoading(false);
 				});
-		}, [previewOpen]);
+		}, [previewOpen, previewTick]);
 
 		useEffect(() => () => {
 			window.clearTimeout(searchTimerRef.current);
@@ -641,11 +661,12 @@
 		];
 
 		const tabs = [
-			{ name: 'identity', title: __('Identity & Catalog', 'mds-release-manager') },
+			{ name: 'story', title: __('Description', 'mds-release-manager') },
+			{ name: 'identity', title: __('Release Details', 'mds-release-manager') },
 			{ name: 'streaming', title: __('Streaming & Audio', 'mds-release-manager') },
-			{ name: 'commerce', title: __('Buy Now & Routing', 'mds-release-manager') },
+			{ name: 'commerce', title: __('Store & Buy Links', 'mds-release-manager') },
 			{ name: 'copyright', title: __('Copyright', 'mds-release-manager') },
-			{ name: 'registry_ids', title: __('Registry IDs', 'mds-release-manager') },
+			{ name: 'registry_ids', title: __('Industry Codes', 'mds-release-manager') },
 		];
 
 		return el(Fragment, null,
@@ -686,13 +707,21 @@
 				)
 			),
 
-			el(TabPanel, { className: 'mds-release-tabs', activeClass: 'is-active', tabs }, (tab) => {
+			el(TabPanel, {
+				className: 'mds-release-tabs',
+				activeClass: 'is-active',
+				initialTabName: initialTab,
+				onSelect: (tabName) => setActiveTab(tabName),
+				tabs,
+			}, (tab) => {
+				if (tab.name === 'story') {
+					return null;
+				}
 				if (tab.name === 'identity') {
 					return el('div', { className: 'mds-release-tab-body' },
 						el(InfoCallout, {
-							title: __('Catalog Identity & Synchronization', 'mds-release-manager'),
-							summary: __('The Barcode (UPC/EAN) and Release Type uniquely identify this release across your catalog, CSV exports, and Multisite Spoke sync. Assigning a Primary Artist automatically lists this release in their Discography and connects artist-level routing.', 'mds-release-manager'),
-							tip: __('Designer tip: These fields power the Release Meta block, [release-meta] shortcode, and Elementor tags. Configure field visibility and styling under Releases → Settings → Block Defaults.', 'mds-release-manager'),
+							title: __('Release Details', 'mds-release-manager'),
+							summary: __('Add your barcode (UPC/EAN), release type, and primary artist so your discography and fan links stay connected automatically.', 'mds-release-manager'),
 						}),
 						data.formatConflict && el(Notice, { status: 'warning', isDismissible: false },
 							__('The existing release type conflicts with legacy data. Select the correct Release Type below to resolve it.', 'mds-release-manager')
@@ -741,38 +770,51 @@
 										})
 									),
 									el('div', { className: 'mds-editor-field mds-editor-field--full' },
-										artistId && artistTitle && el('div', { className: 'mds-artist-chip' },
-											el('span', { className: 'mds-artist-chip__name' }, artistTitle),
-											data.artistEditUrl && el('a', { className: 'mds-artist-chip__edit', href: data.artistEditUrl }, __('Edit Artist', 'mds-release-manager')),
-											el(Button, {
-												variant: 'link',
-												isDestructive: true,
-												size: 'small',
-												onClick: () => {
-													setArtistId('');
-													setArtistTitle('');
-													speak(__('Primary artist cleared.', 'mds-release-manager'), 'polite');
+										artistId && artistTitle && !changingArtist
+											? el('div', { className: 'mds-artist-selected-card' },
+												el('div', { className: 'mds-artist-selected-card__info' },
+													el('span', { className: 'mds-artist-selected-card__label' }, __('Primary Artist', 'mds-release-manager')),
+													el('strong', { className: 'mds-artist-selected-card__name' }, artistTitle)
+												),
+												el('div', { className: 'mds-artist-selected-card__actions' },
+													data.artistEditUrl && el('a', { className: 'button button-small', href: data.artistEditUrl }, __('Edit Artist', 'mds-release-manager')),
+													el(Button, {
+														variant: 'secondary',
+														size: 'small',
+														onClick: () => setChangingArtist(true),
+													}, __('Change Artist', 'mds-release-manager')),
+													el(Button, {
+														variant: 'link',
+														isDestructive: true,
+														size: 'small',
+														onClick: () => {
+															setArtistId('');
+															setArtistTitle('');
+															setChangingArtist(false);
+															speak(__('Primary artist cleared.', 'mds-release-manager'), 'polite');
+														},
+													}, __('Remove', 'mds-release-manager'))
+												)
+											)
+											: el(ComboboxControl, {
+												label: __('Primary Artist', 'mds-release-manager'),
+												help: __('Type at least 2 characters to search published Artist profiles.', 'mds-release-manager'),
+												value: artistId,
+												options: artistOptions,
+												onFilterValueChange: handleArtistFilter,
+												onChange: (val) => {
+													const nextId = val || '';
+													setArtistId(nextId);
+													const match = artistOptions.find((o) => o.value === nextId);
+													setArtistTitle(match ? match.label : '');
+													if (match) {
+														setChangingArtist(false);
+														speak(sprintf(__('Selected artist: %s', 'mds-release-manager'), match.label), 'polite');
+													}
 												},
-											}, __('Clear', 'mds-release-manager'))
-										),
-										el(ComboboxControl, {
-											label: __('Primary Artist', 'mds-release-manager'),
-											help: __('Type at least 2 characters to search published Artist profiles.', 'mds-release-manager'),
-											value: artistId,
-											options: artistOptions,
-											onFilterValueChange: handleArtistFilter,
-											onChange: (val) => {
-												const nextId = val || '';
-												setArtistId(nextId);
-												const match = artistOptions.find((o) => o.value === nextId);
-												setArtistTitle(match ? match.label : '');
-												if (match) {
-													speak(sprintf(__('Selected artist: %s', 'mds-release-manager'), match.label), 'polite');
-												}
-											},
-											__next40pxDefaultSize: true,
-											__nextHasNoMarginBottom: true,
-										})
+												__next40pxDefaultSize: true,
+												__nextHasNoMarginBottom: true,
+											})
 									)
 								)
 							)
@@ -1176,7 +1218,16 @@
 			);
 			}),
 
-			// Native @wordpress/components Live Preview Modal
+			// Keep Description mounted (toggled with `hidden`) so the native WordPress `content` TinyMCE iframe never resets!
+			el('div', { className: 'mds-release-tab-body', hidden: activeTab !== 'story' },
+				el(InfoCallout, {
+					title: __('Release Description', 'mds-release-manager'),
+					summary: __('Write the release description, liner notes, or story displayed on your public Release Page.', 'mds-release-manager'),
+				}),
+				el(ReleaseContentEditorSlot)
+			),
+
+			// Native @wordpress/components Live Preview Modal (Overhauled with device icons & utility toolbar)
 			previewOpen && el(Modal, {
 				title: __('Live Release Preview', 'mds-release-manager'),
 				className: 'mds-wp-preview-modal',
@@ -1186,29 +1237,46 @@
 				},
 			},
 				el('div', { className: 'mds-preview-modal-bar' },
-					el('div', { className: 'mds-preview-dialog__viewports', role: 'group', 'aria-label': __('Preview viewport', 'mds-release-manager') },
-						['desktop', 'tablet', 'mobile'].map((vp) => {
-							const labels = {
-								desktop: __('Desktop', 'mds-release-manager'),
-								tablet: __('Tablet (768px)', 'mds-release-manager'),
-								mobile: __('Mobile (390px)', 'mds-release-manager'),
-							};
-							return el(Button, {
-								key: vp,
-								variant: viewport === vp ? 'primary' : 'secondary',
-								'aria-pressed': viewport === vp,
-								onClick: () => {
-									setViewport(vp);
-									speak(sprintf(__('Preview viewport switched to %s.', 'mds-release-manager'), labels[vp]), 'polite');
-								},
-							}, labels[vp]);
-						})
+					el('div', { className: 'mds-preview-dialog__viewports', role: 'group', 'aria-label': __('Preview device resolution', 'mds-release-manager') },
+						[
+							{ id: 'desktop', icon: 'dashicons-desktop', label: __('Desktop', 'mds-release-manager'), size: '100%' },
+							{ id: 'tablet', icon: 'dashicons-tablet', label: __('Tablet', 'mds-release-manager'), size: '768px' },
+							{ id: 'mobile', icon: 'dashicons-smartphone', label: __('Mobile', 'mds-release-manager'), size: '390px' },
+						].map((vp) => el(Button, {
+							key: vp.id,
+							variant: viewport === vp.id ? 'primary' : 'secondary',
+							className: 'mds-preview-vp-btn',
+							'aria-pressed': viewport === vp.id,
+							'aria-label': sprintf('%s (%s)', vp.label, vp.size),
+							onClick: () => {
+								setViewport(vp.id);
+								speak(sprintf(__('Preview viewport switched to %s.', 'mds-release-manager'), vp.label), 'polite');
+							},
+						},
+							el('span', { className: 'dashicons ' + vp.icon, 'aria-hidden': true }),
+							el('span', { className: 'mds-preview-vp-btn__label' }, vp.label),
+							el('span', { className: 'mds-preview-vp-btn__size' }, vp.size)
+						))
+					),
+					el('div', { className: 'mds-preview-modal-actions' },
+						el(Button, {
+							variant: 'secondary',
+							isBusy: previewLoading,
+							disabled: previewLoading,
+							onClick: () => setPreviewTick((t) => t + 1),
+						}, previewLoading ? __('Refreshing…', 'mds-release-manager') : __('↻ Refresh', 'mds-release-manager')),
+						data.permalink && el('a', {
+							href: data.permalink,
+							target: '_blank',
+							rel: 'noopener noreferrer',
+							className: 'button button-secondary',
+						}, __('Open Live Page ↗', 'mds-release-manager'))
 					)
 				),
 				previewRes && previewRes.routing_notice && el(Notice, { status: 'warning', isDismissible: false }, previewRes.routing_notice),
 				previewError && el(Notice, { status: 'error', isDismissible: false }, previewError),
 				el('div', { className: 'mds-preview-dialog__stage' },
-					previewLoading && el('div', { className: 'mds-preview-dialog__loading' }, __('Rendering live preview…', 'mds-release-manager')),
+					previewLoading && el('div', { className: 'mds-preview-dialog__loading', role: 'status', 'aria-live': 'polite' }, __('Rendering live preview…', 'mds-release-manager')),
 					!previewLoading && previewRes && el('iframe', {
 						className: 'mds-preview-dialog__frame',
 						'data-viewport': viewport,

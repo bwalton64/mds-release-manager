@@ -1159,15 +1159,108 @@ body.post-type-artist .wrap > a.page-title-action {
 	gap: 5px;
 }
 
-/* Unified MDS AI Action Card (canonical across all 7 plugins) */
+/* Unified MDS AI Action Card (Clean White Card + 3px #6b46c1 Accent) */
 .mds-ui-ai-card {
-	background: linear-gradient(135deg, #f8f5ff 0%, #f0f6fc 100%);
-	border: 1px solid #d6c8f5;
-	border-left: 4px solid #6b46c1;
+	background: #ffffff;
+	border: 1px solid #dcdcde;
+	border-left: 3px solid #6b46c1;
 	border-radius: 6px;
-	padding: 16px 18px;
-	margin: 14px 0 16px;
+	margin: 12px 0 16px;
 	color: #1d2327;
+	overflow: hidden;
+}
+
+.mds-ui-ai-card--inline {
+	padding: 10px 14px;
+}
+
+.mds-ui-ai-inline-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.mds-ui-ai-inline-main {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	flex: 1 1 280px;
+	min-width: 0;
+}
+
+.mds-ui-ai-inline-desc {
+	font-size: 13px;
+	color: #50575e;
+	line-height: 1.4;
+}
+
+.mds-ui-ai-inline-action {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.mds-ui-ai-card-toggle {
+	appearance: none;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 44px;
+	padding: 10px 14px;
+	background: #ffffff;
+	border: 0;
+	color: #1d2327;
+	text-align: left;
+	cursor: pointer;
+	transition: background 0.12s ease;
+}
+
+.mds-ui-ai-card-toggle:hover {
+	background: #f6f7f7;
+}
+
+.mds-ui-ai-card-toggle:focus-visible {
+	outline: 2px solid #6b46c1;
+	outline-offset: -2px;
+}
+
+.mds-ui-ai-card-toggle-main {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.mds-ui-ai-card-summary {
+	font-size: 12.5px;
+	font-weight: 400;
+	color: #50575e;
+	line-height: 1.4;
+}
+
+.mds-ui-ai-card-chevron {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	font-size: 12px;
+	font-weight: 700;
+	color: #50575e;
+}
+
+.mds-ui-ai-card-body {
+	padding: 12px 14px 14px;
+	border-top: 1px solid #e2e4e7;
+	background: #ffffff;
 }
 
 .mds-ui-ai-card-head {
@@ -1181,9 +1274,10 @@ body.post-type-artist .wrap > a.page-title-action {
 
 .mds-ui-ai-card-title {
 	margin: 0 !important;
-	font-size: 14.5px;
-	font-weight: 700;
+	font-size: 13.5px;
+	font-weight: 600;
 	color: #1d2327;
+	line-height: 1.35;
 }
 
 .mds-ui-ai-card-badges {
@@ -1191,6 +1285,7 @@ body.post-type-artist .wrap > a.page-title-action {
 	align-items: center;
 	gap: 6px;
 	flex-wrap: wrap;
+	flex-shrink: 0;
 }
 
 .mds-ui-ai-credit-pill {
@@ -1206,7 +1301,7 @@ body.post-type-artist .wrap > a.page-title-action {
 }
 
 .mds-ui-ai-card-controls {
-	margin: 10px 0 12px;
+	margin: 8px 0 12px;
 }
 
 .mds-ui-ai-card-actions {
@@ -1220,8 +1315,8 @@ body.post-type-artist .wrap > a.page-title-action {
 .mds-ui-ai-card-result {
 	margin-top: 12px;
 	padding: 12px 14px;
-	background: #ffffff;
-	border: 1px solid #d6c8f5;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
 	border-radius: 5px;
 }
 
@@ -1692,13 +1787,13 @@ body.post-type-artist .wrap > a.page-title-action {
 	outline-offset: -2px;
 }
 
-/* Collapsible Dashboard AI Launcher Accordion */
+/* Collapsible Dashboard AI Launcher Accordion (Clean White + 3px #6b46c1 Accent) */
 .mds-ui-dash-ai-accordion {
 	margin-bottom: 16px;
-	border: 1px solid #d6c8f5;
-	border-left: 4px solid #6b46c1;
+	border: 1px solid #dcdcde;
+	border-left: 3px solid #6b46c1;
 	border-radius: 6px;
-	background: linear-gradient(135deg, #f8f5ff 0%, #f0f6fc 100%);
+	background: #ffffff;
 	overflow: hidden;
 }
 
@@ -2234,4 +2329,169 @@ body.post-type-artist .wrap > a.page-title-action {
 .mds-ai-diff-pre.is-after {
 	background: #f0f6fc;
 	border-color: #2271b1;
+}
+
+.mds-ui-ai-kbd-hint {
+	display: inline-block;
+	padding: 2px 6px;
+	font-size: 11px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	background: #f0f0f1;
+	border: 1px solid #c3c4c7;
+	border-radius: 3px;
+	color: #50575e;
+}
+
+.mds-ui-ai-prechecks,
+.mds-ui-ai-recipes-row,
+.mds-ui-ai-progress-strip {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+
+.mds-ui-ai-section-label {
+	font-size: 12px;
+	font-weight: 600;
+	color: #50575e;
+}
+
+.mds-ui-ai-precheck-pill,
+.mds-ui-ai-step-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11.5px;
+	border: 1px solid #c3c4c7;
+	background: #f6f7f7;
+	color: #1d2327;
+}
+
+.mds-ui-ai-precheck-pill.is-ok,
+.mds-ui-ai-step-pill.is-done {
+	background: #edfaef;
+	border-color: #00a32a;
+	color: #005c12;
+}
+
+.mds-ui-ai-precheck-pill.is-warn,
+.mds-ui-ai-step-pill.is-err {
+	background: #fcf9e8;
+	border-color: #dba617;
+	color: #614200;
+}
+
+.mds-ui-ai-cost-pill {
+	margin-left: 6px;
+	padding: 1px 6px;
+	border-radius: 999px;
+	font-size: 11px;
+	background: #f0f0f1;
+	color: #50575e;
+}
+
+.mds-ai-studio-result.is-byok {
+	background: #ffffff;
+	border: 1px solid #dcdcde;
+	border-left: 3px solid #6b46c1;
+	color: #1d2327;
+}
+
+.mds-ui-ai-byok-prompt {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.mds-ui-ai-recipe-checklist {
+	padding: 14px 18px;
+	overflow: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.mds-ui-ai-recipe-item {
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	padding: 10px 12px;
+	background: #ffffff;
+}
+
+.mds-ui-ai-recipe-item-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 8px;
+	cursor: pointer;
+}
+
+.mds-ui-ai-duration-pill {
+	font-size: 11px;
+	color: #50575e;
+}
+
+.mds-ui-ai-recipe-err {
+	margin: 0;
+	font-size: 12px;
+	color: #8a1f21;
+}
+
+.mds-ui-ai-ghost-wrap {
+	position: relative;
+}
+
+.mds-ui-ai-ghost-pill {
+	position: absolute;
+	right: 8px;
+	bottom: 8px;
+	z-index: 5;
+}
+
+.mds-ui-ai-ghost-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	min-height: 28px;
+	min-width: 28px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	border: 1px solid #6b46c1;
+	background: #ffffff;
+	color: #4c1d95;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.mds-ui-ai-ghost-btn:hover {
+	background: #f6f3ff;
+}
+
+.mds-ui-ai-ghost-btn:focus-visible {
+	outline: 2px solid #6b46c1;
+	outline-offset: 2px;
+}
+
+.mds-ui-ai-undo-toast {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	margin-top: 8px;
+	padding: 6px 12px;
+	border-radius: 4px;
+	background: #1d2327;
+	color: #ffffff;
+	font-size: 12px;
+}
+
+.mds-ui-ai-undo-toast .button-link {
+	color: #72aee6;
+	font-weight: 600;
 }

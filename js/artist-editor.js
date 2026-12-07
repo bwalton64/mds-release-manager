@@ -10,6 +10,7 @@
 		SelectControl,
 		TabPanel,
 		TextControl,
+		TextareaControl,
 		ToggleControl,
 	} = wp.components;
 	const { __, sprintf } = wp.i18n;
@@ -94,26 +95,29 @@
 		);
 	}
 
-	function ContactEditorSlot() {
+	function BioEditorSlot() {
 		const hostRef = useRef(null);
 		useEffect(() => {
-			const source = document.getElementById('mds-artist-contact-editor-slot-source');
+			const source = document.getElementById('mds-artist-content-editor-slot-source');
 			const host = hostRef.current;
 			if (!source || !host) return;
 			while (source.firstChild) {
 				host.appendChild(source.firstChild);
 			}
 		}, []);
-		return el('div', { ref: hostRef, className: 'mds-artist-contact-slot' });
+		return el('div', { ref: hostRef, className: 'mds-content-editor-slot' });
 	}
 
 	function ArtistWorkspace() {
-		const initialTab = window.location.hash === '#mds_artist_release_routing' ? 'routing' : 'profile';
+		const initialTab = window.location.hash === '#mds_artist_release_routing' ? 'routing' : (data.defaultTab || 'bio');
 		const [activeTab, setActiveTab] = useState(initialTab);
 
 		// Profile state
 		const [homepageUrl, setHomepageUrl] = useState(data.homepageUrl || '');
 		const [defaultStoreUrl, setDefaultStoreUrl] = useState(data.defaultStoreUrl || '');
+		const [bookingEmail, setBookingEmail] = useState(data.bookingEmail || '');
+		const [managementContact, setManagementContact] = useState(data.managementContact || '');
+		const [contactNotes, setContactNotes] = useState(data.contactNotes || '');
 		const [homepageRouting, setHomepageRouting] = useState(Boolean(data.homepageRouting));
 
 		// Release Routing state
@@ -132,6 +136,7 @@
 		const [previewLoading, setPreviewLoading] = useState(false);
 		const [previewError, setPreviewError] = useState('');
 		const [previewRes, setPreviewRes] = useState(null);
+		const [previewTick, setPreviewTick] = useState(0);
 		const [viewport, setViewport] = useState('desktop');
 
 		// Bridge for companion plugins (e.g. MDS Metadata) to update Artist profile fields.
@@ -367,7 +372,7 @@
 					setPreviewError(__('Could not render preview. Please save draft once or try again.', 'mds-release-manager'));
 					setPreviewLoading(false);
 				});
-		}, [previewOpen]);
+		}, [previewOpen, previewTick]);
 
 		const filteredReleases = useMemo(() => {
 			const q = searchQuery.trim().toLowerCase();
@@ -483,12 +488,13 @@
 		const showInvalidRedirectWarning = homepageRouting && !isValidExternalUrl(homepageUrl, data.permalink);
 
 		const tabs = [
+			{ name: 'bio', title: __('Biography', 'mds-release-manager') },
 			{ name: 'profile', title: __('Profile & Contact', 'mds-release-manager') },
 			{
 				name: 'routing',
 				title: sprintf(
 					/* translators: %d: Number of releases linked to this artist. */
-					__('Release Routing (%d)', 'mds-release-manager'),
+					__('Discography (%d)', 'mds-release-manager'),
 					releases.length
 				),
 			},
@@ -499,6 +505,9 @@
 			el('div', { className: 'mds-hidden-post-inputs', 'aria-hidden': true, style: { display: 'none' } },
 				el('input', { type: 'hidden', name: 'artist_homepage_url', value: homepageUrl }),
 				el('input', { type: 'hidden', name: 'artist_default_store_url', value: defaultStoreUrl }),
+				el('input', { type: 'hidden', name: 'artist_booking_email', value: bookingEmail }),
+				el('input', { type: 'hidden', name: 'artist_management_contact', value: managementContact }),
+				el('input', { type: 'hidden', name: 'artist_contact', value: contactNotes }),
 				homepageRouting && el('input', { type: 'hidden', name: 'artist_homepage_routing', value: '1' }),
 				el('input', { type: 'hidden', name: 'artist_releases_routing_mode', value: artistPolicy })
 			),
@@ -515,17 +524,16 @@
 					// Keep Profile & Contact mounted (toggled with `hidden`) so the slotted TinyMCE `artist_contact` iframe never resets!
 					el('div', { className: 'mds-release-tab-body', hidden: currentTab !== 'profile' },
 						el(InfoCallout, {
-							title: __('Artist Profile & Fallback Composition', 'mds-release-manager'),
-							summary: __('Configure the artist’s official website, optional homepage redirect, and rich-text Contact / Booking details. Together with the Biography, Portrait (Featured Image), and Discography, these compose the automatic Artist Fallback Page.', 'mds-release-manager'),
-							tip: __('Designer tip: Customize Artist layout (Centered Stacked vs. Split), portrait shape, biography typography, and contact card styling under Releases → Settings → Default Templates.', 'mds-release-manager'),
+							title: __('Artist Profile & Links', 'mds-release-manager'),
+							summary: __('Set your official website, default store link, and booking contact. Together with your Biography and Artist Photo, these power your public Artist Page automatically.', 'mds-release-manager'),
 						}),
 						el(Card, { className: 'mds-editor-card' },
 							el(CardBody, null,
-								el('h3', { className: 'mds-card-subheading' }, __('Official Website & Redirect', 'mds-release-manager')),
+								el('h3', { className: 'mds-card-subheading' }, __('Official Website & Store', 'mds-release-manager')),
 								el('div', { className: 'mds-audio-bar' },
 									el('div', { style: { flex: '1 1 auto' } },
 										el(TextControl, {
-											label: __('Official Homepage URL', 'mds-release-manager'),
+											label: __('Official Website URL', 'mds-release-manager'),
 											type: 'url',
 											placeholder: 'https://...',
 											value: homepageUrl,
@@ -539,13 +547,13 @@
 										href: homepageUrl,
 										target: '_blank',
 										rel: 'noopener noreferrer',
-										'aria-label': __('Open official homepage URL in a new tab', 'mds-release-manager'),
+										'aria-label': __('Open official website URL in a new tab', 'mds-release-manager'),
 									}, el('span', { className: 'dashicons dashicons-external', 'aria-hidden': true }))
 								),
 								el('div', { style: { marginTop: '12px' } },
 									el(ToggleControl, {
-										label: __('Redirect visitors to official homepage (302 Found)', 'mds-release-manager'),
-										help: __('When enabled with a valid external URL, visiting this Artist page redirects to their official website instead of showing the fallback profile.', 'mds-release-manager'),
+										label: __('Send visitors straight to my official website', 'mds-release-manager'),
+										help: __('When enabled with a valid website URL above, visiting this Artist Page redirects fans directly to your external site.', 'mds-release-manager'),
 										checked: homepageRouting,
 										onChange: setHomepageRouting,
 										__nextHasNoMarginBottom: true,
@@ -554,7 +562,7 @@
 								el('div', { style: { marginTop: '16px' } },
 									el(TextControl, {
 										label: __('Default Store / Buy Now URL', 'mds-release-manager'),
-										help: __('Optional fallback Buy Now URL used automatically on Releases by this artist that do not set their own Buy Now link.', 'mds-release-manager'),
+										help: __('Optional default store link used on Releases by this artist that do not set their own Buy Now link.', 'mds-release-manager'),
 										type: 'url',
 										placeholder: 'https://...',
 										value: defaultStoreUrl,
@@ -565,23 +573,59 @@
 								),
 								showInvalidRedirectWarning && el('div', { style: { marginTop: '10px' } },
 									el(Notice, { status: 'warning', isDismissible: false },
-										__('Routing is enabled, but the homepage URL is missing, invalid, or points to this artist page. Visitors will see the fallback artist page until a valid external URL is entered.', 'mds-release-manager')
+										__('Website redirect is enabled, but the URL above is missing or invalid. Visitors will see your built-in Artist Page until a valid external URL is entered.', 'mds-release-manager')
 									)
 								)
 							)
 						),
 						el(Card, { className: 'mds-editor-card' },
 							el(CardBody, null,
-								el('h3', { className: 'mds-card-subheading' }, __('Contact & Booking Information', 'mds-release-manager')),
-								el(ContactEditorSlot)
+								el('h3', { className: 'mds-card-subheading' }, __('Contact & Booking', 'mds-release-manager')),
+								el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
+									el(TextControl, {
+										label: __('Booking / Press Email', 'mds-release-manager'),
+										type: 'email',
+										placeholder: 'booking@mydomain.com',
+										help: __('Direct email for booking inquiries, press, or licensing.', 'mds-release-manager'),
+										value: bookingEmail,
+										onChange: setBookingEmail,
+										__next40pxDefaultSize: true,
+										__nextHasNoMarginBottom: true,
+									}),
+									el(TextControl, {
+										label: __('Management / Label Contact', 'mds-release-manager'),
+										placeholder: __('e.g. Agency or Label Name', 'mds-release-manager'),
+										help: __('Optional management company, agent, or record label name.', 'mds-release-manager'),
+										value: managementContact,
+										onChange: setManagementContact,
+										__next40pxDefaultSize: true,
+										__nextHasNoMarginBottom: true,
+									}),
+									el('div', { className: 'mds-editor-field mds-editor-field--full' },
+										el(TextareaControl, {
+											label: __('Additional Contact & Booking Notes', 'mds-release-manager'),
+											help: __('Optional extra contact details, territory representation, or press instructions shown on your Artist Page.', 'mds-release-manager'),
+											rows: 3,
+											value: contactNotes,
+											onChange: setContactNotes,
+											__nextHasNoMarginBottom: true,
+										})
+									)
+								)
 							)
 						)
 					),
+					el('div', { className: 'mds-release-tab-body', hidden: currentTab !== 'bio' },
+						el(InfoCallout, {
+							title: __('Artist Biography', 'mds-release-manager'),
+							summary: __('Write your artist biography shown on your public Artist Page, press kits, and EPKs.', 'mds-release-manager'),
+						}),
+						el(BioEditorSlot)
+					),
 					el('div', { className: 'mds-release-tab-body', hidden: currentTab !== 'routing' },
 						el(InfoCallout, {
-							title: __('Artist & Per-Release Routing', 'mds-release-manager'),
-							summary: __('Set a default routing policy for every release belonging to this Artist, or override individual releases below. Changes saved here batch-sync automatically to all Multisite Spokes.', 'mds-release-manager'),
-							tip: __('Designer tip: All redirects use 302 Found and fall back gracefully to the Release Fallback Page (styled under Releases → Settings → Default Templates) if a target URL is missing.', 'mds-release-manager'),
+							title: __('Discography & Release Link Destination', 'mds-release-manager'),
+							summary: __('Choose where fans go when they click a release on this artist’s discography, or customize individual releases below.', 'mds-release-manager'),
 						}),
 						el(Card, { className: 'mds-editor-card' },
 							el(CardBody, null,
@@ -734,7 +778,7 @@
 				);
 			}),
 
-			// Native @wordpress/components Live Artist Preview Modal
+			// Native @wordpress/components Live Artist Preview Modal (Overhauled with device icons & utility toolbar)
 			previewOpen && el(Modal, {
 				title: __('Live Artist Preview', 'mds-release-manager'),
 				className: 'mds-wp-preview-modal',
@@ -744,23 +788,40 @@
 				},
 			},
 				el('div', { className: 'mds-preview-modal-bar' },
-					el('div', { className: 'mds-preview-dialog__viewports', role: 'group', 'aria-label': __('Preview viewport', 'mds-release-manager') },
-						['desktop', 'tablet', 'mobile'].map((vp) => {
-							const labels = {
-								desktop: __('Desktop', 'mds-release-manager'),
-								tablet: __('Tablet (768px)', 'mds-release-manager'),
-								mobile: __('Mobile (390px)', 'mds-release-manager'),
-							};
-							return el(Button, {
-								key: vp,
-								variant: viewport === vp ? 'primary' : 'secondary',
-								'aria-pressed': viewport === vp,
-								onClick: () => {
-									setViewport(vp);
-									speak(sprintf(__('Preview viewport switched to %s.', 'mds-release-manager'), labels[vp]), 'polite');
-								},
-							}, labels[vp]);
-						})
+					el('div', { className: 'mds-preview-dialog__viewports', role: 'group', 'aria-label': __('Preview device resolution', 'mds-release-manager') },
+						[
+							{ id: 'desktop', icon: 'dashicons-desktop', label: __('Desktop', 'mds-release-manager'), size: '100%' },
+							{ id: 'tablet', icon: 'dashicons-tablet', label: __('Tablet', 'mds-release-manager'), size: '768px' },
+							{ id: 'mobile', icon: 'dashicons-smartphone', label: __('Mobile', 'mds-release-manager'), size: '390px' },
+						].map((vp) => el(Button, {
+							key: vp.id,
+							variant: viewport === vp.id ? 'primary' : 'secondary',
+							className: 'mds-preview-vp-btn',
+							'aria-pressed': viewport === vp.id,
+							'aria-label': sprintf('%s (%s)', vp.label, vp.size),
+							onClick: () => {
+								setViewport(vp.id);
+								speak(sprintf(__('Preview viewport switched to %s.', 'mds-release-manager'), vp.label), 'polite');
+							},
+						},
+							el('span', { className: 'dashicons ' + vp.icon, 'aria-hidden': true }),
+							el('span', { className: 'mds-preview-vp-btn__label' }, vp.label),
+							el('span', { className: 'mds-preview-vp-btn__size' }, vp.size)
+						))
+					),
+					el('div', { className: 'mds-preview-modal-actions' },
+						el(Button, {
+							variant: 'secondary',
+							isBusy: previewLoading,
+							disabled: previewLoading,
+							onClick: () => setPreviewTick((t) => t + 1),
+						}, previewLoading ? __('Refreshing…', 'mds-release-manager') : __('↻ Refresh', 'mds-release-manager')),
+						data.permalink && el('a', {
+							href: data.permalink,
+							target: '_blank',
+							rel: 'noopener noreferrer',
+							className: 'button button-secondary',
+						}, __('Open Live Page ↗', 'mds-release-manager'))
 					)
 				),
 				previewRes && previewRes.routing_notice && el(Notice, { status: 'warning', isDismissible: false }, previewRes.routing_notice),

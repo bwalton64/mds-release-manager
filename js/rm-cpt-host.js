@@ -12,14 +12,17 @@
 		return;
 	}
 
-	const { createElement: el, useState, useEffect } = wp.element;
+	const { createElement: el, useState, useEffect, useRef } = wp.element;
 	const { AppModalShell, StudioIcon } = window.MdsAdminUi;
 	const cfg = window.mdsRmCptHost;
 
 	function CptModalHost() {
 		const [ activeId, setActiveId ] = useState( null );
 		const [ activeNav, setActiveNav ] = useState( 'dashboard' );
+		const [ menuOpen, setMenuOpen ] = useState( false );
 		const [ regTick, setRegTick ] = useState( 0 );
+		const menuWrapRef = useRef( null );
+		const triggerBtnRef = useRef( null );
 
 		useEffect( () => {
 			const unsub = window.MdsExtensionRegistry && window.MdsExtensionRegistry.subscribe
@@ -32,6 +35,31 @@
 			};
 		}, [] );
 
+		useEffect( () => {
+			if ( ! menuOpen ) {
+				return;
+			}
+			const onDocClick = ( e ) => {
+				if ( menuWrapRef.current && ! menuWrapRef.current.contains( e.target ) ) {
+					setMenuOpen( false );
+				}
+			};
+			const onKeyDown = ( e ) => {
+				if ( 'Escape' === e.key ) {
+					setMenuOpen( false );
+					if ( triggerBtnRef.current ) {
+						triggerBtnRef.current.focus();
+					}
+				}
+			};
+			document.addEventListener( 'mousedown', onDocClick );
+			document.addEventListener( 'keydown', onKeyDown );
+			return () => {
+				document.removeEventListener( 'mousedown', onDocClick );
+				document.removeEventListener( 'keydown', onKeyDown );
+			};
+		}, [ menuOpen ] );
+
 		const hostNamespaces = Array.isArray( cfg.modalHosts ) && cfg.modalHosts.length
 			? cfg.modalHosts
 			: [ 'release-manager' ];
@@ -42,49 +70,92 @@
 			)
 			: [];
 
-		// Deduplicate by modal id.
+		// Deduplicate by modal id and sort by optional priority (Catalog Studio first).
 		const seen = new Set();
-		const uniqueModals = modals.filter( ( m ) => {
-			if ( ! m || ! m.id || seen.has( m.id ) ) {
-				return false;
-			}
-			seen.add( m.id );
-			return true;
-		} );
+		const uniqueModals = modals
+			.filter( ( m ) => {
+				if ( ! m || ! m.id || seen.has( m.id ) ) {
+					return false;
+				}
+				seen.add( m.id );
+				return true;
+			} )
+			.sort( ( a, b ) => ( a.priority || 50 ) - ( b.priority || 50 ) );
 
 		const activeDef = uniqueModals.find( ( m ) => m.id === activeId ) || null;
 		const resolvedNavItems = activeDef
 			? ( typeof activeDef.getNavItems === 'function' ? activeDef.getNavItems( cfg ) : ( Array.isArray( activeDef.navItems ) ? activeDef.navItems : null ) )
 			: null;
 
+		const openStudio = ( m ) => {
+			setMenuOpen( false );
+			if ( typeof m.onTrigger === 'function' ) {
+				m.onTrigger( cfg );
+				return;
+			}
+			const initial = ( Array.isArray( m.navItems ) && m.navItems[ 0 ] && m.navItems[ 0 ].id ) ? m.navItems[ 0 ].id : 'dashboard';
+			setActiveNav( initial );
+			setActiveId( m.id );
+		};
+
 		return el(
 			wp.element.Fragment,
 			null,
-			uniqueModals.map( ( m ) => el(
-				'button',
+			uniqueModals.length > 0 && el(
+				'span',
 				{
-					key: m.id,
-					type: 'button',
-					className: 'page-title-action mds-cr-header-btn mds-cpt-modal-trigger',
-					'aria-haspopup': 'dialog',
-					onClick: () => {
-						const initial = ( Array.isArray( m.navItems ) && m.navItems[ 0 ] && m.navItems[ 0 ].id ) ? m.navItems[ 0 ].id : 'dashboard';
-						setActiveNav( initial );
-						setActiveId( m.id );
-					},
-					style: { display: 'inline-flex', alignItems: 'center', gap: '6px', verticalAlign: 'middle' },
+					ref: menuWrapRef,
+					className: 'mds-cpt-studios-dropdown',
 				},
-				m.faIcon && StudioIcon
-					? el( StudioIcon, { name: m.faIcon, size: 15 } )
-					: ( cfg.iconSvg
+				el(
+					'button',
+					{
+						ref: triggerBtnRef,
+						type: 'button',
+						className: 'page-title-action mds-cpt-studios-trigger' + ( menuOpen ? ' is-open' : '' ),
+						'aria-haspopup': 'menu',
+						'aria-expanded': menuOpen ? 'true' : 'false',
+						onClick: () => setMenuOpen( ( o ) => ! o ),
+					},
+					cfg.iconSvg
 						? el( 'span', {
+							className: 'mds-cpt-toolkit-icon',
 							'aria-hidden': 'true',
-							style: { width: '15px', height: '15px', display: 'inline-flex', flexShrink: 0 },
 							dangerouslySetInnerHTML: { __html: cfg.iconSvg },
 						} )
-						: ( m.icon && el( 'span', { className: 'dashicons ' + m.icon, 'aria-hidden': 'true', style: { fontSize: '15px', width: '15px', height: '15px' } } ) ) ),
-				el( 'span', null, m.label )
-			) ),
+						: el( 'span', { className: 'dashicons dashicons-admin-generic', 'aria-hidden': 'true' } ),
+					el( 'span', null, 'MDS Toolkit' ),
+					el( 'span', { className: 'mds-cpt-studios-caret', 'aria-hidden': 'true' }, menuOpen ? '▴' : '▾' )
+				),
+				menuOpen && el(
+					'div',
+					{
+						className: 'mds-cpt-studios-menu',
+						role: 'menu',
+						'aria-label': 'MDS Toolkit',
+					},
+					uniqueModals.map( ( m ) => el(
+						'button',
+						{
+							key: m.id,
+							type: 'button',
+							role: 'menuitem',
+							className: 'mds-cpt-studios-item mds-cpt-modal-trigger',
+							onClick: () => openStudio( m ),
+						},
+						m.faIcon && StudioIcon
+							? el( StudioIcon, { name: m.faIcon, size: 15 } )
+							: ( cfg.iconSvg
+								? el( 'span', {
+									'aria-hidden': 'true',
+									style: { width: '15px', height: '15px', display: 'inline-flex', flexShrink: 0 },
+									dangerouslySetInnerHTML: { __html: cfg.iconSvg },
+								} )
+								: ( m.icon && el( 'span', { className: 'dashicons ' + m.icon, 'aria-hidden': 'true', style: { fontSize: '15px', width: '15px', height: '15px' } } ) ) ),
+						el( 'span', null, m.label )
+					) )
+				)
+			),
 			activeDef && AppModalShell && el(
 				AppModalShell,
 				{
@@ -132,6 +203,17 @@
 				wp.element.render( el( CptModalHost ), host );
 			}
 		}
+
+		// Move the compact Readiness Checklist strip inline onto the Edit Release / Edit Artist header line.
+		const moveChecklistInline = () => {
+			const strip = document.getElementById( 'mds-editor-readiness-strip' );
+			const wrap = document.querySelector( '.wrap' );
+			const headerEnd = wrap && wrap.querySelector( '.wp-header-end' );
+			if ( strip && headerEnd && strip.parentNode !== wrap ) {
+				wrap.insertBefore( strip, headerEnd );
+			}
+		};
+		window.requestAnimationFrame( () => window.setTimeout( moveChecklistInline, 50 ) );
 
 		// Block Editor support for both `release` and `artist` CPTs via PluginDocumentSettingPanel.
 		const pluginsApi = wp.plugins;

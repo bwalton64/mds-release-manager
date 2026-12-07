@@ -95,7 +95,7 @@ test.describe('Multi-Role Permissions, Console Hygiene & WCAG 2.2 AA / UI Rules 
 			expect.soft(domAudit.objectLeak, `${name}: zero [object Object]/NaN`).toBe(false);
 			expect.soft(domAudit.blueHeaderButtons, `${name}: zero blue .button on dark header`).toBe(0);
 			expect.soft(domAudit.badAmberBadges, `${name}: zero #b7791f amber badges`).toBe(0);
-			expect.soft(domAudit.malformedAiCards, `${name}: all AiActionCards have Info+Impact+Icon`).toBe(0);
+			expect.soft(domAudit.malformedAiCards, `${name}: all AiActionCards have valid Icon+Title+Inline/Collapsible structure`).toBe(0);
 			expect.soft(domAudit.unlabeled, `${name}: zero unlabeled MDS inputs`).toEqual([]);
 			expect.soft(domAudit.tinyTargets, `${name}: zero <24px targets`).toEqual([]);
 			expect.soft(axeViolations, `${name}: zero WCAG 2.2 AA Axe violations`).toEqual([]);
@@ -142,7 +142,9 @@ test.describe('Multi-Role Permissions, Console Hygiene & WCAG 2.2 AA / UI Rules 
 		expect(relHeaderCheck.domAudit.alignmentSpread, 'Release 92 header buttons inline (<=4px spread)').toBeLessThanOrEqual(4);
 
 		for (const studio of ['Catalog Studio', 'Commerce Studio', 'Promotion Studio']) {
-			const trigger = page.locator('button.page-title-action').filter({ hasText: studio }).first();
+			const toolkitBtn = page.locator('.mds-cpt-studios-trigger').first();
+			await toolkitBtn.click();
+			const trigger = page.locator('.mds-cpt-studios-item').filter({ hasText: studio }).first();
 			await trigger.click();
 			const frame = page.locator('.mds-ui-app-modal-frame').first();
 			await frame.waitFor({ state: 'visible' });
@@ -200,4 +202,5 @@ test.describe('Multi-Role Permissions, Console Hygiene & WCAG 2.2 AA / UI Rules 
 		obs.detach();
 		await ctx.close();
 	});
+
 });
