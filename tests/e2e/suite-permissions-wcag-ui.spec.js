@@ -101,7 +101,7 @@ test.describe('Multi-Role Permissions, Console Hygiene & WCAG 2.2 AA / UI Rules 
 			expect.soft(axeViolations, `${name}: zero WCAG 2.2 AA Axe violations`).toEqual([]);
 		}
 
-		// 1. Release Manager Dashboard + Settings (all tabs)
+		// 1. Release Studio Dashboard + Settings (all tabs)
 		await page.goto('http://bgw-dev.local/wp-admin/admin.php?page=mds-release-manager', { waitUntil: 'domcontentloaded' });
 		await page.locator('.mds-ui-header').first().waitFor({ state: 'visible' });
 		await auditSurface('RM Dashboard');

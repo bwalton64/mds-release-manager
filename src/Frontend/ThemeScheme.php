@@ -135,7 +135,7 @@ final class ThemeScheme {
 		delete_transient( self::RESET_NOTICE_TRANSIENT );
 		printf(
 			'<div class="notice notice-info is-dismissible"><p><strong>%s</strong> %s</p></div>',
-			esc_html__( 'MDS Release Manager:', 'mds-release-manager' ),
+			esc_html__( 'Release Studio:', 'mds-release-manager' ),
 			esc_html( $notice )
 		);
 	}

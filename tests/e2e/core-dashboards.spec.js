@@ -22,16 +22,28 @@ async function verifyPortal(page, label, url, kind) {
 		await page.goto(url, { waitUntil: 'domcontentloaded' });
 		await page.waitForTimeout(700);
 		if ( kind === 'artist' ) {
+			await expect(page.getByRole('heading', { name: 'Release Studio', exact: true }), `${label} uses Release Studio name`).toBeVisible();
+			await expect(page.getByRole('radio', { name: 'Artist', exact: true }), `${label} exposes Artist mode`).toBeChecked();
+			await expect(page.getByRole('radio', { name: 'Label', exact: true }), `${label} exposes Label mode`).not.toBeChecked();
 			await expect(page.locator('.mds-ui-studio-home'), `${label} renders artist portal`).toBeVisible({ timeout: 12000 });
 			await expect(page.locator('.mds-ui-next-action'), `${label} prioritizes one next action`).toBeVisible();
 			await expect(page.locator('.mds-ui-studio-catalog-summary'), `${label} renders release-state summary`).toContainText('Released Catalog');
 			await expect(page.locator('.mds-ui-healthy-completed'), `${label} collapses healthy items`).toBeVisible();
+			expect(await page.locator('.mds-ui-dash-masonry').count(), `${label} starts in Artist mode`).toBe(0);
+			await page.getByRole('radio', { name: 'Label', exact: true }).check();
+			await expect(page.locator('[data-mode="label"] .mds-ui-dash-masonry'), `${label} renders compact Label reporting`).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Screen Options', exact: true }), `${label} preserves Screen Options`).toBeVisible();
+			expect(await page.evaluate(() => localStorage.getItem('mds_release_studio_mode'))).toBe('label');
+			await page.reload({ waitUntil: 'domcontentloaded' });
+			await expect(page.getByRole('radio', { name: 'Label', exact: true }), `${label} restores Label mode`).toBeChecked();
+			await page.getByRole('radio', { name: 'Artist', exact: true }).check();
+			await expect(page.locator('.mds-ui-studio-home'), `${label} returns to Artist runway`).toBeVisible();
 		} else {
 			await expect(page.locator('.mds-ui-control-center'), `${label} renders administrator portal`).toBeVisible({ timeout: 12000 });
 			await expect(page.locator('.mds-ui-portal-queue, .mds-ui-portal-empty').first(), `${label} presents its problem state`).toBeVisible();
 			await expect(page.locator('.mds-ui-service-health'), `${label} renders health summary`).toBeVisible();
 		}
-		expect(await page.locator('.mds-ui-dash-masonry').count(), `${label} does not use legacy masonry`).toBe(0);
+		expect(await page.locator('.mds-ui-dash-masonry').count(), `${label} does not leave Label reporting enabled`).toBe(0);
 		await page.setViewportSize({ width: 320, height: 800 });
 		const layout = await page.evaluate(() => ({
 			scroll: document.documentElement.scrollWidth,
@@ -66,7 +78,7 @@ test('Verify Active Audience-Specific Core Portals (WCAG 2.2 AA)', async ({ brow
 			]);
 		}
 
-		await verifyPortal(page, 'Release Manager Dashboard', 'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-manager', 'artist');
+		await verifyPortal(page, 'Release Studio Dashboard', 'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-manager', 'artist');
 		await verifyPortal(page, 'MDS Backstage Dashboard', 'http://bgw-dev.local/wp-admin/options-general.php?page=mds-cloud-broker', 'administrator');
 		await verifyPortal(page, 'Cloud Gateway Dashboard', 'http://api.bgw-dev.local/wp-admin/admin.php?page=mds-cloud-gateway', 'administrator');
 

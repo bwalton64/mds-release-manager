@@ -65,7 +65,7 @@
 				} )
 				.catch( () => {
 					if ( active ) {
-						setNotice( { type: 'error', text: 'Could not load Release Manager settings.' } );
+						setNotice( { type: 'error', text: 'Could not load Release Studio settings.' } );
 					}
 				} );
 			return () => {
@@ -107,9 +107,9 @@
 					if ( res && res.settings ) {
 						setSettings( res.settings );
 					}
-					setNotice( { type: 'success', text: 'Release Manager settings saved.' } );
+					setNotice( { type: 'success', text: 'Release Studio settings saved.' } );
 					if ( wp.a11y && wp.a11y.speak ) {
-						wp.a11y.speak( 'Release Manager settings saved.' );
+						wp.a11y.speak( 'Release Studio settings saved.' );
 					}
 				} )
 				.catch( ( e ) => {
@@ -132,8 +132,8 @@
 		return el(
 			PageShell,
 			{
-				title: 'Release Manager',
-				subtitle: 'Configure your Music Catalog core and all active Release Manager AddOns from one unified screen',
+				title: 'Release Studio',
+				subtitle: 'Configure your music catalog core and all active AddOns from one unified screen',
 				version: cfg.version,
 				env: cfg.env,
 				iconSvg: cfg.iconSvg,
@@ -163,7 +163,7 @@
 					null,
 				el( InfoBox, {
 					title: 'General & Catalog Settings',
-					text: 'Control core Release Manager catalog sorting, redirect behavior, icon library loading, and uninstall cleanup.',
+					text: 'Control core Release Studio catalog sorting, redirect behavior, icon library loading, and uninstall cleanup.',
 				} ),
 				el( ToggleRow, {
 					label: 'Redirect Single Release to Primary Buy/Stream Link',
@@ -212,7 +212,7 @@
 				),
 				el( ToggleRow, {
 					label: 'Wipe All Catalog Data on Plugin Uninstall',
-					tip: 'Permanently deletes all Release/Artist posts and plugin options when MDS Release Manager is deleted.',
+					tip: 'Permanently deletes all Release/Artist posts and plugin options when Release Studio is removed.',
 					checked: settings.general.wipe_on_uninstall,
 					onChange: ( v ) => updateSection( 'general', 'wipe_on_uninstall', v ),
 					help: 'Caution: Keep disabled unless you intentionally want a clean wipe when deleting the plugin.',
@@ -227,7 +227,7 @@
 				{ className: 'mds-ui-card' },
 				el( InfoBox, {
 					title: 'Fallback Templates & Routing',
-					text: 'Release Manager includes clean, zero-bloat fallback templates so sites render Releases cleanly out-of-the-box. When a custom Block Theme template or extension layout is active, you can toggle fallback templates off.',
+					text: 'Release Studio includes clean, zero-bloat fallback templates so sites render Releases cleanly out-of-the-box. When a custom Block Theme template or extension layout is active, you can toggle fallback templates off.',
 				} ),
 				el( ToggleRow, {
 					label: 'Enable Core Fallback Single Release Template',
@@ -320,7 +320,7 @@
 			),
 			settings && 'plugins' === activeTab && el( DetectedPluginsTable, {
 				title: 'Installed MDS Plugins & AddOns',
-				description: 'All detected MDS Core and Release Manager AddOn plugins installed on this WordPress environment.',
+				description: 'All detected MDS Core and Release Studio AddOn plugins installed on this WordPress environment.',
 				plugins: settings.detected_plugins || [],
 			} ),
 			activeAddon && typeof activeAddon.render === 'function' && activeAddon.render( { settings } )

@@ -1,9 +1,9 @@
 /**
- * MDS Release Manager Core — 100% AJAX/SPA Dashboard (`sdk/ui/` v2.5.0).
+ * MDS Release Studio — 100% AJAX/SPA dashboard.
  *
- * Displays live catalog KPIs, Catalog Completeness Goals, Recent Releases,
- * and a live Extension Dashboard Widget Slot (`window.MdsRmDashboardRegistry`)
- * where registered extensions can inject their cards.
+ * One application serving Artist runway and Label reporting modes from the
+ * same catalog payload. Backend identifiers remain mds-release-manager for
+ * extension compatibility.
  */
 ( function ( wp ) {
 	'use strict';
@@ -13,10 +13,11 @@
 	}
 
 	const { createElement: el, useState, useEffect } = wp.element;
-	const { PageShell, KpiGrid, InfoBox, ImpactBox, GoalsCard, DashboardWidgetCard, DashboardLayout, StudioHomeShell } = window.MdsAdminUi;
+	const { PageShell, KpiGrid, GoalsCard, DashboardWidgetCard, DashboardLayout, StudioHomeShell } = window.MdsAdminUi;
 	const cfg = window.mdsRmDashboardConfig;
-
 	const ext = window.MdsExtensionRegistry;
+	const MODE_STORAGE_KEY = 'mds_release_studio_mode';
+
 	// Backwards-compatible alias delegating to canonical window.MdsExtensionRegistry.
 	window.MdsRmDashboardRegistry = {
 		registerWidget: ( widget ) => ext.registerDashboardWidget( 'release-manager', widget ),
@@ -24,13 +25,37 @@
 		subscribe: ( fn ) => ext.subscribe( () => fn( ext.getDashboardWidgets( 'release-manager' ) ) ),
 	};
 
-	function StudioHomeApp() {
+	function getStoredMode() {
+		try {
+			const mode = window.localStorage && window.localStorage.getItem( MODE_STORAGE_KEY );
+			return 'label' === mode ? 'label' : 'artist';
+		} catch ( e ) {
+			return 'artist';
+		}
+	}
+
+	function persistMode( mode ) {
+		try {
+			if ( window.localStorage ) {
+				window.localStorage.setItem( MODE_STORAGE_KEY, mode );
+			}
+		} catch ( e ) {
+			// Ignore storage errors; the current view remains usable.
+		}
+	}
+
+	function ReleaseStudioApp() {
 		const [ data, setData ] = useState( null );
 		const [ artistId, setArtistId ] = useState( 0 );
+		const [ mode, setMode ] = useState( 'artist' );
+		const [ addonWidgets, setAddonWidgets ] = useState( () => ext.getDashboardWidgets( 'release-manager' ) );
+		const [ contributions, setContributions ] = useState( () => ext.getPortalContributions
+			? ext.getPortalContributions( 'release-manager' )
+			: [] );
 		const [ error, setError ] = useState( '' );
-		const [ contributions, setContributions ] = useState( () => ext.getPortalContributions ? ext.getPortalContributions( 'release-manager' ) : [] );
 
 		useEffect( () => ext.subscribe( () => {
+			setAddonWidgets( ext.getDashboardWidgets( 'release-manager' ) );
 			setContributions( ext.getPortalContributions ? ext.getPortalContributions( 'release-manager' ) : [] );
 		} ), [] );
 
@@ -40,11 +65,12 @@
 				.then( ( res ) => {
 					if ( active ) {
 						setData( res );
+						setMode( res && res.canManage ? getStoredMode() : 'artist' );
 					}
 				} )
 				.catch( ( e ) => {
 					if ( active ) {
-						setError( ( e && e.message ) || 'Could not load Studio Home.' );
+						setError( ( e && e.message ) || 'Could not load Release Studio.' );
 					}
 				} );
 			return () => {
@@ -55,6 +81,9 @@
 		const counts = ( data && data.counts ) || {};
 		const portal = ( data && data.portal ) || {};
 		const artists = ( data && data.artists ) || [];
+		const totalPublished = Number( counts.releasesPublished || 0 );
+		const totalArtists = Number( counts.artistsPublished || 0 );
+		const canManage = !! ( data && data.canManage );
 		const isVisible = ( item ) => ! artistId || Number( item.artist_id || 0 ) === artistId;
 		const coreAttention = Array.isArray( portal.attention ) ? portal.attention.filter( isVisible ) : [];
 		const externalAttention = contributions.filter( ( item ) =>
@@ -64,7 +93,9 @@
 		const nextAction = attention[ 0 ] || null;
 		const upcoming = ( portal.upcoming || [] ).filter( isVisible );
 		const recent = ( portal.recent || [] ).filter( isVisible );
-		const healthy = ( portal.healthy || [] ).concat( contributions.filter( ( item ) => item.is_healthy && isVisible( item ) ) );
+		const healthy = ( portal.healthy || [] ).concat(
+			contributions.filter( ( item ) => item.is_healthy && isVisible( item ) )
+		);
 		const active = recent[ 0 ] || null;
 		const activeRecord = active ? {
 			id: active.id,
@@ -75,94 +106,9 @@
 			primary_action: { label: 'Continue Release', url: active.editUrl },
 		} : null;
 
-		return el(
-			PageShell,
-			{
-				title: 'Release Manager',
-				subtitle: 'Your next action, active releases, and upcoming music-industry work in one place',
-				version: cfg.version,
-				env: cfg.env,
-				iconSvg: cfg.iconSvg,
-				tabs: [
-					{ id: 'home', label: 'Dashboard' },
-					{ id: 'settings', label: 'Settings' },
-				],
-				activeTab: 'home',
-				onTabChange: ( id ) => {
-					if ( 'settings' === id && cfg.adminUrls && cfg.adminUrls.settings ) {
-						window.location.href = cfg.adminUrls.settings;
-					}
-				},
-				meta: el(
-					'div',
-					{ style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
-					el( 'a', { href: cfg.adminUrls.addRelease, className: 'mds-ui-ghost-btn' }, '+ Add Release' ),
-					el( 'a', { href: cfg.adminUrls.addArtist, className: 'mds-ui-ghost-btn' }, '+ Add Artist' )
-				),
-			},
-			error && el( 'div', { className: 'notice notice-error' }, el( 'p', null, error ) ),
-			! data && ! error && el( 'div', { className: 'mds-ui-card' }, el( 'p', { role: 'status' }, 'Loading Studio Home...' ) ),
-			data && el(
-				'div',
-				null,
-				window.MdsAdminUi.KpiGrid && el( window.MdsAdminUi.KpiGrid, {
-					className: 'mds-ui-studio-catalog-summary',
-					items: [
-						{ id: 'released', label: 'Released Catalog', value: String( counts.releaseCatalog || 0 ), tone: 'success' },
-						{ id: 'preparing', label: 'In Preparation', value: String( counts.releasesPreparing || 0 ), tone: Number( counts.releasesPreparing || 0 ) > 0 ? 'warn' : 'default' },
-						{ id: 'upcoming', label: 'Upcoming', value: String( counts.releasesUpcoming || 0 ), tone: 'default' },
-					],
-				} ),
-				el( StudioHomeShell, {
-					artistOptions: artists,
-					artistId,
-					onArtistChange: setArtistId,
-					nextAction,
-					activeRecord,
-					upcoming,
-					attention: attention.slice( 1 ),
-					recent: recent.slice( 1 ).map( ( item ) => Object.assign( {}, item, {
-						primary_action: { label: item.title, url: item.editUrl },
-					} ) ),
-					healthy,
-				} )
-			)
-		);
-	}
-
-	function DashboardApp() {
-		const [ data, setData ] = useState( null );
-		const [ addonWidgets, setAddonWidgets ] = useState( () => ext.getDashboardWidgets( 'release-manager' ) );
-		const [ error, setError ] = useState( '' );
-
-		useEffect( () => ext.subscribe( () => setAddonWidgets( ext.getDashboardWidgets( 'release-manager' ) ) ), [] );
-
-		useEffect( () => {
-			let active = true;
-			wp.apiFetch( { path: '/mds/v1/dashboard' } )
-				.then( ( res ) => {
-					if ( active ) {
-						setData( res );
-					}
-
-				} )
-				.catch( ( e ) => {
-					if ( active ) {
-						setError( ( e && e.message ) || 'Could not load dashboard metrics.' );
-					}
-				} );
-			return () => {
-				active = false;
-			};
-		}, [] );
-
-		const counts        = ( data && data.counts ) || {};
-		const totalPublished = Number( counts.releasesPublished || 0 );
-		const totalArtists   = Number( counts.artistsPublished || 0 );
-		const rawComp       = ( data && data.completeness ) || { score: 0, missingCover: 0, missingUpc: 0, missingArtist: 0 };
-		const comp          = totalPublished === 0 ? { score: 0, missingCover: 0, missingUpc: 0, missingArtist: 0 } : rawComp;
-		const recent        = ( data && data.recentReleases ) || [];
-
+		const rawComp = ( data && data.completeness ) || { score: 0, missingCover: 0, missingUpc: 0, missingArtist: 0 };
+		const comp = totalPublished === 0 ? { score: 0, missingCover: 0, missingUpc: 0, missingArtist: 0 } : rawComp;
+		const reportReleases = ( data && data.recentReleases ) || [];
 		const goals = totalPublished === 0
 			? [
 				{
@@ -229,14 +175,12 @@
 					{
 						title: 'Recent Releases',
 						faIcon: 'catalog',
-						actions: [
-							{
-								label: 'View All Releases →',
-								href: ( cfg.adminUrls && cfg.adminUrls.releases ) || 'edit.php?post_type=release',
-							},
-						],
+						actions: [ {
+							label: 'View All Releases →',
+							href: ( cfg.adminUrls && cfg.adminUrls.releases ) || 'edit.php?post_type=release',
+						} ],
 					},
-					recent.length === 0
+					reportReleases.length === 0
 						? el( 'p', null, 'No releases published yet. Click "+ Add Release" above to add your first release.' )
 						: el(
 							'table',
@@ -245,51 +189,85 @@
 							el(
 								'tbody',
 								null,
-								recent.map( ( r ) => el(
+								reportReleases.map( ( release ) => el(
 									'tr',
-									{ key: r.id },
-									el( 'td', null, el( 'strong', null, r.title ) ),
-									el( 'td', null, el( 'code', null, r.upc || '—' ) ),
-									el( 'td', null, r.status ),
-									el( 'td', null, el( 'a', { href: r.editUrl, className: 'button button-small' }, 'Edit' ) )
+									{ key: release.id },
+									el( 'td', null, el( 'strong', null, release.title ) ),
+									el( 'td', null, el( 'code', null, release.upc || '—' ) ),
+									el( 'td', null, release.status ),
+									el( 'td', null, el( 'a', { href: release.editUrl, className: 'button button-small' }, 'Edit' ) )
 								) )
 							)
 						)
 				),
 			},
-			...addonWidgets.map( ( w ) => ( {
-				id: w.id,
-				title: w.title || w.id,
-				span: w.span,
+			...addonWidgets.map( ( widget ) => ( {
+				id: widget.id,
+				title: widget.title || widget.id,
+				span: widget.span,
 				render: () => el( DashboardWidgetCard, {
-					title: w.title,
-					faIcon: w.faIcon,
-					icon: w.icon,
-					tier: w.tier,
-					unlocked: w.unlocked,
-					description: w.description,
-					kpis: w.kpis,
-					actions: w.actions,
-					children: typeof w.render === 'function' ? w.render( { dashboard: data } ) : null,
+					title: widget.title,
+					faIcon: widget.faIcon,
+					icon: widget.icon,
+					tier: widget.tier,
+					unlocked: widget.unlocked,
+					description: widget.description,
+					kpis: widget.kpis,
+					actions: widget.actions,
+					children: typeof widget.render === 'function' ? widget.render( { dashboard: data } ) : null,
 				} ),
 			} ) ),
 		];
 
-		const topTabs = [
-			{ id: 'dashboard', label: 'Dashboard' },
-			{ id: 'settings', label: 'Settings' },
-		];
+		const selectMode = ( nextMode ) => {
+			setMode( nextMode );
+			persistMode( nextMode );
+			if ( wp.a11y && typeof wp.a11y.speak === 'function' ) {
+				wp.a11y.speak( nextMode === 'label' ? 'Label mode selected.' : 'Artist mode selected.', 'polite' );
+			}
+		};
+
+		const modeSwitch = canManage && el(
+			'fieldset',
+			{
+				className: 'mds-ui-mode-switch',
+				'aria-label': 'Release Studio view mode',
+				style: { display: 'flex', alignItems: 'center', gap: '6px', border: 0, margin: 0, padding: 0 },
+			},
+			el( 'legend', { className: 'screen-reader-text' }, 'View mode' ),
+			[ 'artist', 'label' ].map( ( modeId ) => el(
+				'label',
+				{
+					key: modeId,
+					className: 'mds-ui-ghost-btn' + ( mode === modeId ? ' is-active' : '' ),
+					style: { cursor: 'pointer' },
+				},
+				el( 'input', {
+					type: 'radio',
+					name: 'mds-release-studio-mode',
+					value: modeId,
+					checked: mode === modeId,
+					onChange: () => selectMode( modeId ),
+				} ),
+				modeId === 'artist' ? 'Artist' : 'Label'
+			) )
+		);
 
 		return el(
 			PageShell,
 			{
-				title: 'Release Manager',
-				subtitle: 'Catalog Dashboard · Releases, Artists, Taxonomies & Active AddOn Insights',
+				title: 'Release Studio',
+				subtitle: mode === 'label'
+					? 'Compact catalog KPIs, readiness reporting, and extension insights'
+					: 'Your next action, active releases, and upcoming music work in one place',
 				version: cfg.version,
 				env: cfg.env,
 				iconSvg: cfg.iconSvg,
-				tabs: topTabs,
-				activeTab: 'dashboard',
+				tabs: [
+					{ id: 'home', label: 'Dashboard' },
+					{ id: 'settings', label: 'Settings' },
+				],
+				activeTab: 'home',
 				onTabChange: ( id ) => {
 					if ( 'settings' === id && cfg.adminUrls && cfg.adminUrls.settings ) {
 						window.location.href = cfg.adminUrls.settings;
@@ -297,27 +275,58 @@
 				},
 				meta: el(
 					'div',
-					{ style: { display: 'flex', gap: '8px', alignItems: 'center' } },
+					{ style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
+					modeSwitch,
 					el( 'a', { href: cfg.adminUrls.addRelease, className: 'mds-ui-ghost-btn' }, '+ Add Release' ),
 					el( 'a', { href: cfg.adminUrls.addArtist, className: 'mds-ui-ghost-btn' }, '+ Add Artist' )
 				),
 			},
-			error && el( 'div', { className: 'notice notice-error' }, el( 'p', null, error ) ),
-			el( DashboardLayout, {
-				storageKey: 'release-manager',
-				defaultColumns: 2,
-				kpis: [
-					{ label: 'Published Releases', value: String( counts.releasesPublished || 0 ), sub: ( counts.releasesDraft || 0 ) + ' drafts' },
-					{ label: 'Published Artists', value: String( counts.artistsPublished || 0 ), sub: 'Active catalog roster' },
-					{ label: 'Catalog Readiness', value: String( comp.score || 0 ) + '%', sub: totalPublished === 0 ? 'Add your first release to start' : 'Artwork, UPC & Artist checks' },
-					{ label: 'Releases In Progress', value: String( counts.releasesDraft || 0 ), sub: 'Drafts & upcoming drops' },
-				],
-				infoBox: {
-					title: 'Music Catalog Command Center',
-					text: 'Monitor your catalog completeness, jump straight into Releases and Artists, and review live metrics injected by any active companion extensions.',
-				},
-				widgets: dashboardWidgets,
-			} )
+			error && el( 'div', { className: 'notice notice-error', role: 'alert' }, el( 'p', null, error ) ),
+			! data && ! error && el( 'div', { className: 'mds-ui-card' }, el( 'p', { role: 'status' }, 'Loading Release Studio…' ) ),
+			data && mode === 'artist' && el(
+				'div',
+				{ 'data-mode': 'artist' },
+				KpiGrid && el( KpiGrid, {
+					className: 'mds-ui-studio-catalog-summary',
+					items: [
+						{ id: 'released', label: 'Released Catalog', value: String( counts.releaseCatalog || 0 ), tone: 'success' },
+						{ id: 'preparing', label: 'In Preparation', value: String( counts.releasesPreparing || 0 ), tone: Number( counts.releasesPreparing || 0 ) > 0 ? 'warn' : 'default' },
+						{ id: 'upcoming', label: 'Upcoming', value: String( counts.releasesUpcoming || 0 ), tone: 'default' },
+					],
+				} ),
+				el( StudioHomeShell, {
+					artistOptions: artists,
+					artistId,
+					onArtistChange: setArtistId,
+					nextAction,
+					activeRecord,
+					upcoming,
+					attention: attention.slice( 1 ),
+					recent: recent.slice( 1 ).map( ( item ) => Object.assign( {}, item, {
+						primary_action: { label: item.title, url: item.editUrl },
+					} ) ),
+					healthy,
+				} )
+			),
+			data && mode === 'label' && el(
+				'div',
+				{ 'data-mode': 'label' },
+				el( DashboardLayout, {
+					storageKey: 'release-manager',
+					defaultColumns: 2,
+					kpis: [
+						{ label: 'Published Releases', value: String( counts.releasesPublished || 0 ), sub: ( counts.releasesDraft || 0 ) + ' drafts' },
+						{ label: 'Published Artists', value: String( counts.artistsPublished || 0 ), sub: 'Active catalog roster' },
+						{ label: 'Catalog Readiness', value: String( comp.score || 0 ) + '%', sub: totalPublished === 0 ? 'Add your first release to start' : 'Artwork, UPC & Artist checks' },
+						{ label: 'Releases In Progress', value: String( counts.releasesDraft || 0 ), sub: 'Drafts & upcoming drops' },
+					],
+					infoBox: {
+						title: 'Label Catalog Reporting',
+						text: 'Monitor catalog completeness and review live metrics from Release Studio and active companion extensions.',
+					},
+					widgets: dashboardWidgets,
+				} )
+			)
 		);
 	}
 
@@ -326,13 +335,10 @@
 		if ( ! root ) {
 			return;
 		}
-		const legacyRequested = new URLSearchParams( window.location.search ).get( 'portal' ) === 'legacy';
-		const portalEnabled = false !== cfg.audiencePortalEnabled;
-		const App = legacyRequested || ! portalEnabled ? DashboardApp : StudioHomeApp;
 		if ( wp.element.createRoot ) {
-			wp.element.createRoot( root ).render( el( App ) );
+			wp.element.createRoot( root ).render( el( ReleaseStudioApp ) );
 		} else if ( wp.element.render ) {
-			wp.element.render( el( App ), root );
+			wp.element.render( el( ReleaseStudioApp ), root );
 		}
 	}
 

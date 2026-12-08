@@ -124,12 +124,12 @@ test('Full 7-Plugin UI E2E Regression (Enterprise -> Pro -> Free)', async ({ bro
 				['Dashboard', 'Topology & Sync', 'Spoke Management', 'Import & Export', 'Catalog & Rights', 'White-Label Studio', 'Settings']
 			));
 
-			// 4. MDS Release Manager Settings SPA (hosts Frontstage, Commerce, Promote AddOn sub-tabs)
+			// 4. MDS Release Studio Settings SPA (hosts Frontstage, Commerce, Promote AddOn sub-tabs)
 			allFindings.push(await auditUrl(
 				page,
 				'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-settings',
 				tier,
-				'Release Manager Settings SPA',
+				'Release Studio Settings SPA',
 				['General & Catalog', 'Fallback Templates & Routing', 'AI & TDM Compliance', 'Installed Plugins']
 			));
 

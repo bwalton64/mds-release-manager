@@ -1487,7 +1487,7 @@
 									? el( window.MdsAdminUi.AiActionCard, {
 										title: __('AI CSV Column Auto-Mapper', 'mds-release-manager'),
 										creditLabel: aiStatus.label || __('1 Credit / BYO-LLM', 'mds-release-manager'),
-										infoText: __('Analyzes your CSV header row and sample values to automatically map columns to Release Manager catalog fields.', 'mds-release-manager'),
+										infoText: __('Analyzes your CSV header row and sample values to automatically map columns to Release Studio catalog fields.', 'mds-release-manager'),
 										impactText: __('Preview-only column mapping — no posts or catalog records are imported until you review every mapped column and confirm the import.', 'mds-release-manager'),
 										actionLabel: sprintf(
 											/* translators: %s: AI provider label. */

@@ -582,7 +582,7 @@ final class AdminInterface {
 	 */
 	public static function add_meta_boxes( string $post_type, WP_Post $post ): void {
 		if ( 'release' === $post_type ) {
-			add_meta_box( 'mds_release_identity', __( 'Release Manager', 'mds-release-manager' ), array( self::class, 'render_release_workspace_box' ), 'release', 'normal', 'high' );
+			add_meta_box( 'mds_release_identity', __( 'Release Studio', 'mds-release-manager' ), array( self::class, 'render_release_workspace_box' ), 'release', 'normal', 'high' );
 		}
 
 		if ( 'artist' === $post_type ) {
@@ -1390,7 +1390,7 @@ final class AdminInterface {
 	public static function register_settings_page(): void {
 		add_submenu_page(
 			Dashboard::MENU_SLUG,
-			__( 'Release Manager Settings', 'mds-release-manager' ),
+			__( 'Release Studio Settings', 'mds-release-manager' ),
 			__( 'Settings', 'mds-release-manager' ),
 			'manage_options',
 			'mds-release-settings',
@@ -1517,7 +1517,7 @@ final class AdminInterface {
 		}
 
 		$active_key = '';
-		$title      = __( 'Release Manager', 'mds-release-manager' );
+		$title      = __( 'Release Studio', 'mds-release-manager' );
 		if ( 'edit' === $screen->base && 'release' === $screen->post_type ) {
 			$active_key = 'releases';
 			$title      = __( 'All Releases', 'mds-release-manager' );
@@ -1594,7 +1594,7 @@ final class AdminInterface {
 			),
 		);
 		?>
-		<div class="mds-core-header" role="region" aria-label="<?php esc_attr_e( 'Release Manager Navigation', 'mds-release-manager' ); ?>">
+		<div class="mds-core-header" role="region" aria-label="<?php esc_attr_e( 'Release Studio Navigation', 'mds-release-manager' ); ?>">
 			<div class="mds-core-header__inner">
 				<div class="mds-core-header__brand">
 					<?php if ( '' !== $brand_logo ) : ?>

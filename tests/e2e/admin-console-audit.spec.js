@@ -128,17 +128,17 @@ test('Read-Only Deep Visual & Console Audit of Every MDS Admin UI', async ({ bro
 			]
 		));
 
-		// 3. MDS Release Manager Dashboard
+		// 3. MDS Release Studio Dashboard
 		results.push(await auditAdminScreen(
 			page,
-			'Release Manager — Dashboard',
+			'Release Studio — Dashboard',
 			'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-manager'
 		));
 
-		// 4. MDS Release Manager Settings (Core + Frontstage + Audiohead + Commerce + Promote AddOn tabs)
+		// 4. MDS Release Studio Settings (Core + Frontstage + Audiohead + Commerce + Promote AddOn tabs)
 		results.push(await auditAdminScreen(
 			page,
-			'Release Manager — Settings & All AddOn Sub-Tabs',
+			'Release Studio — Settings & All AddOn Sub-Tabs',
 			'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-settings',
 			['General & Catalog', 'Fallback Templates & Routing', 'AI & TDM Compliance', 'Installed Plugins', 'Frontstage', 'Audio', 'Commerce', 'Promote']
 		));

@@ -45,7 +45,7 @@
 						: el('span', { className: 'mds-brand-icon mds-dash-header__logo', 'aria-hidden': true }),
 					el('div', null,
 						el('h1', { className: 'mds-dash-header__title' },
-							__('Release Manager', 'mds-release-manager'),
+							__('Release Studio', 'mds-release-manager'),
 							el('span', { className: 'mds-dash-badge' }, `v${data.version || ''}`),
 							ms.isMultisite && el('span', { className: `mds-dash-badge ${ms.isHub ? 'is-hub' : 'is-spoke'}` },
 								ms.isHub ? __('Multisite Hub', 'mds-release-manager') : __('Multisite Spoke', 'mds-release-manager')

@@ -51,14 +51,14 @@ final class Dashboard {
 	}
 
 	/**
-	 * Registers the top-level "Release Manager" menu with Dashboard as the default first submenu.
+	 * Registers the top-level Release Studio menu with Dashboard as the default first submenu.
 	 *
 	 * @since 2.2.0
 	 */
 	public static function register_menu(): void {
 		add_menu_page(
-			__( 'Release Manager', 'mds-release-manager' ),
-			__( 'Release Manager', 'mds-release-manager' ),
+			__( 'Release Studio', 'mds-release-manager' ),
+			__( 'Release Studio', 'mds-release-manager' ),
 			'edit_posts',
 			self::MENU_SLUG,
 			array( self::class, 'render_page' ),
@@ -68,7 +68,7 @@ final class Dashboard {
 
 		add_submenu_page(
 			self::MENU_SLUG,
-			__( 'Release Manager Dashboard', 'mds-release-manager' ),
+			__( 'Release Studio Dashboard', 'mds-release-manager' ),
 			__( 'Dashboard', 'mds-release-manager' ),
 			'edit_posts',
 			self::MENU_SLUG,

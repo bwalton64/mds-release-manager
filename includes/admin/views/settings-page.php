@@ -48,7 +48,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<span class="mds-brand-icon mds-spa-logo" aria-hidden="true"></span>
 				<?php endif; ?>
 				<div>
-					<h1 class="mds-spa-title"><?php esc_html_e( 'Release Manager Settings', 'mds-release-manager' ); ?></h1>
+					<h1 class="mds-spa-title"><?php esc_html_e( 'Release Studio Settings', 'mds-release-manager' ); ?></h1>
 					<p class="mds-spa-subtitle"><?php esc_html_e( 'Site-wide catalog configuration, cache management, default templates, and block styling.', 'mds-release-manager' ); ?></p>
 				</div>
 			</div>
@@ -66,7 +66,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</div>
 		</header>
 
-		<nav class="nav-tab-wrapper mds-spa-nav" id="mds-settings-tabs" aria-label="<?php esc_attr_e( 'Release Manager Settings Tabs', 'mds-release-manager' ); ?>">
+		<nav class="nav-tab-wrapper mds-spa-nav" id="mds-settings-tabs" aria-label="<?php esc_attr_e( 'Release Studio Settings Tabs', 'mds-release-manager' ); ?>">
 			<a href="#tab-general-settings" class="nav-tab nav-tab-active" aria-current="page"><?php esc_html_e( 'General Settings', 'mds-release-manager' ); ?></a>
 			<a href="#tab-cache-management" class="nav-tab"><?php esc_html_e( 'Cache Management', 'mds-release-manager' ); ?></a>
 			<a href="#tab-default-templates" class="nav-tab"><?php esc_html_e( 'Default Templates', 'mds-release-manager' ); ?></a>
@@ -138,7 +138,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<?php esc_html_e( 'Multisite Topology (Auto-Detected)', 'mds-release-manager' ); ?>
 							<?php $render_tooltip( __( 'Designate which site acts as the writable Catalog Hub and optionally pause outbound Hub-to-Spoke sync for individual sub-sites.', 'mds-release-manager' ) ); ?>
 						</h3>
-						<p class="mds-control-group__description"><?php esc_html_e( 'Hub-and-Spoke synchronization activates automatically whenever MDS Release Manager is active on 2 or more sites. Unrelated sites (such as API gateways) remain untouched.', 'mds-release-manager' ); ?></p>
+						<p class="mds-control-group__description"><?php esc_html_e( 'Hub-and-Spoke synchronization activates automatically whenever Release Studio is active on 2 or more sites. Unrelated sites (such as API gateways) remain untouched.', 'mds-release-manager' ); ?></p>
 						<div class="mds-control-group__fields">
 							<input type="hidden" name="mds_rm_topology_present" value="1" />
 							<?php if ( ! empty( $args['network_topology'] ) ) : ?>
@@ -224,7 +224,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<input type="hidden" name="mds_rm_wipe_on_uninstall_present" value="1" />
 							<label for="mds-rm-wipe-on-uninstall" class="mds-settings-checkbox-row">
 								<input type="checkbox" id="mds-rm-wipe-on-uninstall" name="mds_rm_wipe_on_uninstall" value="1" <?php checked( ! empty( $args['wipe_on_uninstall'] ) ); ?> />
-								<span><?php esc_html_e( 'Permanently delete all Releases, Artists, and plugin data when MDS Release Manager is uninstalled', 'mds-release-manager' ); ?></span>
+								<span><?php esc_html_e( 'Permanently delete all Releases, Artists, and plugin data when Release Studio is uninstalled', 'mds-release-manager' ); ?></span>
 							</label>
 							<p class="description"><?php esc_html_e( 'Leave unchecked to keep your catalog intact when uninstalling or reinstalling.', 'mds-release-manager' ); ?></p>
 						</div>

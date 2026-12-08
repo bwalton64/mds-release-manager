@@ -89,7 +89,7 @@ final class Config {
 	 */
 	public static function get_default_labels(): array {
 		return array(
-			'plugin_name'     => __( 'MDS Release Manager', 'mds-release-manager' ),
+			'plugin_name'     => __( 'Release Studio', 'mds-release-manager' ),
 			'contact_heading' => __( 'Contact Information', 'mds-release-manager' ),
 			'buy_now'         => __( 'Buy Now', 'mds-release-manager' ),
 			'choose_format'   => __( 'Choose a Format', 'mds-release-manager' ),

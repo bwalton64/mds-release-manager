@@ -50,7 +50,7 @@ final class Abilities {
 		wp_register_ability_category(
 			'mds-release-manager',
 			array(
-				'label'       => __( 'MDS Release Manager', 'mds-release-manager' ),
+				'label'       => __( 'Release Studio', 'mds-release-manager' ),
 				'description' => __( 'Manage artist releases, formats, and distribution settings', 'mds-release-manager' ),
 			)
 		);

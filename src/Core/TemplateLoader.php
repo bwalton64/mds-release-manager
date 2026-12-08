@@ -45,12 +45,12 @@ final class TemplateLoader {
 			|| 'templates' !== dirname( $template_name )
 			|| 'php' !== strtolower( pathinfo( $template_name, PATHINFO_EXTENSION ) )
 		) {
-			wp_die( esc_html__( 'The requested Release Manager template is invalid.', 'mds-release-manager' ) );
+			wp_die( esc_html__( 'The requested Release Studio template is invalid.', 'mds-release-manager' ) );
 			return '';
 		}
 
 		if ( ! is_array( $args ) ) {
-			wp_die( esc_html__( 'The requested Release Manager template arguments are invalid.', 'mds-release-manager' ) );
+			wp_die( esc_html__( 'The requested Release Studio template arguments are invalid.', 'mds-release-manager' ) );
 			return '';
 		}
 
@@ -69,7 +69,7 @@ final class TemplateLoader {
 	 */
 	public static function render_admin_view( string $view, array $args = array() ): string {
 		if ( ! in_array( $view, array( 'artist-workspace-box.php', 'release-workspace-box.php', 'csv-page.php', 'settings-page.php' ), true ) ) {
-			wp_die( esc_html__( 'The requested Release Manager template is invalid.', 'mds-release-manager' ) );
+			wp_die( esc_html__( 'The requested Release Studio template is invalid.', 'mds-release-manager' ) );
 			return '';
 		}
 
@@ -85,7 +85,7 @@ final class TemplateLoader {
 	 */
 	private static function render_file( string $template_path, array $args ): string {
 		if ( ! is_readable( $template_path ) ) {
-			wp_die( esc_html__( 'The requested Release Manager template could not be found.', 'mds-release-manager' ) );
+			wp_die( esc_html__( 'The requested Release Studio template could not be found.', 'mds-release-manager' ) );
 			return '';
 		}
 

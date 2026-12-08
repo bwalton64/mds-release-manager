@@ -404,7 +404,7 @@ final class CredentialsAdmin {
 			'actions'     => sprintf(
 				'<a href="%s">%s</a>',
 				esc_url( admin_url( 'admin.php?page=mds-release-settings#tab-credentials' ) ),
-				esc_html__( 'Open Release Manager → Settings → Credentials', 'mds-release-manager' )
+				esc_html__( 'Open Release Studio → Settings → Credentials', 'mds-release-manager' )
 			),
 			'test'        => 'mds_rm_secret_vault',
 		);

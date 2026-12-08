@@ -34,7 +34,7 @@ final class BlockDefaults {
 			'mds_rm_block_defaults',
 			array(
 				'type'              => 'object',
-				'description'       => __( 'Site-wide presentation and behavior defaults for MDS Release Manager blocks.', 'mds-release-manager' ),
+				'description'       => __( 'Site-wide presentation and behavior defaults for Release Studio blocks.', 'mds-release-manager' ),
 				'sanitize_callback' => array( self::class, 'sanitize_option' ),
 				'default'           => array(),
 				'show_in_rest'      => false,

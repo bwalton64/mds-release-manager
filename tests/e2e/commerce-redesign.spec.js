@@ -44,7 +44,7 @@ test('MDS Commerce Redesign E2E: Screens 1-4 (Settings, Artist Studio, Release S
 		]);
 
 		// ================================================================
-		// SCREEN 1: Release Manager -> Settings -> Commerce
+		// SCREEN 1: Release Studio -> Settings -> Commerce
 		// ================================================================
 		await page.goto('http://bgw-dev.local/wp-admin/admin.php?page=mds-release-settings&subtab=commerce', { waitUntil: 'domcontentloaded' });
 		const s1Panel = page.locator('[data-mds-commerce-settings="true"]');
