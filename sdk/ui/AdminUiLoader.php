@@ -143,6 +143,20 @@ if ( ! class_exists( __NAMESPACE__ . '\AdminUiLoader', false ) ) {
 					'window.mdsAdminBrand = ' . ( is_string( $encoded ) ? $encoded : '{}' ) . ';',
 					'before'
 				);
+				$broker_mode = class_exists( '\MDS\CloudBroker\Plugin' ) && method_exists( '\MDS\CloudBroker\Plugin', 'get_booted_mode' )
+					? \MDS\CloudBroker\Plugin::get_booted_mode()
+					: '';
+				$ai_route    = array(
+					'enabled'     => 'hub' === $broker_mode,
+					'apiBase'     => '/mds-broker/v1/ai',
+					'settingsUrl' => 'options-general.php?page=mds-cloud-broker&tab=ai',
+				);
+				$ai_encoded = wp_json_encode( $ai_route, JSON_INVALID_UTF8_SUBSTITUTE );
+				wp_add_inline_script(
+					self::SCRIPT_HANDLE,
+					'window.mdsAiRouteConfig = ' . ( is_string( $ai_encoded ) ? $ai_encoded : '{"enabled":false}' ) . ';',
+					'before'
+				);
 				$registry_file = self::$best_path . 'ScreenMetaRegistry.php';
 				if ( file_exists( $registry_file ) ) {
 					require_once $registry_file;

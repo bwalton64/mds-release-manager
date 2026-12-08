@@ -3208,7 +3208,7 @@
 	/**
 	 * Native WordPress `#screen-meta` / `#screen-meta-links` AI Studio Slide-Down Drawer.
 	 *
-	 * Lazy-fetches `/mds-backstage/v1/ai/hub` only when opened so idle admin pages incur zero API overhead.
+	 * Lazy-fetches the Cloud Broker AI Hub only when opened so idle admin pages incur zero API overhead.
 	 *
 	/**
 	 * Reactive entity context store (`window.MdsAiContext`) so CPT Studio modals & tabs
@@ -3240,6 +3240,11 @@
 		};
 	} )();
 	window.MdsAiContext = MdsAiContext;
+	const MDS_AI_CONFIG = Object.assign(
+		{ enabled: false, apiBase: '/mds-broker/v1/ai', settingsUrl: 'options-general.php?page=mds-cloud-broker&tab=ai' },
+		window.mdsAiRouteConfig || {}
+	);
+	const MDS_AI_API_BASE = MDS_AI_CONFIG.apiBase;
 
 	/**
 	 * 0ms instant local pre-checks run in the browser before cloud AI steps complete.
@@ -3431,7 +3436,7 @@
 			}
 			setBusy( true );
 			wp.apiFetch( {
-				path: '/mds-backstage/v1/ai/run',
+				path: MDS_AI_API_BASE + '/run',
 				method: 'POST',
 				data: {
 					task: slugOverride || taskSlug,
@@ -3528,7 +3533,7 @@
 	 */
 	let mdsAiCommandsRegistered = false;
 	function registerMdsAiCommands() {
-		if ( mdsAiCommandsRegistered || ! wp.data || ! wp.data.dispatch ) {
+		if ( ! MDS_AI_CONFIG.enabled || mdsAiCommandsRegistered || ! wp.data || ! wp.data.dispatch ) {
 			return;
 		}
 		const cmdDispatch = wp.data.dispatch( 'core/commands' );
@@ -3548,7 +3553,7 @@
 			{ name: 'mds/ai-open-studio', label: __( 'MDS AI Studio: Open Producer Console', 'mds-admin-ui' ) },
 			{ name: 'mds/ai-release-launch', label: __( 'MDS AI Studio: Run Release Launch-Prep Recipe', 'mds-admin-ui' ) },
 			{ name: 'mds/ai-sync-brief', label: __( 'MDS AI Studio: Match Sync Supervisor Brief', 'mds-admin-ui' ) },
-			{ name: 'mds/ai-settings', label: __( 'MDS Backstage: Open AI Studio Settings & Connectors', 'mds-admin-ui' ), url: 'admin.php?page=mds-backstage&tab=settings&subtab=ai' },
+			{ name: 'mds/ai-settings', label: __( 'MDS Cloud Broker: Open AI Settings & Connectors', 'mds-admin-ui' ), url: 'options-general.php?page=mds-cloud-broker&tab=ai' },
 		].forEach( ( cmd ) => {
 			try {
 				cmdDispatch.registerCommand( {
@@ -3604,7 +3609,7 @@
 	/**
 	 * Native WordPress `#screen-meta` / `#screen-meta-links` AI Studio Slide-Down Drawer.
 	 *
-	 * Lazy-fetches `/mds-backstage/v1/ai/hub` only when opened so idle admin pages incur zero API overhead.
+	 * Lazy-fetches the Cloud Broker AI Hub only when opened so idle admin pages incur zero API overhead.
 	 *
 	 * @param {Object}   props
 	 * @param {string}   props.context       Screen context slug (`global`, `release`, `artist`, `campaign`, `commerce`, `backstage`).
@@ -3660,7 +3665,7 @@
 				return;
 			}
 			setLoading( true );
-			wp.apiFetch( { path: '/mds-backstage/v1/ai/hub?context=' + encodeURIComponent( activeContextSlug ) } )
+			wp.apiFetch( { path: MDS_AI_API_BASE + '/hub?context=' + encodeURIComponent( activeContextSlug ) } )
 				.then( ( res ) => {
 					setHubData( res );
 					setLoadedContext( activeContextSlug );
@@ -3684,7 +3689,7 @@
 			const promises = recipe.steps.map( ( step ) => {
 				const t0 = Date.now();
 				return wp.apiFetch( {
-					path: '/mds-backstage/v1/ai/run',
+					path: MDS_AI_API_BASE + '/run',
 					method: 'POST',
 					data: { task: step.slug, context: activeEntityPayload },
 				} )
@@ -3746,7 +3751,7 @@
 			setLastResult( null );
 			setStatusNote( null );
 			wp.apiFetch( {
-				path: '/mds-backstage/v1/ai/run',
+				path: MDS_AI_API_BASE + '/run',
 				method: 'POST',
 				data: {
 					task: task.slug,
@@ -3786,6 +3791,9 @@
 		if ( hubData && false === hubData.enabled ) {
 			return null;
 		}
+		if ( ! MDS_AI_CONFIG.enabled ) {
+			return null;
+		}
 
 		const matchingRecipes = MDS_STUDIO_RECIPES.filter( ( r ) => r.contexts.includes( activeContextSlug ) || r.contexts.includes( 'global' ) );
 		const isByokPrompt = lastResult && ! lastResult.ok && 'byok_connector_required' === lastResult.code;
@@ -3814,16 +3822,8 @@
 					el( 'span', { className: 'mds-ui-ai-kbd-hint' }, 'Ctrl+K' ),
 					el(
 						'a',
-						{ href: 'admin.php?page=mds-backstage&tab=settings&subtab=ai', className: 'button button-small' },
+						{ href: MDS_AI_CONFIG.settingsUrl, className: 'button button-small' },
 						__( 'AI Settings', 'mds-admin-ui' )
-					),
-					hubData && hubData.openrouter_connect_url && ! ( hubData.provider_badge && hubData.provider_badge.openrouter_connected ) && el(
-						'a',
-						{
-							href: hubData.openrouter_connect_url,
-							className: 'button button-small',
-						},
-						__( 'Connect OpenRouter (1-Click)', 'mds-admin-ui' )
 					)
 				)
 			),
@@ -3981,7 +3981,7 @@
 							el( 'span', null, lastResult.error ),
 							el(
 								'a',
-								{ href: 'admin.php?page=mds-backstage&tab=settings&subtab=ai', className: 'button button-small button-primary' },
+								{ href: MDS_AI_CONFIG.settingsUrl, className: 'button button-small button-primary' },
 								__( 'Configure in AI Settings →', 'mds-admin-ui' )
 							)
 						)

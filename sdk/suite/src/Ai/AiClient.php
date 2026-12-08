@@ -2,11 +2,11 @@
 /**
  * Unified AI Completion Router (`MDS\SuiteSdk\Ai\AiClient`).
  *
- * Resolution order (Locked-In Suite v3.x Standard):
- *   1. `MDS\Backstage\Ai\AiRouter::complete()` (Agency BYO-LLM when explicitly configured)
- *   2. `MDS\BackstageBridge\BackstageBridge::call_proxy('ai-generate'|'ai-vision-qa', ...)` (Metered Cloud Gateway — primary turnkey path)
- *   3. WordPress 7.0 native WP AI Client (`wp_ai_client_prompt()` via `Settings > Connectors` fallback)
- *   4. Caller-supplied deterministic fallback (never breaks offline or on Free tier)
+ * Explicit routing contract (Locked-In Suite v3.x Standard):
+ *   - `gateway`: Metered Cloud Gateway only.
+ *   - `wp_connectors`: WordPress 7.0 AI Client only.
+ *   - `deterministic_only`: Caller-supplied deterministic fallback only.
+ * A selected route never silently crosses into another provider boundary.
  *
  * Built-in Safety & Cost Guardrails:
  *   - Recursive `sanitize_context()` strips secrets, tokens, passwords, license keys, and PII before any outbound prompt.
@@ -32,6 +32,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.0.0
  */
 final class AiClient {
+
+	public const ROUTE_GATEWAY          = 'gateway';
+	public const ROUTE_WP_CONNECTORS    = 'wp_connectors';
+	public const ROUTE_DETERMINISTIC     = 'deterministic_only';
+	public const ROUTES                 = array(
+		self::ROUTE_GATEWAY,
+		self::ROUTE_WP_CONNECTORS,
+		self::ROUTE_DETERMINISTIC,
+	);
 
 	/**
 	 * Key substrings that must always be stripped from outbound AI context payloads.
@@ -137,30 +146,18 @@ final class AiClient {
 	): array {
 		$safe_context = self::sanitize_context( $context );
 		$task_key     = sanitize_key( $task );
-		$cache_key    = self::build_cache_key( 'gen', $plugin_slug, $task_key, $safe_context, $tone );
+		$route        = self::resolve_route();
+		$cache_key    = self::build_cache_key( 'gen', $plugin_slug, $task_key, $safe_context, $tone, $route );
+
+		if ( self::ROUTE_DETERMINISTIC === $route ) {
+			return self::deterministic_result( $safe_context, $fallback, $route );
+		}
 
 		if ( $cache_ttl > 0 && function_exists( 'get_transient' ) ) {
 			$cached = get_transient( $cache_key );
 			if ( is_array( $cached ) && ! empty( $cached['ok'] ) && 'deterministic-fallback' !== (string) ( $cached['provider'] ?? '' ) ) {
 				$cached['cached'] = true;
 				return $cached;
-			}
-		}
-
-		// Determine active routing preference from MDS Cloud Broker (or legacy MDS Backstage; defaults to Cloud Gateway).
-		$prefer_wp_connectors = false;
-		$ai_router_class      = class_exists( \MDS\CloudBroker\Hub\Ai\AiRouter::class )
-			? \MDS\CloudBroker\Hub\Ai\AiRouter::class
-			: ( class_exists( \MDS\Backstage\Ai\AiRouter::class ) ? \MDS\Backstage\Ai\AiRouter::class : null );
-		if ( null !== $ai_router_class ) {
-			$ai_cfg = method_exists( $ai_router_class, 'get_config' )
-				? $ai_router_class::get_config()
-				: ( method_exists( $ai_router_class, 'get_settings' )
-					? $ai_router_class::get_settings()
-					: array() );
-			$mode   = sanitize_key( (string) ( $ai_cfg['provider'] ?? 'gateway' ) );
-			if ( 'wp_connectors' === $mode || 'wp_ai_client' === $mode ) {
-				$prefer_wp_connectors = true;
 			}
 		}
 
@@ -180,16 +177,34 @@ final class AiClient {
 			? $prompt
 			: sprintf( 'Task: %s. Tone: %s. Return valid JSON only. Context: %s', $task_key, sanitize_text_field( $tone ), (string) wp_json_encode( $safe_context ) );
 
-		// 1. If admin explicitly selected WordPress 7.0 Native Connectors (`Settings > Connectors`), try it first.
-		if ( $prefer_wp_connectors ) {
+		if ( self::ROUTE_WP_CONNECTORS === $route ) {
+			$route_config = self::get_route_config();
+			if ( empty( $route_config['byo_unlocked'] ) ) {
+				return array(
+					'ok'    => false,
+					'code'  => 'wp_connectors_not_entitled',
+					'route' => $route,
+					'error' => 'WordPress Connectors are not available for the current MDS tier.',
+				);
+			}
+
 			$wp_res = self::prompt_wp_connectors( $effective_prompt, $wp_options );
 			if ( ! empty( $wp_res['ok'] ) ) {
+				$wp_res['route'] = $route;
 				self::store_cache( $cache_key, $wp_res, $cache_ttl );
 				return $wp_res;
 			}
+			$wp_res['route'] = $route;
+			if ( null !== $fallback ) {
+				$fallback_result                   = self::deterministic_result( $safe_context, $fallback, $route );
+				$fallback_result['provider_error'] = (string) ( $wp_res['error'] ?? '' );
+				$fallback_result['selected_route'] = $route;
+				return $fallback_result;
+			}
+			return $wp_res;
 		}
 
-		// 2. Metered Cloud Gateway `ai-generate` proxy (Primary Turnkey Path).
+		// Metered Cloud Gateway `ai-generate` proxy.
 		$bridge_class = class_exists( \MDS\BrokerBridge\BrokerBridge::class )
 			? \MDS\BrokerBridge\BrokerBridge::class
 			: ( class_exists( \MDS\BackstageBridge\BackstageBridge::class ) ? \MDS\BackstageBridge\BackstageBridge::class : null );
@@ -210,44 +225,101 @@ final class AiClient {
 				$unwrapped = ( isset( $res['data'] ) && is_array( $res['data'] ) && ! empty( $res['data']['ok'] ) )
 					? $res['data']
 					: $res;
+				$unwrapped['route'] = $route;
 				if ( 'deterministic-fallback' !== (string) ( $unwrapped['provider'] ?? '' ) ) {
 					self::store_cache( $cache_key, $unwrapped, $cache_ttl );
 					return $unwrapped;
 				}
-				// If Gateway returned deterministic-fallback, still allow WP 7.0 Connectors to satisfy the request if configured.
-				if ( ! $prefer_wp_connectors ) {
-					$wp_res = self::prompt_wp_connectors( $effective_prompt, $wp_options );
-					if ( ! empty( $wp_res['ok'] ) ) {
-						self::store_cache( $cache_key, $wp_res, $cache_ttl );
-						return $wp_res;
-					}
-				}
 				return $unwrapped;
 			}
+			$error = function_exists( 'is_wp_error' ) && is_wp_error( $res )
+				? $res->get_error_message()
+				: 'MDS Cloud Gateway rejected the AI request.';
+		} else {
+			$error = 'MDS Cloud Gateway is not available.';
 		}
 
-		// 3. WordPress 7.0 Native WP AI Client (`Settings > Connectors`) fallback.
-		if ( ! $prefer_wp_connectors ) {
-			$wp_res = self::prompt_wp_connectors( $effective_prompt, $wp_options );
-			if ( ! empty( $wp_res['ok'] ) ) {
-				self::store_cache( $cache_key, $wp_res, $cache_ttl );
-				return $wp_res;
-			}
-		}
-
-		// 4. Deterministic fallback (never cached as AI output).
 		if ( null !== $fallback ) {
-			return array(
-				'ok'       => true,
-				'provider' => 'deterministic-fallback',
-				'output'   => (array) $fallback( $safe_context ),
-			);
+			$fallback_result                   = self::deterministic_result( $safe_context, $fallback, $route );
+			$fallback_result['provider_error'] = $error;
+			$fallback_result['selected_route'] = $route;
+			return $fallback_result;
 		}
 
 		return array(
 			'ok'       => false,
+			'code'     => 'gateway_unavailable',
+			'route'    => $route,
 			'provider' => 'none',
-			'error'    => 'No AI provider is configured.',
+			'error'    => $error,
+		);
+	}
+
+	/**
+	 * Return the active explicit AI route from Cloud Broker, with Backstage as legacy compatibility.
+	 *
+	 * @return string
+	 */
+	public static function resolve_route(): string {
+		$config = self::get_route_config();
+		$route  = sanitize_key( (string) ( $config['provider'] ?? self::ROUTE_GATEWAY ) );
+		if ( 'wp_ai_client' === $route ) {
+			$route = self::ROUTE_WP_CONNECTORS;
+		}
+		return in_array( $route, self::ROUTES, true ) ? $route : self::ROUTE_GATEWAY;
+	}
+
+	/**
+	 * Return the active routing policy owner configuration.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function get_route_config(): array {
+		if (
+			class_exists( \MDS\CloudBroker\Plugin::class )
+			&& method_exists( \MDS\CloudBroker\Plugin::class, 'get_booted_mode' )
+			&& 'spoke' === \MDS\CloudBroker\Plugin::get_booted_mode()
+		) {
+			return array(
+				'provider'     => self::ROUTE_DETERMINISTIC,
+				'byo_unlocked' => false,
+			);
+		}
+		$ai_router_class = class_exists( \MDS\CloudBroker\Hub\Ai\AiRouter::class )
+			? \MDS\CloudBroker\Hub\Ai\AiRouter::class
+			: null;
+		if ( null === $ai_router_class ) {
+			return array( 'provider' => self::ROUTE_GATEWAY, 'byo_unlocked' => false );
+		}
+		$config = method_exists( $ai_router_class, 'get_config' )
+			? $ai_router_class::get_config()
+			: ( method_exists( $ai_router_class, 'get_settings' ) ? $ai_router_class::get_settings() : array() );
+		return is_array( $config ) ? $config : array( 'provider' => self::ROUTE_GATEWAY, 'byo_unlocked' => false );
+	}
+
+	/**
+	 * Build a deterministic result envelope without invoking an AI provider.
+	 *
+	 * @param array<string, mixed> $context  Sanitized task context.
+	 * @param callable|null        $fallback Optional deterministic callback.
+	 * @param string               $route    Selected route.
+	 * @return array<string, mixed>
+	 */
+	private static function deterministic_result( array $context, ?callable $fallback, string $route ): array {
+		if ( null === $fallback ) {
+			return array(
+				'ok'       => false,
+				'code'     => 'deterministic_only',
+				'route'    => $route,
+				'provider' => 'none',
+				'error'    => 'No deterministic fallback is available for this task.',
+			);
+		}
+		return array(
+			'ok'       => true,
+			'route'    => $route,
+			'provider' => 'deterministic-fallback',
+			'output'   => (array) $fallback( $context ),
 		);
 	}
 
@@ -370,7 +442,12 @@ final class AiClient {
 	): array {
 		$safe_context = self::sanitize_context( $context );
 		$cache_ttl    = 7 * DAY_IN_SECONDS;
-		$cache_key    = self::build_cache_key( 'vision', $plugin_slug, 'ai-vision-qa', $safe_context, 'qa' );
+		$route        = self::resolve_route();
+		$cache_key    = self::build_cache_key( 'vision', $plugin_slug, 'ai-vision-qa', $safe_context, 'qa', $route );
+
+		if ( self::ROUTE_GATEWAY !== $route ) {
+			return self::deterministic_result( $safe_context, $fallback, $route );
+		}
 
 		if ( function_exists( 'get_transient' ) ) {
 			$cached = get_transient( $cache_key );
@@ -452,19 +529,22 @@ final class AiClient {
 			'text'           => $clean_text,
 			'copyright_mode' => sanitize_key( $copyright_mode ),
 		);
+		$route  = self::resolve_route();
 
-		$mod_bridge = class_exists( \MDS\BrokerBridge\BrokerBridge::class )
-			? \MDS\BrokerBridge\BrokerBridge::class
-			: ( class_exists( \MDS\BackstageBridge\BackstageBridge::class ) ? \MDS\BackstageBridge\BackstageBridge::class : null );
-		if (
-			null !== $mod_bridge
-			&& method_exists( $mod_bridge, 'call_proxy' )
-		) {
-			$res = $mod_bridge::call_proxy( 'ai-moderate', $payload, $plugin_slug );
-			if ( is_array( $res ) && ! empty( $res['ok'] ) ) {
-				return ( isset( $res['data'] ) && is_array( $res['data'] ) && ! empty( $res['data']['ok'] ) )
-					? $res['data']
-					: $res;
+		if ( self::ROUTE_GATEWAY === $route ) {
+			$mod_bridge = class_exists( \MDS\BrokerBridge\BrokerBridge::class )
+				? \MDS\BrokerBridge\BrokerBridge::class
+				: ( class_exists( \MDS\BackstageBridge\BackstageBridge::class ) ? \MDS\BackstageBridge\BackstageBridge::class : null );
+			if (
+				null !== $mod_bridge
+				&& method_exists( $mod_bridge, 'call_proxy' )
+			) {
+				$res = $mod_bridge::call_proxy( 'ai-moderate', $payload, $plugin_slug );
+				if ( is_array( $res ) && ! empty( $res['ok'] ) ) {
+					return ( isset( $res['data'] ) && is_array( $res['data'] ) && ! empty( $res['data']['ok'] ) )
+						? $res['data']
+						: $res;
+				}
 			}
 		}
 
@@ -473,6 +553,7 @@ final class AiClient {
 			'ok'              => true,
 			'provider'        => 'deterministic-fallback',
 			'model'           => 'none',
+			'route'           => $route,
 			'credits_used'    => 0,
 			'flagged'         => $explicit,
 			'explicit_lyrics' => $explicit,
@@ -481,9 +562,9 @@ final class AiClient {
 	}
 
 	/**
-	 * Execute a declarative task registered in `MDS\Backstage\AiHub\TaskRegistry`.
+	 * Execute a declarative task registered by Cloud Broker's AI Hub.
 	 *
-	 * Falls back cleanly to `AiClient::complete()` when `mds-backstage` AiHub is not active.
+	 * Falls back to direct generation when the Cloud Broker capability router is unavailable.
 	 *
 	 * @param string               $plugin_slug Calling plugin slug.
 	 * @param string               $task_slug   Registered AiHub task slug.
@@ -501,7 +582,7 @@ final class AiClient {
 	): array {
 		$cap_router = class_exists( \MDS\CloudBroker\Hub\AiHub\CapabilityRouter::class )
 			? \MDS\CloudBroker\Hub\AiHub\CapabilityRouter::class
-			: ( class_exists( \MDS\Backstage\AiHub\CapabilityRouter::class ) ? \MDS\Backstage\AiHub\CapabilityRouter::class : null );
+			: null;
 		if (
 			null !== $cap_router
 			&& method_exists( $cap_router, 'run_task' )
@@ -509,7 +590,18 @@ final class AiClient {
 			return $cap_router::run_task( $task_slug, $context, $tone );
 		}
 
-		return self::generate( $plugin_slug, $task_slug, $context, '', '' !== $tone ? $tone : 'editorial', $fallback );
+		if ( null !== $fallback ) {
+			return self::deterministic_result( self::sanitize_context( $context ), $fallback, self::resolve_route() );
+		}
+
+		return array(
+			'ok'       => false,
+			'code'     => 'ai_capability_unavailable',
+			'route'    => self::resolve_route(),
+			'provider' => 'none',
+			'task'     => $task_slug,
+			'error'    => 'Cloud Broker AI capability routing is unavailable.',
+		);
 	}
 
 	/**
@@ -522,8 +614,8 @@ final class AiClient {
 	 * @param string               $tone        Tone string.
 	 * @return string
 	 */
-	private static function build_cache_key( string $prefix, string $plugin_slug, string $task, array $context, string $tone ): string {
-		$hash = hash( 'sha256', (string) wp_json_encode( array( $plugin_slug, $task, $tone, $context ) ) );
+	private static function build_cache_key( string $prefix, string $plugin_slug, string $task, array $context, string $tone, string $route = '' ): string {
+		$hash = hash( 'sha256', (string) wp_json_encode( array( $plugin_slug, $task, $tone, '' !== $route ? $route : self::resolve_route(), $context ) ) );
 		return 'mds_ai2_' . $prefix . '_' . substr( $hash, 0, 27 );
 	}
 
