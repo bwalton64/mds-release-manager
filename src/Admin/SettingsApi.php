@@ -366,6 +366,15 @@ final class SettingsApi {
 		);
 
 		if ( $is_dashboard ) {
+			$css = MDS_RM_PATH . 'css/rm-dashboard.css';
+			if ( file_exists( $css ) ) {
+				wp_enqueue_style(
+					'mds-rm-dashboard',
+					MDS_RM_URL . 'css/rm-dashboard.css',
+					array( AdminUiLoader::STYLE_HANDLE ),
+					(string) filemtime( $css )
+				);
+			}
 			$js = MDS_RM_PATH . 'js/rm-dashboard-app.js';
 			if ( file_exists( $js ) ) {
 				wp_enqueue_script(

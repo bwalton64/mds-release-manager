@@ -44,8 +44,155 @@
 		}
 	}
 
+	function ArtistOnboardingWizard( { progress, onChange } ) {
+		const [ artistName, setArtistName ] = useState( '' );
+		const [ artistBio, setArtistBio ] = useState( '' );
+		const [ releaseTitle, setReleaseTitle ] = useState( '' );
+		const [ upc, setUpc ] = useState( '' );
+		const [ busy, setBusy ] = useState( false );
+		const [ actionError, setActionError ] = useState( '' );
+
+		const act = ( data ) => {
+			setBusy( true );
+			setActionError( '' );
+			return wp.apiFetch( {
+				path: '/mds/v1/release-studio/onboarding',
+				method: 'POST',
+				data,
+			} )
+				.then( onChange )
+				.catch( ( e ) => {
+					setActionError( ( e && e.message ) || 'Could not save Release Studio progress.' );
+				} )
+				.finally( () => setBusy( false ) );
+		};
+
+		const choiceButton = ( id, label, detail ) => el(
+			'button',
+			{
+				key: id,
+				type: 'button',
+				className: 'button' + ( progress.releaseMethod === id ? ' button-primary' : '' ),
+				disabled: busy || ( id === 'import' && ! progress.canImport ),
+				onClick: () => act( { action: 'choose_release', release_method: id } ),
+			},
+			el( 'strong', null, label ),
+			el( 'span', { className: 'mds-rm-onboarding__choice-detail' }, detail )
+		);
+
+		let content = null;
+		if ( progress.dismissed ) {
+			content = el(
+				'div',
+				{ className: 'mds-rm-onboarding__resume' },
+				el( 'p', null, 'Your Artist runway setup is paused. Resume when you are ready.' ),
+				el( 'button', { type: 'button', className: 'button button-primary', disabled: busy, onClick: () => act( { action: 'resume' } ) }, 'Resume setup' )
+			);
+		} else if ( progress.completed ) {
+			content = el(
+				'div',
+				{ className: 'mds-rm-onboarding__success', role: 'status' },
+				el( 'p', null, 'Your draft Artist and Release are ready.' ),
+				progress.releaseEditUrl && el( 'a', { className: 'button button-primary', href: progress.releaseEditUrl }, 'Continue editing Release' ),
+				progress.artistEditUrl && el( 'a', { className: 'button', href: progress.artistEditUrl }, 'Open Artist draft' )
+			);
+		} else if ( progress.step === 'artist' ) {
+			content = el(
+				'form',
+				{
+					className: 'mds-rm-onboarding__form',
+					onSubmit: ( event ) => {
+						event.preventDefault();
+						act( { action: 'create_artist', artist_name: artistName, artist_bio: artistBio } );
+					},
+				},
+				el( 'label', null, 'Artist name', el( 'input', {
+					type: 'text',
+					name: 'artist_name',
+					required: true,
+					value: artistName,
+					onChange: ( event ) => setArtistName( event.target.value ),
+					autoComplete: 'organization',
+				} ) ),
+				el( 'label', null, 'Short bio (optional)', el( 'textarea', {
+					name: 'artist_bio',
+					rows: 4,
+					value: artistBio,
+					onChange: ( event ) => setArtistBio( event.target.value ),
+				} ) ),
+				el( 'button', { type: 'submit', className: 'button button-primary', disabled: busy }, busy ? 'Creating…' : 'Create Artist draft' )
+			);
+		} else if ( progress.step === 'import' ) {
+			content = el(
+				'div',
+				{ className: 'mds-rm-onboarding__handoff' },
+				el( 'p', null, 'Your setup is saved. Continue with Release Studio Import/Export, then return here whenever you need to resume.' ),
+				el( 'a', { className: 'button button-primary', href: progress.importUrl }, 'Open Import / Export' ),
+				el( 'button', { type: 'button', className: 'button', disabled: busy, onClick: () => act( { action: 'reset_release_choice' } ) }, 'Choose a different Release method' )
+			);
+		} else {
+			content = el(
+				'div',
+				{ className: 'mds-rm-onboarding__release' },
+				el( 'fieldset', { className: 'mds-rm-onboarding__choices' },
+					el( 'legend', null, 'How would you like to start this Release?' ),
+					choiceButton( 'manual', 'Create manually', 'Start an empty draft.' ),
+					choiceButton( 'upc', 'Start with a UPC / EAN', 'Create a draft identified by its barcode.' ),
+					choiceButton( 'import', 'Import a catalog', progress.canImport ? 'Continue to the existing importer.' : 'Available to administrators on the Hub site.' )
+				),
+				( progress.releaseMethod === 'manual' || progress.releaseMethod === 'upc' ) && el(
+					'form',
+					{
+						className: 'mds-rm-onboarding__form',
+						onSubmit: ( event ) => {
+							event.preventDefault();
+							act( { action: 'create_release', release_title: releaseTitle, upc_ean: upc } );
+						},
+					},
+					el( 'label', null, 'Release title', el( 'input', {
+						type: 'text',
+						name: 'release_title',
+						required: true,
+						value: releaseTitle,
+						onChange: ( event ) => setReleaseTitle( event.target.value ),
+					} ) ),
+					progress.releaseMethod === 'upc' && el( 'label', null, 'UPC / EAN', el( 'input', {
+						type: 'text',
+						name: 'upc_ean',
+						inputMode: 'numeric',
+						required: true,
+						value: upc,
+						onChange: ( event ) => setUpc( event.target.value ),
+					} ) ),
+					el( 'button', { type: 'submit', className: 'button button-primary', disabled: busy }, busy ? 'Creating…' : 'Create Release draft' )
+				)
+			);
+		}
+
+		return el(
+			DashboardWidgetCard,
+			{
+				title: progress.completed ? 'Artist setup complete' : 'Set up your Artist runway',
+				faIcon: 'artist',
+				actions: ! progress.completed && ! progress.dismissed
+					? [ { label: 'Pause setup', onClick: () => act( { action: 'dismiss' } ) } ]
+					: [],
+			},
+			el( 'div', { className: 'mds-rm-onboarding', 'data-step': progress.step },
+				! progress.completed && ! progress.dismissed && el(
+					'p',
+					{ className: 'mds-rm-onboarding__intro' },
+					progress.step === 'artist' ? 'Create a draft Artist first. Your profile will not be published by this setup.' : 'Add one Release draft or choose the existing catalog import flow.'
+				),
+				actionError && el( 'div', { className: 'notice notice-error', role: 'alert' }, el( 'p', null, actionError ) ),
+				content
+			)
+		);
+	}
+
 	function ReleaseStudioApp() {
 		const [ data, setData ] = useState( null );
+		const [ onboarding, setOnboarding ] = useState( null );
 		const [ artistId, setArtistId ] = useState( 0 );
 		const [ mode, setMode ] = useState( 'artist' );
 		const [ addonWidgets, setAddonWidgets ] = useState( () => ext.getDashboardWidgets( 'release-manager' ) );
@@ -72,6 +219,15 @@
 					if ( active ) {
 						setError( ( e && e.message ) || 'Could not load Release Studio.' );
 					}
+				} );
+			wp.apiFetch( { path: '/mds/v1/release-studio/onboarding' } )
+				.then( ( res ) => {
+					if ( active ) {
+						setOnboarding( res );
+					}
+				} )
+				.catch( () => {
+					// The existing dashboard remains usable if onboarding is temporarily unavailable.
 				} );
 			return () => {
 				active = false;
@@ -283,6 +439,14 @@
 			},
 			error && el( 'div', { className: 'notice notice-error', role: 'alert' }, el( 'p', null, error ) ),
 			! data && ! error && el( 'div', { className: 'mds-ui-card' }, el( 'p', { role: 'status' }, 'Loading Release Studio…' ) ),
+			data && mode === 'artist' && onboarding && el(
+				'div',
+				{ className: 'mds-rm-onboarding-wrap' },
+				el( ArtistOnboardingWizard, {
+					progress: onboarding,
+					onChange: ( next ) => setOnboarding( next ),
+				} )
+			),
 			data && mode === 'artist' && el(
 				'div',
 				{ 'data-mode': 'artist' },

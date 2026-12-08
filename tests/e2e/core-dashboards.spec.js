@@ -25,6 +25,23 @@ async function verifyPortal(page, label, url, kind) {
 			await expect(page.getByRole('heading', { name: 'Release Studio', exact: true }), `${label} uses Release Studio name`).toBeVisible();
 			await expect(page.getByRole('radio', { name: 'Artist', exact: true }), `${label} exposes Artist mode`).toBeChecked();
 			await expect(page.getByRole('radio', { name: 'Label', exact: true }), `${label} exposes Label mode`).not.toBeChecked();
+			await expect(page.getByRole('heading', { name: 'Set up your Artist runway', exact: true }), `${label} shows clean-site onboarding`).toBeVisible();
+			await page.getByLabel('Artist name', { exact: true }).fill('E2E Artist Runway');
+			await page.getByLabel('Short bio (optional)', { exact: true }).fill('Temporary onboarding artist.');
+			const artistResponse = page.waitForResponse((response) => response.url().includes('/mds/v1/release-studio/onboarding') && response.request().method() === 'POST');
+			await page.getByRole('button', { name: 'Create Artist draft', exact: true }).click();
+			const artistState = await (await artistResponse).json();
+			runHelper(['track-post', String(artistState.artistId)]);
+			await expect(page.getByRole('button', { name: /Create manually/ }), `${label} offers manual Release choice`).toBeVisible();
+			await page.getByRole('button', { name: /Start with a UPC/ }).waitFor({ state: 'visible' });
+			await expect(page.getByRole('button', { name: /Import a catalog/ }), `${label} preserves existing import choice`).toBeVisible();
+			await page.getByRole('button', { name: /Create manually/ }).click();
+			await page.getByLabel('Release title', { exact: true }).fill('E2E Artist Runway Release');
+			const releaseResponse = page.waitForResponse((response) => response.url().includes('/mds/v1/release-studio/onboarding') && response.request().method() === 'POST' && response.request().postData().includes('"create_release"'));
+			await page.getByRole('button', { name: 'Create Release draft', exact: true }).click();
+			const releaseState = await (await releaseResponse).json();
+			runHelper(['track-post', String(releaseState.releaseId)]);
+			await expect(page.getByRole('heading', { name: 'Artist setup complete', exact: true }), `${label} completes draft creation`).toBeVisible();
 			await expect(page.locator('.mds-ui-studio-home'), `${label} renders artist portal`).toBeVisible({ timeout: 12000 });
 			await expect(page.locator('.mds-ui-next-action'), `${label} prioritizes one next action`).toBeVisible();
 			await expect(page.locator('.mds-ui-studio-catalog-summary'), `${label} renders release-state summary`).toContainText('Released Catalog');
@@ -64,6 +81,7 @@ async function verifyPortal(page, label, url, kind) {
 test('Verify Active Audience-Specific Core Portals (WCAG 2.2 AA)', async ({ browser }) => {
 	test.setTimeout(180000);
 	const creds = JSON.parse(runHelper(['seed']));
+	runHelper(['onboarding-reset']);
 	try {
 		const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
 		const page = await context.newPage();

@@ -215,6 +215,16 @@ if ( 'track-post' === $cmd && (int) $arg > 0 ) {
 	exit( 0 );
 }
 
+if ( 'onboarding-reset' === $cmd ) {
+	$state = $load_state();
+	$user  = get_user_by( 'login', (string) ( $state['username'] ?? 'mds_e2e_admin' ) );
+	if ( $user ) {
+		delete_user_meta( (int) $user->ID, 'mds_rm_release_studio_onboarding' );
+	}
+	echo 'MDS_E2E_JSON:' . wp_json_encode( array( 'ok' => true, 'reset' => true ) ) . "\n";
+	exit( 0 );
+}
+
 if ( 'cleanup' === $cmd ) {
 	$state = $load_state();
 
@@ -259,6 +269,7 @@ if ( 'cleanup' === $cmd ) {
 	}
 	foreach ( array_values( array_unique( $e2e_uids ) ) as $uid ) {
 		if ( $uid > 1 ) {
+			delete_user_meta( $uid, 'mds_rm_release_studio_onboarding' );
 			if ( function_exists( 'revoke_super_admin' ) ) {
 				revoke_super_admin( $uid );
 			}

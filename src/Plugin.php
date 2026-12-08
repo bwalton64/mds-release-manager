@@ -49,6 +49,7 @@ final class Plugin {
 		\MDS\ReleaseManager\Core\CatalogQuery::register_hooks();
 		\MDS\ReleaseManager\Frontend\SchemaPublisher::register_hooks();
 		\MDS\ReleaseManager\Admin\Dashboard::register_hooks();
+		\MDS\ReleaseManager\Admin\ArtistOnboarding::register_hooks();
 		\MDS\ReleaseManager\Admin\AdminInterface::register_hooks();
 		\MDS\ReleaseManager\Admin\SettingsApi::register_hooks();
 		\MDS\ReleaseManager\Admin\Editor::register_hooks();
