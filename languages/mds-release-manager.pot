@@ -2,20 +2,20 @@
 # This file is distributed under the GPL-3.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MDS Release Manager 3.2.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mds-release-manager\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T18:06:14+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-08T16:51:31+00:00\n"
+"Project-Id-Version: MDS Release Manager 3.2.2\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/d806c789-6f31-45f6-b3d1-f3cfa297b0db\n"
 "X-Domain: mds-release-manager\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: mds-release-manager.php
+#: mds-release-manager.php:3
 #: src/Api/Abilities.php:53
 #: src/Config.php:92
 msgid "MDS Release Manager"
@@ -23,17 +23,18 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #. Author URI of the plugin
-#: mds-release-manager.php
+#: mds-release-manager.php:4
+#: mds-release-manager.php:10
 msgid "https://mustydungeon.com"
 msgstr ""
 
 #. Description of the plugin
-#: mds-release-manager.php
+#: mds-release-manager.php:5
 msgid "Comprehensive Artist Release Manager."
 msgstr ""
 
 #. Author of the plugin
-#: mds-release-manager.php
+#: mds-release-manager.php:9
 #: src/Blocks/GutenbergBlocks.php:113
 msgid "Musty Dungeon Studios"
 msgstr ""
@@ -117,13 +118,16 @@ msgid "Leave all filters at their defaults to export your complete catalog."
 msgstr ""
 
 #: includes/admin/views/csv-page.php:91
+#: src/Admin/AdminInterface.php:365
 #: src/Blocks/CatalogExplorer.php:235
 msgid "Filter by Artist"
 msgstr ""
 
 #: includes/admin/views/csv-page.php:93
-#: src/Admin/AdminInterface.php:1186
+#: src/Admin/AdminInterface.php:367
+#: src/Admin/AdminInterface.php:1531
 #: src/Blocks/CatalogExplorer.php:236
+#: src/Core/PostTypes.php:222
 msgid "All Artists"
 msgstr ""
 
@@ -189,7 +193,7 @@ msgid "Impact:"
 msgstr ""
 
 #: includes/admin/views/settings-page.php:51
-#: src/Admin/AdminInterface.php:1048
+#: src/Admin/AdminInterface.php:1393
 msgid "Release Manager Settings"
 msgstr ""
 
@@ -515,131 +519,233 @@ msgstr ""
 msgid "This extension settings tab encountered an error and could not be rendered. Check the error log for details."
 msgstr ""
 
+#: src/Admin/AdminInterface.php:102
+#: js/artist-editor.js:689
+msgid "Cover"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:106
+#: src/Admin/AdminInterface.php:488
+#: src/Admin/Editor.php:485
+#: src/Core/PostTypes.php:213
+#: blocks/artist-discography/edit.js:92
+msgid "Artist"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:107
+msgid "Readiness"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:124
+#: src/Admin/AdminInterface.php:549
+#: src/Admin/Editor.php:500
+msgid "Photo"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:125
+#: src/Admin/ImportFieldMapper.php:55
+msgid "Artist Name"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:126
+#: src/Admin/AdminInterface.php:1561
+#: src/Admin/Dashboard.php:80
+#: src/Admin/Dashboard.php:81
+#: src/Core/PostTypes.php:180
+#: src/Core/PostTypes.php:191
+#: js/template-defaults.js:346
+msgid "Releases"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:127
+msgid "Profile Status"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:205
+msgid "Needs Attention"
+msgstr ""
+
 #. translators: %s: taxonomy plural label.
-#: src/Admin/AdminInterface.php:224
+#: src/Admin/AdminInterface.php:396
 #, php-format
 msgid "Filter by %s"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:268
-#: src/Admin/AdminInterface.php:1175
+#: src/Admin/AdminInterface.php:428
+msgid "No cover art yet"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:428
+msgid "No cover art"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:482
+#: src/Admin/Editor.php:477
+#: src/Core/PostTypes.php:192
+msgid "Cover Art"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:485
+#: src/Admin/Editor.php:481
+msgid "UPC"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:491
+msgid "Ready"
+msgstr ""
+
+#. translators: %s: comma-separated missing items
+#. translators: %s: missing profile items
+#: src/Admin/AdminInterface.php:493
+#: src/Admin/AdminInterface.php:557
+#, php-format
+msgid "Missing: %s"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:511
+msgid "No artist photo yet"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:511
+msgid "No artist photo"
+msgstr ""
+
+#. translators: %d: release count
+#: src/Admin/AdminInterface.php:540
+#, php-format
+msgid "%d Release"
+msgid_plural "%d Releases"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/AdminInterface.php:552
+#: src/Admin/Editor.php:504
+msgid "Bio"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:555
+msgid "Complete"
+msgstr ""
+
+#: src/Admin/AdminInterface.php:585
+#: src/Admin/AdminInterface.php:1520
 #: src/Admin/Dashboard.php:60
 #: src/Admin/Dashboard.php:61
 #: js/dashboard.js:48
 msgid "Release Manager"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:272
+#: src/Admin/AdminInterface.php:589
 msgid "Artist Manager"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:327
+#: src/Admin/AdminInterface.php:644
 msgid "(no title)"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:538
+#: src/Admin/AdminInterface.php:875
 msgid "Default Release Page"
 msgstr ""
 
 #. translators: %s: synchronization error message
-#: src/Admin/AdminInterface.php:772
+#: src/Admin/AdminInterface.php:1117
 #, php-format
 msgid "The artist was saved, but synchronization failed: %s"
 msgstr ""
 
 #. translators: %s: synchronization error message
-#: src/Admin/AdminInterface.php:1026
+#: src/Admin/AdminInterface.php:1371
 #: src/Core/ReleaseModel.php:1366
 #, php-format
 msgid "The release was saved, but synchronization failed: %s"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1049
-#: src/Admin/AdminInterface.php:1246
+#: src/Admin/AdminInterface.php:1394
+#: src/Admin/AdminInterface.php:1591
 #: js/dashboard.js:63
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1178
+#: src/Admin/AdminInterface.php:1523
+#: src/Core/PostTypes.php:190
 msgid "All Releases"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1182
+#: src/Admin/AdminInterface.php:1527
+#: src/Core/PostTypes.php:183
 msgid "Add New Release"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1183
+#: src/Admin/AdminInterface.php:1528
+#: src/Core/PostTypes.php:184
 msgid "Edit Release"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1190
+#: src/Admin/AdminInterface.php:1535
+#: src/Core/PostTypes.php:215
 msgid "Add New Artist"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1191
-#: js/release-editor.js:746
+#: src/Admin/AdminInterface.php:1536
+#: src/Core/PostTypes.php:216
+#: js/release-editor.js:780
 msgid "Edit Artist"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1194
-#: src/Core/PostTypes.php:249
-#: src/Core/PostTypes.php:251
+#: src/Admin/AdminInterface.php:1539
+#: src/Core/PostTypes.php:257
+#: src/Core/PostTypes.php:259
 msgid "Release Types"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1197
-#: src/Core/PostTypes.php:268
-#: src/Core/PostTypes.php:270
+#: src/Admin/AdminInterface.php:1542
+#: src/Core/PostTypes.php:276
+#: src/Core/PostTypes.php:278
 msgid "Media Formats"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1200
-#: js/release-editor.js:801
+#: src/Admin/AdminInterface.php:1545
+#: js/release-editor.js:843
 msgid "Release Tags"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1210
+#: src/Admin/AdminInterface.php:1555
 #: src/Admin/Dashboard.php:72
 msgid "Dashboard"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1216
-#: src/Admin/Dashboard.php:80
-#: src/Admin/Dashboard.php:81
-#: js/template-defaults.js:346
-msgid "Releases"
-msgstr ""
-
-#: src/Admin/AdminInterface.php:1222
+#: src/Admin/AdminInterface.php:1567
 #: src/Admin/Dashboard.php:88
 #: src/Admin/Dashboard.php:89
+#: src/Core/PostTypes.php:212
+#: src/Core/PostTypes.php:223
 #: js/dashboard.js:79
 msgid "Artists"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1228
+#: src/Admin/AdminInterface.php:1573
 #: src/Admin/Dashboard.php:96
 #: src/Admin/Dashboard.php:97
 msgid "Types"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1234
+#: src/Admin/AdminInterface.php:1579
 #: src/Admin/Dashboard.php:104
 #: src/Admin/Dashboard.php:105
 msgid "Formats"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1240
+#: src/Admin/AdminInterface.php:1585
 #: src/Admin/Dashboard.php:112
 #: src/Admin/Dashboard.php:113
 msgid "Tags"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1252
+#: src/Admin/AdminInterface.php:1597
 msgid "Release Manager Navigation"
 msgstr ""
 
-#: src/Admin/AdminInterface.php:1265
+#: src/Admin/AdminInterface.php:1610
 msgid "Catalog Sections"
 msgstr ""
 
@@ -652,21 +758,45 @@ msgstr ""
 msgid "Default (/release/)"
 msgstr ""
 
-#: src/Admin/Editor.php:155
+#: src/Admin/Editor.php:93
+msgid "Short Summary (Excerpt)"
+msgstr ""
+
+#: src/Admin/Editor.php:204
 msgid "Releases and Artists are managed on the hub site and are read-only here."
 msgstr ""
 
-#: src/Admin/Editor.php:157
+#: src/Admin/Editor.php:206
 msgid "Edit them on the hub site."
 msgstr ""
 
-#: src/Admin/Editor.php:171
+#: src/Admin/Editor.php:220
 #: src/Api/Abilities.php:110
 msgid "Release title"
 msgstr ""
 
-#: src/Admin/Editor.php:175
+#: src/Admin/Editor.php:224
 msgid "Artist name"
+msgstr ""
+
+#: src/Admin/Editor.php:489
+msgid "Links"
+msgstr ""
+
+#: src/Admin/Editor.php:508
+msgid "Website"
+msgstr ""
+
+#: src/Admin/Editor.php:514
+msgid "Readiness Checklist"
+msgstr ""
+
+#: src/Admin/Editor.php:544
+msgid "Square cover art recommended (3000×3000 px JPG or PNG)."
+msgstr ""
+
+#: src/Admin/Editor.php:545
+msgid "Square artist portrait recommended (JPG or PNG)."
 msgstr ""
 
 #: src/Admin/ImportExportHandler.php:102
@@ -803,22 +933,18 @@ msgstr ""
 msgid "Release Title"
 msgstr ""
 
-#: src/Admin/ImportFieldMapper.php:55
-msgid "Artist Name"
-msgstr ""
-
 #: src/Admin/ImportFieldMapper.php:60
 msgid "Release Date"
 msgstr ""
 
 #: src/Admin/ImportFieldMapper.php:65
-#: js/release-editor.js:784
+#: js/release-editor.js:826
 msgid "Record Label"
 msgstr ""
 
 #: src/Admin/ImportFieldMapper.php:70
 #: src/Frontend/Discography.php:310
-#: js/release-editor.js:792
+#: js/release-editor.js:834
 msgid "Distributor"
 msgstr ""
 
@@ -835,7 +961,7 @@ msgid "Featured Image / Cover Art URL"
 msgstr ""
 
 #: src/Admin/ImportFieldMapper.php:90
-#: js/release-editor.js:894
+#: js/release-editor.js:936
 msgid "Audio Preview URL (.mp3)"
 msgstr ""
 
@@ -1253,6 +1379,7 @@ msgid "Buy Now"
 msgstr ""
 
 #: src/Blocks/CatalogExplorer.php:172
+#: src/Core/PostTypes.php:186
 msgid "View Release"
 msgstr ""
 
@@ -1643,20 +1770,100 @@ msgstr ""
 msgid "Release Archive Page"
 msgstr ""
 
-#: src/Core/PostTypes.php:250
+#: src/Core/PostTypes.php:181
+#: blocks/release-picker.js:323
+#: js/artist-editor.js:690
+#: js/settings-defaults.js:864
+msgid "Release"
+msgstr ""
+
+#: src/Core/PostTypes.php:182
+msgid "Add Release"
+msgstr ""
+
+#: src/Core/PostTypes.php:185
+msgid "New Release"
+msgstr ""
+
+#: src/Core/PostTypes.php:187
+msgid "Search Releases"
+msgstr ""
+
+#: src/Core/PostTypes.php:188
+#: src/Frontend/Discography.php:273
+msgid "No releases found."
+msgstr ""
+
+#: src/Core/PostTypes.php:189
+msgid "No releases found in Trash."
+msgstr ""
+
+#: src/Core/PostTypes.php:193
+msgid "Set cover art"
+msgstr ""
+
+#: src/Core/PostTypes.php:194
+msgid "Remove cover art"
+msgstr ""
+
+#: src/Core/PostTypes.php:195
+msgid "Use as cover art"
+msgstr ""
+
+#: src/Core/PostTypes.php:214
+msgid "Add Artist"
+msgstr ""
+
+#: src/Core/PostTypes.php:217
+msgid "New Artist"
+msgstr ""
+
+#: src/Core/PostTypes.php:218
+msgid "View Artist"
+msgstr ""
+
+#: src/Core/PostTypes.php:219
+msgid "Search Artists"
+msgstr ""
+
+#: src/Core/PostTypes.php:220
+msgid "No artists found."
+msgstr ""
+
+#: src/Core/PostTypes.php:221
+msgid "No artists found in Trash."
+msgstr ""
+
+#: src/Core/PostTypes.php:224
+msgid "Artist Photo"
+msgstr ""
+
+#: src/Core/PostTypes.php:225
+msgid "Set artist photo"
+msgstr ""
+
+#: src/Core/PostTypes.php:226
+msgid "Remove artist photo"
+msgstr ""
+
+#: src/Core/PostTypes.php:227
+msgid "Use as artist photo"
+msgstr ""
+
+#: src/Core/PostTypes.php:258
 msgid "Release Type"
 msgstr ""
 
-#: src/Core/PostTypes.php:269
-#: js/release-editor.js:947
+#: src/Core/PostTypes.php:277
+#: js/release-editor.js:989
 msgid "Media Format"
 msgstr ""
 
-#: src/Core/PostTypes.php:271
+#: src/Core/PostTypes.php:279
 msgid "Add New Media Format"
 msgstr ""
 
-#: src/Core/PostTypes.php:272
+#: src/Core/PostTypes.php:280
 msgid "Edit Media Format"
 msgstr ""
 
@@ -2064,10 +2271,6 @@ msgstr ""
 msgid "Default layout for an individual Artist profile page."
 msgstr ""
 
-#: src/Frontend/Discography.php:273
-msgid "No releases found."
-msgstr ""
-
 #: src/Frontend/Discography.php:307
 #: js/template-defaults.js:320
 msgid "Title"
@@ -2455,10 +2658,6 @@ msgstr ""
 #: blocks/artist-discography/edit.js:84
 #, js-format
 msgid "Using the current Artist: %s."
-msgstr ""
-
-#: blocks/artist-discography/edit.js:92
-msgid "Artist"
 msgstr ""
 
 #: blocks/artist-discography/edit.js:95
@@ -3717,12 +3916,6 @@ msgstr ""
 msgid "No Release is available in this context."
 msgstr ""
 
-#: blocks/release-picker.js:323
-#: js/artist-editor.js:646
-#: js/settings-defaults.js:864
-msgid "Release"
-msgstr ""
-
 #: blocks/release-picker.js:324
 msgid "Search by Release title or Artist name. Leave blank to use the current context."
 msgstr ""
@@ -4180,241 +4373,284 @@ msgstr ""
 msgid "Security, Rotation & Audit"
 msgstr ""
 
-#: js/artist-editor.js:170
-#: js/artist-editor.js:739
-#: js/artist-editor.js:773
+#: js/artist-editor.js:175
+#: js/artist-editor.js:783
+#: js/artist-editor.js:834
 msgid "Live Artist Preview"
 msgstr ""
 
-#: js/artist-editor.js:187
+#: js/artist-editor.js:192
 msgid "Artist Tools ▾"
 msgstr ""
 
-#: js/artist-editor.js:213
-#: js/release-editor.js:370
+#: js/artist-editor.js:218
+#: js/release-editor.js:390
 msgid "Tools"
 msgstr ""
 
-#: js/artist-editor.js:318
+#: js/artist-editor.js:323
 msgid "Rendering live artist preview…"
 msgstr ""
 
-#: js/artist-editor.js:364
+#: js/artist-editor.js:369
 msgid "Live Artist Preview loaded."
 msgstr ""
 
-#: js/artist-editor.js:367
-#: js/release-editor.js:525
+#: js/artist-editor.js:372
+#: js/release-editor.js:545
 msgid "Could not render preview. Please save draft once or try again."
 msgstr ""
 
-#: js/artist-editor.js:405
+#: js/artist-editor.js:410
 msgid "Select at least one release to apply a bulk action."
 msgstr ""
 
-#: js/artist-editor.js:413
+#: js/artist-editor.js:418
 msgid "Bulk routing mode applied. Click Save Routing Changes to persist."
 msgstr ""
 
-#: js/artist-editor.js:419
+#: js/artist-editor.js:424
 msgid "All releases reset to Inherit Artist Default. Click Save Routing Changes to persist."
 msgstr ""
 
-#: js/artist-editor.js:448
-#: js/artist-editor.js:467
+#: js/artist-editor.js:453
+#: js/artist-editor.js:472
 msgid "Could not save routing changes."
 msgstr ""
 
-#: js/artist-editor.js:461
+#: js/artist-editor.js:466
 msgid "Routing saved and synced."
 msgstr ""
 
-#: js/artist-editor.js:474
+#: js/artist-editor.js:479
 msgid "Bulk Actions…"
 msgstr ""
 
-#: js/artist-editor.js:479
+#: js/artist-editor.js:484
 #, js-format
 msgid "Set selected to: %s"
 msgstr ""
 
-#: js/artist-editor.js:486
+#: js/artist-editor.js:491
+msgid "Biography"
+msgstr ""
+
+#: js/artist-editor.js:492
 msgid "Profile & Contact"
 msgstr ""
 
 #. translators: %d: Number of releases linked to this artist.
-#: js/artist-editor.js:491
+#: js/artist-editor.js:497
 #, js-format
-msgid "Release Routing (%d)"
+msgid "Discography (%d)"
 msgstr ""
 
-#: js/artist-editor.js:518
-msgid "Artist Profile & Fallback Composition"
-msgstr ""
-
-#: js/artist-editor.js:519
-msgid "Configure the artist’s official website, optional homepage redirect, and rich-text Contact / Booking details. Together with the Biography, Portrait (Featured Image), and Discography, these compose the automatic Artist Fallback Page."
-msgstr ""
-
-#: js/artist-editor.js:520
-msgid "Designer tip: Customize Artist layout (Centered Stacked vs. Split), portrait shape, biography typography, and contact card styling under Releases → Settings → Default Templates."
-msgstr ""
-
-#: js/artist-editor.js:524
-msgid "Official Website & Redirect"
+#: js/artist-editor.js:527
+msgid "Artist Profile & Links"
 msgstr ""
 
 #: js/artist-editor.js:528
-msgid "Official Homepage URL"
+msgid "Set your official website, default store link, and booking contact. Together with your Biography and Artist Photo, these power your public Artist Page automatically."
 msgstr ""
 
-#: js/artist-editor.js:542
-msgid "Open official homepage URL in a new tab"
+#: js/artist-editor.js:532
+msgid "Official Website & Store"
 msgstr ""
 
-#: js/artist-editor.js:547
-msgid "Redirect visitors to official homepage (302 Found)"
+#: js/artist-editor.js:536
+msgid "Official Website URL"
 msgstr ""
 
-#: js/artist-editor.js:548
-msgid "When enabled with a valid external URL, visiting this Artist page redirects to their official website instead of showing the fallback profile."
+#: js/artist-editor.js:550
+msgid "Open official website URL in a new tab"
+msgstr ""
+
+#: js/artist-editor.js:555
+msgid "Send visitors straight to my official website"
 msgstr ""
 
 #: js/artist-editor.js:556
+msgid "When enabled with a valid website URL above, visiting this Artist Page redirects fans directly to your external site."
+msgstr ""
+
+#: js/artist-editor.js:564
 msgid "Default Store / Buy Now URL"
 msgstr ""
 
-#: js/artist-editor.js:557
-msgid "Optional fallback Buy Now URL used automatically on Releases by this artist that do not set their own Buy Now link."
+#: js/artist-editor.js:565
+msgid "Optional default store link used on Releases by this artist that do not set their own Buy Now link."
 msgstr ""
 
-#: js/artist-editor.js:568
-msgid "Routing is enabled, but the homepage URL is missing, invalid, or points to this artist page. Visitors will see the fallback artist page until a valid external URL is entered."
-msgstr ""
-
-#: js/artist-editor.js:575
-msgid "Contact & Booking Information"
-msgstr ""
-
-#: js/artist-editor.js:582
-msgid "Artist & Per-Release Routing"
+#: js/artist-editor.js:576
+msgid "Website redirect is enabled, but the URL above is missing or invalid. Visitors will see your built-in Artist Page until a valid external URL is entered."
 msgstr ""
 
 #: js/artist-editor.js:583
-msgid "Set a default routing policy for every release belonging to this Artist, or override individual releases below. Changes saved here batch-sync automatically to all Multisite Spokes."
+msgid "Contact & Booking"
 msgstr ""
 
-#: js/artist-editor.js:584
-msgid "Designer tip: All redirects use 302 Found and fall back gracefully to the Release Fallback Page (styled under Releases → Settings → Default Templates) if a target URL is missing."
+#: js/artist-editor.js:586
+msgid "Booking / Press Email"
 msgstr ""
 
-#: js/artist-editor.js:590
-msgid "Default Routing Policy for All Releases"
+#: js/artist-editor.js:589
+msgid "Direct email for booking inquiries, press, or licensing."
 msgstr ""
 
-#: js/artist-editor.js:591
-msgid "Applies to every release below set to \"Inherit Artist Default\"."
+#: js/artist-editor.js:596
+msgid "Management / Label Contact"
 msgstr ""
 
-#: js/artist-editor.js:605
-msgid "No releases are currently linked to this Artist. Once releases are assigned to this Artist, you can manage their individual and bulk routing rules here."
+#: js/artist-editor.js:597
+msgid "e.g. Agency or Label Name"
 msgstr ""
 
-#: js/artist-editor.js:611
-msgid "Bulk routing action"
+#: js/artist-editor.js:598
+msgid "Optional management company, agent, or record label name."
 msgstr ""
 
-#: js/artist-editor.js:619
-msgid "Apply"
+#: js/artist-editor.js:606
+msgid "Additional Contact & Booking Notes"
+msgstr ""
+
+#: js/artist-editor.js:607
+msgid "Optional extra contact details, territory representation, or press instructions shown on your Artist Page."
 msgstr ""
 
 #: js/artist-editor.js:620
-msgid "Reset All to Inherit"
+msgid "Artist Biography"
 msgstr ""
 
-#: js/artist-editor.js:624
-msgid "Filter releases by title or UPC"
+#: js/artist-editor.js:621
+msgid "Write your artist biography shown on your public Artist Page, press kits, and EPKs."
 msgstr ""
 
-#: js/artist-editor.js:626
-msgid "Filter releases by title or UPC…"
+#: js/artist-editor.js:627
+msgid "Discography & Release Link Destination"
 msgstr ""
 
-#: js/artist-editor.js:641
-msgid "Select all visible releases"
+#: js/artist-editor.js:628
+msgid "Choose where fans go when they click a release on this artist’s discography, or customize individual releases below."
 msgstr ""
 
-#: js/artist-editor.js:645
-msgid "Cover"
+#: js/artist-editor.js:634
+msgid "Default Routing Policy for All Releases"
 msgstr ""
 
-#: js/artist-editor.js:647
-msgid "UPC / EAN"
-msgstr ""
-
-#: js/artist-editor.js:648
-msgid "Routing Mode"
+#: js/artist-editor.js:635
+msgid "Applies to every release below set to \"Inherit Artist Default\"."
 msgstr ""
 
 #: js/artist-editor.js:649
-msgid "Custom URL / Resolved Destination"
+msgid "No releases are currently linked to this Artist. Once releases are assigned to this Artist, you can manage their individual and bulk routing rules here."
+msgstr ""
+
+#: js/artist-editor.js:655
+msgid "Bulk routing action"
 msgstr ""
 
 #: js/artist-editor.js:663
+msgid "Apply"
+msgstr ""
+
+#: js/artist-editor.js:664
+msgid "Reset All to Inherit"
+msgstr ""
+
+#: js/artist-editor.js:668
+msgid "Filter releases by title or UPC"
+msgstr ""
+
+#: js/artist-editor.js:670
+msgid "Filter releases by title or UPC…"
+msgstr ""
+
+#: js/artist-editor.js:685
+msgid "Select all visible releases"
+msgstr ""
+
+#: js/artist-editor.js:691
+msgid "UPC / EAN"
+msgstr ""
+
+#: js/artist-editor.js:692
+msgid "Routing Mode"
+msgstr ""
+
+#: js/artist-editor.js:693
+msgid "Custom URL / Resolved Destination"
+msgstr ""
+
+#: js/artist-editor.js:707
 #, js-format
 msgid "Select %s"
 msgstr ""
 
-#: js/artist-editor.js:685
+#: js/artist-editor.js:729
 #, js-format
 msgid "Routing mode for %s"
 msgstr ""
 
-#: js/artist-editor.js:697
+#: js/artist-editor.js:741
 #, js-format
 msgid "Custom redirect URL for %s"
 msgstr ""
 
-#: js/artist-editor.js:728
+#: js/artist-editor.js:772
 msgid "Saving & syncing…"
 msgstr ""
 
-#: js/artist-editor.js:728
+#: js/artist-editor.js:772
 msgid "Save Routing Changes"
 msgstr ""
 
-#: js/artist-editor.js:743
+#: js/artist-editor.js:787
 msgid "Live Artist Preview closed."
 msgstr ""
 
-#: js/artist-editor.js:747
-#: js/release-editor.js:1189
-msgid "Preview viewport"
+#: js/artist-editor.js:791
+#: js/release-editor.js:1240
+msgid "Preview device resolution"
 msgstr ""
 
-#: js/artist-editor.js:750
-#: js/release-editor.js:1192
+#: js/artist-editor.js:793
+#: js/release-editor.js:1242
 msgid "Desktop"
 msgstr ""
 
-#: js/artist-editor.js:751
-#: js/release-editor.js:1193
-msgid "Tablet (768px)"
+#: js/artist-editor.js:794
+#: js/release-editor.js:1243
+msgid "Tablet"
 msgstr ""
 
-#: js/artist-editor.js:752
-#: js/release-editor.js:1194
-msgid "Mobile (390px)"
+#: js/artist-editor.js:795
+#: js/release-editor.js:1244
+msgid "Mobile"
 msgstr ""
 
-#: js/artist-editor.js:760
-#: js/release-editor.js:1202
+#: js/artist-editor.js:804
+#: js/release-editor.js:1253
 #, js-format
 msgid "Preview viewport switched to %s."
 msgstr ""
 
-#: js/artist-editor.js:769
-#: js/release-editor.js:1211
+#: js/artist-editor.js:818
+#: js/release-editor.js:1267
+msgid "Refreshing…"
+msgstr ""
+
+#: js/artist-editor.js:818
+#: js/release-editor.js:1267
+msgid "↻ Refresh"
+msgstr ""
+
+#: js/artist-editor.js:824
+#: js/release-editor.js:1273
+msgid "Open Live Page ↗"
+msgstr ""
+
+#: js/artist-editor.js:830
+#: js/release-editor.js:1279
 msgid "Rendering live preview…"
 msgstr ""
 
@@ -5054,8 +5290,7 @@ msgid "Choose Icon"
 msgstr ""
 
 #: js/icon-picker.js:200
-#: js/release-editor.js:756
-#: js/release-editor.js:911
+#: js/release-editor.js:953
 msgid "Clear"
 msgstr ""
 
@@ -5092,404 +5327,415 @@ msgstr ""
 msgid "Use Custom Class"
 msgstr ""
 
-#: js/release-editor.js:202
+#: js/release-editor.js:219
 msgid "This URL is already listed in Buy Now."
 msgstr ""
 
-#: js/release-editor.js:211
+#: js/release-editor.js:228
 msgid "Added URL to Buy Now formats."
 msgstr ""
 
-#: js/release-editor.js:327
-#: js/release-editor.js:1181
-#: js/release-editor.js:1215
+#: js/release-editor.js:347
+#: js/release-editor.js:1232
+#: js/release-editor.js:1283
 msgid "Live Release Preview"
 msgstr ""
 
-#: js/release-editor.js:344
+#: js/release-editor.js:364
 msgid "Release Tools ▾"
 msgstr ""
 
-#: js/release-editor.js:475
+#: js/release-editor.js:495
 msgid "Rendering live release preview…"
 msgstr ""
 
-#: js/release-editor.js:522
+#: js/release-editor.js:542
 msgid "Live Release Preview loaded."
 msgstr ""
 
-#: js/release-editor.js:572
+#: js/release-editor.js:592
 msgid "Choose Audio Preview"
 msgstr ""
 
-#: js/release-editor.js:580
+#: js/release-editor.js:600
 msgid "Audio preview selected."
 msgstr ""
 
-#: js/release-editor.js:591
+#: js/release-editor.js:611
 msgid "12 digits (UPC-A)"
 msgstr ""
 
-#: js/release-editor.js:594
+#: js/release-editor.js:614
 msgid "13 digits (EAN-13)"
 msgstr ""
 
-#: js/release-editor.js:597
+#: js/release-editor.js:617
 #, js-format
 msgid "%d digits"
 msgstr ""
 
-#: js/release-editor.js:605
+#: js/release-editor.js:625
 msgid "Release Fallback Page"
 msgstr ""
 
-#: js/release-editor.js:608
+#: js/release-editor.js:628
 #, js-format
 msgid "Custom URL (%s)"
 msgstr ""
 
-#: js/release-editor.js:609
+#: js/release-editor.js:629
 msgid "Custom URL (enter a URL above)"
 msgstr ""
 
-#: js/release-editor.js:613
+#: js/release-editor.js:633
 #, js-format
 msgid "Primary Buy Now URL (%s)"
 msgstr ""
 
-#: js/release-editor.js:614
+#: js/release-editor.js:634
 msgid "Release Fallback Page (no Buy Now URL configured)"
 msgstr ""
 
-#: js/release-editor.js:618
+#: js/release-editor.js:638
 #, js-format
 msgid "Artist Website (%s)"
 msgstr ""
 
-#: js/release-editor.js:619
+#: js/release-editor.js:639
 msgid "Release Fallback Page (Artist has no website configured)"
 msgstr ""
 
-#: js/release-editor.js:622
+#: js/release-editor.js:642
 msgid "Inherit Artist Policy"
 msgstr ""
 
-#: js/release-editor.js:629
+#: js/release-editor.js:649
 msgid "Select a release type"
 msgstr ""
 
-#: js/release-editor.js:634
+#: js/release-editor.js:654
 msgid "Select Provider"
 msgstr ""
 
-#: js/release-editor.js:639
+#: js/release-editor.js:659
 msgid "— Media Format —"
 msgstr ""
 
-#: js/release-editor.js:644
-msgid "Identity & Catalog"
+#: js/release-editor.js:664
+msgid "Description"
 msgstr ""
 
-#: js/release-editor.js:645
+#: js/release-editor.js:665
+#: js/release-editor.js:723
+msgid "Release Details"
+msgstr ""
+
+#: js/release-editor.js:666
 msgid "Streaming & Audio"
 msgstr ""
 
-#: js/release-editor.js:646
-msgid "Buy Now & Routing"
+#: js/release-editor.js:667
+msgid "Store & Buy Links"
 msgstr ""
 
-#: js/release-editor.js:647
+#: js/release-editor.js:668
 msgid "Copyright"
 msgstr ""
 
-#: js/release-editor.js:648
-msgid "Registry IDs"
+#: js/release-editor.js:669
+msgid "Industry Codes"
 msgstr ""
 
-#: js/release-editor.js:693
-msgid "Catalog Identity & Synchronization"
+#: js/release-editor.js:724
+msgid "Add your barcode (UPC/EAN), release type, and primary artist so your discography and fan links stay connected automatically."
 msgstr ""
 
-#: js/release-editor.js:694
-msgid "The Barcode (UPC/EAN) and Release Type uniquely identify this release across your catalog, CSV exports, and Multisite Spoke sync. Assigning a Primary Artist automatically lists this release in their Discography and connects artist-level routing."
-msgstr ""
-
-#: js/release-editor.js:695
-msgid "Designer tip: These fields power the Release Meta block, [release-meta] shortcode, and Elementor tags. Configure field visibility and styling under Releases → Settings → Block Defaults."
-msgstr ""
-
-#: js/release-editor.js:698
+#: js/release-editor.js:727
 msgid "The existing release type conflicts with legacy data. Select the correct Release Type below to resolve it."
 msgstr ""
 
-#: js/release-editor.js:706
+#: js/release-editor.js:735
 msgid "Barcode (UPC / EAN) *"
 msgstr ""
 
-#: js/release-editor.js:707
+#: js/release-editor.js:736
 msgid "Unique 12-digit UPC or 13-digit EAN. Leading zeroes are preserved automatically."
 msgstr ""
 
-#: js/release-editor.js:733
+#: js/release-editor.js:762
 msgid "Release Type *"
 msgstr ""
 
-#: js/release-editor.js:734
+#: js/release-editor.js:763
 msgid "Primary classification for this UPC (Single, EP, Album, or Digital)."
 msgstr ""
 
-#: js/release-editor.js:754
-msgid "Primary artist cleared."
-msgstr ""
-
-#: js/release-editor.js:759
+#: js/release-editor.js:776
+#: js/release-editor.js:800
 msgid "Primary Artist"
 msgstr ""
 
-#: js/release-editor.js:760
+#: js/release-editor.js:785
+msgid "Change Artist"
+msgstr ""
+
+#: js/release-editor.js:794
+msgid "Primary artist cleared."
+msgstr ""
+
+#: js/release-editor.js:796
+#: js/release-editor.js:916
+#: js/release-editor.js:1046
+msgid "Remove"
+msgstr ""
+
+#: js/release-editor.js:801
 msgid "Type at least 2 characters to search published Artist profiles."
 msgstr ""
 
-#: js/release-editor.js:770
+#: js/release-editor.js:812
 #, js-format
 msgid "Selected artist: %s"
 msgstr ""
 
-#: js/release-editor.js:785
+#: js/release-editor.js:827
 msgid "e.g. Independent / Label Name"
 msgstr ""
 
-#: js/release-editor.js:793
+#: js/release-editor.js:835
 msgid "e.g. DistroKid, CD Baby, TuneCore"
 msgstr ""
 
-#: js/release-editor.js:818
+#: js/release-editor.js:860
 msgid "Streaming Platforms & Audio Preview"
 msgstr ""
 
-#: js/release-editor.js:819
+#: js/release-editor.js:861
 msgid "Add direct listening URLs for each streaming service where this release is available. The optional Local Audio Preview (.mp3/.m4a) powers the Unified Release Player directly and overrides automatic provider previews (Apple Music, Deezer, Bandcamp, SoundCloud, Spotify) when set."
 msgstr ""
 
-#: js/release-editor.js:820
+#: js/release-editor.js:862
 msgid "Designer tip: Customize streaming link icons and Release Player styling under Releases → Settings → Block Defaults, and manage audio provider priority under Releases → Settings → Audio Providers."
 msgstr ""
 
-#: js/release-editor.js:824
+#: js/release-editor.js:866
 msgid "Streaming Platforms"
 msgstr ""
 
-#: js/release-editor.js:826
+#: js/release-editor.js:868
 msgid "No streaming links added yet. Click \"+ Add Streaming Link\" to link Spotify, Apple Music, YouTube, or other providers."
 msgstr ""
 
-#: js/release-editor.js:834
+#: js/release-editor.js:876
 msgid "Provider"
 msgstr ""
 
-#: js/release-editor.js:847
+#: js/release-editor.js:889
 msgid "Streaming URL"
 msgstr ""
 
-#: js/release-editor.js:865
+#: js/release-editor.js:907
 msgid "Open streaming URL in a new tab"
 msgstr ""
 
-#: js/release-editor.js:872
+#: js/release-editor.js:914
 msgid "Streaming link removed."
 msgstr ""
 
-#: js/release-editor.js:874
-#: js/release-editor.js:1004
-msgid "Remove"
-msgstr ""
-
-#: js/release-editor.js:882
+#: js/release-editor.js:924
 msgid "Streaming link row added."
 msgstr ""
 
-#: js/release-editor.js:884
+#: js/release-editor.js:926
 msgid "+ Add Streaming Link"
 msgstr ""
 
-#: js/release-editor.js:890
+#: js/release-editor.js:932
 msgid "Local Audio Preview (.mp3 / .m4a)"
 msgstr ""
 
-#: js/release-editor.js:903
+#: js/release-editor.js:945
 msgid "Select Audio"
 msgstr ""
 
-#: js/release-editor.js:909
+#: js/release-editor.js:951
 msgid "Audio preview cleared."
 msgstr ""
 
-#: js/release-editor.js:925
+#: js/release-editor.js:967
 msgid "Multi-Format Purchase Links"
 msgstr ""
 
-#: js/release-editor.js:926
+#: js/release-editor.js:968
 msgid "Configure one Buy Now URL per physical or digital Media Format (Digital Download, CD, Vinyl LP, etc.) and mark one as Primary for direct links and routing. When 2 or more formats are configured, visitors can choose a format in an accessible modal unless overridden below."
 msgstr ""
 
-#: js/release-editor.js:927
+#: js/release-editor.js:969
 msgid "Designer tip: Manage Media Formats and icons under Releases → Media Formats. Site-wide Buy Now styling and default behavior live under Releases → Settings → Block Defaults."
 msgstr ""
 
-#: js/release-editor.js:931
+#: js/release-editor.js:973
 msgid "Purchase Formats"
 msgstr ""
 
-#: js/release-editor.js:944
+#: js/release-editor.js:986
 msgid "Primary"
 msgstr ""
 
-#: js/release-editor.js:960
+#: js/release-editor.js:1002
 msgid "Store / Edition"
 msgstr ""
 
-#: js/release-editor.js:962
+#: js/release-editor.js:1004
 msgid "Store / Edition (optional)"
 msgstr ""
 
-#: js/release-editor.js:973
+#: js/release-editor.js:1015
 msgid "Buy Now URL"
 msgstr ""
 
-#: js/release-editor.js:991
+#: js/release-editor.js:1033
 msgid "Open Buy Now URL in a new tab"
 msgstr ""
 
-#: js/release-editor.js:1002
+#: js/release-editor.js:1044
 msgid "Purchase format row removed."
 msgstr ""
 
-#: js/release-editor.js:1015
+#: js/release-editor.js:1057
 msgid "Purchase format row added."
 msgstr ""
 
-#: js/release-editor.js:1017
+#: js/release-editor.js:1059
 msgid "+ Add Media Format"
 msgstr ""
 
-#: js/release-editor.js:1030
+#: js/release-editor.js:1072
 msgid "Buy Now Button Behavior"
 msgstr ""
 
-#: js/release-editor.js:1031
+#: js/release-editor.js:1073
 msgid "Controls what happens when a visitor clicks Buy Now in the Release Links block or shortcode for this release."
 msgstr ""
 
-#: js/release-editor.js:1034
+#: js/release-editor.js:1076
 msgid "Use site / block default"
 msgstr ""
 
-#: js/release-editor.js:1035
+#: js/release-editor.js:1077
 msgid "Use Primary URL Only (direct link)"
 msgstr ""
 
-#: js/release-editor.js:1036
+#: js/release-editor.js:1078
 msgid "Show Modal Popup (choose format)"
 msgstr ""
 
-#: js/release-editor.js:1046
+#: js/release-editor.js:1088
 msgid "Advanced: Page Routing Override"
 msgstr ""
 
-#: js/release-editor.js:1051
+#: js/release-editor.js:1093
 msgid "Per-Release Page Routing"
 msgstr ""
 
-#: js/release-editor.js:1052
+#: js/release-editor.js:1094
 msgid "By default, this release inherits its Primary Artist’s routing policy (displaying the Release Fallback Template or redirecting with a 302 Found redirect). Choose a mode below only if this release needs an individual override."
 msgstr ""
 
-#: js/release-editor.js:1053
+#: js/release-editor.js:1095
 msgid "Designer tip: Bulk-manage routing for all releases on the Artist Edit screen, or style the fallback page under Releases → Settings → Default Templates."
 msgstr ""
 
-#: js/release-editor.js:1057
+#: js/release-editor.js:1099
 msgid "Destination Mode"
 msgstr ""
 
-#: js/release-editor.js:1065
+#: js/release-editor.js:1107
 msgid "Custom Redirect URL"
 msgstr ""
 
-#: js/release-editor.js:1076
+#: js/release-editor.js:1118
 msgid "Resolved destination:"
 msgstr ""
 
-#: js/release-editor.js:1080
+#: js/release-editor.js:1122
 #, js-format
 msgid "Manage all routing for %s →"
 msgstr ""
 
-#: js/release-editor.js:1088
+#: js/release-editor.js:1130
 msgid "Copyright Legal Notices (℗ / ©)"
 msgstr ""
 
-#: js/release-editor.js:1089
+#: js/release-editor.js:1131
 msgid "Record who owns the master sound recording (℗) and the underlying composition/artwork (©). Saved directly with this Release post and synced across CWR, DDEX, and Image Syndication metadata."
 msgstr ""
 
-#: js/release-editor.js:1095
+#: js/release-editor.js:1137
 msgid "℗ Master Recording Notice"
 msgstr ""
 
-#: js/release-editor.js:1096
+#: js/release-editor.js:1138
 msgid "Year and owner of the recorded audio master (e.g. ℗ 2026 My Company)."
 msgstr ""
 
-#: js/release-editor.js:1104
+#: js/release-editor.js:1146
 msgid "© Composition & Artwork Notice"
 msgstr ""
 
-#: js/release-editor.js:1105
+#: js/release-editor.js:1147
 msgid "Year and owner of the written song, lyrics, and cover art (e.g. © 2026 My Company)."
 msgstr ""
 
-#: js/release-editor.js:1113
+#: js/release-editor.js:1155
 msgid "Territory of First Publication (ISO 2-letter)"
 msgstr ""
 
-#: js/release-editor.js:1114
+#: js/release-editor.js:1156
 msgid "Optional 2-letter ISO country code (e.g. US, GB, CA)."
 msgstr ""
 
-#: js/release-editor.js:1122
+#: js/release-editor.js:1164
 msgid "Metadata Language (ISO 639-2)"
 msgstr ""
 
-#: js/release-editor.js:1123
+#: js/release-editor.js:1165
 msgid "3-letter language code used in DDEX & CWR feeds (default: eng)."
 msgstr ""
 
-#: js/release-editor.js:1141
+#: js/release-editor.js:1183
 msgid "Release Registry & Platform IDs"
 msgstr ""
 
-#: js/release-editor.js:1143
+#: js/release-editor.js:1185
 msgid "Store verified platform and encyclopedia IDs directly on this Release post. Click \"Look Up\" to open Catalog Lookup and sync missing IDs automatically."
 msgstr ""
 
-#: js/release-editor.js:1144
+#: js/release-editor.js:1186
 msgid "Store verified streaming platform and music encyclopedia IDs directly on this Release post to improve structured metadata and cross-platform attribution."
 msgstr ""
 
-#: js/release-editor.js:1150
+#: js/release-editor.js:1192
 msgid "Linked"
 msgstr ""
 
-#: js/release-editor.js:1151
+#: js/release-editor.js:1193
 msgid "Missing: "
 msgstr ""
 
-#: js/release-editor.js:1158
+#: js/release-editor.js:1200
 msgid "Look Up"
 msgstr ""
 
-#: js/release-editor.js:1185
+#: js/release-editor.js:1224
+msgid "Release Description"
+msgstr ""
+
+#: js/release-editor.js:1225
+msgid "Write the release description, liner notes, or story displayed on your public Release Page."
+msgstr ""
+
+#: js/release-editor.js:1236
 msgid "Live Release Preview closed."
 msgstr ""
 

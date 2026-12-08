@@ -1,6 +1,6 @@
 # MDS Release Manager — User Manual
 
-**Version:** `3.2.0`  
+**Version:** `3.2.2`
 **Requirements:** WordPress `7.0+` · PHP `8.0+` *(100% standalone; no companion plugins or page builders required)*
 
 ## Overview & Getting Started

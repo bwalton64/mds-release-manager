@@ -2,7 +2,7 @@
 
 Comprehensive WordPress music catalog, artist discography, streaming links, and unified audio preview manager — built for single-site installs and Hub-and-Spoke WordPress Multisite networks.
 
-- **Version:** `3.1.1` (Extension API `3.0.0`)
+- **Version:** `3.2.2` (Extension API `3.0.0`)
 - **Requirements:** WordPress `7.0+` (Tested up to `7.x`) · PHP `8.0+`
 - **Author:** Musty Dungeon Studios (a wholly owned subsidiary of Walton International Business Group LLC)
 - **License:** GPL-3.0-or-later

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [3.2.2] - 2026-12-08
+
+### Changed
+- Synced the shared Suite and Admin SDKs for Cloud Broker-owned package, topology, and entitlement coordination while preserving the standalone WP.org core.
+
 ## [3.2.1] - 2026-12-05
 
 ### Changed

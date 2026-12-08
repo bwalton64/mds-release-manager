@@ -4,7 +4,7 @@ Tags: music, discography, artists, releases, streaming
 Requires at least: 7.0
 Tested up to: 7.x
 Requires PHP: 8.0
-Stable tag: 3.2.1
+Stable tag: 3.2.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -62,6 +62,9 @@ Under **Release Manager → Settings → General**, **Font Awesome Icon Source**
 Yes. Core Hub-and-Spoke catalog sync auto-detects cleanly when `mds-release-manager` is active across sites on a network, while optional **MDS Backstage** adds managed multisite/remote spoke governance and VirtualMedia controls.
 
 == Changelog ==
+
+= 3.2.2 =
+* Synced the shared Suite and Admin SDKs for Cloud Broker-owned package, topology, and entitlement coordination while preserving the standalone WordPress.org core.
 
 = 3.2.1 =
 * Synced shared UI SDK v2.0 updates from `mds-cloud-gateway`.
