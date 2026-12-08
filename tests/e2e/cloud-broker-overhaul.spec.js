@@ -31,8 +31,8 @@ test('MDS Cloud Broker & Pure Backstage Overhaul E2E + WCAG 2.2 AA', async ({ br
 		// 1. WP Admin Menu Hygiene & Dashboard Widget
 		await page.goto('http://bgw-dev.local/wp-admin/', { waitUntil: 'domcontentloaded' });
 		const brokerSettingsLink = page.locator('#menu-settings a[href="options-general.php?page=mds-cloud-broker"]');
-		await expect(brokerSettingsLink, 'Settings -> MDS Cloud Broker submenu exists').toHaveCount(1);
-		await expect(brokerSettingsLink).toHaveText('MDS Cloud Broker');
+		await expect(brokerSettingsLink, 'Settings -> System Manager submenu exists').toHaveCount(1);
+		await expect(brokerSettingsLink).toHaveText('System Manager');
 
 		const docsSettingsLink = page.locator('#menu-settings a[href="options-general.php?page=mds-docs"]');
 		await expect(docsSettingsLink, 'Settings -> MDS Docs suppressed when Cloud Broker Hub is active').toHaveCount(0);
@@ -56,6 +56,22 @@ test('MDS Cloud Broker & Pure Backstage Overhaul E2E + WCAG 2.2 AA', async ({ br
 
 		await page.goto('http://bgw-dev.local/wp-admin/options-general.php?page=mds-cloud-broker', { waitUntil: 'domcontentloaded' });
 		await expect(page.locator('.mds-ui-header').first()).toBeVisible({ timeout: 15000 });
+
+		// Preserve the approved WordPress admin-bar Diagnostics off-canvas tray.
+		const diagnosticsLauncher = page.locator('#wp-admin-bar-mds-diagnostics-tray .ab-item');
+		const diagnosticsPanel = page.locator('#mds-diagnostics-panel');
+		await expect(diagnosticsLauncher, 'Diagnostics remains in the WordPress admin bar').toBeVisible();
+		await diagnosticsLauncher.click();
+		await expect(diagnosticsLauncher).toHaveAttribute('aria-expanded', 'true');
+		await expect(diagnosticsPanel).toBeVisible();
+		await expect(diagnosticsPanel).toBeFocused();
+		await expect(diagnosticsPanel.locator('[data-mds-diagnostics-tab=\"overview\"]')).toHaveAttribute('aria-current', 'page');
+		await diagnosticsPanel.locator('[data-mds-diagnostics-tab=\"spy\"]').click();
+		await expect(diagnosticsPanel.locator('[data-mds-diagnostics-pane=\"spy\"]')).toBeVisible();
+		await diagnosticsPanel.locator('.mds-diagnostics-close').click();
+		await expect(diagnosticsPanel).toBeHidden();
+		await expect(diagnosticsLauncher).toHaveAttribute('aria-expanded', 'false');
+		await expect(diagnosticsLauncher).toBeFocused();
 
 		// Verify all top-level Backplane tabs + Design Studio + Settings.
 		for (const label of ['Dashboard', 'Design Studio', 'Settings']) {

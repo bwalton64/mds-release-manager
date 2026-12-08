@@ -67,7 +67,7 @@ final class Abilities {
 		}
 
 		// Get Releases ability.
-		wp_register_ability(
+		\MDS\SuiteSdk\Compatibility\WordPressVersion::register_ability(
 			'mds-rm/get-releases',
 			array(
 				'label'               => __( 'Get Releases', 'mds-release-manager' ),
@@ -141,11 +141,12 @@ final class Abilities {
 						'public' => true,
 					),
 				),
-			)
+			),
+			array( 'read' )
 		);
 
 		// Get Single Release ability.
-		wp_register_ability(
+		\MDS\SuiteSdk\Compatibility\WordPressVersion::register_ability(
 			'mds-rm/get-release',
 			array(
 				'label'               => __( 'Get Release Details', 'mds-release-manager' ),
@@ -187,11 +188,12 @@ final class Abilities {
 						'public' => true,
 					),
 				),
-			)
+			),
+			array( 'read' )
 		);
 
 		// List Artists ability.
-		wp_register_ability(
+		\MDS\SuiteSdk\Compatibility\WordPressVersion::register_ability(
 			'mds-rm/list-artists',
 			array(
 				'label'               => __( 'List Artists', 'mds-release-manager' ),
@@ -234,11 +236,12 @@ final class Abilities {
 						'public' => true,
 					),
 				),
-			)
+			),
+			array( 'read' )
 		);
 
 		// Save Settings ability.
-		wp_register_ability(
+		\MDS\SuiteSdk\Compatibility\WordPressVersion::register_ability(
 			'mds-rm/save-settings',
 			array(
 				'label'               => __( 'Save Plugin Settings', 'mds-release-manager' ),
@@ -305,11 +308,12 @@ final class Abilities {
 						'public' => true,
 					),
 				),
-			)
+			),
+			array( 'manage_options' )
 		);
 
 		// Save Network Settings ability.
-		wp_register_ability(
+		\MDS\SuiteSdk\Compatibility\WordPressVersion::register_ability(
 			'mds-rm/save-network-settings',
 			array(
 				'label'               => __( 'Save Network Settings', 'mds-release-manager' ),
@@ -355,11 +359,12 @@ final class Abilities {
 						'public' => true,
 					),
 				),
-			)
+			),
+			array( 'manage_network_options' )
 		);
 
 		// Sync Network ability.
-		wp_register_ability(
+		\MDS\SuiteSdk\Compatibility\WordPressVersion::register_ability(
 			'mds-rm/sync-network',
 			array(
 				'label'               => __( 'Sync Network Data', 'mds-release-manager' ),
@@ -429,7 +434,8 @@ final class Abilities {
 						'public' => true,
 					),
 				),
-			)
+			),
+			array( 'manage_network_options' )
 		);
 	}
 
