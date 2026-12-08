@@ -377,10 +377,17 @@ final class SettingsApi {
 			}
 			$js = MDS_RM_PATH . 'js/rm-dashboard-app.js';
 			if ( file_exists( $js ) ) {
+				$dashboard_dependencies = array( 'wp-element', 'wp-api-fetch', 'wp-i18n', 'wp-a11y', 'wp-components', AdminUiLoader::SCRIPT_HANDLE );
+				if ( wp_script_is( 'wp-dataviews', 'registered' ) ) {
+					$dashboard_dependencies[] = 'wp-dataviews';
+					if ( wp_style_is( 'wp-dataviews', 'registered' ) ) {
+						wp_enqueue_style( 'wp-dataviews' );
+					}
+				}
 				wp_enqueue_script(
 					'mds-rm-dashboard-app',
 					MDS_RM_URL . 'js/rm-dashboard-app.js',
-					array( 'wp-element', 'wp-api-fetch', 'wp-i18n', 'wp-a11y', AdminUiLoader::SCRIPT_HANDLE ),
+					$dashboard_dependencies,
 					(string) filemtime( $js ),
 					true
 				);

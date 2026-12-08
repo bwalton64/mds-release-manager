@@ -190,6 +190,300 @@
 		);
 	}
 
+	function LabelReleasePipeline() {
+		const components = wp.components || {};
+		const DataViews = wp.dataviews && 'function' === typeof wp.dataviews.DataViews
+			? wp.dataviews.DataViews
+			: null;
+		const {
+			Button = 'button',
+			Notice = 'div',
+			SearchControl = 'div',
+			SelectControl = 'select',
+			TextControl = 'input',
+		} = components;
+		const [ query, setQuery ] = useState( {
+			search: '',
+			status: '',
+			stage: '',
+			artist: '',
+			page: 1,
+			per_page: 20,
+			orderby: 'modified',
+			order: 'desc',
+		} );
+		const [ result, setResult ] = useState( null );
+		const [ viewState, setViewState ] = useState( { views: [], selected: '' } );
+		const [ viewName, setViewName ] = useState( '' );
+		const [ loading, setLoading ] = useState( true );
+		const [ saving, setSaving ] = useState( false );
+		const [ error, setError ] = useState( '' );
+
+		useEffect( () => {
+			let active = true;
+			wp.apiFetch( { path: '/mds/v1/release-studio/pipeline/views' } )
+				.then( ( saved ) => {
+					if ( active ) {
+						setViewState( saved );
+						const selected = saved && saved.views
+							? saved.views.find( ( view ) => view.id === saved.selected )
+							: null;
+						if ( selected ) {
+							setQuery( Object.assign( {}, selected.view, { page: 1 } ) );
+						}
+					}
+				} )
+				.catch( ( e ) => {
+					if ( active ) {
+						setError( ( e && e.message ) || 'Could not load private views.' );
+					}
+				} );
+			return () => {
+				active = false;
+			};
+		}, [] );
+
+		useEffect( () => {
+			let active = true;
+			const timer = window.setTimeout( () => {
+				setLoading( true );
+				setError( '' );
+				const params = new URLSearchParams();
+				Object.keys( query ).forEach( ( key ) => {
+					if ( '' !== query[ key ] ) {
+						params.set( key, String( query[ key ] ) );
+					}
+				} );
+				wp.apiFetch( { path: '/mds/v1/release-studio/pipeline?' + params.toString() } )
+					.then( ( next ) => {
+						if ( active ) {
+							setResult( next );
+						}
+					} )
+					.catch( ( e ) => {
+						if ( active ) {
+							setError( ( e && e.message ) || 'Could not load the release pipeline.' );
+						}
+					} )
+					.finally( () => {
+						if ( active ) {
+							setLoading( false );
+						}
+					} );
+			}, query.search ? 250 : 0 );
+			return () => {
+				active = false;
+				window.clearTimeout( timer );
+			};
+		}, [ query ] );
+
+		const patchQuery = ( values ) => setQuery( ( current ) => Object.assign( {}, current, values, { page: 1 } ) );
+		const facets = ( result && result.facets ) || {};
+		const statusOptions = [ { label: 'All statuses', value: '' } ].concat(
+			( facets.statuses || [] ).map( ( option ) => ( { label: option.label, value: option.value } ) )
+		);
+		const stageOptions = [ { label: 'All stages', value: '' } ].concat(
+			( facets.stages || [] ).map( ( option ) => ( { label: option.label, value: option.value } ) )
+		);
+		const artistOptions = [ { label: 'All artists', value: '' } ].concat(
+			( facets.artists || [] ).map( ( artist ) => ( { label: artist.name, value: String( artist.id ) } ) )
+		);
+		const selectViewOptions = [ { label: 'Select a private view…', value: '' } ].concat(
+			viewState.views.map( ( view ) => ( { label: view.name, value: view.id } ) )
+		);
+
+		const saveView = () => {
+			if ( ! viewName.trim() ) {
+				return;
+			}
+			setSaving( true );
+			setError( '' );
+			wp.apiFetch( {
+				path: '/mds/v1/release-studio/pipeline/views',
+				method: 'POST',
+				data: { name: viewName.trim(), view: query },
+			} )
+				.then( setViewState )
+				.catch( ( e ) => setError( ( e && e.message ) || 'Could not save the private view.' ) )
+				.finally( () => setSaving( false ) );
+		};
+
+		const selectView = ( id ) => {
+			const selected = viewState.views.find( ( view ) => view.id === id );
+			setViewState( ( current ) => Object.assign( {}, current, { selected: id } ) );
+			if ( selected ) {
+				setQuery( Object.assign( {}, selected.view, { page: 1 } ) );
+			}
+			wp.apiFetch( {
+				path: '/mds/v1/release-studio/pipeline/views',
+				method: 'POST',
+				data: { selected: id },
+			} ).catch( ( e ) => setError( ( e && e.message ) || 'Could not select the private view.' ) );
+		};
+
+		const readinessText = ( item ) => {
+			const checks = [
+				[ item.hasArtwork, 'Artwork' ],
+				[ item.hasUpc, 'UPC' ],
+				[ item.hasArtist, 'Artist' ],
+				[ item.hasLinks, 'Links' ],
+			];
+			const complete = checks.filter( ( check ) => check[ 0 ] ).length;
+			return complete + '/4 · ' + item.readinessScore + '%';
+		};
+
+		const titleCell = ( item ) => el(
+			'div',
+			{ className: 'mds-rm-pipeline__title' },
+			el( 'a', { href: item.editUrl }, item.title || '(Untitled release)' ),
+			el( 'span', null, item.upc || 'No UPC / EAN' )
+		);
+
+		const columns = [
+			{ id: 'title', label: 'Release', getValue: ( item ) => item.title, render: titleCell },
+			{ id: 'artist', label: 'Artist', getValue: ( item ) => item.artist || '—' },
+			{ id: 'status', label: 'Status', getValue: ( item ) => item.statusLabel || item.status },
+			{ id: 'stage', label: 'Stage', getValue: ( item ) => item.stage },
+			{ id: 'releaseDate', label: 'Release date', getValue: ( item ) => item.releaseDate || '—' },
+			{ id: 'modified', label: 'Modified', getValue: ( item ) => item.modified ? item.modified.slice( 0, 10 ) : '—' },
+			{ id: 'readinessScore', label: 'Readiness', getValue: readinessText },
+		];
+
+		const sortBy = ( field ) => {
+			setQuery( ( current ) => ( {
+				...current,
+				page: 1,
+				orderby: field,
+				order: current.orderby === field && current.order === 'asc' ? 'desc' : 'asc',
+			} ) );
+		};
+
+		const items = ( result && result.items ) || [];
+		const total = Number( ( result && result.total ) || 0 );
+		const totalPages = Number( ( result && result.totalPages ) || 1 );
+		const table = DataViews
+			? el( DataViews, {
+				data: items,
+				fields: columns.map( ( column ) => Object.assign( {}, column, {
+					render: column.render
+						? ( { item } ) => column.render( item )
+						: ( { item } ) => column.getValue( item ),
+				} ) ),
+				view: {
+					type: 'table',
+					page: query.page,
+					perPage: query.per_page,
+					fields: columns.map( ( column ) => column.id ),
+					sort: { field: query.orderby, direction: query.order },
+				},
+				onChangeView: ( nextView ) => {
+					setQuery( ( current ) => {
+						const next = Object.assign( {}, current );
+						if ( nextView.sort ) {
+							next.orderby = nextView.sort.field;
+							next.order = nextView.sort.direction;
+							next.page = 1;
+						}
+						if ( nextView.page ) {
+							next.page = nextView.page;
+						}
+						if ( nextView.perPage ) {
+							next.per_page = nextView.perPage;
+							next.page = 1;
+						}
+						return next;
+					} );
+				},
+				paginationInfo: { totalItems: total, totalPages },
+				getItemId: ( item ) => String( item.id ),
+				isLoading: loading,
+			} )
+			: el(
+				'div',
+				{ className: 'mds-rm-pipeline__table-wrap' },
+				el(
+					'table',
+					{ className: 'widefat striped mds-rm-pipeline__table' },
+					el( 'caption', { className: 'screen-reader-text' }, 'Release pipeline' ),
+					el( 'thead', null, el(
+						'tr',
+						null,
+						columns.map( ( column ) => el(
+							'th',
+							{ key: column.id, scope: 'col', 'aria-sort': query.orderby === column.id ? ( query.order === 'asc' ? 'ascending' : 'descending' ) : 'none' },
+							el(
+								'button',
+								{ type: 'button', className: 'mds-rm-pipeline__sort', onClick: () => sortBy( column.id ) },
+								column.label,
+								query.orderby === column.id ? ( query.order === 'asc' ? ' ↑' : ' ↓' ) : ''
+							)
+						) )
+					) ),
+					el(
+						'tbody',
+						null,
+						items.length
+							? items.map( ( item ) => el(
+								'tr',
+								{ key: item.id },
+								columns.map( ( column ) => el(
+									'td',
+									{ key: column.id },
+									column.render ? column.render( item ) : column.getValue( item )
+								) )
+							) )
+							: el( 'tr', null, el( 'td', { colSpan: columns.length }, loading ? 'Loading releases…' : 'No releases match this view.' ) )
+					)
+				)
+			);
+
+		return el(
+			'section',
+			{ className: 'mds-rm-pipeline mds-ui-card', 'aria-labelledby': 'mds-rm-pipeline-heading' },
+			el(
+				'header',
+				{ className: 'mds-rm-pipeline__header' },
+				el( 'div', null,
+					el( 'h2', { id: 'mds-rm-pipeline-heading' }, 'Release pipeline' ),
+					el( 'p', null, 'Search, filter, and save your private view of every Release status.' )
+				),
+				el( 'span', { className: 'mds-rm-pipeline__count', role: 'status' }, total + ' releases' )
+			),
+			error && el(
+				Notice,
+				{ status: 'error', isDismissible: false, className: 'notice notice-error' },
+				el( 'p', null, error )
+			),
+			el(
+				'div',
+				{ className: 'mds-rm-pipeline__filters' },
+				el(
+					'div',
+					{ className: 'mds-rm-pipeline__search' },
+					el( SearchControl, { label: 'Search releases', value: query.search, placeholder: 'Search title, artist, or UPC', onChange: ( search ) => patchQuery( { search } ) } )
+				),
+				el( SelectControl, { label: 'Status', value: query.status, options: statusOptions, onChange: ( status ) => patchQuery( { status } ) } ),
+				el( SelectControl, { label: 'Stage', value: query.stage, options: stageOptions, onChange: ( stage ) => patchQuery( { stage } ) } ),
+				el( SelectControl, { label: 'Artist', value: query.artist, options: artistOptions, onChange: ( artist ) => patchQuery( { artist } ) } )
+			),
+			el(
+				'div',
+				{ className: 'mds-rm-pipeline__views', 'aria-label': 'Private saved views' },
+				el( SelectControl, { label: 'Private view', value: viewState.selected, options: selectViewOptions, onChange: selectView } ),
+				el( TextControl, { label: 'New view name', value: viewName, placeholder: 'For example: Upcoming with gaps', onChange: setViewName } ),
+				el( Button, { variant: 'primary', onClick: saveView, disabled: saving || ! viewName.trim() }, saving ? 'Saving…' : 'Save private view' )
+			),
+			el( 'div', { 'data-renderer': DataViews ? 'dataviews' : 'table', 'aria-busy': loading }, table ),
+			! DataViews && el(
+				'nav',
+				{ className: 'mds-rm-pipeline__pagination', 'aria-label': 'Release pipeline pagination' },
+				el( 'span', null, 'Page ' + query.page + ' of ' + totalPages ),
+				el( 'button', { type: 'button', className: 'button', disabled: loading || query.page <= 1, onClick: () => setQuery( ( current ) => Object.assign( {}, current, { page: current.page - 1 } ) ) }, 'Previous' ),
+				el( 'button', { type: 'button', className: 'button', disabled: loading || query.page >= totalPages, onClick: () => setQuery( ( current ) => Object.assign( {}, current, { page: current.page + 1 } ) ) }, 'Next' )
+			)
+		);
+	}
+
 	function ReleaseStudioApp() {
 		const [ data, setData ] = useState( null );
 		const [ onboarding, setOnboarding ] = useState( null );
@@ -475,6 +769,7 @@
 			data && mode === 'label' && el(
 				'div',
 				{ 'data-mode': 'label' },
+				el( LabelReleasePipeline ),
 				el( DashboardLayout, {
 					storageKey: 'release-manager',
 					defaultColumns: 2,

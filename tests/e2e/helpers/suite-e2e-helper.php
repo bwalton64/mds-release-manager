@@ -270,6 +270,7 @@ if ( 'cleanup' === $cmd ) {
 	foreach ( array_values( array_unique( $e2e_uids ) ) as $uid ) {
 		if ( $uid > 1 ) {
 			delete_user_meta( $uid, 'mds_rm_release_studio_onboarding' );
+			delete_user_meta( $uid, 'mds_rm_release_pipeline_views' );
 			if ( function_exists( 'revoke_super_admin' ) ) {
 				revoke_super_admin( $uid );
 			}

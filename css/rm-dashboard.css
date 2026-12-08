@@ -79,8 +79,121 @@
 	align-items: flex-start;
 }
 
+.mds-rm-pipeline {
+	margin: 18px 0 24px;
+	padding: 20px;
+}
+
+.mds-rm-pipeline__header,
+.mds-rm-pipeline__filters,
+.mds-rm-pipeline__views,
+.mds-rm-pipeline__pagination {
+	display: flex;
+	align-items: flex-end;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.mds-rm-pipeline__header {
+	justify-content: space-between;
+	align-items: flex-start;
+	margin-bottom: 16px;
+}
+
+.mds-rm-pipeline__header h2,
+.mds-rm-pipeline__header p {
+	margin: 0;
+}
+
+.mds-rm-pipeline__header p {
+	margin-top: 4px;
+	color: #50575e;
+}
+
+.mds-rm-pipeline__count {
+	padding: 4px 8px;
+	border-radius: 999px;
+	background: #edf6ed;
+	color: #1f6f2b;
+	font-weight: 600;
+}
+
+.mds-rm-pipeline__filters,
+.mds-rm-pipeline__views {
+	display: grid;
+	grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(140px, 1fr));
+	align-items: end;
+	padding: 14px;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: #f6f7f7;
+}
+
+.mds-rm-pipeline__views {
+	grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.5fr) auto;
+	margin: 12px 0 18px;
+}
+
+.mds-rm-pipeline__filters .components-base-control,
+.mds-rm-pipeline__views .components-base-control {
+	margin-bottom: 0;
+}
+
+.mds-rm-pipeline__search .components-search-control {
+	margin-bottom: 0;
+}
+
+.mds-rm-pipeline__table-wrap {
+	overflow-x: auto;
+}
+
+.mds-rm-pipeline__table {
+	min-width: 760px;
+}
+
+.mds-rm-pipeline__sort {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	font-weight: 600;
+}
+
+.mds-rm-pipeline__sort:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+.mds-rm-pipeline__title {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.mds-rm-pipeline__title span {
+	color: #50575e;
+	font-size: 12px;
+}
+
+.mds-rm-pipeline__pagination {
+	justify-content: flex-end;
+	margin-top: 14px;
+}
+
 @media (max-width: 600px) {
+
 	.mds-rm-onboarding__choices {
 		grid-template-columns: 1fr;
+	}
+
+	.mds-rm-pipeline__filters,
+	.mds-rm-pipeline__views {
+		grid-template-columns: 1fr;
+	}
+
+	.mds-rm-pipeline__header {
+		flex-direction: column;
 	}
 }
