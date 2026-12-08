@@ -14,7 +14,8 @@ Comprehensive WordPress music catalog, artist discography, streaming links, and 
 
 ## Features
 
-- **Releases & Artists CPTs:** Dedicated `release` and `artist` post types with **Release Types** (`release_type`), **Media Formats** (`release_media_format`), and **Release Tags** (`release_tag`), plus React-powered **Dashboard**, **Settings**, and **CPT Studio Modal Host** (`js/rm-cpt-host.js`).
+- **Releases & Artists CPTs:** Dedicated `release` and `artist` post types with **Release Types** (`release_type`), **Media Formats** (`release_media_format`), and **Release Tags** (`release_tag`), plus an action-led **Dashboard**, **Settings**, and one grouped **MDS Toolkit** host for record-specific companion workflows.
+- **Canonical Release State:** A normalized UPC/EAN marks an item as released; WordPress post status remains an independent public-visibility state.
 - **5 Core Gutenberg Blocks & Matching Shortcodes:**
   - `mds-rm/release-meta` / `[release-meta]` — Structured release metadata and Font Awesome / Dashicons support.
   - `mds-rm/release-links` / `[release-links]` — Streaming links and multi-format **Buy Now** modal (`picker` or `direct`).

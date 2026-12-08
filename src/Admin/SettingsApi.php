@@ -349,12 +349,13 @@ final class SettingsApi {
 		}
 
 		$shared_config = array(
-			'version'   => MDS_RM_VERSION,
-			'env'       => self::detect_env(),
-			'restRoot'  => esc_url_raw( rest_url( 'mds/v1/' ) ),
-			'nonce'     => wp_create_nonce( 'wp_rest' ),
-			'iconSvg'   => BrandIcon::svg(),
-			'adminUrls' => array(
+			'version'               => MDS_RM_VERSION,
+			'env'                   => self::detect_env(),
+			'restRoot'              => esc_url_raw( rest_url( 'mds/v1/' ) ),
+			'nonce'                 => wp_create_nonce( 'wp_rest' ),
+			'iconSvg'               => BrandIcon::svg(),
+			'audiencePortalEnabled' => (bool) apply_filters( 'mds_rm_audience_portal_enabled', true ),
+			'adminUrls'             => array(
 				'dashboard'  => admin_url( 'admin.php?page=mds-release-manager' ),
 				'releases'   => admin_url( 'edit.php?post_type=release' ),
 				'artists'    => admin_url( 'edit.php?post_type=artist' ),

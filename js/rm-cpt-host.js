@@ -82,10 +82,23 @@
 			} )
 			.sort( ( a, b ) => ( a.priority || 50 ) - ( b.priority || 50 ) );
 
-		const activeDef = uniqueModals.find( ( m ) => m.id === activeId ) || null;
-		const resolvedNavItems = activeDef
-			? ( typeof activeDef.getNavItems === 'function' ? activeDef.getNavItems( cfg ) : ( Array.isArray( activeDef.navItems ) ? activeDef.navItems : null ) )
-			: null;
+		const isRecordStudio = '__record-studio__' === activeId;
+		const selectedModalId = isRecordStudio && activeNav.includes( ':' ) ? activeNav.split( ':' )[ 0 ] : activeId;
+		const activeDef = uniqueModals.find( ( m ) => m.id === selectedModalId ) || null;
+		const resolvedNavItems = activeDef && typeof activeDef.getNavItems === 'function'
+			? activeDef.getNavItems( cfg )
+			: ( activeDef && Array.isArray( activeDef.navItems ) ? activeDef.navItems : null );
+		const recordNavGroups = uniqueModals
+			.map( ( modal ) => {
+				const items = typeof modal.getNavItems === 'function'
+					? modal.getNavItems( cfg )
+					: ( Array.isArray( modal.navItems ) ? modal.navItems : [] );
+				return {
+					heading: modal.label,
+					items: items.map( ( item ) => Object.assign( {}, item, { id: modal.id + ':' + item.id } ) ),
+				};
+			} )
+			.filter( ( group ) => group.items.length > 0 );
 
 		const openStudio = ( m ) => {
 			setMenuOpen( false );
@@ -93,9 +106,12 @@
 				m.onTrigger( cfg );
 				return;
 			}
-			const initial = ( Array.isArray( m.navItems ) && m.navItems[ 0 ] && m.navItems[ 0 ].id ) ? m.navItems[ 0 ].id : 'dashboard';
-			setActiveNav( initial );
-			setActiveId( m.id );
+			const navItems = typeof m.getNavItems === 'function'
+				? m.getNavItems( cfg )
+				: ( Array.isArray( m.navItems ) ? m.navItems : [] );
+			const initial = ( navItems[ 0 ] && navItems[ 0 ].id ) ? navItems[ 0 ].id : 'dashboard';
+			setActiveNav( m.id + ':' + initial );
+			setActiveId( '__record-studio__' );
 		};
 
 		return el(
@@ -161,7 +177,7 @@
 				{
 					isOpen: true,
 					onClose: () => setActiveId( null ),
-					title: activeDef.label,
+					title: 'MDS Toolkit',
 					recordTitle: cfg.postTitle,
 					upc: cfg.upc,
 					version: activeDef.version || cfg.version,
@@ -170,9 +186,12 @@
 					tierLabel: activeDef.tierLabel || '',
 					faIcon: activeDef.faIcon || '',
 					iconSvg: cfg.iconSvg,
-					navItems: resolvedNavItems,
+					navItems: null,
+					navGroups: recordNavGroups,
 					activeNav: activeNav,
-					onNavChange: setActiveNav,
+					onNavChange: ( next ) => {
+						setActiveNav( next );
+					},
 				},
 				typeof activeDef.render === 'function'
 					? activeDef.render( {
@@ -180,8 +199,8 @@
 						postType: cfg.postType,
 						postTitle: cfg.postTitle,
 						upc: cfg.upc,
-						activeNav: activeNav,
-						onNavChange: setActiveNav,
+						activeNav: activeNav.includes( ':' ) ? activeNav.split( ':' ).slice( 1 ).join( ':' ) : activeNav,
+						onNavChange: ( next ) => setActiveNav( activeDef.id + ':' + next ),
 						close: () => setActiveId( null ),
 					} )
 					: null

@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+- Added the shared Suite SDK 1.6.0 release-state and portal contribution contracts to the standalone WordPress.org build.
+- Added an action-led Release Manager dashboard with next action, active work, upcoming items, roster filtering, attention queue, recent work, and collapsed healthy/completed status.
+
+### Changed
+- Release state now derives from a normalized UPC/EAN; WordPress post status remains a visibility/editorial state.
+- Consolidated Release and Artist contextual tools into one grouped MDS Toolkit shell while preserving existing extension registrations and legacy dashboard access through `?portal=legacy`.
+- Updated dashboard and Toolkit Playwright coverage for the new desktop, keyboard, and 320px reflow behavior.
+
 ## [3.2.1] - 2026-12-05
 
 ### Changed

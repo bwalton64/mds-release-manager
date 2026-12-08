@@ -13,7 +13,7 @@
 	}
 
 	const { createElement: el, useState, useEffect } = wp.element;
-	const { PageShell, KpiGrid, InfoBox, ImpactBox, GoalsCard, DashboardWidgetCard, DashboardLayout } = window.MdsAdminUi;
+	const { PageShell, KpiGrid, InfoBox, ImpactBox, GoalsCard, DashboardWidgetCard, DashboardLayout, StudioHomeShell } = window.MdsAdminUi;
 	const cfg = window.mdsRmDashboardConfig;
 
 	const ext = window.MdsExtensionRegistry;
@@ -23,6 +23,112 @@
 		getWidgets: () => ext.getDashboardWidgets( 'release-manager' ),
 		subscribe: ( fn ) => ext.subscribe( () => fn( ext.getDashboardWidgets( 'release-manager' ) ) ),
 	};
+
+	function StudioHomeApp() {
+		const [ data, setData ] = useState( null );
+		const [ artistId, setArtistId ] = useState( 0 );
+		const [ error, setError ] = useState( '' );
+		const [ contributions, setContributions ] = useState( () => ext.getPortalContributions ? ext.getPortalContributions( 'release-manager' ) : [] );
+
+		useEffect( () => ext.subscribe( () => {
+			setContributions( ext.getPortalContributions ? ext.getPortalContributions( 'release-manager' ) : [] );
+		} ), [] );
+
+		useEffect( () => {
+			let active = true;
+			wp.apiFetch( { path: '/mds/v1/dashboard' } )
+				.then( ( res ) => {
+					if ( active ) {
+						setData( res );
+					}
+				} )
+				.catch( ( e ) => {
+					if ( active ) {
+						setError( ( e && e.message ) || 'Could not load Studio Home.' );
+					}
+				} );
+			return () => {
+				active = false;
+			};
+		}, [] );
+
+		const counts = ( data && data.counts ) || {};
+		const portal = ( data && data.portal ) || {};
+		const artists = ( data && data.artists ) || [];
+		const isVisible = ( item ) => ! artistId || Number( item.artist_id || 0 ) === artistId;
+		const coreAttention = Array.isArray( portal.attention ) ? portal.attention.filter( isVisible ) : [];
+		const externalAttention = contributions.filter( ( item ) =>
+			! item.is_healthy && item.audience !== 'administrator' && isVisible( item )
+		);
+		const attention = coreAttention.concat( externalAttention );
+		const nextAction = attention[ 0 ] || null;
+		const upcoming = ( portal.upcoming || [] ).filter( isVisible );
+		const recent = ( portal.recent || [] ).filter( isVisible );
+		const healthy = ( portal.healthy || [] ).concat( contributions.filter( ( item ) => item.is_healthy && isVisible( item ) ) );
+		const active = recent[ 0 ] || null;
+		const activeRecord = active ? {
+			id: active.id,
+			title: active.title,
+			description: active.releaseState === 'preparation'
+				? 'In preparation · ' + ( active.releaseDate || 'No release date set' )
+				: 'Released catalog · ' + ( active.releaseState === 'upcoming' ? active.releaseDate : ( active.releaseDate || active.year || '' ) ),
+			primary_action: { label: 'Continue Release', url: active.editUrl },
+		} : null;
+
+		return el(
+			PageShell,
+			{
+				title: 'Release Manager',
+				subtitle: 'Your next action, active releases, and upcoming music-industry work in one place',
+				version: cfg.version,
+				env: cfg.env,
+				iconSvg: cfg.iconSvg,
+				tabs: [
+					{ id: 'home', label: 'Dashboard' },
+					{ id: 'settings', label: 'Settings' },
+				],
+				activeTab: 'home',
+				onTabChange: ( id ) => {
+					if ( 'settings' === id && cfg.adminUrls && cfg.adminUrls.settings ) {
+						window.location.href = cfg.adminUrls.settings;
+					}
+				},
+				meta: el(
+					'div',
+					{ style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
+					el( 'a', { href: cfg.adminUrls.addRelease, className: 'mds-ui-ghost-btn' }, '+ Add Release' ),
+					el( 'a', { href: cfg.adminUrls.addArtist, className: 'mds-ui-ghost-btn' }, '+ Add Artist' )
+				),
+			},
+			error && el( 'div', { className: 'notice notice-error' }, el( 'p', null, error ) ),
+			! data && ! error && el( 'div', { className: 'mds-ui-card' }, el( 'p', { role: 'status' }, 'Loading Studio Home...' ) ),
+			data && el(
+				'div',
+				null,
+				window.MdsAdminUi.KpiGrid && el( window.MdsAdminUi.KpiGrid, {
+					className: 'mds-ui-studio-catalog-summary',
+					items: [
+						{ id: 'released', label: 'Released Catalog', value: String( counts.releaseCatalog || 0 ), tone: 'success' },
+						{ id: 'preparing', label: 'In Preparation', value: String( counts.releasesPreparing || 0 ), tone: Number( counts.releasesPreparing || 0 ) > 0 ? 'warn' : 'default' },
+						{ id: 'upcoming', label: 'Upcoming', value: String( counts.releasesUpcoming || 0 ), tone: 'default' },
+					],
+				} ),
+				el( StudioHomeShell, {
+					artistOptions: artists,
+					artistId,
+					onArtistChange: setArtistId,
+					nextAction,
+					activeRecord,
+					upcoming,
+					attention: attention.slice( 1 ),
+					recent: recent.slice( 1 ).map( ( item ) => Object.assign( {}, item, {
+						primary_action: { label: item.title, url: item.editUrl },
+					} ) ),
+					healthy,
+				} )
+			)
+		);
+	}
 
 	function DashboardApp() {
 		const [ data, setData ] = useState( null );
@@ -38,6 +144,7 @@
 					if ( active ) {
 						setData( res );
 					}
+
 				} )
 				.catch( ( e ) => {
 					if ( active ) {
@@ -219,10 +326,13 @@
 		if ( ! root ) {
 			return;
 		}
+		const legacyRequested = new URLSearchParams( window.location.search ).get( 'portal' ) === 'legacy';
+		const portalEnabled = false !== cfg.audiencePortalEnabled;
+		const App = legacyRequested || ! portalEnabled ? DashboardApp : StudioHomeApp;
 		if ( wp.element.createRoot ) {
-			wp.element.createRoot( root ).render( el( DashboardApp ) );
+			wp.element.createRoot( root ).render( el( App ) );
 		} else if ( wp.element.render ) {
-			wp.element.render( el( DashboardApp ), root );
+			wp.element.render( el( App ), root );
 		}
 	}
 

@@ -20,7 +20,7 @@ Out of the box, the plugin provides clean, theme-aware layouts for individual Re
 
 ### First-Time Setup
 
-1. Open **Release Manager → Dashboard** to view your catalog summary and the **Catalog Readiness Goals** checklist.
+1. Open **Release Manager → Dashboard** to see the next recommended action, your active work, upcoming dates, and anything that needs attention.
 2. Open **Release Manager → Settings** and review the three core configuration tabs:
    - **General & Catalog** — Choose your default catalog sort order and icon source.
    - **Fallback Templates & Routing** — Confirm that built-in templates and artist permalinks are enabled, and optionally assign a custom WordPress page as your main discography archive.
@@ -77,7 +77,7 @@ flowchart LR
    - **Copyright:** Enter your **℗ Master Recording Notice**, **© Composition & Artwork Notice**, **Territory of First Publication (ISO 2-letter)**, and **Metadata Language (ISO 639-2)**.
    - **Registry IDs:** Optionally record verified platform and encyclopedia IDs (such as MusicBrainz, Spotify, Apple Music, Discogs, Bandcamp, Deezer, Wikidata, Amazon Music, YouTube Music, and TIDAL) to strengthen cross-platform attribution.
 4. Click **Live Release Preview** to inspect the rendered page across **Desktop**, **Tablet**, and **Mobile** views.
-5. Click **Publish**.
+5. Click **Publish** when the record should be visible publicly. A catalog item is considered **released** by the MDS Artist Suite when it has a UPC/EAN; WordPress Publish status only controls page visibility.
 
 ### Managing Artist & Release Routing
 
@@ -103,9 +103,17 @@ You can control whether visitors see a release's on-site landing page or are red
 
 Open **Release Manager → Dashboard** anytime to review:
 
-- **Published Releases**, **Published Artists**, **Catalog Readiness** percentage, and **Releases In Progress**.
-- **Catalog Readiness Goals:** Flags any published releases missing Cover Art, a UPC/EAN barcode, or a linked Artist so you can fix gaps quickly.
-- **Recent Releases:** Quick access to edit your latest releases.
+- **Released Catalog:** Records with a UPC/EAN, including releases that remain a WordPress draft for editorial reasons.
+- **In Preparation:** Catalog records that do not yet have a UPC/EAN.
+- **Next Best Action:** One prioritized task with a direct **Open Release** or setup action.
+- **Active Work, Upcoming, and Needs Attention:** Continue the release or artist you were working on, see dated work, and resolve missing artwork or links.
+- **Artist or Roster:** Managers can switch between all artists and one artist workspace.
+- **Recent Work:** Return to recently edited releases without searching the full catalog.
+- **Healthy / Completed:** Successful checks are collapsed by default so they do not compete with unfinished work.
+
+### Using the MDS Toolkit
+
+On a Release or Artist editor, click **MDS Toolkit** beside the page title. Catalog, Commerce, Frontstage, and Promotion tools open in one grouped workspace. Select a group in the left navigation, complete the task, and close the Toolkit to return to the same Release or Artist editor.
 
 ### Adding Blocks & Displays to Your Pages
 

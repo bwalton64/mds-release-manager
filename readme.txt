@@ -28,7 +28,7 @@ Release and Artist pages automatically render clean, theme-aware layouts configu
 
 1. Upload the `mds-release-manager` folder to `wp-content/plugins`, or upload the plugin ZIP through **Plugins → Add New → Upload Plugin**.
 2. Activate **MDS Release Manager**.
-3. Open **Release Manager** to view your **Dashboard**, then review **Release Manager → Settings** (**General**, **Fallback Templates & Routing**, and **AI & TDM Compliance**).
+3. Open **Release Manager** to view your action-led **Dashboard**, including released catalog state, active work, upcoming dates, and tasks that need attention. Then review **Release Manager → Settings** (**General**, **Fallback Templates & Routing**, and **AI & Content Protection**).
 4. Create an Artist under **Release Manager → All Artists**, then add a Release under **Release Manager → All Releases** with a UPC/EAN and Release Type.
 
 == Frequently Asked Questions ==
@@ -74,7 +74,7 @@ Yes. Core Hub-and-Spoke catalog sync auto-detects cleanly when `mds-release-mana
 * Aligned TDM compliance settings, Artist UUID lookups, and WP.org Clean Core decoupling across blocks, shortcodes, and admin SPAs.
 
 = 3.1.0 =
-* Unified Dashboard, Settings, and CPT Modal Host SPAs on shared `sdk/ui/` with neutral `ExtensionApi` v3.0.0 extension slots.
+* Audience-specific Dashboard, Settings, and grouped MDS Toolkit workflows on the shared `sdk/ui/` SDK, with neutral `ExtensionApi` v3.0.0 and portal contribution slots.
 
 = 3.0.1 =
 * Stability and compatibility updates for WordPress 7.x and PHP 8.0+.

@@ -57,6 +57,17 @@ if ( is_readable( $mds_rm_autoload ) ) {
 	require_once $mds_rm_autoload;
 }
 
+$mds_rm_suite_sdk    = MDS_RM_PATH . 'sdk/suite';
+$mds_rm_suite_loader = $mds_rm_suite_sdk . '/SuiteSdkLoader.php';
+if ( is_readable( $mds_rm_suite_loader ) ) {
+	require_once $mds_rm_suite_loader;
+	if ( class_exists( '\MDS\SuiteSdk\SuiteSdkLoader' ) ) {
+		$mds_rm_sdk_version_file = $mds_rm_suite_sdk . '/version.php';
+		$mds_rm_sdk_version      = is_readable( $mds_rm_sdk_version_file ) ? (string) require $mds_rm_sdk_version_file : '1.0.0';
+		\MDS\SuiteSdk\SuiteSdkLoader::register( $mds_rm_sdk_version, $mds_rm_suite_sdk );
+	}
+}
+
 if ( class_exists( \MDS\ReleaseManager\Plugin::class ) ) {
 	\MDS\ReleaseManager\Plugin::register_hooks();
 }

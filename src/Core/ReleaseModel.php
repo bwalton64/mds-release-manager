@@ -704,7 +704,11 @@ final class ReleaseModel {
 	 * @return string Digits in the identifier.
 	 */
 	public static function normalize_upc( mixed $value ): string {
-		return is_scalar( $value ) ? preg_replace( '/[^0-9]/', '', (string) $value ) : '';
+		if ( class_exists( '\MDS\SuiteSdk\Catalog\UpcNormalizer' ) ) {
+			return \MDS\SuiteSdk\Catalog\UpcNormalizer::normalize( $value );
+		}
+
+		return is_scalar( $value ) ? (string) preg_replace( '/[^0-9]/', '', (string) $value ) : '';
 	}
 
 	/**

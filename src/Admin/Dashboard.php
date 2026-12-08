@@ -202,71 +202,130 @@ final class Dashboard {
 	 * @return array<string, mixed> Serializable dashboard payload.
 	 */
 	public static function get_data(): array {
-		global $wpdb;
-
 		$release_counts = wp_count_posts( 'release' );
 		$artist_counts  = wp_count_posts( 'artist' );
 
 		$published_releases = (int) ( $release_counts->publish ?? 0 );
 		$draft_releases     = (int) ( $release_counts->draft ?? 0 );
 		$published_artists  = (int) ( $artist_counts->publish ?? 0 );
-
-		$missing_cover  = 0;
-		$missing_upc    = 0;
-		$missing_artist = 0;
-
-		if ( $published_releases > 0 && isset( $wpdb ) ) {
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Lightweight admin dashboard aggregate counts.
-			$missing_cover = (int) $wpdb->get_var(
-				"SELECT COUNT(p.ID) FROM {$wpdb->posts} p
-				LEFT JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id AND pm.meta_key = '_thumbnail_id' AND pm.meta_value != '' AND pm.meta_value != '0'
-				WHERE p.post_type = 'release' AND p.post_status = 'publish' AND pm.meta_id IS NULL"
-			);
-
-			$missing_upc = (int) $wpdb->get_var(
-				"SELECT COUNT(p.ID) FROM {$wpdb->posts} p
-				LEFT JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id AND pm.meta_key = 'upc_ean' AND pm.meta_value != ''
-				WHERE p.post_type = 'release' AND p.post_status = 'publish' AND pm.meta_id IS NULL"
-			);
-
-			$missing_artist = (int) $wpdb->get_var(
-				"SELECT COUNT(p.ID) FROM {$wpdb->posts} p
-				LEFT JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id AND pm.meta_key = 'artist_id' AND pm.meta_value != ''
-				WHERE p.post_type = 'release' AND p.post_status = 'publish' AND pm.meta_id IS NULL"
-			);
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		}
-
-		$total_checks = $published_releases * 3;
-		$passed       = max( 0, $total_checks - ( $missing_cover + $missing_upc + $missing_artist ) );
-		$health_score = $total_checks > 0 ? (int) round( ( $passed / $total_checks ) * 100 ) : 100;
-
-		// Recent releases (latest 5).
-		$recent_posts = get_posts(
+		$post_statuses      = array_diff( array_keys( get_post_stati() ), array( 'auto-draft', 'inherit', 'trash' ) );
+		$all_releases       = get_posts(
 			array(
-				'post_type'      => 'release',
-				'post_status'    => array( 'publish', 'draft', 'future' ),
-				'posts_per_page' => 5,
-				'orderby'        => 'date',
+				'post_type'              => 'release',
+				'post_status'            => $post_statuses,
+				'posts_per_page'         => -1,
+				'orderby'                => 'modified',
+				'order'                  => 'DESC',
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => true,
+				'update_post_term_cache' => false,
+			)
+		);
+
+		$artist_posts = get_posts(
+			array(
+				'post_type'      => 'artist',
+				'post_status'    => $post_statuses,
+				'posts_per_page' => -1,
+				'orderby'        => 'title',
+				'fields'         => 'ids',
 				'order'          => 'DESC',
 				'no_found_rows'  => true,
 			)
 		);
 
-		$recent = array();
-		foreach ( $recent_posts as $post ) {
-			$thumb_url = get_the_post_thumbnail_url( $post->ID, 'thumbnail' );
-			$recent[]  = array(
-				'id'       => (int) $post->ID,
-				'title'    => (string) $post->post_title,
-				'status'   => (string) $post->post_status,
-				'year'     => (string) get_the_date( 'Y', $post->ID ),
-				'upc'      => (string) get_post_meta( $post->ID, 'upc_ean', true ),
-				'thumbUrl' => is_string( $thumb_url ) ? $thumb_url : '',
-				'editUrl'  => (string) get_edit_post_link( $post->ID, 'raw' ),
-				'viewUrl'  => (string) get_permalink( $post->ID ),
+		$released_count    = 0;
+		$upcoming_count    = 0;
+		$preparation_count = 0;
+		$missing_cover     = 0;
+		$missing_upc       = 0;
+		$missing_artist    = 0;
+		$recent            = array();
+		$attention         = array();
+		$healthy           = array();
+		$upcoming          = array();
+
+		foreach ( $all_releases as $post ) {
+			$upc           = \MDS\ReleaseManager\Core\ReleaseModel::normalize_upc( get_post_meta( $post->ID, 'upc_ean', true ) );
+			$release_date  = (string) get_post_meta( $post->ID, 'release_date', true );
+			$release_date  = '' !== $release_date ? $release_date : substr( (string) $post->post_date, 0, 10 );
+			$release_state = class_exists( '\MDS\SuiteSdk\Catalog\ReleaseState' )
+				? \MDS\SuiteSdk\Catalog\ReleaseState::resolve( $upc, $release_date )
+				: ( '' !== $upc ? 'released' : 'preparation' );
+			$has_cover     = has_post_thumbnail( $post->ID );
+			$has_artist    = '' !== trim( (string) get_post_meta( $post->ID, 'artist_id', true ) );
+			$artist_id     = absint( get_post_meta( $post->ID, 'artist_id', true ) );
+			$thumb_url     = get_the_post_thumbnail_url( $post->ID, 'thumbnail' );
+
+			if ( 'released' === $release_state || 'upcoming' === $release_state ) {
+				++$released_count;
+			} else {
+				++$preparation_count;
+				++$missing_upc;
+			}
+			if ( 'upcoming' === $release_state ) {
+				++$upcoming_count;
+				$upcoming[] = array(
+					'id'             => 'release-' . $post->ID,
+					'artist_id'      => $artist_id,
+					'title'          => (string) $post->post_title,
+					'dueLabel'       => $release_date,
+					'primary_action' => array(
+						'label' => __( 'Open Release', 'mds-release-manager' ),
+						'url'   => (string) get_edit_post_link( $post->ID, 'raw' ),
+					),
+				);
+			}
+			if ( ! $has_cover ) {
+				++$missing_cover;
+				$attention[] = self::build_attention_item( $post, 'cover', __( 'Add release artwork', 'mds-release-manager' ), __( 'Artwork is needed for presentation and downstream catalog services.', 'mds-release-manager' ), 'attention' );
+			}
+			if ( ! $has_artist ) {
+				++$missing_artist;
+				$attention[] = self::build_attention_item( $post, 'artist', __( 'Connect an artist', 'mds-release-manager' ), __( 'Link this release to the correct artist profile.', 'mds-release-manager' ), 'attention' );
+			}
+			if ( '' === $upc ) {
+				$attention[] = self::build_attention_item( $post, 'upc', __( 'Add the UPC / EAN', 'mds-release-manager' ), __( 'A UPC changes this catalog record from in preparation to released.', 'mds-release-manager' ), 'warning' );
+			}
+			if ( '' !== $upc && $has_cover && $has_artist ) {
+				$healthy[] = array(
+					'id'         => 'release-ready-' . $post->ID,
+					'title'      => sprintf( '%s %s', (string) $post->post_title, __( 'is ready', 'mds-release-manager' ) ),
+					'artist_id'  => $artist_id,
+					'is_healthy' => true,
+				);
+			}
+
+			$recent[] = array(
+				'id'           => (int) $post->ID,
+				'artist_id'    => $artist_id,
+				'title'        => (string) $post->post_title,
+				'status'       => (string) $post->post_status,
+				'releaseState' => $release_state,
+				'releaseDate'  => $release_date,
+				'year'         => (string) get_the_date( 'Y', $post->ID ),
+				'upc'          => $upc,
+				'thumbUrl'     => is_string( $thumb_url ) ? $thumb_url : '',
+				'editUrl'      => (string) get_edit_post_link( $post->ID, 'raw' ),
+				'viewUrl'      => (string) get_permalink( $post->ID ),
 			);
 		}
+
+		$total_checks = max( 0, count( $all_releases ) * 3 );
+		$passed       = max( 0, $total_checks - ( $missing_cover + $missing_upc + $missing_artist ) );
+		$health_score = $total_checks > 0 ? (int) round( ( $passed / $total_checks ) * 100 ) : 100;
+		$recent       = array_slice( $recent, 0, 5 );
+		$upcoming     = array_slice( $upcoming, 0, 5 );
+		$attention    = array_values( array_slice( $attention, 0, 12 ) );
+		$artists      = array_map(
+			static function ( int $artist_id ): array {
+				return array(
+					'id'   => $artist_id,
+					'name' => (string) get_the_title( $artist_id ),
+				);
+			},
+			array_map( 'absint', $artist_posts )
+		);
 
 		$archive         = TemplateDefaults::get( 'archive' );
 		$archive_page_id = TemplateDefaults::get_archive_page_id();
@@ -284,6 +343,9 @@ final class Dashboard {
 			'counts'         => array(
 				'releasesPublished' => $published_releases,
 				'releasesDraft'     => $draft_releases,
+				'releaseCatalog'    => $released_count,
+				'releasesPreparing' => $preparation_count,
+				'releasesUpcoming'  => $upcoming_count,
 				'artistsPublished'  => $published_artists,
 			),
 			'completeness'   => array(
@@ -293,6 +355,15 @@ final class Dashboard {
 				'missingArtist' => $missing_artist,
 			),
 			'recentReleases' => $recent,
+			'artists'        => $artists,
+			'portal'         => array(
+				'nextAction'   => $attention[0] ?? null,
+				'activeRecord' => $recent[0] ?? null,
+				'upcoming'     => $upcoming,
+				'attention'    => $attention,
+				'healthy'      => $healthy,
+				'recent'       => $recent,
+			),
 			'archive'        => array(
 				'enabled'     => ! empty( $archive['enabled'] ),
 				'pageId'      => $archive_page_id,
@@ -313,6 +384,40 @@ final class Dashboard {
 				'settings'    => admin_url( 'admin.php?page=mds-release-settings' ),
 			),
 		);
+	}
+
+	/**
+	 * Build a plain-language attention contribution for Studio Home.
+	 *
+	 * @param \WP_Post $post        Release post.
+	 * @param string   $condition   Stable condition identifier.
+	 * @param string   $title       User-facing title.
+	 * @param string   $description User-facing explanation.
+	 * @param string   $severity    Contribution severity.
+	 * @return array<string, mixed> Normalized attention contribution.
+	 */
+	private static function build_attention_item( \WP_Post $post, string $condition, string $title, string $description, string $severity ): array {
+		$item = array(
+			'id'             => 'release-' . $post->ID . '-' . $condition,
+			'audience'       => 'artist',
+			'scope'          => 'release',
+			'severity'       => $severity,
+			'title'          => sprintf( '%s: %s', (string) $post->post_title, $title ),
+			'description'    => $description,
+			'entity_type'    => 'release',
+			'entity_id'      => (int) $post->ID,
+			'artist_id'      => absint( get_post_meta( $post->ID, 'artist_id', true ) ),
+			'is_healthy'     => false,
+			'primary_action' => array(
+				'label'     => __( 'Open Release', 'mds-release-manager' ),
+				'url'       => (string) get_edit_post_link( $post->ID, 'raw' ),
+				'placement' => 'page',
+			),
+		);
+
+		return class_exists( '\MDS\SuiteSdk\Portal\Contribution' )
+			? (array) \MDS\SuiteSdk\Portal\Contribution::normalize( $item )
+			: $item;
 	}
 
 	/**

@@ -625,17 +625,50 @@
 		);
 	}
 
-	function KpiGrid( { items } ) {
+	function normalizeKpiTone( tone ) {
+		const value = String( tone || 'default' ).toLowerCase();
+		if ( [ 'success', 'ok', 'active' ].includes( value ) ) {
+			return 'success';
+		}
+		if ( [ 'warn', 'warning' ].includes( value ) ) {
+			return 'warn';
+		}
+		if ( [ 'error', 'critical' ].includes( value ) ) {
+			return 'error';
+		}
+		return 'default';
+	}
+
+	/**
+	 * Shared semantic KPI card. Hosts control the content and state.
+	 *
+	 * Supported tones: default, success, warn, error.
+	 */
+	function KpiCard( { id, label, value, sub, tone = 'default', status, className = '', onClick } ) {
+		const resolvedTone = normalizeKpiTone( tone || status );
+		const CardTag = onClick ? 'button' : 'div';
+		return el(
+			CardTag,
+			{
+				key: id,
+				type: onClick ? 'button' : undefined,
+				className: 'mds-ui-kpi is-' + resolvedTone + ( className ? ' ' + className : '' ) + ( onClick ? ' is-interactive' : '' ),
+				onClick,
+			},
+			el( 'span', { className: 'mds-ui-kpi-label' }, label ),
+			el( 'strong', { className: 'mds-ui-kpi-value' }, value ),
+			sub && el( 'span', { className: 'mds-ui-kpi-sub' }, sub )
+		);
+	}
+
+	function KpiGrid( { items, className = '' } ) {
 		return el(
 			'div',
-			{ className: 'mds-ui-kpi-grid' },
-			( items || [] ).map( ( k, idx ) => el(
-				'div',
-				{ key: k.id || idx, className: 'mds-ui-kpi' },
-				el( 'span', { className: 'mds-ui-kpi-label' }, k.label ),
-				el( 'strong', { className: 'mds-ui-kpi-value' }, k.value ),
-				k.sub && el( 'span', { className: 'mds-ui-kpi-sub' }, k.sub )
-			) )
+			{ className: 'mds-ui-kpi-grid' + ( className ? ' ' + className : '' ) },
+			( items || [] ).map( ( k, idx ) => el( KpiCard, Object.assign( {}, k, {
+				key: k.id || idx,
+				id: k.id || idx,
+			} ) ) )
 		);
 	}
 
@@ -1501,7 +1534,7 @@
 	 * - `registerSettingsTab( core, { id, label, order, render } )`
 	 * - `registerCptModal( core, { id, label, icon, order, postTypes, render } )`
 	 */
-	const extStore = { dashboard: {}, settings: {}, cpt: {} };
+	const extStore = { dashboard: {}, settings: {}, cpt: {}, contributions: {} };
 	const extListeners = new Set();
 	function notifyExt() {
 		extListeners.forEach( ( fn ) => fn() );
@@ -1527,6 +1560,32 @@
 		return ( extStore[ bucket ][ core ] || [] ).slice();
 	}
 
+	function normalizeContribution( contribution ) {
+		if ( ! contribution || ! contribution.id || ! contribution.title ) {
+			return null;
+		}
+		const audiences = [ 'artist', 'manager', 'administrator', 'vendor', 'support' ];
+		const scopes = [ 'roster', 'artist', 'release', 'site', 'network', 'vendor' ];
+		const severities = [ 'info', 'attention', 'warning', 'critical' ];
+		return Object.assign( {}, contribution, {
+			schema_version: 1,
+			id: String( contribution.id ),
+			audience: audiences.includes( contribution.audience ) ? contribution.audience : 'artist',
+			scope: scopes.includes( contribution.scope ) ? contribution.scope : 'release',
+			severity: severities.includes( contribution.severity ) ? contribution.severity : 'info',
+			is_healthy: !! contribution.is_healthy,
+			primary_action: contribution.primary_action || null,
+			secondary_actions: Array.isArray( contribution.secondary_actions ) ? contribution.secondary_actions : [],
+		} );
+	}
+
+	function registerContribution( core, contribution ) {
+		const normalized = normalizeContribution( contribution );
+		if ( normalized ) {
+			upsertExt( 'contributions', core, normalized );
+		}
+	}
+
 	window.MdsExtensionRegistry = window.MdsExtensionRegistry || {
 		registerDashboardWidget: ( core, widget ) => upsertExt( 'dashboard', core, widget ),
 		getDashboardWidgets: ( core ) => readExt( 'dashboard', core ),
@@ -1536,6 +1595,19 @@
 		getBackplaneTabs: () => readExt( 'settings', 'cloud-broker' ),
 		registerCptModal: ( core, modal ) => upsertExt( 'cpt', core, modal ),
 		getCptModals: ( core, postType ) => readExt( 'cpt', core ).filter( ( m ) => ! postType || ! Array.isArray( m.postTypes ) || m.postTypes.includes( postType ) ),
+		registerPortalContribution: registerContribution,
+		getPortalContributions: ( core, filters ) => {
+			const list = readExt( 'contributions', core );
+			if ( ! filters ) {
+				return list;
+			}
+			return list.filter( ( item ) =>
+				( ! filters.audience || item.audience === filters.audience )
+				&& ( ! filters.scope || item.scope === filters.scope )
+				&& ( ! filters.artistId || Number( item.artist_id || 0 ) === Number( filters.artistId ) )
+				&& ( ! filters.entityId || Number( item.entity_id || 0 ) === Number( filters.entityId ) )
+			);
+		},
 		subscribe( fn ) {
 			extListeners.add( fn );
 			return () => extListeners.delete( fn );
@@ -1891,6 +1963,7 @@
 						};
 					}
 				}
+
 			} catch ( e ) {
 				// Ignore storage errors.
 			}
@@ -2171,6 +2244,264 @@
 					} )
 				) )
 			)
+		);
+	}
+
+	function PortalAction( { action, defaultLabel } ) {
+		if ( ! action ) {
+			return null;
+		}
+		const label = action.label || defaultLabel || __( 'Open', 'mds-admin-ui' );
+		const className = 'button button-small ' + ( action.primary ? 'button-primary' : 'button-secondary' );
+		if ( action.href || action.url ) {
+			return el( 'a', { href: action.href || action.url, className }, label );
+		}
+		return el(
+			'button',
+			{ type: 'button', className, disabled: !! action.disabled, onClick: action.onClick },
+			label
+		);
+	}
+
+	/**
+	 * Shared audience-aware portal body. Hosts provide the chrome and data.
+	 */
+	function PortalQueue( {
+		title,
+		items = [],
+		emptyTitle = __( 'Nothing needs attention', 'mds-admin-ui' ),
+		emptyText = __( 'New actions will appear here when there is work to complete.', 'mds-admin-ui' ),
+		onItemOpen,
+	} ) {
+		const visible = ( Array.isArray( items ) ? items : [] ).filter( Boolean );
+		return el(
+			'section',
+			{ className: 'mds-ui-portal-section' },
+			title && el( 'div', { className: 'mds-ui-portal-section-head' }, el( 'h2', null, title ) ),
+			visible.length === 0
+				? el(
+					'div',
+					{ className: 'mds-ui-portal-empty', role: 'status' },
+					el( 'strong', null, emptyTitle ),
+					' ' + emptyText
+				)
+				: el(
+					'ul',
+					{ className: 'mds-ui-portal-queue' },
+					visible.map( ( item, index ) => {
+						const severity = [ 'info', 'attention', 'warning', 'critical' ].includes( item.severity ) ? item.severity : 'attention';
+						return el(
+							'li',
+							{ key: item.id || index, className: 'mds-ui-portal-queue-item is-' + severity },
+							el(
+								'div',
+								{ className: 'mds-ui-portal-queue-copy' },
+								el( 'strong', null, item.title ),
+								( item.description || item.detail ) && el( 'span', null, item.description || item.detail )
+							),
+							el(
+								'div',
+								{ className: 'mds-ui-portal-queue-actions' },
+								item.dueLabel && el( 'span', { className: 'mds-ui-portal-due' }, item.dueLabel ),
+								el( PortalAction, {
+									action: item.primary_action
+										? Object.assign( {}, item.primary_action, {
+											onClick: () => {
+												const action = item.primary_action;
+												if ( action.event ) {
+													window.dispatchEvent( new CustomEvent( action.event, { detail: item } ) );
+												} else if ( typeof action.onClick === 'function' ) {
+													action.onClick( item, action );
+												} else if ( onItemOpen ) {
+													onItemOpen( item, action );
+												}
+											},
+										} )
+										: null,
+									defaultLabel: item.actionLabel,
+								} )
+							)
+						);
+					} )
+				)
+		);
+	}
+
+	function NextActionCard( { item, eyebrow = __( 'Next best action', 'mds-admin-ui' ) } ) {
+		if ( ! item ) {
+			return null;
+		}
+		return el(
+			'section',
+			{ className: 'mds-ui-next-action' },
+			el(
+				'div',
+				{ className: 'mds-ui-next-action-copy' },
+				el( 'span', { className: 'mds-ui-portal-eyebrow' }, eyebrow ),
+				el( 'h2', null, item.title ),
+				item.description && el( 'p', null, item.description )
+			),
+			el( PortalAction, { action: item.primary_action, defaultLabel: __( 'Continue', 'mds-admin-ui' ) } )
+		);
+	}
+
+	function HealthyCompletedSection( { items = [], label = __( 'Healthy / Completed', 'mds-admin-ui' ) } ) {
+		const healthy = ( Array.isArray( items ) ? items : [] ).filter( ( item ) => item && item.is_healthy );
+		return el(
+			'details',
+			{ className: 'mds-ui-healthy-completed' },
+			el( 'summary', null, label + ' (' + healthy.length + ')' ),
+			healthy.length === 0
+				? el( 'p', { className: 'description' }, __( 'No completed items to show yet.', 'mds-admin-ui' ) )
+				: el(
+					'ul',
+					null,
+					healthy.map( ( item, index ) => el( 'li', { key: item.id || index }, item.title ) )
+				)
+		);
+	}
+
+	function StudioHomeShell( {
+		artistOptions = [],
+		artistId = 0,
+		onArtistChange,
+		nextAction = null,
+		activeRecord = null,
+		upcoming = [],
+		attention = [],
+		recent = [],
+		healthy = [],
+		children = null,
+	} ) {
+		return el(
+			'div',
+			{ className: 'mds-ui-studio-home' },
+			Array.isArray( artistOptions ) && artistOptions.length > 0 && el(
+				'div',
+				{ className: 'mds-ui-portal-filter-row' },
+				el( 'label', { htmlFor: 'mds-studio-home-artist' }, __( 'Artist or roster', 'mds-admin-ui' ) ),
+				el(
+					'select',
+					{ id: 'mds-studio-home-artist', value: String( artistId || 0 ), onChange: ( event ) => onArtistChange && onArtistChange( Number( event.target.value ) ) },
+					el( 'option', { value: '0' }, __( 'All artists', 'mds-admin-ui' ) ),
+					artistOptions.map( ( artist ) => el( 'option', { key: artist.id, value: String( artist.id ) }, artist.name ) )
+				)
+			),
+			nextAction && el( NextActionCard, { item: nextAction } ),
+			el(
+				'div',
+				{ className: 'mds-ui-portal-split' },
+				activeRecord && el(
+					'section',
+					{ className: 'mds-ui-portal-section mds-ui-active-record' },
+					el( 'span', { className: 'mds-ui-portal-eyebrow' }, __( 'Active work', 'mds-admin-ui' ) ),
+					el( 'h2', null, activeRecord.title ),
+					activeRecord.description && el( 'p', null, activeRecord.description ),
+					el( PortalAction, { action: activeRecord.primary_action, defaultLabel: __( 'Continue', 'mds-admin-ui' ) } )
+				),
+				el(
+					'section',
+					{ className: 'mds-ui-portal-section' },
+					el( 'h2', null, __( 'Upcoming', 'mds-admin-ui' ) ),
+					( Array.isArray( upcoming ) ? upcoming : [] ).length === 0
+						? el( 'p', { className: 'description' }, __( 'No dated items are coming up.', 'mds-admin-ui' ) )
+						: el(
+							'ul',
+							{ className: 'mds-ui-upcoming-list' },
+							upcoming.slice( 0, 5 ).map( ( item, index ) => el(
+								'li',
+								{ key: item.id || index },
+								el( 'strong', null, item.title ),
+								item.dueLabel && el( 'span', null, item.dueLabel )
+							) )
+						)
+				)
+			),
+			el( PortalQueue, { title: __( 'Needs attention', 'mds-admin-ui' ), items: attention } ),
+			el(
+				'section',
+				{ className: 'mds-ui-portal-section' },
+				el( 'h2', null, __( 'Recent work', 'mds-admin-ui' ) ),
+				( Array.isArray( recent ) ? recent : [] ).length === 0
+					? el( 'p', { className: 'description' }, __( 'Your recently edited releases and artists will appear here.', 'mds-admin-ui' ) )
+					: el(
+						'ul',
+						{ className: 'mds-ui-recent-list' },
+						recent.slice( 0, 5 ).map( ( item, index ) => el(
+							'li',
+							{ key: item.id || index },
+							el( PortalAction, { action: Object.assign( {}, item.primary_action || {}, { label: item.title, primary: false } ) } )
+						) )
+					)
+			),
+			el( HealthyCompletedSection, { items: healthy } ),
+			children
+		);
+	}
+
+	function ControlCenterShell( {
+		health = [],
+		problems = [],
+		affected = [],
+		activity = [],
+		healthy = [],
+		children = null,
+	} ) {
+		const criticalCount = ( Array.isArray( problems ) ? problems : [] ).filter( ( item ) => 'critical' === item.severity ).length;
+		return el(
+			'div',
+			{ className: 'mds-ui-control-center' },
+			el(
+				'section',
+				{ className: 'mds-ui-service-health' },
+				el( 'h2', null, criticalCount > 0 ? __( 'Critical issues need attention', 'mds-admin-ui' ) : __( 'Suite health', 'mds-admin-ui' ) ),
+				el(
+					'div',
+					{ className: 'mds-ui-service-health-grid' },
+					( Array.isArray( health ) ? health : [] ).slice( 0, 4 ).map( ( item, index ) =>
+						el( KpiCard, {
+							key: item.id || index,
+							id: item.id || index,
+							label: item.label || item.title,
+							value: item.value || item.status || __( 'Healthy', 'mds-admin-ui' ),
+							sub: item.sub,
+							tone: item.tone || item.status,
+							className: 'mds-ui-service-health-item',
+						} )
+					)
+				)
+			),
+			el(
+				'div',
+				{ className: 'mds-ui-portal-split' },
+				el( PortalQueue, { title: __( 'Problem queue', 'mds-admin-ui' ), items: problems } ),
+				el(
+					'section',
+					{ className: 'mds-ui-portal-section' },
+					el( 'h2', null, __( 'Affected areas', 'mds-admin-ui' ) ),
+					( Array.isArray( affected ) ? affected : [] ).length === 0
+						? el( 'p', { className: 'description' }, __( 'No affected services are currently reported.', 'mds-admin-ui' ) )
+						: el(
+							'ul',
+							{ className: 'mds-ui-affected-list' },
+							affected.map( ( item, index ) => el( 'li', { key: item.id || index }, item.title || item.label ) )
+						)
+				)
+			),
+			el(
+				'section',
+				{ className: 'mds-ui-portal-section' },
+				el( 'h2', null, __( 'Recent administrative activity', 'mds-admin-ui' ) ),
+				( Array.isArray( activity ) ? activity : [] ).length === 0
+					? el( 'p', { className: 'description' }, __( 'Administrative activity will appear here.', 'mds-admin-ui' ) )
+					: el(
+						'ul',
+						{ className: 'mds-ui-recent-list' },
+						activity.slice( 0, 5 ).map( ( item, index ) => el( 'li', { key: item.id || index }, item.title || item.label ) )
+					)
+			),
+			el( HealthyCompletedSection, { items: healthy } ),
+			children
 		);
 	}
 
@@ -2552,7 +2883,7 @@
 		}, [ state ] );
 
 		if ( ! state || ! state.schema ) {
-			return el( 'div', { className: 'mds-ui-card' }, el( 'p', { className: 'description' }, 'Loading debug controls…' ) );
+			return el( 'div', { className: 'mds-ui-card' }, el( 'p', { className: 'description' }, 'Loading Diagnostics controls…' ) );
 		}
 
 		const schema = state.schema || {};
@@ -3723,7 +4054,7 @@
 	}
 
 	window.MdsAdminUi = {
-		version: '2.11.0',
+		version: '2.13.0',
 		ScreenMetaTray,
 		screenMetaTrays,
 		registerScreenMetaTray: screenMetaTrays.registerImperative,
@@ -3743,6 +4074,11 @@
 		MiniKpiRow,
 		DashboardWidgetCard,
 		DashboardLayout,
+		StudioHomeShell,
+		ControlCenterShell,
+		NextActionCard,
+		PortalQueue,
+		HealthyCompletedSection,
 		PageShell,
 		BackplaneSettingsShell,
 		SubTabs,
@@ -3756,6 +4092,7 @@
 		FieldLabel,
 		SaveBar,
 		KpiGrid,
+		KpiCard,
 		TierBadge,
 		LockedBanner,
 		contrastRatio,
