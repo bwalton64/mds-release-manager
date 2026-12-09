@@ -16,6 +16,7 @@
 		TabPanel,
 		TextControl,
 	} = wp.components;
+	const SettingsDeck = window.MdsAdminUi && window.MdsAdminUi.SettingsDeck;
 
 	const BUY_NOW_ACTIONS_SLOT = 'mds-rm/release-editor/buy-now-actions';
 	const UPC_ACTIONS_SLOT = 'mds-rm/release-editor/upc-actions';
@@ -726,51 +727,52 @@
 						data.formatConflict && el(Notice, { status: 'warning', isDismissible: false },
 							__('The existing release type conflicts with legacy data. Select the correct Release Type below to resolve it.', 'mds-release-manager')
 						),
-						el(Card, { className: 'mds-editor-card' },
-							el(CardBody, null,
-								el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
-									el('div', { className: 'mds-editor-field' },
-										el('div', { className: 'mds-upc-header' },
-											el(TextControl, {
-												label: __('Barcode (UPC / EAN) *', 'mds-release-manager'),
-												help: __('Unique 12-digit UPC or 13-digit EAN. Leading zeroes are preserved automatically.', 'mds-release-manager'),
-												value: upcEan,
-												onChange: setUpcEan,
+						SettingsDeck
+							? el(SettingsDeck, {
+								screenId: 'release-details',
+								preferencePath: '/mds/v1/settings-layout',
+								columns: 2,
+								sections: [
+									{
+										id: 'release-identity',
+										title: __('Release Identity', 'mds-release-manager'),
+										render: () => el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
+											el('div', { className: 'mds-editor-field mds-editor-field--full' },
+												el('div', { className: 'mds-upc-header' },
+													el(TextControl, {
+														label: __('Barcode (UPC / EAN) *', 'mds-release-manager'),
+														help: __('Unique 12-digit UPC or 13-digit EAN. Leading zeroes are preserved automatically.', 'mds-release-manager'),
+														value: upcEan,
+														onChange: setUpcEan,
+														__next40pxDefaultSize: true,
+														__nextHasNoMarginBottom: true,
+													}),
+													el('div', { className: 'mds-upc-header__meta' },
+														upcBadge && el('span', { className: upcBadgeClass, 'aria-live': 'polite' }, upcBadge),
+														el('div', { id: 'mds-rm-upc-actions-host', className: 'mds-upc-actions-host' }),
+														Slot && el(Slot, {
+															name: UPC_ACTIONS_SLOT,
+															fillProps: { postId: data.postId, upcEan, artistTitle, releaseType, recordLabel, distributor, streamingLinks },
+														})
+													)
+												)
+											),
+											el(SelectControl, {
+												label: __('Release Type *', 'mds-release-manager'),
+												help: __('Primary classification for this UPC (Single, EP, Album, or Digital).', 'mds-release-manager'),
+												value: releaseType,
+												options: releaseTypeOptions,
+												disabled: !data.canAssignTypes,
+												onChange: setReleaseType,
 												__next40pxDefaultSize: true,
 												__nextHasNoMarginBottom: true,
-											}),
-											el('div', { className: 'mds-upc-header__meta' },
-												upcBadge && el('span', { className: upcBadgeClass, 'aria-live': 'polite' }, upcBadge),
-												el('div', { id: 'mds-rm-upc-actions-host', className: 'mds-upc-actions-host' }),
-												Slot && el(Slot, {
-													name: UPC_ACTIONS_SLOT,
-													fillProps: {
-														postId: data.postId,
-														upcEan,
-														artistTitle,
-														releaseType,
-														recordLabel,
-														distributor,
-														streamingLinks,
-													},
-												})
-											)
-										)
-									),
-									el('div', { className: 'mds-editor-field' },
-										el(SelectControl, {
-											label: __('Release Type *', 'mds-release-manager'),
-											help: __('Primary classification for this UPC (Single, EP, Album, or Digital).', 'mds-release-manager'),
-											value: releaseType,
-											options: releaseTypeOptions,
-											disabled: !data.canAssignTypes,
-											onChange: setReleaseType,
-											__next40pxDefaultSize: true,
-											__nextHasNoMarginBottom: true,
-										})
-									),
-									el('div', { className: 'mds-editor-field mds-editor-field--full' },
-										artistId && artistTitle && !changingArtist
+											})
+										),
+									},
+									{
+										id: 'primary-artist',
+										title: __('Primary Artist', 'mds-release-manager'),
+										render: () => artistId && artistTitle && !changingArtist
 											? el('div', { className: 'mds-artist-selected-card' },
 												el('div', { className: 'mds-artist-selected-card__info' },
 													el('span', { className: 'mds-artist-selected-card__label' }, __('Primary Artist', 'mds-release-manager')),
@@ -778,11 +780,7 @@
 												),
 												el('div', { className: 'mds-artist-selected-card__actions' },
 													data.artistEditUrl && el('a', { className: 'button button-small', href: data.artistEditUrl }, __('Edit Artist', 'mds-release-manager')),
-													el(Button, {
-														variant: 'secondary',
-														size: 'small',
-														onClick: () => setChangingArtist(true),
-													}, __('Change Artist', 'mds-release-manager')),
+													el(Button, { variant: 'secondary', size: 'small', onClick: () => setChangingArtist(true) }, __('Change Artist', 'mds-release-manager')),
 													el(Button, {
 														variant: 'link',
 														isDestructive: true,
@@ -814,15 +812,14 @@
 												},
 												__next40pxDefaultSize: true,
 												__nextHasNoMarginBottom: true,
-											})
-									)
-								)
-							)
-						),
-						el(Card, { className: 'mds-editor-card' },
-							el(CardBody, null,
-								el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
-									el(TextControl, {
+											}),
+									},
+									{
+										id: 'label-distribution',
+										title: __('Label & Distribution', 'mds-release-manager'),
+										span: 'full',
+										render: () => el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
+											el(TextControl, {
 										label: __('Record Label', 'mds-release-manager'),
 										placeholder: __('e.g. Independent / Label Name', 'mds-release-manager'),
 										value: recordLabel,
@@ -837,20 +834,46 @@
 										onChange: setDistributor,
 										__next40pxDefaultSize: true,
 										__nextHasNoMarginBottom: true,
-									}),
-									el('div', { className: 'mds-editor-field mds-editor-field--full' },
-										el(FormTokenField, {
-											label: __('Release Tags', 'mds-release-manager'),
-											value: tags,
-											suggestions: data.tagSuggestions || [],
-											onChange: (next) => setTags(next),
+									})
+								),
+									},
+									{
+										id: 'release-tags',
+										title: __('Release Tags', 'mds-release-manager'),
+										span: 'full',
+										render: () => el(FormTokenField, {
+									label: __('Release Tags', 'mds-release-manager'),
+									value: tags,
+									suggestions: data.tagSuggestions || [],
+									onChange: (next) => setTags(next),
+									__next40pxDefaultSize: true,
+									__nextHasNoMarginBottom: true,
+										}),
+									},
+								],
+							} )
+							: el(Card, { className: 'mds-editor-card' },
+								el(CardBody, null,
+									el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
+										el(TextControl, {
+											label: __('Record Label', 'mds-release-manager'),
+											placeholder: __('e.g. Independent / Label Name', 'mds-release-manager'),
+											value: recordLabel,
+											onChange: setRecordLabel,
+											__next40pxDefaultSize: true,
+											__nextHasNoMarginBottom: true,
+										}),
+										el(TextControl, {
+											label: __('Distributor', 'mds-release-manager'),
+											placeholder: __('e.g. DistroKid, CD Baby, TuneCore', 'mds-release-manager'),
+											value: distributor,
+											onChange: setDistributor,
 											__next40pxDefaultSize: true,
 											__nextHasNoMarginBottom: true,
 										})
 									)
 								)
 							)
-						)
 					);
 				}
 

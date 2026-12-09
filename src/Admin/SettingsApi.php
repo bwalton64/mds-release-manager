@@ -85,6 +85,23 @@ final class SettingsApi {
 
 		register_rest_route(
 			self::REST_NAMESPACE,
+			'/settings-layout',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( self::class, 'get_settings_layout' ),
+					'permission_callback' => static fn(): bool => current_user_can( 'edit_posts' ),
+				),
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( self::class, 'save_settings_layout' ),
+					'permission_callback' => static fn(): bool => current_user_can( 'edit_posts' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			self::REST_NAMESPACE,
 			'/style-defaults',
 			array(
 				'methods'             => 'GET',
@@ -125,6 +142,95 @@ final class SettingsApi {
 					);
 				},
 				'permission_callback' => static fn(): bool => current_user_can( 'manage_options' ),
+			)
+		);
+	}
+
+	/**
+	 * Return a user's persisted settings-section layout.
+	 *
+	 * @param WP_REST_Request $request REST request.
+	 * @return WP_REST_Response
+	 */
+	public static function get_settings_layout( WP_REST_Request $request ): WP_REST_Response {
+		$screen = sanitize_key( (string) $request->get_param( 'screen' ) );
+		$layout = self::read_settings_layout( $screen );
+		return new WP_REST_Response(
+			array(
+				'screen'      => $screen,
+				'preferences' => $layout,
+			),
+			200
+		);
+	}
+
+	/**
+	 * Persist a user's settings-section layout.
+	 *
+	 * @param WP_REST_Request $request REST request.
+	 * @return WP_REST_Response
+	 */
+	public static function save_settings_layout( WP_REST_Request $request ): WP_REST_Response {
+		$params = (array) $request->get_json_params();
+		$screen = sanitize_key( (string) ( $params['screen'] ?? $request->get_param( 'screen' ) ) );
+		$input  = isset( $params['preferences'] ) && is_array( $params['preferences'] ) ? $params['preferences'] : array();
+		$layout = array(
+			'columns'   => 1 === absint( $input['columns'] ?? 2 ) ? 1 : 2,
+			'order'     => self::sanitize_layout_ids( $input['order'] ?? array() ),
+			'collapsed' => self::sanitize_layout_ids( $input['collapsed'] ?? array() ),
+		);
+
+		if ( '' === $screen || empty( $layout['order'] ) ) {
+			return new WP_REST_Response(
+				array( 'message' => __( 'A valid screen and layout are required.', 'mds-release-manager' ) ),
+				400
+			);
+		}
+
+		update_user_meta( get_current_user_id(), 'mds_rm_settings_layout_' . $screen, $layout );
+		return new WP_REST_Response(
+			array(
+				'ok'          => true,
+				'screen'      => $screen,
+				'preferences' => $layout,
+			),
+			200
+		);
+	}
+
+	/**
+	 * Read a normalized user layout.
+	 *
+	 * @param string $screen Screen key.
+	 * @return array<string, mixed>
+	 */
+	private static function read_settings_layout( string $screen ): array {
+		$stored = '' !== $screen ? get_user_meta( get_current_user_id(), 'mds_rm_settings_layout_' . $screen, true ) : array();
+		if ( ! is_array( $stored ) ) {
+			return array();
+		}
+		return array(
+			'columns'   => 1 === absint( $stored['columns'] ?? 2 ) ? 1 : 2,
+			'order'     => self::sanitize_layout_ids( $stored['order'] ?? array() ),
+			'collapsed' => self::sanitize_layout_ids( $stored['collapsed'] ?? array() ),
+		);
+	}
+
+	/**
+	 * Sanitize a list of section identifiers.
+	 *
+	 * @param mixed $ids Candidate identifiers.
+	 * @return array<int, string>
+	 */
+	private static function sanitize_layout_ids( $ids ): array {
+		if ( ! is_array( $ids ) ) {
+			return array();
+		}
+		return array_values(
+			array_unique(
+				array_filter(
+					array_map( 'sanitize_key', array_map( 'strval', $ids ) )
+				)
 			)
 		);
 	}

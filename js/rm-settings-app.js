@@ -17,7 +17,7 @@
 	}
 
 	const { createElement: el, useState, useEffect } = wp.element;
-	const { PageShell, SubTabs, InfoBox, ImpactBox, FieldLabel, SaveBar, DetectedPluginsTable, SettingsShell } = window.MdsAdminUi;
+	const { PageShell, SubTabs, InfoBox, ImpactBox, FieldLabel, SaveBar, DetectedPluginsTable, SettingsShell, SettingsDeck } = window.MdsAdminUi;
 	const ToggleControl = wp.components && wp.components.ToggleControl;
 	const cfg = window.mdsRmSettingsConfig;
 
@@ -164,62 +164,85 @@
 				settings && 'general' === activeTab && el(
 					'div',
 					null,
-				el( InfoBox, {
-					title: 'General & Catalog Settings',
-					text: 'Control core Release Studio catalog sorting, redirect behavior, icon library loading, and uninstall cleanup.',
-				} ),
-				el( ToggleRow, {
+					el( InfoBox, {
+						title: 'General & Catalog Settings',
+						text: 'Control core Release Studio catalog sorting, redirect behavior, icon library loading, and uninstall cleanup.',
+					} ),
+					el( SettingsDeck, {
+						screenId: 'release-settings-general',
+						preferencePath: '/mds/v1/settings-layout',
+						columns: 2,
+						sections: [
+							{
+								id: 'catalog-behavior',
+								title: 'Catalog Behavior',
+								render: () => el(
+									'div',
+									null,
+									el( ToggleRow, {
 					label: 'Redirect Single Release to Primary Buy/Stream Link',
 					tip: 'When enabled, visitors opening a release permalink can be redirected directly to the release\'s configured Buy Now or streaming link.',
 					checked: settings.general.global_redirect,
 					onChange: ( v ) => updateSection( 'general', 'global_redirect', v ),
 					help: 'Leave disabled if you want fans to view your full Release landing page on this site.',
-				} ),
-				el(
-					'div',
-					{ style: { padding: '12px 0', borderBottom: '1px solid #f0f0f1' } },
-					el( 'div', { style: { marginBottom: '6px' } }, el( FieldLabel, { label: 'Default Catalog Sort Order', tooltip: 'Controls how Releases are ordered in archive listings and catalog queries by default.' } ) ),
-					el(
-						'select',
-						{
-							'aria-label': 'Default Catalog Sort Order',
-							value: settings.general.default_sort,
-							onChange: ( e ) => updateSection( 'general', 'default_sort', e.target.value ),
-							style: { display: 'block', width: '100%', maxWidth: '460px' },
-						},
-						el( 'option', { value: 'date_desc' }, 'Newest Releases First (Release Date Descending)' ),
-						el( 'option', { value: 'date_asc' }, 'Oldest Releases First (Release Date Ascending)' ),
-						el( 'option', { value: 'title_asc' }, 'Alphabetical (A \u2192 Z)' ),
-						el( 'option', { value: 'title_desc' }, 'Reverse Alphabetical (Z \u2192 A)' )
-					)
-				),
-				el(
-					'div',
-					{ style: { padding: '12px 0', borderBottom: '1px solid #f0f0f1' } },
-					el( 'div', { style: { marginBottom: '6px' } }, el( FieldLabel, { label: 'Font Awesome Icon Source', tooltip: 'Determines how streaming platform and media format icons are loaded on the frontend.' } ) ),
-					el(
-						'select',
-						{
-							'aria-label': 'Font Awesome Icon Source',
-							value: settings.general.fa_source,
-							onChange: ( e ) => updateSection( 'general', 'fa_source', e.target.value ),
-							style: { display: 'block', width: '100%', maxWidth: '460px' },
-						},
-						el( 'option', { value: 'auto' }, 'Auto (Recommended \u2014 use active plugin if detected, no external CDN)' ),
-						el( 'option', { value: 'cdn' }, 'Load Font Awesome Free via Public CDN (Opt-In)' ),
-						el( 'option', { value: 'plugin' }, 'Use Existing Font Awesome Plugin' ),
-						el( 'option', { value: 'theme' }, 'Use Theme-Provided Font Awesome' ),
-						el( 'option', { value: 'none' }, 'Do Not Load Font Awesome' )
-					),
-					settings.general.detected_fa && el( 'p', { className: 'description' }, 'Detected active Font Awesome plugin: ' + settings.general.detected_fa )
-				),
-				el( ToggleRow, {
+									} ),
+									el(
+										'div',
+										{ className: 'mds-ui-settings-field' },
+										el( FieldLabel, { label: 'Default Catalog Sort Order', tooltip: 'Controls how Releases are ordered in archive listings and catalog queries by default.' } ),
+										el(
+											'select',
+											{
+												'aria-label': 'Default Catalog Sort Order',
+												value: settings.general.default_sort,
+												onChange: ( e ) => updateSection( 'general', 'default_sort', e.target.value ),
+											},
+											el( 'option', { value: 'date_desc' }, 'Newest Releases First (Release Date Descending)' ),
+											el( 'option', { value: 'date_asc' }, 'Oldest Releases First (Release Date Ascending)' ),
+											el( 'option', { value: 'title_asc' }, 'Alphabetical (A \u2192 Z)' ),
+											el( 'option', { value: 'title_desc' }, 'Reverse Alphabetical (Z \u2192 A)' )
+										)
+									)
+								),
+							},
+							{
+								id: 'icon-library',
+								title: 'Icon Library',
+								render: () => el(
+									'div',
+									{ className: 'mds-ui-settings-field' },
+									el( FieldLabel, { label: 'Font Awesome Icon Source', tooltip: 'Determines how streaming platform and media format icons are loaded on the frontend.' } ),
+									el(
+										'select',
+										{
+											'aria-label': 'Font Awesome Icon Source',
+											value: settings.general.fa_source,
+											onChange: ( e ) => updateSection( 'general', 'fa_source', e.target.value ),
+										},
+										el( 'option', { value: 'auto' }, 'Auto (Recommended \u2014 use active plugin if detected, no external CDN)' ),
+										el( 'option', { value: 'cdn' }, 'Load Font Awesome Free via Public CDN (Opt-In)' ),
+										el( 'option', { value: 'plugin' }, 'Use Existing Font Awesome Plugin' ),
+										el( 'option', { value: 'theme' }, 'Use Theme-Provided Font Awesome' ),
+										el( 'option', { value: 'none' }, 'Do Not Load Font Awesome' )
+									),
+									settings.general.detected_fa && el( 'p', { className: 'description' }, 'Detected active Font Awesome plugin: ' + settings.general.detected_fa )
+								),
+							},
+							{
+								id: 'data-retention',
+								title: 'Data Retention',
+								span: 'full',
+								tone: 'warn',
+								render: () => el( ToggleRow, {
 					label: 'Wipe All Catalog Data on Plugin Uninstall',
 					tip: 'Permanently deletes all Release/Artist posts and plugin options when Release Studio is removed.',
 					checked: settings.general.wipe_on_uninstall,
 					onChange: ( v ) => updateSection( 'general', 'wipe_on_uninstall', v ),
 					help: 'Caution: Keep disabled unless you intentionally want a clean wipe when deleting the plugin.',
-				} ),
+								} ),
+							},
+						],
+					} ),
 				el( ImpactBox, {
 					text: 'Changes here affect your public Release archive ordering, frontend icon rendering speed, and data retention safety.',
 				} ),
@@ -227,11 +250,22 @@
 			),
 			settings && 'templates' === activeTab && el(
 				'div',
-				{ className: 'mds-ui-card' },
+				null,
 				el( InfoBox, {
 					title: 'Fallback Templates & Routing',
 					text: 'Release Studio includes clean, zero-bloat fallback templates so sites render Releases cleanly out-of-the-box. When a custom Block Theme template or extension layout is active, you can toggle fallback templates off.',
 				} ),
+				el( SettingsDeck, {
+					screenId: 'release-settings-templates',
+					preferencePath: '/mds/v1/settings-layout',
+					columns: 2,
+					sections: [
+						{
+							id: 'fallback-templates',
+							title: 'Fallback Templates',
+							render: () => el(
+								'div',
+								null,
 				el( ToggleRow, {
 					label: 'Enable Core Fallback Single Release Template',
 					tip: 'Renders a clean cover art + metadata + tracklist layout on single release pages when your theme does not supply a custom single-release template.',
@@ -243,10 +277,18 @@
 					tip: 'Renders a clean grid layout for your main /release/ archive page.',
 					checked: settings.templates.archive_enabled,
 					onChange: ( v ) => updateSection( 'templates', 'archive_enabled', v ),
-				} ),
-				el(
+								} )
+							),
+						},
+						{
+							id: 'archive-routing',
+							title: 'Archive & Artist Routing',
+							render: () => el(
 					'div',
-					{ style: { padding: '12px 0', borderBottom: '1px solid #f0f0f1' } },
+								null,
+								el(
+									'div',
+									{ className: 'mds-ui-settings-field' },
 					el( FieldLabel, { label: 'Custom Discography / Archive Page', tooltip: 'Optionally designate a published WordPress page as your primary Releases archive landing page.' } ),
 					el(
 						'select',
@@ -258,12 +300,16 @@
 						},
 						( settings.templates.pages || [] ).map( ( p ) => el( 'option', { key: p.value, value: String( p.value ) }, p.label ) )
 					)
-				),
-				el( ToggleRow, {
+								),
+								el( ToggleRow, {
 					label: 'Enable Artist Pretty Permalink Routing',
 					tip: 'Automatically routes /artist/{slug}/ pages cleanly to your Artist profile records.',
 					checked: settings.templates.artist_routing,
 					onChange: ( v ) => updateSection( 'templates', 'artist_routing', v ),
+								} )
+							),
+						},
+					],
 				} ),
 				el( ImpactBox, {
 					text: 'Fallback templates guarantee fans never hit a blank or broken theme layout on single Release or Archive URLs, even without a page builder.',
@@ -272,21 +318,32 @@
 			),
 			settings && 'tdm' === activeTab && el(
 				'div',
-				{ className: 'mds-ui-card' },
+				null,
 				el( InfoBox, {
 					ai: true,
 					title: 'AI & Content Protection',
 					text: 'Control whether AI training bots are permitted to scrape your lyrics, liner notes, and artwork.',
 				} ),
-				el( ToggleRow, {
+				el( SettingsDeck, {
+					screenId: 'release-settings-protection',
+					preferencePath: '/mds/v1/settings-layout',
+					columns: 2,
+					sections: [
+						{
+							id: 'crawler-protection',
+							title: 'Crawler Protection',
+							render: () => el(
+								'div',
+								null,
+								el( ToggleRow, {
 					label: 'Protect Catalog from AI Training Crawlers',
 					tip: 'Emits the standardized W3C tdm-reservation: 1 HTTP header (EU DSM Art. 4) and HTML meta tag on catalog pages.',
 					checked: settings.tdm.tdm_reservation,
 					onChange: ( v ) => updateSection( 'tdm', 'tdm_reservation', v ),
-				} ),
-				el(
-					'div',
-					{ style: { padding: '12px 0', borderBottom: '1px solid #f0f0f1' } },
+								} ),
+								el(
+									'div',
+									{ className: 'mds-ui-settings-field' },
 					el( FieldLabel, { label: 'AI Crawler Policy', tooltip: 'Select how AI indexing and training bots should treat your catalog lyrics, liner notes, and artwork.' } ),
 					el(
 						'select',
@@ -300,10 +357,15 @@
 						el( 'option', { value: 'restricted' }, 'Restricted — Commercial Licensing Required' ),
 						el( 'option', { value: 'allow' }, 'Allow AI Crawlers' )
 					)
-				),
-				el(
-					'div',
-					{ style: { padding: '12px 0' } },
+								)
+							),
+						},
+						{
+							id: 'licensing-policy',
+							title: 'Machine-Readable Licensing',
+							render: () => el(
+								'div',
+								{ className: 'mds-ui-settings-field' },
 					el( FieldLabel, { label: 'Machine-Readable Licensing Policy URL (Optional)', tooltip: 'Optional URL pointing to your JSON/HTML licensing terms for W3C TDM tdm-policy.' } ),
 					el( 'input', {
 						type: 'url',
@@ -314,7 +376,10 @@
 						onChange: ( e ) => updateSection( 'tdm', 'tdm_policy_url', e.target.value ),
 						style: { display: 'block', marginTop: '6px', width: '100%', maxWidth: '460px' },
 					} )
-				),
+							),
+						},
+					],
+				} ),
 				el( ImpactBox, {
 					ai: true,
 					text: 'Signals your AI opt-out preferences to compliant crawlers across all Release and Artist pages.',

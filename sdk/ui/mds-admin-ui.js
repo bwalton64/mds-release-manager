@@ -687,6 +687,354 @@
 		);
 	}
 
+	/**
+	 * Branded, movable settings section surface.
+	 */
+	function SettingsSectionCard( {
+		id,
+		title,
+		subtitle = '',
+		tone = 'default',
+		span = 'normal',
+		collapsed = false,
+		draggable = false,
+		canMoveUp = false,
+		canMoveDown = false,
+		onToggle,
+		onDragStart,
+		onDragEnd,
+		onDragOver,
+		onDrop,
+		onMoveUp,
+		onMoveDown,
+		position,
+		total,
+		children,
+	} ) {
+		const normalizedTone = normalizeKpiTone( tone );
+		const reorderLabel = position && total
+			? __( 'Reorder', 'mds-admin-ui' ) + ' ' + title + '. ' + __( 'Position', 'mds-admin-ui' ) + ' ' + position + ' ' + __( 'of', 'mds-admin-ui' ) + ' ' + total + '. ' + __( 'Use the up and down arrow keys.', 'mds-admin-ui' )
+			: __( 'Reorder', 'mds-admin-ui' ) + ' ' + title;
+		return el(
+			'section',
+			{
+				key: id,
+				className: 'mds-ui-settings-section-card is-' + normalizedTone + ( 'full' === span ? ' is-full' : '' ) + ( collapsed ? ' is-collapsed' : '' ),
+				draggable: !! draggable,
+				onDragStart,
+				onDragEnd,
+				onDragOver,
+				onDrop,
+			},
+			el(
+				'header',
+				{ className: 'mds-ui-settings-section-card-head' },
+				draggable && el(
+					'button',
+					{
+						type: 'button',
+						className: 'mds-ui-settings-section-grip',
+						'aria-label': reorderLabel,
+						'aria-keyshortcuts': 'ArrowUp ArrowDown',
+						title: __( 'Drag or use the up and down arrow keys to reorder', 'mds-admin-ui' ),
+						onKeyDown: ( event ) => {
+							if ( 'ArrowUp' === event.key && canMoveUp && onMoveUp ) {
+								event.preventDefault();
+								onMoveUp();
+							} else if ( 'ArrowDown' === event.key && canMoveDown && onMoveDown ) {
+								event.preventDefault();
+								onMoveDown();
+							}
+						},
+					},
+					'⋮⋮'
+				),
+				el(
+					'div',
+					{ className: 'mds-ui-settings-section-card-title' },
+					el( 'h2', null, title ),
+					subtitle && el( 'p', null, subtitle )
+				),
+				el(
+					'div',
+					{ className: 'mds-ui-settings-section-controls' },
+					el( 'button', {
+						type: 'button',
+						className: 'mds-ui-settings-section-collapse',
+						'aria-expanded': collapsed ? 'false' : 'true',
+						'aria-label': ( collapsed ? __( 'Expand', 'mds-admin-ui' ) : __( 'Collapse', 'mds-admin-ui' ) ) + ' ' + title,
+						onClick: onToggle,
+					}, collapsed ? '▾' : '▴' )
+				)
+			),
+			! collapsed && el( 'div', { className: 'mds-ui-settings-section-card-body' }, children )
+		);
+	}
+
+	/**
+	 * Parent deck with native Screen Options controls and WordPress user preference persistence.
+	 */
+	function SettingsDeck( {
+		screenId,
+		sections = [],
+		preferencePath = '',
+		columns: defaultColumns = 2,
+		children = null,
+	} ) {
+		const list = ( Array.isArray( sections ) ? sections : [] ).filter( Boolean );
+		const defaultIds = list.map( ( section ) => section.id );
+		const normalizePrefs = ( input ) => {
+			const source = input && 'object' === typeof input ? input : {};
+			const columns = 1 === Number( source.columns ) ? 1 : 2;
+			const collapsed = Array.isArray( source.collapsed ) ? source.collapsed.filter( ( id ) => defaultIds.includes( id ) ) : [];
+			const order = Array.isArray( source.order ) ? source.order.filter( ( id ) => defaultIds.includes( id ) ) : [];
+			return {
+				columns,
+				collapsed,
+				order: order.concat( defaultIds.filter( ( id ) => ! order.includes( id ) ) ),
+			};
+		};
+		const defaultPrefs = normalizePrefs( { columns: defaultColumns, order: defaultIds } );
+		const [ prefs, setPrefs ] = useState( defaultPrefs );
+		const [ loaded, setLoaded ] = useState( false );
+		const [ dragId, setDragId ] = useState( '' );
+		const [ persistenceError, setPersistenceError ] = useState( '' );
+		const [ nativeScreenOptions, setNativeScreenOptions ] = useState( null );
+		const [ nativeColumnControl, setNativeColumnControl ] = useState( null );
+		const [ isMobile, setIsMobile ] = useState( () =>
+			'undefined' !== typeof window && window.matchMedia
+				? window.matchMedia( '(max-width: 782px)' ).matches
+				: false
+		);
+
+		const persist = ( next, announce ) => {
+			setPrefs( next );
+			if ( ! preferencePath || ! wp.apiFetch ) {
+				return;
+			}
+			wp.apiFetch( {
+				path: preferencePath,
+				method: 'POST',
+				data: { screen: screenId, preferences: next },
+			} ).then( () => {
+				setPersistenceError( '' );
+				if ( announce && wp.a11y && wp.a11y.speak ) {
+					wp.a11y.speak( announce, 'polite' );
+				}
+			} ).catch( ( error ) => {
+				setPersistenceError( ( error && error.message ) || __( 'Could not save layout preferences.', 'mds-admin-ui' ) );
+			} );
+		};
+
+		useEffect( () => {
+			let active = true;
+			if ( ! preferencePath || ! wp.apiFetch ) {
+				setLoaded( true );
+				return () => { active = false; };
+			}
+			wp.apiFetch( {
+				path: preferencePath + '?screen=' + encodeURIComponent( screenId || '' ) + '&_=' + Date.now(),
+			} )
+				.then( ( result ) => {
+					if ( active ) {
+						setPrefs( normalizePrefs( result && result.preferences ) );
+					}
+				} )
+				.catch( ( error ) => {
+					if ( active ) {
+						setPersistenceError( ( error && error.message ) || __( 'Could not load layout preferences.', 'mds-admin-ui' ) );
+					}
+				} )
+				.finally( () => {
+					if ( active ) {
+						setLoaded( true );
+					}
+				} );
+			return () => { active = false; };
+		}, [ preferencePath, screenId ] );
+
+		useEffect( () => {
+			if ( 'undefined' === typeof window || ! window.matchMedia ) {
+				return undefined;
+			}
+			const query = window.matchMedia( '(max-width: 782px)' );
+			const update = () => setIsMobile( query.matches );
+			if ( query.addEventListener ) {
+				query.addEventListener( 'change', update );
+				return () => query.removeEventListener( 'change', update );
+			}
+			query.addListener( update );
+			return () => query.removeListener( update );
+		}, [] );
+
+		useEffect( () => {
+			const resolveTarget = () => {
+				const target = document.getElementById( 'screen-options-wrap' );
+				if ( target ) {
+					setNativeScreenOptions( target );
+					const controls = Array.from( target.querySelectorAll( 'input[name="screen_columns"]' ) );
+					if ( controls.length ) {
+						setNativeColumnControl( controls );
+					}
+					return true;
+				}
+				return false;
+			};
+			if ( resolveTarget() ) {
+				return undefined;
+			}
+			const observer = new MutationObserver( () => {
+				if ( resolveTarget() ) {
+					observer.disconnect();
+				}
+			} );
+			observer.observe( document.body, { childList: true, subtree: true } );
+			return () => observer.disconnect();
+		}, [] );
+
+		useEffect( () => {
+			if ( ! nativeColumnControl || ! loaded ) {
+				return undefined;
+			}
+			const updateColumns = () => {
+				const checked = nativeColumnControl.find( ( control ) => control.checked );
+				const columns = checked && 1 === Number( checked.value ) ? 1 : 2;
+				setPrefs( ( current ) => Object.assign( {}, current, { columns } ) );
+			};
+			updateColumns();
+			nativeColumnControl.forEach( ( control ) => control.addEventListener( 'change', updateColumns ) );
+			return () => nativeColumnControl.forEach( ( control ) => control.removeEventListener( 'change', updateColumns ) );
+		}, [ loaded, nativeColumnControl ] );
+
+		const ordered = prefs.order.map( ( id ) => list.find( ( section ) => section.id === id ) ).filter( Boolean );
+		const displaySections = ordered;
+
+		const toggleCollapsed = ( id ) => {
+			const collapsed = prefs.collapsed.includes( id )
+				? prefs.collapsed.filter( ( value ) => value !== id )
+				: prefs.collapsed.concat( [ id ] );
+			persist( Object.assign( {}, prefs, { collapsed } ), __( 'Section layout updated.', 'mds-admin-ui' ) );
+		};
+		const reorder = ( sourceId, targetId ) => {
+			const order = prefs.order.slice();
+			const from = order.indexOf( sourceId );
+			const to = order.indexOf( targetId );
+			if ( from < 0 || to < 0 || from === to ) {
+				return;
+			}
+			order.splice( from, 1 );
+			order.splice( to, 0, sourceId );
+			persist( Object.assign( {}, prefs, { order } ), __( 'Section order updated.', 'mds-admin-ui' ) );
+		};
+		const move = ( id, direction ) => {
+			const order = prefs.order.slice();
+			const index = order.indexOf( id );
+			const target = index + direction;
+			if ( index < 0 || target < 0 || target >= order.length ) {
+				return;
+			}
+			const temp = order[ index ];
+			order[ index ] = order[ target ];
+			order[ target ] = temp;
+			persist( Object.assign( {}, prefs, { order } ), __( 'Section order updated.', 'mds-admin-ui' ) );
+		};
+
+		const resetLayout = () => {
+			persist( defaultPrefs, __( 'Layout reset.', 'mds-admin-ui' ) );
+			if ( nativeColumnControl ) {
+				const twoColumnControl = nativeColumnControl.find( ( control ) => 2 === Number( control.value ) );
+				if ( twoColumnControl && ! twoColumnControl.checked ) {
+					twoColumnControl.click();
+				}
+			}
+		};
+
+		const layoutPanel = el(
+			'div',
+			{ className: 'mds-ui-settings-layout-tray' },
+			persistenceError && el( SettingsNotice, { status: 'error' }, persistenceError ),
+			! nativeColumnControl && el(
+				'fieldset',
+				null,
+				el( 'legend', null, __( 'Layout', 'mds-admin-ui' ) ),
+				[ 1, 2 ].map( ( value ) => el(
+					'label',
+					{ key: value, className: 'mds-ui-settings-layout-option' },
+					el( 'input', {
+						type: 'radio',
+						name: 'mds-settings-layout-' + screenId,
+						checked: prefs.columns === value,
+						onChange: () => persist( Object.assign( {}, prefs, { columns: value } ) ),
+					} ),
+					value === 1 ? __( 'One Column', 'mds-admin-ui' ) : __( 'Two Columns', 'mds-admin-ui' )
+				) )
+			),
+			el(
+				'div',
+				{ className: 'mds-ui-settings-layout-actions' },
+				el( 'button', {
+					type: 'button',
+					className: 'button',
+					onClick: resetLayout,
+				}, __( 'Reset Layout', 'mds-admin-ui' ) )
+			)
+		);
+
+		return el(
+			'div',
+			{ className: 'mds-ui-settings-deck' },
+			nativeScreenOptions && createPortal
+				? createPortal( layoutPanel, nativeScreenOptions )
+				: ! nativeScreenOptions && el( ScreenMetaTray, {
+					id: 'screen-options-' + ( screenId || 'settings' ),
+					label: __( 'Screen Options', 'mds-admin-ui' ),
+					priority: 90,
+					linkWrapId: 'screen-options-link-wrap-settings',
+					panelId: 'screen-options-wrap-settings',
+					buttonClassName: 'mds-ui-screen-options-btn',
+					panelClassName: 'mds-ui-wp-screen-options',
+					panelAriaLabel: __( 'Screen Options', 'mds-admin-ui' ),
+				},
+				layoutPanel ),
+			el(
+				'div',
+				{ className: 'mds-ui-settings-deck-grid cols-' + prefs.columns, 'aria-busy': loaded ? 'false' : 'true' },
+				displaySections.map( ( section ) => el(
+					SettingsSectionCard,
+					{
+						key: section.id,
+						id: section.id,
+						title: section.title,
+						subtitle: section.subtitle,
+						tone: section.tone,
+						span: section.span,
+						collapsed: prefs.collapsed.includes( section.id ),
+						draggable: ! isMobile,
+						canMoveUp: prefs.order.indexOf( section.id ) > 0,
+						canMoveDown: prefs.order.indexOf( section.id ) < prefs.order.length - 1,
+						position: prefs.order.indexOf( section.id ) + 1,
+						total: prefs.order.length,
+						onToggle: () => toggleCollapsed( section.id ),
+						onMoveUp: () => move( section.id, -1 ),
+						onMoveDown: () => move( section.id, 1 ),
+						onDragStart: ( event ) => {
+							setDragId( section.id );
+							event.dataTransfer.effectAllowed = 'move';
+						},
+						onDragEnd: () => setDragId( '' ),
+						onDragOver: ( event ) => event.preventDefault(),
+						onDrop: ( event ) => {
+							event.preventDefault();
+							reorder( dragId, section.id );
+						},
+					},
+					typeof section.render === 'function' ? section.render() : section.children
+				) )
+			),
+			children
+		);
+	}
+
 	function normalizeKpiTone( tone ) {
 		const value = String( tone || 'default' ).toLowerCase();
 		if ( [ 'success', 'ok', 'active' ].includes( value ) ) {
@@ -4145,7 +4493,7 @@
 	}
 
 	window.MdsAdminUi = {
-		version: '2.15.0',
+		version: '2.16.0',
 		ScreenMetaTray,
 		screenMetaTrays,
 		registerScreenMetaTray: screenMetaTrays.registerImperative,
@@ -4186,6 +4534,8 @@
 		SettingsSection,
 		FieldGroup,
 		SettingsNotice,
+		SettingsSectionCard,
+		SettingsDeck,
 		KpiGrid,
 		KpiCard,
 		TierBadge,

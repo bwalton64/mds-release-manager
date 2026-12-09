@@ -1120,6 +1120,12 @@ dialog.mds-preview-dialog::backdrop {
 .mds-release-tabs .components-tab-panel__tabs {
 	border-bottom: 1px solid #dcdcde;
 	margin-bottom: 16px;
+	max-width: 100%;
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+.mds-release-tabs .components-tab-panel__tabs-item {
+	flex: 0 0 auto;
 }
 .mds-release-tab-body {
 	display: flex;

@@ -299,7 +299,7 @@ final class Assets {
 			wp_register_script(
 				'mds-rm-icon-picker',
 				MDS_RM_URL . $icon_picker_script,
-				array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-a11y' ),
+				array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-a11y', \MDS\AdminUi\AdminUiLoader::SCRIPT_HANDLE ),
 				filemtime( MDS_RM_PATH . $icon_picker_script ),
 				true
 			);
