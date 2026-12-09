@@ -205,8 +205,8 @@ final class AiClient {
 		}
 
 		// Metered Cloud Gateway `ai-generate` proxy.
-		$bridge_class = class_exists( \MDS\BrokerBridge\BrokerBridge::class )
-			? \MDS\BrokerBridge\BrokerBridge::class
+		$bridge_class = class_exists( \MDS\SystemManagerBridge\SystemManagerBridge::class )
+			? \MDS\SystemManagerBridge\SystemManagerBridge::class
 			: ( class_exists( \MDS\BackstageBridge\BackstageBridge::class ) ? \MDS\BackstageBridge\BackstageBridge::class : null );
 		if (
 			null !== $bridge_class
@@ -256,7 +256,7 @@ final class AiClient {
 	}
 
 	/**
-	 * Return the active explicit AI route from Cloud Broker, with Backstage as legacy compatibility.
+	 * Return the active explicit AI route from System Manager, with Backstage as legacy compatibility.
 	 *
 	 * @return string
 	 */
@@ -276,17 +276,17 @@ final class AiClient {
 	 */
 	public static function get_route_config(): array {
 		if (
-			class_exists( \MDS\CloudBroker\Plugin::class )
-			&& method_exists( \MDS\CloudBroker\Plugin::class, 'get_booted_mode' )
-			&& 'spoke' === \MDS\CloudBroker\Plugin::get_booted_mode()
+			class_exists( \MDS\SystemManager\Plugin::class )
+			&& method_exists( \MDS\SystemManager\Plugin::class, 'get_booted_mode' )
+			&& 'spoke' === \MDS\SystemManager\Plugin::get_booted_mode()
 		) {
 			return array(
 				'provider'     => self::ROUTE_DETERMINISTIC,
 				'byo_unlocked' => false,
 			);
 		}
-		$ai_router_class = class_exists( \MDS\CloudBroker\Hub\Ai\AiRouter::class )
-			? \MDS\CloudBroker\Hub\Ai\AiRouter::class
+		$ai_router_class = class_exists( \MDS\SystemManager\Hub\Ai\AiRouter::class )
+			? \MDS\SystemManager\Hub\Ai\AiRouter::class
 			: null;
 		if ( null === $ai_router_class ) {
 			return array( 'provider' => self::ROUTE_GATEWAY, 'byo_unlocked' => false );
@@ -459,8 +459,8 @@ final class AiClient {
 		}
 
 		// Route through Metered Cloud Gateway `ai-vision-qa` (2 credits).
-		$vision_bridge = class_exists( \MDS\BrokerBridge\BrokerBridge::class )
-			? \MDS\BrokerBridge\BrokerBridge::class
+		$vision_bridge = class_exists( \MDS\SystemManagerBridge\SystemManagerBridge::class )
+			? \MDS\SystemManagerBridge\SystemManagerBridge::class
 			: ( class_exists( \MDS\BackstageBridge\BackstageBridge::class ) ? \MDS\BackstageBridge\BackstageBridge::class : null );
 		if (
 			null !== $vision_bridge
@@ -532,8 +532,8 @@ final class AiClient {
 		$route  = self::resolve_route();
 
 		if ( self::ROUTE_GATEWAY === $route ) {
-			$mod_bridge = class_exists( \MDS\BrokerBridge\BrokerBridge::class )
-				? \MDS\BrokerBridge\BrokerBridge::class
+			$mod_bridge = class_exists( \MDS\SystemManagerBridge\SystemManagerBridge::class )
+				? \MDS\SystemManagerBridge\SystemManagerBridge::class
 				: ( class_exists( \MDS\BackstageBridge\BackstageBridge::class ) ? \MDS\BackstageBridge\BackstageBridge::class : null );
 			if (
 				null !== $mod_bridge
@@ -562,9 +562,9 @@ final class AiClient {
 	}
 
 	/**
-	 * Execute a declarative task registered by Cloud Broker's AI Hub.
+	 * Execute a declarative task registered by System Manager's AI Hub.
 	 *
-	 * Falls back to direct generation when the Cloud Broker capability router is unavailable.
+	 * Falls back to direct generation when the System Manager capability router is unavailable.
 	 *
 	 * @param string               $plugin_slug Calling plugin slug.
 	 * @param string               $task_slug   Registered AiHub task slug.
@@ -580,8 +580,8 @@ final class AiClient {
 		string $tone = '',
 		?callable $fallback = null
 	): array {
-		$cap_router = class_exists( \MDS\CloudBroker\Hub\AiHub\CapabilityRouter::class )
-			? \MDS\CloudBroker\Hub\AiHub\CapabilityRouter::class
+		$cap_router = class_exists( \MDS\SystemManager\Hub\AiHub\CapabilityRouter::class )
+			? \MDS\SystemManager\Hub\AiHub\CapabilityRouter::class
 			: null;
 		if (
 			null !== $cap_router
@@ -600,7 +600,7 @@ final class AiClient {
 			'route'    => self::resolve_route(),
 			'provider' => 'none',
 			'task'     => $task_slug,
-			'error'    => 'Cloud Broker AI capability routing is unavailable.',
+			'error'    => 'System Manager AI capability routing is unavailable.',
 		);
 	}
 

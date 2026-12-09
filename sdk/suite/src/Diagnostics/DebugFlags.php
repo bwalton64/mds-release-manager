@@ -391,8 +391,8 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 			}
 
 			$total = 0;
-			$href  = class_exists( \MDS\CloudBroker\Hub\Api\LicenseBroker::class )
-				? admin_url( 'options-general.php?page=mds-cloud-broker&tab=system' )
+			$href  = class_exists( \MDS\SystemManager\Hub\Api\LicenseBroker::class )
+				? admin_url( 'options-general.php?page=mds-system-manager&tab=system' )
 				: admin_url( 'admin.php?page=mds-backstage' );
 
 			if ( ! empty( self::$hooked_scopes['backstage'] ) ) {

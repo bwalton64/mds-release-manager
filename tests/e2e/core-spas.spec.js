@@ -67,7 +67,7 @@ test('Verify Unified PageShell & SubTabs Parity Across All 3 Core Plugins', asyn
 			]);
 		}
 
-		await verifyCoreSpa(page, 'MDS Backstage', 'http://bgw-dev.local/wp-admin/options-general.php?page=mds-cloud-broker', true);
+		await verifyCoreSpa(page, 'MDS Backstage', 'http://bgw-dev.local/wp-admin/options-general.php?page=mds-system-manager', true);
 		await verifyCoreSpa(page, 'Release Studio Dashboard', 'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-manager', false);
 		await verifyCoreSpa(page, 'Release Studio Settings', 'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-settings', false);
 		await verifyCoreSpa(page, 'MDS Cloud Gateway', 'http://api.bgw-dev.local/wp-admin/admin.php?page=mds-cloud-gateway', true);

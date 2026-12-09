@@ -1682,8 +1682,8 @@
 		getDashboardWidgets: ( core ) => readExt( 'dashboard', core ),
 		registerSettingsTab: ( core, tab ) => upsertExt( 'settings', core, tab ),
 		getSettingsTabs: ( core ) => readExt( 'settings', core ),
-		registerBackplaneTab: ( tab ) => upsertExt( 'settings', 'cloud-broker', tab ),
-		getBackplaneTabs: () => readExt( 'settings', 'cloud-broker' ),
+		registerBackplaneTab: ( tab ) => upsertExt( 'settings', 'system-manager', tab ),
+		getBackplaneTabs: () => readExt( 'settings', 'system-manager' ),
 		registerCptModal: ( core, modal ) => upsertExt( 'cpt', core, modal ),
 		getCptModals: ( core, postType ) => readExt( 'cpt', core ).filter( ( m ) => ! postType || ! Array.isArray( m.postTypes ) || m.postTypes.includes( postType ) ),
 		registerPortalContribution: registerContribution,
@@ -1706,13 +1706,13 @@
 	};
 
 	/**
-	 * Unified Backplane Settings Shell (`Settings -> MDS Cloud Broker`).
+	 * Unified Backplane Settings Shell (`Settings -> System Manager`).
 	 * Merges core backplane tabs with extension tabs registered via
 	 * `window.MdsExtensionRegistry.registerBackplaneTab( { id, label, order, render } )`
 	 * (e.g. `mds-docs`), syncing the active tab with `?tab=<id>`.
 	 */
 	function BackplaneSettingsShell( {
-		title = 'MDS Cloud Broker',
+		title = 'System Manager',
 		subtitle = '',
 		version = '',
 		env = '',
@@ -3299,7 +3299,7 @@
 	/**
 	 * Native WordPress `#screen-meta` / `#screen-meta-links` AI Studio Slide-Down Drawer.
 	 *
-	 * Lazy-fetches the Cloud Broker AI Hub only when opened so idle admin pages incur zero API overhead.
+	 * Lazy-fetches the System Manager AI Hub only when opened so idle admin pages incur zero API overhead.
 	 *
 	/**
 	 * Reactive entity context store (`window.MdsAiContext`) so CPT Studio modals & tabs
@@ -3332,7 +3332,7 @@
 	} )();
 	window.MdsAiContext = MdsAiContext;
 	const MDS_AI_CONFIG = Object.assign(
-		{ enabled: false, apiBase: '/mds-broker/v1/ai', settingsUrl: 'options-general.php?page=mds-cloud-broker&tab=ai' },
+		{ enabled: false, apiBase: '/mds-system-manager/v1/ai', settingsUrl: 'options-general.php?page=mds-system-manager&tab=ai' },
 		window.mdsAiRouteConfig || {}
 	);
 	const MDS_AI_API_BASE = MDS_AI_CONFIG.apiBase;
@@ -3644,7 +3644,7 @@
 			{ name: 'mds/ai-open-studio', label: __( 'MDS AI Studio: Open Producer Console', 'mds-admin-ui' ) },
 			{ name: 'mds/ai-release-launch', label: __( 'MDS AI Studio: Run Release Launch-Prep Recipe', 'mds-admin-ui' ) },
 			{ name: 'mds/ai-sync-brief', label: __( 'MDS AI Studio: Match Sync Supervisor Brief', 'mds-admin-ui' ) },
-			{ name: 'mds/ai-settings', label: __( 'MDS Cloud Broker: Open AI Settings & Connectors', 'mds-admin-ui' ), url: 'options-general.php?page=mds-cloud-broker&tab=ai' },
+			{ name: 'mds/ai-settings', label: __( 'System Manager: Open AI Settings & Connectors', 'mds-admin-ui' ), url: 'options-general.php?page=mds-system-manager&tab=ai' },
 		].forEach( ( cmd ) => {
 			try {
 				cmdDispatch.registerCommand( {
@@ -3700,7 +3700,7 @@
 	/**
 	 * Native WordPress `#screen-meta` / `#screen-meta-links` AI Studio Slide-Down Drawer.
 	 *
-	 * Lazy-fetches the Cloud Broker AI Hub only when opened so idle admin pages incur zero API overhead.
+	 * Lazy-fetches the System Manager AI Hub only when opened so idle admin pages incur zero API overhead.
 	 *
 	 * @param {Object}   props
 	 * @param {string}   props.context       Screen context slug (`global`, `release`, `artist`, `campaign`, `commerce`, `backstage`).

@@ -152,9 +152,9 @@ final class HelpTrayClient {
 
 		$plugin = '';
 		$label  = '';
-		if ( str_starts_with( $page_slug, 'mds-cloud-broker' ) ) {
-			$plugin = 'mds-cloud-broker';
-			$label  = __( 'MDS Cloud Broker', 'mds-cloud-broker' );
+		if ( str_starts_with( $page_slug, 'mds-system-manager' ) ) {
+			$plugin = 'mds-system-manager';
+			$label  = __( 'System Manager', 'mds-system-manager' );
 		} elseif ( str_starts_with( $page_slug, 'mds-backstage' ) ) {
 			$plugin = 'mds-backstage';
 			$label  = __( 'MDS Backstage', 'mds-backstage' );

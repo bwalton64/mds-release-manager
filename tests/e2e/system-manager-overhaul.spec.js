@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
 const { runSuiteHelper } = require('./helpers/localwp-env');
 
-test('MDS Cloud Broker & Pure Backstage Overhaul E2E + WCAG 2.2 AA', async ({ browser, request }) => {
+test('MDS System Manager & Pure Backstage Overhaul E2E + WCAG 2.2 AA', async ({ browser, request }) => {
 	test.setTimeout(180000);
 	const creds = JSON.parse(runSuiteHelper(['seed']));
 
@@ -18,9 +18,9 @@ test('MDS Cloud Broker & Pure Backstage Overhaul E2E + WCAG 2.2 AA', async ({ br
 			page.click('#wp-submit', { timeout: 45000 }),
 		]);
 
-		// Ensure MDS Cloud Broker is active on bgw-dev.local.
+		// Ensure MDS System Manager is active on bgw-dev.local.
 		await page.goto('http://bgw-dev.local/wp-admin/plugins.php', { waitUntil: 'domcontentloaded', timeout: 45000 });
-		const activateBroker = page.locator('tr[data-slug="mds-cloud-broker"] .activate a, tr[data-plugin="mds-cloud-broker/mds-cloud-broker.php"] .activate a');
+		const activateBroker = page.locator('tr[data-slug="mds-system-manager"] .activate a, tr[data-plugin="mds-system-manager/mds-system-manager.php"] .activate a');
 		if (await activateBroker.count() > 0) {
 			await Promise.all([
 				page.waitForLoadState('domcontentloaded', { timeout: 45000 }),
@@ -30,31 +30,31 @@ test('MDS Cloud Broker & Pure Backstage Overhaul E2E + WCAG 2.2 AA', async ({ br
 
 		// 1. WP Admin Menu Hygiene & Dashboard Widget
 		await page.goto('http://bgw-dev.local/wp-admin/', { waitUntil: 'domcontentloaded' });
-		const brokerSettingsLink = page.locator('#menu-settings a[href="options-general.php?page=mds-cloud-broker"]');
+		const brokerSettingsLink = page.locator('#menu-settings a[href="options-general.php?page=mds-system-manager"]');
 		await expect(brokerSettingsLink, 'Settings -> System Manager submenu exists').toHaveCount(1);
 		await expect(brokerSettingsLink).toHaveText('System Manager');
 
 		const docsSettingsLink = page.locator('#menu-settings a[href="options-general.php?page=mds-docs"]');
-		await expect(docsSettingsLink, 'Settings -> MDS Docs suppressed when Cloud Broker Hub is active').toHaveCount(0);
+		await expect(docsSettingsLink, 'Settings -> MDS Docs suppressed when System Manager Hub is active').toHaveCount(0);
 
 		const backstageTopMenu = page.locator('#toplevel_page_mds-backstage');
 		await expect(backstageTopMenu, 'MDS Backstage top-level menu is retired').toHaveCount(0);
 
-		await expect(page.locator('#mds_cloud_broker_status'), 'MDS Cloud Broker WP Dashboard widget visible').toBeVisible();
+		await expect(page.locator('#mds_system_manager_status'), 'MDS System Manager WP Dashboard widget visible').toBeVisible();
 
-		// 2. Settings -> MDS Cloud Broker SPA + Core Tabs + Interactive Persistence + WCAG 2.2 AA
+		// 2. Settings -> MDS System Manager SPA + Core Tabs + Interactive Persistence + WCAG 2.2 AA
 		const consoleErrors = [];
 		const pageErrors = [];
 		const httpErrors = [];
 		page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
 		page.on('pageerror', (e) => pageErrors.push(String(e)));
 		page.on('response', (r) => {
-			if (r.url().includes('/wp-json/mds-broker/v1/') && r.status() >= 400) {
+			if (r.url().includes('/wp-json/mds-system-manager/v1/') && r.status() >= 400) {
 				httpErrors.push(`${r.status()} ${r.url()}`);
 			}
 		});
 
-		await page.goto('http://bgw-dev.local/wp-admin/options-general.php?page=mds-cloud-broker', { waitUntil: 'domcontentloaded' });
+		await page.goto('http://bgw-dev.local/wp-admin/options-general.php?page=mds-system-manager', { waitUntil: 'domcontentloaded' });
 		await expect(page.locator('.mds-ui-header').first()).toBeVisible({ timeout: 15000 });
 
 		// Preserve the approved WordPress admin-bar Diagnostics off-canvas tray.
@@ -99,16 +99,16 @@ test('MDS Cloud Broker & Pure Backstage Overhaul E2E + WCAG 2.2 AA', async ({ br
 		}
 
 		const a11y = await new AxeBuilder({ page })
-			.include('#mds-cloud-broker-app-root')
+			.include('#mds-system-manager-app-root')
 			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
 			.analyze();
-		expect(a11y.violations, 'Zero WCAG 2.2 AA violations in Settings -> MDS Cloud Broker').toEqual([]);
-		expect(httpErrors, 'Zero HTTP 4xx/5xx from /mds-broker/v1/*').toEqual([]);
+		expect(a11y.violations, 'Zero WCAG 2.2 AA violations in Settings -> MDS System Manager').toEqual([]);
+		expect(httpErrors, 'Zero HTTP 4xx/5xx from /mds-system-manager/v1/*').toEqual([]);
 		expect(pageErrors, 'Zero pageErrors').toEqual([]);
 		expect(consoleErrors, 'Zero consoleErrors').toEqual([]);
 
-		// 3. Security: unauthenticated GET /wp-json/mds-broker/v1/bootstrap returns 401/403
-		const unauthRes = await request.get('http://bgw-dev.local/wp-json/mds-broker/v1/bootstrap');
+		// 3. Security: unauthenticated GET /wp-json/mds-system-manager/v1/bootstrap returns 401/403
+		const unauthRes = await request.get('http://bgw-dev.local/wp-json/mds-system-manager/v1/bootstrap');
 		expect([401, 403], 'Unauthenticated bootstrap request blocked').toContain(unauthRes.status());
 
 		await context.close();

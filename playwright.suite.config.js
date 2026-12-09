@@ -3,7 +3,7 @@ const { defineConfig } = require('@playwright/test');
 module.exports = defineConfig({
 	testDir: './tests/e2e',
 	testMatch: [
-		'cloud-broker-overhaul.spec.js',
+		'system-manager-overhaul.spec.js',
 		'suite-e2e-persistence.spec.js',
 		'suite-permissions-wcag-ui.spec.js',
 		'core-spas.spec.js',

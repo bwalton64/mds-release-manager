@@ -309,8 +309,8 @@ if ( ! class_exists( __NAMESPACE__ . '\DiagnosticsEngine', false ) ) {
 		 */
 		private static function build_feature_parity( string $plugin_slug, string $gateway_url ): array {
 			$tier   = 'free';
-			$broker = class_exists( \MDS\CloudBroker\Hub\Api\LicenseBroker::class )
-				? \MDS\CloudBroker\Hub\Api\LicenseBroker::class
+			$broker = class_exists( \MDS\SystemManager\Hub\Api\LicenseBroker::class )
+				? \MDS\SystemManager\Hub\Api\LicenseBroker::class
 				: ( class_exists( \MDS\Backstage\Api\LicenseBroker::class ) ? \MDS\Backstage\Api\LicenseBroker::class : null );
 			if ( null !== $broker ) {
 				$tier = (string) $broker::get_tier( $plugin_slug );
