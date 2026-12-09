@@ -17,7 +17,7 @@
 	}
 
 	const { createElement: el, useState, useEffect } = wp.element;
-	const { PageShell, SubTabs, InfoBox, ImpactBox, FieldLabel, SaveBar, DetectedPluginsTable } = window.MdsAdminUi;
+	const { PageShell, SubTabs, InfoBox, ImpactBox, FieldLabel, SaveBar, DetectedPluginsTable, SettingsShell } = window.MdsAdminUi;
 	const ToggleControl = wp.components && wp.components.ToggleControl;
 	const cfg = window.mdsRmSettingsConfig;
 
@@ -154,9 +154,12 @@
 				el( 'p', null, notice.text )
 			),
 			el(
-				'div',
-				{ className: 'mds-ui-card' },
-				el( SubTabs, { tabs: allTabs, activeTab, onChange: setActiveTab } ),
+				SettingsShell,
+				{
+					tabs: allTabs,
+					activeTab,
+					onTabChange: setActiveTab,
+				},
 				! settings && ! activeAddon && el( 'p', { role: 'status', 'aria-live': 'polite', style: { color: '#50575e' } }, 'Loading settings…' ),
 				settings && 'general' === activeTab && el(
 					'div',

@@ -607,7 +607,7 @@
 		);
 	}
 
-	function SaveBar( { label, saving, disabled, status, onSave } ) {
+	function SaveBar( { label, saving, disabled, status, onSave, secondaryActions = [], align = 'start' } ) {
 		const Btn = Button || 'button';
 		const btnProps = Button
 			? { variant: 'primary', isBusy: Boolean( saving ), disabled: Boolean( saving || disabled ), onClick: onSave }
@@ -615,12 +615,74 @@
 
 		return el(
 			'div',
-			{ className: 'mds-ui-save-row' },
+			{ className: 'mds-ui-save-row is-' + ( 'end' === align ? 'end' : 'start' ) },
 			el( Btn, btnProps, label || __( 'Save Settings', 'mds-admin-ui' ) ),
+			( Array.isArray( secondaryActions ) ? secondaryActions : [] ).map( ( action, idx ) =>
+				action && el(
+					Btn,
+					Button
+						? { key: action.id || idx, variant: action.variant || 'secondary', disabled: Boolean( action.disabled || saving ), onClick: action.onClick }
+						: { key: action.id || idx, type: 'button', className: 'button', disabled: Boolean( action.disabled || saving ), onClick: action.onClick },
+					action.label
+				)
+			),
 			status && status.text && el(
 				'span',
 				{ className: status.ok ? 'mds-ui-save-ok' : 'mds-ui-save-err', role: 'status' },
 				( status.ok ? '✓ ' : '✕ ' ) + status.text
+			)
+		);
+	}
+
+	function SettingsShell( { tabs, activeTab, onTabChange, intro, children, className = '' } ) {
+		return el(
+			'section',
+			{ className: 'mds-ui-settings-shell' + ( className ? ' ' + className : '' ) },
+			Array.isArray( tabs ) && tabs.length > 0 && el( SubTabs, { tabs, activeTab, onChange: onTabChange } ),
+			intro && el( InfoBox, intro ),
+			el( 'div', { className: 'mds-ui-settings-content' }, children )
+		);
+	}
+
+	function SettingsSection( { title, description, children, columns = 1, className = '' } ) {
+		return el(
+			'section',
+			{ className: 'mds-ui-settings-section' + ( className ? ' ' + className : '' ) },
+			( title || description ) && el(
+				'header',
+				{ className: 'mds-ui-settings-section-head' },
+				title && el( 'h2', null, title ),
+				description && el( 'p', null, description )
+			),
+			el(
+				'div',
+				{ className: 'mds-ui-settings-fields is-' + ( 2 === columns ? 'two' : 'one' ) },
+				children
+			)
+		);
+	}
+
+	function FieldGroup( { label, help, children, className = '' } ) {
+		return el(
+			'div',
+			{ className: 'mds-ui-settings-field' + ( className ? ' ' + className : '' ) },
+			label && el( 'div', { className: 'mds-ui-settings-field-label' }, label ),
+			help && el( 'p', { className: 'mds-ui-settings-field-help' }, help ),
+			children
+		);
+	}
+
+	function SettingsNotice( { status = 'info', children, dismissible = false, onRemove } ) {
+		const tone = [ 'success', 'warning', 'error' ].includes( status ) ? status : 'info';
+		const role = 'error' === tone ? 'alert' : 'status';
+		return el(
+			'div',
+			{ className: 'mds-ui-settings-notice is-' + tone, role },
+			el( 'div', null, children ),
+			dismissible && el(
+				'button',
+				{ type: 'button', className: 'button button-link', onClick: onRemove, 'aria-label': __( 'Dismiss notice', 'mds-admin-ui' ) },
+				'×'
 			)
 		);
 	}
@@ -1168,7 +1230,28 @@
 		window.mdsScreenMetaTraysBoot.forEach( ( cfg ) => screenMetaTrays.registerImperative( cfg ) );
 	}
 
-	function PageShell( { title, subtitle, version, env, iconSvg, iconUrl, meta, tabs, activeTab, onTabChange, footerLeft, footerRight, style, aiContext, aiContextLabel, aiEntityContext, onAiApplyResult, children } ) {
+	function PageShell( {
+		title,
+		subtitle,
+		version,
+		env,
+		iconSvg,
+		iconUrl,
+		meta,
+		tabs,
+		activeTab,
+		onTabChange,
+		footerLeft,
+		footerRight,
+		style,
+		density = 'comfortable',
+		contentClassName = '',
+		aiContext,
+		aiContextLabel,
+		aiEntityContext,
+		onAiApplyResult,
+		children,
+	} ) {
 		const brand = window.mdsAdminBrand || {};
 		const resolvedLogo = ( brand.is_whitelabel && brand.logo_url ) ? brand.logo_url : iconUrl;
 		const resolvedFooter = footerLeft
@@ -1195,7 +1278,11 @@
 
 		return el(
 			'div',
-			{ className: 'mds-ui-wrap', style: style || undefined },
+			{
+				className: 'mds-ui-wrap',
+				style: style || undefined,
+				'data-mds-density': 'compact' === density ? 'compact' : 'comfortable',
+			},
 			el(
 				'div',
 				{ className: 'mds-ui-header' },
@@ -1212,7 +1299,7 @@
 						null,
 						el(
 							'div',
-							{ style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+							{ className: 'mds-ui-header-title-row' },
 							el( 'h1', { className: 'mds-ui-header-title' }, title ),
 							version && el( 'span', { className: 'mds-ui-header-pill is-ver' }, 'v' + version )
 						),
@@ -1259,13 +1346,17 @@
 					t.tier && el( TierBadge, { tier: t.tier, unlocked: t.unlocked } )
 				) )
 			),
-			aiContext && el( AiStudioDrawer, {
-				context: aiContext,
-				contextLabel: aiContextLabel || title || '',
-				entityContext: aiEntityContext || {},
-				onApplyResult: onAiApplyResult,
-			} ),
-			children,
+			el(
+				'div',
+				{ className: 'mds-ui-page-content' + ( contentClassName ? ' ' + contentClassName : '' ) },
+				aiContext && el( AiStudioDrawer, {
+					context: aiContext,
+					contextLabel: aiContextLabel || title || '',
+					entityContext: aiEntityContext || {},
+					onApplyResult: onAiApplyResult,
+				} ),
+				children
+			),
 			el(
 				'div',
 				{ className: 'mds-ui-footer' },
@@ -4054,7 +4145,7 @@
 	}
 
 	window.MdsAdminUi = {
-		version: '2.13.0',
+		version: '2.15.0',
 		ScreenMetaTray,
 		screenMetaTrays,
 		registerScreenMetaTray: screenMetaTrays.registerImperative,
@@ -4091,6 +4182,10 @@
 		ImpactBox,
 		FieldLabel,
 		SaveBar,
+		SettingsShell,
+		SettingsSection,
+		FieldGroup,
+		SettingsNotice,
 		KpiGrid,
 		KpiCard,
 		TierBadge,

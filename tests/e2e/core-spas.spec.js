@@ -28,14 +28,16 @@ async function verifyCoreSpa(page, label, url, clickSettingsTab = false) {
 
 		if (clickSettingsTab) {
 			await page.locator('.mds-ui-tabs .mds-ui-tab').filter({ hasText: 'Settings' }).first().click();
-			await page.locator('.mds-ui-subtabs .mds-ui-subtab').first().waitFor({ state: 'visible', timeout: 8000 }).catch(() => {});
+			await page.locator('.mds-ui-settings-shell').first().waitFor({ state: 'visible', timeout: 8000 }).catch(() => {});
 		}
 
+		const settingsShellCount = await page.locator('.mds-ui-settings-shell').count();
 		const subtabsCount = await page.locator('.mds-ui-subtabs .mds-ui-subtab').count();
 		const topTabCount = await page.locator('.mds-ui-tabs .mds-ui-tab').count();
 		console.log(`[CORE SPA] ${label}: topTabs=${topTabCount}, subtabs=${subtabsCount}, badHeaderBtns=${badHeaderBtns}, httpErrs=${httpErrors.length}, consoleErrs=${consoleErrors.length}`);
 
 		if (clickSettingsTab || label.includes('Settings')) {
+			expect(settingsShellCount, `${label} renders unified SettingsShell`).toBeGreaterThanOrEqual(1);
 			expect(subtabsCount, `${label} renders unified MdsAdminUi.SubTabs`).toBeGreaterThanOrEqual(4);
 		}
 		expect(pageErrors, `${label} zero pageErrors`).toEqual([]);
@@ -65,7 +67,7 @@ test('Verify Unified PageShell & SubTabs Parity Across All 3 Core Plugins', asyn
 			]);
 		}
 
-		await verifyCoreSpa(page, 'MDS Backstage', 'http://bgw-dev.local/wp-admin/admin.php?page=mds-backstage', true);
+		await verifyCoreSpa(page, 'MDS Backstage', 'http://bgw-dev.local/wp-admin/options-general.php?page=mds-cloud-broker', true);
 		await verifyCoreSpa(page, 'Release Studio Dashboard', 'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-manager', false);
 		await verifyCoreSpa(page, 'Release Studio Settings', 'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-settings', false);
 		await verifyCoreSpa(page, 'MDS Cloud Gateway', 'http://api.bgw-dev.local/wp-admin/admin.php?page=mds-cloud-gateway', true);
