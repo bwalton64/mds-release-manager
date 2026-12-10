@@ -43,12 +43,16 @@ async function verifyPortal(page, label, url, kind) {
 			runHelper(['track-post', String(releaseState.releaseId)]);
 			await expect(page.getByRole('heading', { name: 'Artist setup complete', exact: true }), `${label} completes draft creation`).toBeVisible();
 			await expect(page.locator('.mds-ui-studio-home'), `${label} renders artist portal`).toBeVisible({ timeout: 12000 });
+			await expect(page.locator('.mds-ui-dashboard-deck')).toBeVisible();
+			await expect(page.locator('.mds-ui-dashboard-deck .mds-ui-settings-section-card')).toHaveCount(7);
 			await expect(page.locator('.mds-ui-next-action'), `${label} prioritizes one next action`).toBeVisible();
 			await expect(page.locator('.mds-ui-studio-catalog-summary'), `${label} renders release-state summary`).toContainText('Released Catalog');
 			await expect(page.locator('.mds-ui-healthy-completed'), `${label} collapses healthy items`).toBeVisible();
-			expect(await page.locator('.mds-ui-dash-masonry').count(), `${label} starts in Artist mode`).toBe(0);
+			expect(await page.locator('[data-mode="label"]').count(), `${label} starts in Artist mode`).toBe(0);
 			await page.getByRole('radio', { name: 'Label', exact: true }).check();
-			await expect(page.locator('[data-mode="label"] .mds-ui-dash-masonry'), `${label} renders compact Label reporting`).toBeVisible();
+			await expect(page.locator('[data-mode="label"] .mds-ui-dashboard-deck'), `${label} renders compact Label reporting`).toBeVisible();
+			await expect(page.locator('[data-mode="label"] .mds-ui-settings-section-card')).toHaveCount(3);
+			await expect(page.locator('[data-mode="label"] .mds-ui-kpi')).toHaveCount(4);
 			await expect(page.getByRole('button', { name: 'Screen Options', exact: true }), `${label} preserves Screen Options`).toBeVisible();
 			expect(await page.evaluate(() => localStorage.getItem('mds_release_studio_mode'))).toBe('label');
 			await page.reload({ waitUntil: 'domcontentloaded' });
@@ -60,7 +64,7 @@ async function verifyPortal(page, label, url, kind) {
 			await expect(page.locator('.mds-ui-portal-queue, .mds-ui-portal-empty').first(), `${label} presents its problem state`).toBeVisible();
 			await expect(page.locator('.mds-ui-service-health'), `${label} renders health summary`).toBeVisible();
 		}
-		expect(await page.locator('.mds-ui-dash-masonry').count(), `${label} does not leave Label reporting enabled`).toBe(0);
+		expect(await page.locator('[data-mode="label"]').count(), `${label} returns to Artist reporting before responsive checks`).toBe(0);
 		await page.setViewportSize({ width: 320, height: 800 });
 		const layout = await page.evaluate(() => ({
 			scroll: document.documentElement.scrollWidth,

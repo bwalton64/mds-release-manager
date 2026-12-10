@@ -13,7 +13,16 @@
 	}
 
 	const { createElement: el, useState, useEffect } = wp.element;
-	const { PageShell, KpiGrid, GoalsCard, DashboardWidgetCard, DashboardLayout, StudioHomeShell } = window.MdsAdminUi;
+	const {
+		PageShell,
+		KpiGrid,
+		GoalsCard,
+		DashboardWidgetCard,
+		DashboardDeck,
+		DashboardNoticeCenter,
+		InfoBox,
+		StudioHomeShell,
+	} = window.MdsAdminUi;
 	const cfg = window.mdsRmDashboardConfig;
 	const ext = window.MdsExtensionRegistry;
 	const MODE_STORAGE_KEY = 'mds_release_studio_mode';
@@ -174,6 +183,7 @@
 			{
 				title: progress.completed ? 'Artist setup complete' : 'Set up your Artist runway',
 				faIcon: 'artist',
+				embedded: true,
 				actions: ! progress.completed && ! progress.dismissed
 					? [ { label: 'Pause setup', onClick: () => act( { action: 'dismiss' } ) } ]
 					: [],
@@ -625,6 +635,7 @@
 					{
 						title: 'Recent Releases',
 						faIcon: 'catalog',
+						embedded: true,
 						actions: [ {
 							label: 'View All Releases →',
 							href: ( cfg.adminUrls && cfg.adminUrls.releases ) || 'edit.php?post_type=release',
@@ -665,6 +676,7 @@
 					kpis: widget.kpis,
 					actions: widget.actions,
 					children: typeof widget.render === 'function' ? widget.render( { dashboard: data } ) : null,
+					embedded: true,
 				} ),
 			} ) ),
 		];
@@ -731,16 +743,16 @@
 					el( 'a', { href: cfg.adminUrls.addArtist, className: 'mds-ui-ghost-btn' }, '+ Add Artist' )
 				),
 			},
-			error && el( 'div', { className: 'notice notice-error', role: 'alert' }, el( 'p', null, error ) ),
+			el( DashboardNoticeCenter, {
+				notices: error ? [ {
+					id: 'release-studio-load-error',
+					status: 'error',
+					title: 'Release Studio could not finish loading.',
+					message: error,
+					dismissible: false,
+				} ] : [],
+			} ),
 			! data && ! error && el( 'div', { className: 'mds-ui-card' }, el( 'p', { role: 'status' }, 'Loading Release Studio…' ) ),
-			data && mode === 'artist' && onboarding && el(
-				'div',
-				{ className: 'mds-rm-onboarding-wrap' },
-				el( ArtistOnboardingWizard, {
-					progress: onboarding,
-					onChange: ( next ) => setOnboarding( next ),
-				} )
-			),
 			data && mode === 'artist' && el(
 				'div',
 				{ 'data-mode': 'artist' },
@@ -764,26 +776,49 @@
 						primary_action: { label: item.title, url: item.editUrl },
 					} ) ),
 					healthy,
+					deckProps: {
+						screenId: 'release-dashboard-artist',
+						storageKey: 'release-studio-artist',
+						columns: 2,
+						maxColumns: 2,
+					},
+					leadSections: onboarding ? [ {
+						id: 'artist-onboarding',
+						title: onboarding.completed ? 'Artist setup complete' : 'Set up your Artist runway',
+						span: 'full',
+						render: () => el( ArtistOnboardingWizard, {
+							progress: onboarding,
+							onChange: ( next ) => setOnboarding( next ),
+						} ),
+					} ] : [],
 				} )
 			),
 			data && mode === 'label' && el(
 				'div',
 				{ 'data-mode': 'label' },
-				el( LabelReleasePipeline ),
-				el( DashboardLayout, {
-					storageKey: 'release-manager',
-					defaultColumns: 2,
-					kpis: [
+				KpiGrid && el( KpiGrid, {
+					items: [
 						{ label: 'Published Releases', value: String( counts.releasesPublished || 0 ), sub: ( counts.releasesDraft || 0 ) + ' drafts' },
 						{ label: 'Published Artists', value: String( counts.artistsPublished || 0 ), sub: 'Active catalog roster' },
 						{ label: 'Catalog Readiness', value: String( comp.score || 0 ) + '%', sub: totalPublished === 0 ? 'Add your first release to start' : 'Artwork, UPC & Artist checks' },
 						{ label: 'Releases In Progress', value: String( counts.releasesDraft || 0 ), sub: 'Drafts & upcoming drops' },
 					],
-					infoBox: {
+				} ),
+				el( InfoBox, {
 						title: 'Label Catalog Reporting',
 						text: 'Monitor catalog completeness and review live metrics from Release Studio and active companion extensions.',
-					},
-					widgets: dashboardWidgets,
+				} ),
+				el( DashboardDeck, {
+					screenId: 'release-dashboard-label',
+					storageKey: 'release-studio-label',
+					columns: 2,
+					maxColumns: 4,
+					sections: [ {
+						id: 'release-pipeline',
+						title: 'Release Pipeline',
+						span: 'full',
+						render: () => el( LabelReleasePipeline ),
+					} ].concat( dashboardWidgets ),
 				} )
 			)
 		);

@@ -17,12 +17,20 @@
 
 declare(strict_types=1);
 
-$_SERVER['HTTP_HOST']   = 'bgw-dev.local';
+$test_url = getenv( 'MDS_E2E_TEST_URL' );
+$test_host = false !== $test_url ? (string) parse_url( $test_url, PHP_URL_HOST ) : '';
+if ( '' === $test_host ) {
+	$test_host = 'bgw-dev.local';
+}
+$_SERVER['HTTP_HOST']   = $test_host;
 $_SERVER['REQUEST_URI'] = '/';
-$_SERVER['SERVER_NAME'] = 'bgw-dev.local';
+$_SERVER['SERVER_NAME'] = $test_host;
 $_SERVER['SERVER_PORT'] = '80';
 
-$wp_root = dirname( __DIR__, 6 );
+$wp_root = getenv( 'MDS_E2E_WP_ROOT' );
+if ( false === $wp_root || '' === $wp_root ) {
+	$wp_root = dirname( __DIR__, 6 );
+}
 require_once $wp_root . '/wp-load.php';
 
 $state_file = getenv( 'MDS_E2E_STATE_FILE' );

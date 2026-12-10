@@ -8,10 +8,10 @@ const RM_ROOT = path.resolve(__dirname, '..', '..');
 
 function resolveLocalWpPaths() {
 	const localRoot = path.join(process.env.APPDATA || '', 'Local');
-	let phpBin = process.env.MDS_E2E_PHP || 'php';
+	let phpBin = process.env.MDS_E2E_PHP || process.env.MDS_RM_PHP || 'php';
 	let phpExtDir = '';
 	const lsDir = path.join(localRoot, 'lightning-services');
-	if (!process.env.MDS_E2E_PHP && fs.existsSync(lsDir)) {
+	if (!process.env.MDS_E2E_PHP && !process.env.MDS_RM_PHP && fs.existsSync(lsDir)) {
 		const dirs = fs.readdirSync(lsDir).filter((d) => d.startsWith('php-')).sort().reverse();
 		for (const d of dirs) {
 			const cand = path.join(lsDir, d, 'bin', 'win64', 'php.exe');
@@ -24,7 +24,7 @@ function resolveLocalWpPaths() {
 		}
 	}
 
-	let phpIni = process.env.MDS_E2E_PHP_INI || '';
+	let phpIni = process.env.MDS_E2E_PHP_INI || process.env.MDS_RM_PHP_INI || '';
 	const runDir = path.join(localRoot, 'run');
 	if (!phpIni && fs.existsSync(runDir)) {
 		for (const siteId of fs.readdirSync(runDir)) {
@@ -61,7 +61,12 @@ function runSuiteHelper(args) {
 	const raw = execFileSync(env.phpBin, phpArgs, {
 		encoding: 'utf8',
 		stdio: ['ignore', 'pipe', 'pipe'],
-		env: { ...process.env, MDS_E2E_STATE_FILE: env.stateFile },
+		env: {
+			...process.env,
+			MDS_E2E_STATE_FILE: env.stateFile,
+			MDS_E2E_WP_ROOT: process.env.MDS_RM_WP_PATH || env.wpRoot,
+			MDS_E2E_TEST_URL: process.env.MDS_RM_TEST_URL || '',
+		},
 	}).trim();
 	const marker = 'MDS_E2E_JSON:';
 	const idx = raw.lastIndexOf(marker);
