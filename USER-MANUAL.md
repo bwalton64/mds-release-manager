@@ -159,17 +159,17 @@ Open **Release Studio → Settings**. The screen title remains **Release Studio*
 | :--- | :--- | :--- |
 | **Redirect Single Release to Primary Buy/Stream Link** | Off | Sends visitors directly to the Primary Buy Now or streaming link instead of the Release page. |
 | **Default Catalog Sort Order** | Newest Releases First | Controls archive and catalog ordering. |
-| **Font Awesome Icon Source** | Auto | Uses an installed provider automatically or lets you opt into a public CDN, theme assets, or no icon loading. |
-| **Wipe All Catalog Data on Plugin Uninstall** | Off | Permanently removes all Release and Artist data during deletion when enabled. |
+
+Suite-wide icon loading and Release Studio uninstall retention are managed under **Settings → MDS System Manager → General**.
 
 ### Fallback Templates & Routing
 
 | Setting | Default | What It Does |
 | :--- | :--- | :--- |
-| **Enable Core Fallback Single Release Template** | On | Supplies a clean Release page when a theme or extension does not provide one. |
-| **Enable Core Fallback Release Archive Template** | On | Supplies the Releases archive layout. |
 | **Custom Discography / Archive Page** | Default Release Archive | Assigns a published WordPress page as the main catalog landing page. |
 | **Enable Artist Pretty Permalink Routing** | On | Enables clean Artist URLs and routing behavior. |
+
+Release and archive fallback templates are always available. They yield when a custom theme, builder layout, or configured routing destination takes precedence.
 
 ### AI & Content Protection
 

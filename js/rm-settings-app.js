@@ -166,7 +166,7 @@
 					null,
 					el( InfoBox, {
 						title: 'General & Catalog Settings',
-						text: 'Control core Release Studio catalog sorting, redirect behavior, icon library loading, and uninstall cleanup.',
+						text: 'Control Release Studio catalog sorting and redirect behavior.',
 					} ),
 					el( SettingsDeck, {
 						screenId: 'release-settings-general',
@@ -205,46 +205,10 @@
 									)
 								),
 							},
-							{
-								id: 'icon-library',
-								title: 'Icon Library',
-								render: () => el(
-									'div',
-									{ className: 'mds-ui-settings-field' },
-									el( FieldLabel, { label: 'Font Awesome Icon Source', tooltip: 'Determines how streaming platform and media format icons are loaded on the frontend.' } ),
-									el(
-										'select',
-										{
-											'aria-label': 'Font Awesome Icon Source',
-											value: settings.general.fa_source,
-											onChange: ( e ) => updateSection( 'general', 'fa_source', e.target.value ),
-										},
-										el( 'option', { value: 'auto' }, 'Auto (Recommended \u2014 use active plugin if detected, no external CDN)' ),
-										el( 'option', { value: 'cdn' }, 'Load Font Awesome Free via Public CDN (Opt-In)' ),
-										el( 'option', { value: 'plugin' }, 'Use Existing Font Awesome Plugin' ),
-										el( 'option', { value: 'theme' }, 'Use Theme-Provided Font Awesome' ),
-										el( 'option', { value: 'none' }, 'Do Not Load Font Awesome' )
-									),
-									settings.general.detected_fa && el( 'p', { className: 'description' }, 'Detected active Font Awesome plugin: ' + settings.general.detected_fa )
-								),
-							},
-							{
-								id: 'data-retention',
-								title: 'Data Retention',
-								span: 'full',
-								tone: 'warn',
-								render: () => el( ToggleRow, {
-					label: 'Wipe All Catalog Data on Plugin Uninstall',
-					tip: 'Permanently deletes all Release/Artist posts and plugin options when Release Studio is removed.',
-					checked: settings.general.wipe_on_uninstall,
-					onChange: ( v ) => updateSection( 'general', 'wipe_on_uninstall', v ),
-					help: 'Caution: Keep disabled unless you intentionally want a clean wipe when deleting the plugin.',
-								} ),
-							},
 						],
 					} ),
 				el( ImpactBox, {
-					text: 'Changes here affect your public Release archive ordering, frontend icon rendering speed, and data retention safety.',
+					text: 'Changes here affect public Release archive ordering and redirect behavior. Icon loading and uninstall retention are managed in Settings → MDS System Manager → General.',
 				} ),
 				el( SaveBar, { saving, onSave: handleSave, label: 'Save General Settings' } )
 			),
@@ -253,33 +217,13 @@
 				null,
 				el( InfoBox, {
 					title: 'Fallback Templates & Routing',
-					text: 'Release Studio includes clean, zero-bloat fallback templates so sites render Releases cleanly out-of-the-box. When a custom Block Theme template or extension layout is active, you can toggle fallback templates off.',
+					text: 'Release and archive fallbacks are always available. Use routing below to choose the public archive destination and enable clean Artist URLs.',
 				} ),
 				el( SettingsDeck, {
 					screenId: 'release-settings-templates',
 					preferencePath: '/mds/v1/settings-layout',
 					columns: 2,
 					sections: [
-						{
-							id: 'fallback-templates',
-							title: 'Fallback Templates',
-							render: () => el(
-								'div',
-								null,
-				el( ToggleRow, {
-					label: 'Enable Core Fallback Single Release Template',
-					tip: 'Renders a clean cover art + metadata + tracklist layout on single release pages when your theme does not supply a custom single-release template.',
-					checked: settings.templates.single_enabled,
-					onChange: ( v ) => updateSection( 'templates', 'single_enabled', v ),
-				} ),
-				el( ToggleRow, {
-					label: 'Enable Core Fallback Release Archive Template',
-					tip: 'Renders a clean grid layout for your main /release/ archive page.',
-					checked: settings.templates.archive_enabled,
-					onChange: ( v ) => updateSection( 'templates', 'archive_enabled', v ),
-								} )
-							),
-						},
 						{
 							id: 'archive-routing',
 							title: 'Archive & Artist Routing',
@@ -312,9 +256,9 @@
 					],
 				} ),
 				el( ImpactBox, {
-					text: 'Fallback templates guarantee fans never hit a blank or broken theme layout on single Release or Archive URLs, even without a page builder.',
+					text: 'Routing controls where fan traffic resolves; the Release and archive fallback templates remain available whenever another template or destination does not take precedence.',
 				} ),
-				el( SaveBar, { saving, onSave: handleSave, label: 'Save Template Settings' } )
+				el( SaveBar, { saving, onSave: handleSave, label: 'Save Routing Settings' } )
 			),
 			settings && 'tdm' === activeTab && el(
 				'div',

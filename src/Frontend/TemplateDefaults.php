@@ -62,7 +62,7 @@ final class TemplateDefaults {
 				'show_meta'              => true,
 				'show_player'            => true,
 				'show_links'             => true,
-				'enable_catalog_archive' => false,
+				'enable_catalog_archive' => true,
 				'content_font_family'    => '',
 				'content_font_size'      => 16,
 				'content_line_height'    => 160,
@@ -103,7 +103,7 @@ final class TemplateDefaults {
 				'contact_border_width' => 0,
 			),
 			'archive' => array(
-				'enabled'            => false,
+				'enabled'            => true,
 				'page_id'            => 0,
 				'show_page_title'    => true,
 				'show_page_intro'    => true,
@@ -148,12 +148,14 @@ final class TemplateDefaults {
 		if ( is_array( $stored ) ) {
 			$release                    = array_merge( $defaults['release'], is_array( $stored['release'] ?? null ) ? $stored['release'] : array() );
 			$release['component_order'] = self::normalize_release_component_order( $release['component_order'] ?? null );
+			$release['enabled']         = true;
 			$artist                     = array_merge( $defaults['artist'], is_array( $stored['artist'] ?? null ) ? $stored['artist'] : array() );
 			$stored_archive             = is_array( $stored['archive'] ?? null ) ? $stored['archive'] : array();
 			if ( ! array_key_exists( 'enabled', $stored_archive ) && ! empty( $release['enable_catalog_archive'] ) ) {
 				$stored_archive['enabled'] = true;
 			}
-			$archive = array_merge( $defaults['archive'], $stored_archive );
+			$archive            = array_merge( $defaults['archive'], $stored_archive );
+			$archive['enabled'] = true;
 			return array(
 				'release' => $release,
 				'artist'  => $artist,
@@ -165,6 +167,7 @@ final class TemplateDefaults {
 		$legacy                     = self::read_legacy_theme_mods();
 		$release                    = array_merge( $defaults['release'], $legacy['release'] );
 		$release['component_order'] = self::normalize_release_component_order( $release['component_order'] ?? null );
+		$release['enabled']         = true;
 		return array(
 			'release' => $release,
 			'artist'  => array_merge( $defaults['artist'], $legacy['artist'] ),

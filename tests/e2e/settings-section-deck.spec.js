@@ -109,7 +109,8 @@ test('About Release uses the persisted settings section deck', async ({ browser 
 		await expect(page.locator('.mds-ui-settings-deck')).toBeVisible();
 		await expect(page.locator('.mds-ui-settings-section-card')).toHaveCount(3);
 		await page.getByRole('tab', { name: 'Fallback Templates & Routing' }).click();
-		await expect(page.locator('.mds-ui-settings-section-card')).toHaveCount(2);
+		await expect(page.locator('.mds-ui-settings-section-card')).toHaveCount(1);
+		await expect(page.getByRole('heading', { name: 'Fallback Templates' })).toHaveCount(0);
 		await page.getByRole('tab', { name: 'AI & Content Protection' }).click();
 		await expect(page.locator('.mds-ui-settings-section-card')).toHaveCount(2);
 	} finally {

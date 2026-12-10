@@ -97,9 +97,6 @@ final class FrontendTemplates {
 			return $template;
 		}
 		$archive = TemplateDefaults::get( 'archive' );
-		if ( empty( $archive['enabled'] ) ) {
-			return $template;
-		}
 		if ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() && function_exists( 'register_block_template' ) ) {
 			return $template;
 		}

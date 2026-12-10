@@ -4,7 +4,7 @@
  *
  * Manages ONLY Release Manager Core settings:
  * - General & Catalog (`global_redirect`, `default_sort`, `fa_source`, `wipe_on_uninstall`)
- * - Fallback Templates & Routing (`single_enabled`, `archive_enabled`, `archive_page_id`, `artist_routing`)
+ * - Fallback Templates & Routing (`archive_page_id`, `artist_routing`)
  * - AI & TDM Compliance (`tdm_reservation`, `ai_crawler_policy`, `tdm_policy_url`)
  *
  * Platform/infrastructure settings (Multisite, Cache, Secrets Vault, Licensing, Import/Export)
@@ -241,9 +241,7 @@ final class SettingsApi {
 	 * @return array<string, mixed>
 	 */
 	public static function get_settings_payload(): array {
-		$archive = TemplateDefaults::get( 'archive' );
-		$single  = TemplateDefaults::get( 'release' );
-		$tdm     = \MDS\ReleaseManager\Core\TdmCompliance::get_settings();
+		$tdm = \MDS\ReleaseManager\Core\TdmCompliance::get_settings();
 
 		$page_ids = get_posts(
 			array(
@@ -280,8 +278,6 @@ final class SettingsApi {
 				'wipe_on_uninstall' => '1' === (string) get_site_option( 'mds_rm_wipe_on_uninstall', '0' ),
 			),
 			'templates'        => array(
-				'single_enabled'  => ! empty( $single['enabled'] ),
-				'archive_enabled' => ! empty( $archive['enabled'] ),
 				'archive_page_id' => TemplateDefaults::get_archive_page_id(),
 				'artist_routing'  => '1' === (string) get_option( 'mds_rm_artist_routing_enabled', '1' ),
 				'pages'           => $pages,
@@ -387,12 +383,12 @@ final class SettingsApi {
 		if ( is_array( $templates ) ) {
 			$all = TemplateDefaults::get_all();
 			if ( isset( $all['release'] ) && is_array( $all['release'] ) ) {
-				$all['release']['enabled'] = ! empty( $templates['single_enabled'] );
+				$all['release']['enabled'] = true;
 			} elseif ( isset( $all['single'] ) && is_array( $all['single'] ) ) {
-				$all['single']['enabled'] = ! empty( $templates['single_enabled'] );
+				$all['single']['enabled'] = true;
 			}
 			if ( isset( $all['archive'] ) && is_array( $all['archive'] ) ) {
-				$all['archive']['enabled'] = ! empty( $templates['archive_enabled'] );
+				$all['archive']['enabled'] = true;
 			}
 			update_option( 'mds_rm_template_defaults', $all, false );
 			update_option( 'mds_rm_archive_page_id', absint( $templates['archive_page_id'] ?? 0 ), false );
