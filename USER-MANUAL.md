@@ -153,7 +153,7 @@ Blocks detect the current Release or Artist automatically. On another page, sele
 
 Open **Release Studio → Settings**. The screen title remains **Release Studio** even though the installed plugin slug remains `mds-release-manager`.
 
-### General & Catalog
+### General
 
 | Setting | Default | What It Does |
 | :--- | :--- | :--- |
@@ -162,16 +162,12 @@ Open **Release Studio → Settings**. The screen title remains **Release Studio*
 
 Suite-wide icon loading and Release Studio uninstall retention are managed under **Settings → MDS System Manager → General**.
 
-### Fallback Templates & Routing
-
 | Setting | Default | What It Does |
 | :--- | :--- | :--- |
 | **Custom Discography / Archive Page** | Default Release Archive | Assigns a published WordPress page as the main catalog landing page. |
 | **Enable Artist Pretty Permalink Routing** | On | Enables clean Artist URLs and routing behavior. |
 
 Release and archive fallback templates are always available. They yield when a custom theme, builder layout, or configured routing destination takes precedence.
-
-### AI & Content Protection
 
 | Setting | Default | What It Does |
 | :--- | :--- | :--- |

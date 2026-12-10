@@ -3,9 +3,7 @@
  * 100% AJAX/REST Settings API for MDS Release Manager Core (v3.0).
  *
  * Manages ONLY Release Manager Core settings:
- * - General & Catalog (`global_redirect`, `default_sort`, `fa_source`, `wipe_on_uninstall`)
- * - Fallback Templates & Routing (`archive_page_id`, `artist_routing`)
- * - AI & TDM Compliance (`tdm_reservation`, `ai_crawler_policy`, `tdm_policy_url`)
+ * - General (`global_redirect`, `default_sort`, `fa_source`, `wipe_on_uninstall`, `archive_page_id`, `artist_routing`, `tdm_reservation`, `ai_crawler_policy`, `tdm_policy_url`)
  *
  * Platform/infrastructure settings (Multisite, Cache, Secrets Vault, Licensing, Import/Export)
  * live in `mds-backstage`. AddOn settings inject into this SPA via `window.MdsRmSettingsRegistry`.

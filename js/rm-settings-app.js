@@ -3,9 +3,7 @@
  *
  * Organized into clear, layman-friendly sub-tabs with appropriate controls,
  * InfoBoxes, (?) FieldLabel tooltips, and ImpactBoxes:
- *   - General & Catalog
- *   - Fallback Templates & Routing
- *   - AI & TDM Compliance
+ *   - General
  *   - + Dynamic Extension Settings Sub-Tabs injected via `window.MdsRmSettingsRegistry`
  *     (zero separate extension settings pages).
  */
@@ -47,7 +45,10 @@
 
 	function SettingsApp() {
 		const params = new URLSearchParams( window.location.search );
-		const [ activeTab, setActiveTab ] = useState( params.get( 'subtab' ) || 'general' );
+		const requestedTab = params.get( 'subtab' ) || 'general';
+		const [ activeTab, setActiveTab ] = useState(
+			[ 'templates', 'tdm' ].includes( requestedTab ) ? 'general' : requestedTab
+		);
 		const [ injectedTabs, setInjectedTabs ] = useState( () => window.MdsRmSettingsRegistry.getSubTabs() );
 		const [ settings, setSettings ] = useState( null );
 		const [ saving, setSaving ] = useState( false );
@@ -74,9 +75,7 @@
 		}, [] );
 
 		const coreTabs = [
-			{ id: 'general', label: 'General & Catalog' },
-			{ id: 'templates', label: 'Fallback Templates & Routing' },
-			{ id: 'tdm', label: 'AI & Content Protection', ai: true },
+			{ id: 'general', label: 'General' },
 			{ id: 'plugins', label: 'Installed Plugins' },
 		];
 		const allTabs = coreTabs.concat( injectedTabs.map( ( t ) => ( { id: t.id, label: t.label } ) ) );
@@ -165,8 +164,8 @@
 					'div',
 					null,
 					el( InfoBox, {
-						title: 'General & Catalog Settings',
-						text: 'Control Release Studio catalog sorting and redirect behavior.',
+						title: 'General Settings',
+						text: 'Control catalog behavior, public routing, and AI/content-protection policy.',
 					} ),
 					el( SettingsDeck, {
 						screenId: 'release-settings-general',
@@ -205,29 +204,10 @@
 									)
 								),
 							},
-						],
-					} ),
-				el( ImpactBox, {
-					text: 'Changes here affect public Release archive ordering and redirect behavior. Icon loading and uninstall retention are managed in Settings → MDS System Manager → General.',
-				} ),
-				el( SaveBar, { saving, onSave: handleSave, label: 'Save General Settings' } )
-			),
-			settings && 'templates' === activeTab && el(
-				'div',
-				null,
-				el( InfoBox, {
-					title: 'Fallback Templates & Routing',
-					text: 'Release and archive fallbacks are always available. Use routing below to choose the public archive destination and enable clean Artist URLs.',
-				} ),
-				el( SettingsDeck, {
-					screenId: 'release-settings-templates',
-					preferencePath: '/mds/v1/settings-layout',
-					columns: 2,
-					sections: [
-						{
-							id: 'archive-routing',
-							title: 'Archive & Artist Routing',
-							render: () => el(
+							{
+								id: 'archive-routing',
+								title: 'Archive & Artist Routing',
+								render: () => el(
 					'div',
 								null,
 								el(
@@ -252,31 +232,11 @@
 					onChange: ( v ) => updateSection( 'templates', 'artist_routing', v ),
 								} )
 							),
-						},
-					],
-				} ),
-				el( ImpactBox, {
-					text: 'Routing controls where fan traffic resolves; the Release and archive fallback templates remain available whenever another template or destination does not take precedence.',
-				} ),
-				el( SaveBar, { saving, onSave: handleSave, label: 'Save Routing Settings' } )
-			),
-			settings && 'tdm' === activeTab && el(
-				'div',
-				null,
-				el( InfoBox, {
-					ai: true,
-					title: 'AI & Content Protection',
-					text: 'Control whether AI training bots are permitted to scrape your lyrics, liner notes, and artwork.',
-				} ),
-				el( SettingsDeck, {
-					screenId: 'release-settings-protection',
-					preferencePath: '/mds/v1/settings-layout',
-					columns: 2,
-					sections: [
-						{
-							id: 'crawler-protection',
-							title: 'Crawler Protection',
-							render: () => el(
+							},
+							{
+								id: 'crawler-protection',
+								title: 'Crawler Protection',
+								render: () => el(
 								'div',
 								null,
 								el( ToggleRow, {
@@ -303,11 +263,11 @@
 					)
 								)
 							),
-						},
-						{
-							id: 'licensing-policy',
-							title: 'Machine-Readable Licensing',
-							render: () => el(
+							},
+							{
+								id: 'licensing-policy',
+								title: 'Machine-Readable Licensing',
+								render: () => el(
 								'div',
 								{ className: 'mds-ui-settings-field' },
 					el( FieldLabel, { label: 'Machine-Readable Licensing Policy URL (Optional)', tooltip: 'Optional URL pointing to your JSON/HTML licensing terms for W3C TDM tdm-policy.' } ),
@@ -321,14 +281,14 @@
 						style: { display: 'block', marginTop: '6px', width: '100%', maxWidth: '460px' },
 					} )
 							),
-						},
-					],
-				} ),
+							},
+						],
+					} ),
 				el( ImpactBox, {
 					ai: true,
-					text: 'Signals your AI opt-out preferences to compliant crawlers across all Release and Artist pages.',
+					text: 'Changes here control public catalog routing and machine-readable content-protection policy.',
 				} ),
-				el( SaveBar, { saving, onSave: handleSave, label: 'Save Protection Settings' } )
+				el( SaveBar, { saving, onSave: handleSave, label: 'Save General Settings' } )
 			),
 			settings && 'plugins' === activeTab && el( DetectedPluginsTable, {
 				title: 'Installed MDS Plugins & AddOns',

@@ -140,7 +140,7 @@ test('Read-Only Deep Visual & Console Audit of Every MDS Admin UI', async ({ bro
 			page,
 			'Release Studio — Settings & All AddOn Sub-Tabs',
 			'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-settings',
-			['General & Catalog', 'Fallback Templates & Routing', 'AI & TDM Compliance', 'Installed Plugins', 'Frontstage', 'Audio', 'Commerce', 'Promote']
+			['General', 'Installed Plugins', 'Frontstage', 'Audio', 'Commerce', 'Promote']
 		));
 
 		// 5. Release 92 CPT Editor (triggers Backstage Studio, Commerce, Frontstage/Audiohead, Promote CPT Modals)
