@@ -175,10 +175,6 @@ Release and archive fallback templates are always available. They yield when a c
 | **AI Crawler Policy** | Opt Out of AI Training (Recommended) | Chooses the declared treatment for catalog text and artwork. |
 | **Machine-Readable Licensing Policy URL (Optional)** | Empty | Points to an optional public licensing-policy page or JSON file. |
 
-### Installed Plugins
-
-The **Installed Plugins** tab shows core and active companion plugins with their role, version, and active status. Installing a companion can add more tabs or Studio tools, but it is not required.
-
 ### Appearance & Theme Matching
 
 - Release pages and blocks adapt to WordPress Global Styles and supported theme or page-builder color systems.

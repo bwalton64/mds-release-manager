@@ -15,7 +15,7 @@
 	}
 
 	const { createElement: el, useState, useEffect } = wp.element;
-	const { PageShell, SubTabs, InfoBox, ImpactBox, FieldLabel, SaveBar, DetectedPluginsTable, SettingsShell, SettingsDeck } = window.MdsAdminUi;
+	const { PageShell, SubTabs, InfoBox, ImpactBox, FieldLabel, SaveBar, SettingsShell, SettingsDeck } = window.MdsAdminUi;
 	const ToggleControl = wp.components && wp.components.ToggleControl;
 	const cfg = window.mdsRmSettingsConfig;
 
@@ -47,7 +47,7 @@
 		const params = new URLSearchParams( window.location.search );
 		const requestedTab = params.get( 'subtab' ) || 'general';
 		const [ activeTab, setActiveTab ] = useState(
-			[ 'templates', 'tdm' ].includes( requestedTab ) ? 'general' : requestedTab
+			[ 'templates', 'tdm', 'plugins' ].includes( requestedTab ) ? 'general' : requestedTab
 		);
 		const [ injectedTabs, setInjectedTabs ] = useState( () => window.MdsRmSettingsRegistry.getSubTabs() );
 		const [ settings, setSettings ] = useState( null );
@@ -76,7 +76,6 @@
 
 		const coreTabs = [
 			{ id: 'general', label: 'General' },
-			{ id: 'plugins', label: 'Installed Plugins' },
 		];
 		const allTabs = coreTabs.concat( injectedTabs.map( ( t ) => ( { id: t.id, label: t.label } ) ) );
 
@@ -290,11 +289,6 @@
 				} ),
 				el( SaveBar, { saving, onSave: handleSave, label: 'Save General Settings' } )
 			),
-			settings && 'plugins' === activeTab && el( DetectedPluginsTable, {
-				title: 'Installed MDS Plugins & AddOns',
-				description: 'All detected MDS Core and Release Studio AddOn plugins installed on this WordPress environment.',
-				plugins: settings.detected_plugins || [],
-			} ),
 			activeAddon && typeof activeAddon.render === 'function' && activeAddon.render( { settings } )
 			)
 		);

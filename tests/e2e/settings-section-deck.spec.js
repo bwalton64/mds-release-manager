@@ -111,10 +111,13 @@ test('About Release uses the persisted settings section deck', async ({ browser 
 		await expect(page.getByRole('tab', { name: 'General' })).toBeVisible();
 		await expect(page.getByRole('tab', { name: 'Fallback Templates & Routing' })).toHaveCount(0);
 		await expect(page.getByRole('tab', { name: 'AI & Content Protection' })).toHaveCount(0);
+		await expect(page.getByRole('tab', { name: 'Installed Plugins' })).toHaveCount(0);
 		await expect(page.locator('.mds-ui-settings-section-card')).toHaveCount(4);
 		await page.goto('http://bgw-dev.local/wp-admin/admin.php?page=mds-release-settings&subtab=templates', { waitUntil: 'domcontentloaded' });
 		await expect(page.getByRole('tab', { name: 'General' })).toHaveAttribute('aria-selected', 'true');
 		await expect(page.locator('.mds-ui-settings-section-card')).toHaveCount(4);
+		await page.goto('http://bgw-dev.local/wp-admin/admin.php?page=mds-release-settings&subtab=plugins', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByRole('tab', { name: 'General' })).toHaveAttribute('aria-selected', 'true');
 	} finally {
 		await context.close();
 		runSuiteHelper(['cleanup']);

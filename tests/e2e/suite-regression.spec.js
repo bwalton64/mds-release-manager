@@ -130,7 +130,7 @@ test('Full 7-Plugin UI E2E Regression (Enterprise -> Pro -> Free)', async ({ bro
 				'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-settings',
 				tier,
 				'Release Studio Settings SPA',
-				['General', 'Installed Plugins']
+				['General']
 			));
 
 			// 5. Release 92 & Artist 70 Frontend Fallback Pages

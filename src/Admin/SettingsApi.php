@@ -268,24 +268,23 @@ final class SettingsApi {
 		}
 
 		$payload = array(
-			'general'          => array(
+			'general'   => array(
 				'global_redirect'   => '1' === (string) get_option( 'mds_rm_global_redirect', '0' ),
 				'default_sort'      => (string) get_option( 'mds_rm_default_sort', 'date_desc' ),
 				'fa_source'         => Assets::sanitize_font_awesome_source( get_option( 'mds_rm_fa_support', 'auto' ) ),
 				'detected_fa'       => Assets::detect_font_awesome_plugin(),
 				'wipe_on_uninstall' => '1' === (string) get_site_option( 'mds_rm_wipe_on_uninstall', '0' ),
 			),
-			'templates'        => array(
+			'templates' => array(
 				'archive_page_id' => TemplateDefaults::get_archive_page_id(),
 				'artist_routing'  => '1' === (string) get_option( 'mds_rm_artist_routing_enabled', '1' ),
 				'pages'           => $pages,
 			),
-			'tdm'              => array(
+			'tdm'       => array(
 				'tdm_reservation'   => 1 === (int) $tdm['reservation'],
 				'ai_crawler_policy' => (string) $tdm['ai_crawler_policy'],
 				'tdm_policy_url'    => (string) $tdm['policy_url'],
 			),
-			'detected_plugins' => self::get_detected_plugins(),
 		);
 
 		/**
@@ -312,47 +311,6 @@ final class SettingsApi {
 			return 'sqa';
 		}
 		return 'prod';
-	}
-
-	/**
-	 * List installed Release Manager Core and registered extension plugins with active status and SemVer versions.
-	 *
-	 * @return array<int, array{slug: string, name: string, version: string, role: string, active: bool}>
-	 */
-	public static function get_detected_plugins(): array {
-		if ( ! function_exists( 'get_plugins' ) && defined( 'ABSPATH' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		}
-		if ( ! function_exists( 'get_plugins' ) ) {
-			return array();
-		}
-		$active_site = (array) get_option( 'active_plugins', array() );
-		$active_net  = is_multisite() ? array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) : array();
-		$active_all  = array_unique( array_merge( $active_site, $active_net ) );
-		$out         = array();
-
-		foreach ( get_plugins() as $file => $meta ) {
-			$slug = sanitize_key( dirname( (string) $file ) );
-			if ( 'mds-release-manager' !== $slug ) {
-				continue;
-			}
-			$out[] = array(
-				'slug'    => $slug,
-				'name'    => (string) ( $meta['Name'] ?? $slug ),
-				'version' => (string) ( $meta['Version'] ?? '0.0.0' ),
-				'role'    => __( 'Core Plugin', 'mds-release-manager' ),
-				'active'  => in_array( $file, $active_all, true ),
-			);
-		}
-
-		/**
-		 * Filters the list of detected companion extensions displayed on the Release Manager settings screen.
-		 *
-		 * @since 3.1.2
-		 * @param array<int, array{slug: string, name: string, version: string, role: string, active: bool}> $out Detected plugins.
-		 */
-		$filtered = apply_filters( 'mds_rm_detected_extensions', $out );
-		return is_array( $filtered ) ? $filtered : $out;
 	}
 
 	/**
@@ -543,7 +501,7 @@ final class SettingsApi {
 						),
 					);
 				} elseif ( $post_id > 0 ) {
-					$post       = get_post( $post_id );
+					$post      = get_post( $post_id );
 					$readiness = array(
 						array(
 							'id'    => 'photo',
