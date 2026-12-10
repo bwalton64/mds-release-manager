@@ -110,6 +110,10 @@ final class FrontendTemplates {
 	/** Enqueues fallback styles for eligible Artist pages. */
 	public static function enqueue_artist_assets(): void {
 		\MDS\ReleaseManager\Core\TemplateLoader::enqueue_editable_style( 'mds-discography', 'css/artist-fallback.css' );
+		$script = 'js/artist-frontend.js';
+		if ( file_exists( MDS_RM_PATH . $script ) ) {
+			wp_enqueue_script( 'mds-rm-artist-frontend', MDS_RM_URL . $script, array(), (string) filemtime( MDS_RM_PATH . $script ), true );
+		}
 	}
 
 	/**
@@ -137,11 +141,22 @@ final class FrontendTemplates {
 			$show_contact    = ! empty( $tpl['show_contact'] );
 			$args            = array(
 				'content'             => $content,
-				'image'               => $show_portrait ? wp_get_attachment_image( get_post_thumbnail_id( $post->ID ), 'large', false, array( 'class' => 'mds-artist-fallback__image' ) ) : '',
+				'image'               => $show_portrait ? wp_get_attachment_image(
+					get_post_thumbnail_id( $post->ID ),
+					'large',
+					false,
+					array(
+						'class' => 'mds-artist-fallback__image',
+						'alt'   => get_the_title( $post->ID ),
+					)
+				) : '',
 				'discography'         => ( $show_discog && ! $has_discography ) ? self::render_fallback_block( 'mds-rm/artist-discography', array( 'artistId' => $post->ID ) ) : '',
 				'discography_heading' => (string) ( $tpl['discography_heading'] ?? '' ),
 				'contact'             => $show_contact ? get_post_meta( $post->ID, 'artist_contact', true ) : '',
 				'contact_heading'     => (string) ( $tpl['contact_heading'] ?? __( 'Contact Information', 'mds-release-manager' ) ),
+				'website_url'         => (string) get_post_meta( $post->ID, 'artist_homepage_url', true ),
+				'store_url'           => (string) get_post_meta( $post->ID, 'artist_default_store_url', true ),
+				'booking_email'       => (string) get_post_meta( $post->ID, 'artist_booking_email', true ),
 				'layout'              => (string) ( $tpl['layout'] ?? 'stacked' ),
 				'section_order'       => (string) ( $tpl['section_order'] ?? 'discography_first' ),
 				'style'               => TemplateDefaults::get_artist_style_attribute(),
@@ -482,6 +497,7 @@ final class FrontendTemplates {
 				array(
 					'class' => 'mds-release-fallback__image',
 					'sizes' => '(max-width: 767px) 100vw, (max-width: 1200px) 45vw, 540px',
+					'alt'   => get_the_title( $post->ID ),
 				)
 			);
 			if ( $image ) {

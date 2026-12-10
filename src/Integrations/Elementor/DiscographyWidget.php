@@ -70,13 +70,26 @@ class DiscographyWidget extends Widget {
 		);
 
 		$this->add_control(
+			'view',
+			array(
+				'label'   => __( 'View', 'mds-release-manager' ),
+				'type'    => Controls_Manager::SELECT,
+				'default' => 'cards',
+				'options' => array(
+					'cards' => __( 'Cards', 'mds-release-manager' ),
+					'list'  => __( 'List', 'mds-release-manager' ),
+				),
+			)
+		);
+
+		$this->add_control(
 			'per_page',
 			array(
 				'label'   => __( 'Releases Per Page', 'mds-release-manager' ),
 				'type'    => Controls_Manager::NUMBER,
 				'default' => 10,
 				'min'     => 1,
-				'max'     => 100,
+				'max'     => 50,
 			)
 		);
 
@@ -99,7 +112,8 @@ class DiscographyWidget extends Widget {
 
 		$shortcode_atts = array(
 			'artist_id' => absint( $settings['artist_id'] ?? 0 ),
-			'per_page'  => max( 1, absint( $settings['per_page'] ?? 10 ) ),
+			'view'      => in_array( (string) ( $settings['view'] ?? 'cards' ), array( 'cards', 'list' ), true ) ? (string) ( $settings['view'] ?? 'cards' ) : 'cards',
+			'per_page'  => max( 1, min( 50, absint( $settings['per_page'] ?? 10 ) ) ),
 			'striped'   => 'yes' === ( $settings['striped'] ?? 'yes' ) ? '1' : '0',
 		);
 

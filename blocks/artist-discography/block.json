@@ -14,6 +14,15 @@
       "type": "integer",
       "default": 0
     },
+    "view": {
+      "type": "string",
+      "enum": [ "cards", "list" ],
+      "default": "cards"
+    },
+    "perPage": {
+      "type": "integer",
+      "default": 10
+    },
     "tableStyles": {
       "type": "object"
     }

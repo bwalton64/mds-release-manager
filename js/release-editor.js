@@ -17,6 +17,10 @@
 		TextControl,
 	} = wp.components;
 	const SettingsDeck = window.MdsAdminUi && window.MdsAdminUi.SettingsDeck;
+	const EditorTabs = window.MdsAdminUi && window.MdsAdminUi.EditorTabs;
+	const FieldLabel = window.MdsAdminUi && window.MdsAdminUi.FieldLabel;
+	const fieldLabel = (label, tooltip) => FieldLabel ? el(FieldLabel, { label, tooltip }) : label;
+	const fieldLabelProps = (label, tooltip) => ({ label: fieldLabel(label, tooltip), 'aria-label': label });
 
 	const BUY_NOW_ACTIONS_SLOT = 'mds-rm/release-editor/buy-now-actions';
 	const UPC_ACTIONS_SLOT = 'mds-rm/release-editor/upc-actions';
@@ -92,14 +96,22 @@
 		);
 	}
 
-	function InfoCallout({ title, summary, tip }) {
-		return el('div', { className: 'mds-section-info', role: 'note' },
-			el('span', { className: 'dashicons dashicons-info-outline mds-section-info__icon', 'aria-hidden': true }),
-			el('div', { className: 'mds-section-info__body' },
-				el('strong', { className: 'mds-section-info__title' }, title),
-				el('p', { className: 'mds-section-info__summary' }, summary),
-				tip && el('p', { className: 'mds-section-info__inheritance' }, tip)
-			)
+	function EditorSettingsDeck({ screenId, sections, columns = 2 }) {
+		if (SettingsDeck) {
+			return el(SettingsDeck, {
+				screenId,
+				preferencePath: '/mds/v1/settings-layout',
+				columns,
+				sections,
+			});
+		}
+		return el(Fragment, null,
+			sections.map((section) => el(Card, { key: section.id, className: 'mds-editor-card' },
+				el(CardBody, null,
+					section.title && el('h3', { className: 'mds-card-subheading' }, section.title),
+					section.render()
+				)
+			))
 		);
 	}
 
@@ -112,6 +124,11 @@
 			while (source.firstChild) {
 				host.appendChild(source.firstChild);
 			}
+			return () => {
+				while (host.firstChild) {
+					source.appendChild(host.firstChild);
+				}
+			};
 		}, []);
 		return el('div', { ref: hostRef, className: 'mds-content-editor-slot' });
 	}
@@ -196,7 +213,7 @@
 		const [previewRes, setPreviewRes] = useState(null);
 		const [previewTick, setPreviewTick] = useState(0);
 		const [viewport, setViewport] = useState('desktop');
-		const initialTab = data.defaultTab || 'story';
+		const initialTab = data.defaultTab || 'about';
 		const [activeTab, setActiveTab] = useState(initialTab);
 
 		const searchTimerRef = useRef(null);
@@ -662,13 +679,93 @@
 		];
 
 		const tabs = [
-			{ name: 'story', title: __('Description', 'mds-release-manager') },
-			{ name: 'identity', title: __('Release Details', 'mds-release-manager') },
+			{ name: 'about', title: __('About Release', 'mds-release-manager') },
 			{ name: 'streaming', title: __('Streaming & Audio', 'mds-release-manager') },
 			{ name: 'commerce', title: __('Store & Buy Links', 'mds-release-manager') },
-			{ name: 'copyright', title: __('Copyright', 'mds-release-manager') },
-			{ name: 'registry_ids', title: __('Industry Codes', 'mds-release-manager') },
 		];
+
+		function copyrightSections() {
+			return [
+					{
+						id: 'legal-notices',
+						title: __('Copyright & Legal Notices', 'mds-release-manager'),
+						span: 'full',
+						render: () => el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
+							el(TextControl, {
+								...fieldLabelProps(__('℗ Master Recording Notice', 'mds-release-manager'), __('Year and owner of the recorded audio master, for example ℗ 2026 My Company.', 'mds-release-manager')),
+								value: copyrightMeta.p_line || '',
+								placeholder: initCopy.suggested_p_line || '℗ 2026 My Company',
+								onChange: (val) => setCopyrightMeta({ ...copyrightMeta, p_line: val }),
+								__next40pxDefaultSize: true,
+								__nextHasNoMarginBottom: true,
+							}),
+							el(TextControl, {
+								...fieldLabelProps(__('© Composition & Artwork Notice', 'mds-release-manager'), __('Year and owner of the song, lyrics, and artwork, for example © 2026 My Company.', 'mds-release-manager')),
+								value: copyrightMeta.c_line || '',
+								placeholder: initCopy.suggested_c_line || '© 2026 My Company',
+								onChange: (val) => setCopyrightMeta({ ...copyrightMeta, c_line: val }),
+								__next40pxDefaultSize: true,
+								__nextHasNoMarginBottom: true,
+							}),
+							el(TextControl, {
+								...fieldLabelProps(__('Territory of First Publication (ISO 2-letter)', 'mds-release-manager'), __('Optional two-letter ISO country code, such as US, GB, or CA.', 'mds-release-manager')),
+								value: copyrightMeta.first_pub_country || '',
+								placeholder: 'US',
+								onChange: (val) => setCopyrightMeta({ ...copyrightMeta, first_pub_country: val.toUpperCase().slice(0, 2) }),
+								__next40pxDefaultSize: true,
+								__nextHasNoMarginBottom: true,
+							}),
+							el(TextControl, {
+								...fieldLabelProps(__('Metadata Language (ISO 639-2)', 'mds-release-manager'), __('Three-letter language code used in DDEX and CWR feeds; English defaults to eng.', 'mds-release-manager')),
+								value: copyrightMeta.language || 'eng',
+								placeholder: 'eng',
+								onChange: (val) => setCopyrightMeta({ ...copyrightMeta, language: val.toLowerCase().slice(0, 3) }),
+								__next40pxDefaultSize: true,
+								__nextHasNoMarginBottom: true,
+							})
+						),
+					},
+			];
+		}
+
+		function industryCodeSections() {
+			const hasCatalogLookup = Boolean(window.mdsCrCptModal);
+			const linkedCount = REGISTRY_ID_FIELDS.filter((f) => externalIds[f.key] && String(externalIds[f.key]).trim() !== '').length;
+			const missingLabels = REGISTRY_ID_FIELDS.filter((f) => !externalIds[f.key] || String(externalIds[f.key]).trim() === '').map((f) => f.label.replace(/ (Release|Album|ID|URL).*/i, ''));
+			return [
+					{
+						id: 'platform-registry-ids',
+						title: __('Industry Codes', 'mds-release-manager'),
+						span: 'full',
+						render: () => el(Fragment, null,
+							el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' } },
+								el('div', null,
+									el('strong', { style: { fontSize: '13px' } }, `${linkedCount} / ${REGISTRY_ID_FIELDS.length} ${__('Linked', 'mds-release-manager')}`),
+									missingLabels.length > 0 && el('span', { style: { marginLeft: '10px', fontSize: '12px', color: '#646970' } }, __('Missing: ', 'mds-release-manager') + missingLabels.join(', '))
+								),
+								hasCatalogLookup && el(Button, {
+									variant: 'primary',
+									onClick: () => window.dispatchEvent(new CustomEvent('mds-cr:open-studio', { detail: { section: 'research' } })),
+								}, __('Look Up', 'mds-release-manager'))
+							),
+							el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
+								REGISTRY_ID_FIELDS.map((fld) => {
+									const isMissing = !externalIds[fld.key] || String(externalIds[fld.key]).trim() === '';
+									return el(TextControl, {
+										key: fld.key,
+										...fieldLabelProps(fld.label + (isMissing ? ' (Missing)' : ''), __('Enter the verified identifier or URL for this platform.', 'mds-release-manager')),
+										placeholder: fld.placeholder,
+										value: externalIds[fld.key] || '',
+										onChange: (val) => setExternalIds(Object.assign({}, externalIds, { [fld.key]: val })),
+										__next40pxDefaultSize: true,
+										__nextHasNoMarginBottom: true,
+									});
+								})
+							)
+						),
+					},
+			];
+		}
 
 		return el(Fragment, null,
 			// Always-mounted hidden POST inputs so every tab's state is saved reliably on Publish/Update.
@@ -708,31 +805,32 @@
 				)
 			),
 
-			el(TabPanel, {
+			el(EditorTabs || TabPanel, {
 				className: 'mds-release-tabs',
+				core: EditorTabs ? 'release-manager' : undefined,
+				postType: EditorTabs ? 'release' : undefined,
+				coreTabs: EditorTabs ? tabs : undefined,
+				renderContext: EditorTabs ? { postId: data.postId, activeTab, setActiveTab } : undefined,
 				activeClass: 'is-active',
 				initialTabName: initialTab,
 				onSelect: (tabName) => setActiveTab(tabName),
-				tabs,
+				tabs: EditorTabs ? undefined : tabs,
 			}, (tab) => {
-				if (tab.name === 'story') {
-					return null;
-				}
-				if (tab.name === 'identity') {
+				if (tab.name === 'about') {
 					return el('div', { className: 'mds-release-tab-body' },
-						el(InfoCallout, {
-							title: __('Release Details', 'mds-release-manager'),
-							summary: __('Add your barcode (UPC/EAN), release type, and primary artist so your discography and fan links stay connected automatically.', 'mds-release-manager'),
-						}),
 						data.formatConflict && el(Notice, { status: 'warning', isDismissible: false },
 							__('The existing release type conflicts with legacy data. Select the correct Release Type below to resolve it.', 'mds-release-manager')
 						),
-						SettingsDeck
-							? el(SettingsDeck, {
-								screenId: 'release-details',
-								preferencePath: '/mds/v1/settings-layout',
-								columns: 2,
-								sections: [
+						el(EditorSettingsDeck, {
+							screenId: 'release-about',
+							columns: 2,
+							sections: [
+									{
+										id: 'release-description',
+										title: __('Release Description', 'mds-release-manager'),
+										span: 'full',
+										render: () => el(ReleaseContentEditorSlot),
+									},
 									{
 										id: 'release-identity',
 										title: __('Release Identity', 'mds-release-manager'),
@@ -740,7 +838,7 @@
 											el('div', { className: 'mds-editor-field mds-editor-field--full' },
 												el('div', { className: 'mds-upc-header' },
 													el(TextControl, {
-														label: __('Barcode (UPC / EAN) *', 'mds-release-manager'),
+														...fieldLabelProps(__('Barcode (UPC / EAN) *', 'mds-release-manager'), __('Use the release barcode that uniquely identifies this UPC or EAN.', 'mds-release-manager')),
 														help: __('Unique 12-digit UPC or 13-digit EAN. Leading zeroes are preserved automatically.', 'mds-release-manager'),
 														value: upcEan,
 														onChange: setUpcEan,
@@ -758,8 +856,7 @@
 												)
 											),
 											el(SelectControl, {
-												label: __('Release Type *', 'mds-release-manager'),
-												help: __('Primary classification for this UPC (Single, EP, Album, or Digital).', 'mds-release-manager'),
+												...fieldLabelProps(__('Release Type *', 'mds-release-manager'), __('Primary classification for this UPC: Single, EP, Album, or Digital.', 'mds-release-manager')),
 												value: releaseType,
 												options: releaseTypeOptions,
 												disabled: !data.canAssignTypes,
@@ -795,7 +892,7 @@
 												)
 											)
 											: el(ComboboxControl, {
-												label: __('Primary Artist', 'mds-release-manager'),
+												...fieldLabelProps(__('Primary Artist', 'mds-release-manager'), __('Connect this release to its canonical Artist profile.', 'mds-release-manager')),
 												help: __('Type at least 2 characters to search published Artist profiles.', 'mds-release-manager'),
 												value: artistId,
 												options: artistOptions,
@@ -820,7 +917,7 @@
 										span: 'full',
 										render: () => el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
 											el(TextControl, {
-										label: __('Record Label', 'mds-release-manager'),
+										...fieldLabelProps(__('Record Label', 'mds-release-manager'), __('The label or independent imprint associated with this release.', 'mds-release-manager')),
 										placeholder: __('e.g. Independent / Label Name', 'mds-release-manager'),
 										value: recordLabel,
 										onChange: setRecordLabel,
@@ -828,7 +925,7 @@
 										__nextHasNoMarginBottom: true,
 									}),
 									el(TextControl, {
-										label: __('Distributor', 'mds-release-manager'),
+										...fieldLabelProps(__('Distributor', 'mds-release-manager'), __('The service or company distributing this release to stores and DSPs.', 'mds-release-manager')),
 										placeholder: __('e.g. DistroKid, CD Baby, TuneCore', 'mds-release-manager'),
 										value: distributor,
 										onChange: setDistributor,
@@ -842,7 +939,7 @@
 										title: __('Release Tags', 'mds-release-manager'),
 										span: 'full',
 										render: () => el(FormTokenField, {
-									label: __('Release Tags', 'mds-release-manager'),
+									...fieldLabelProps(__('Release Tags', 'mds-release-manager'), __('Optional catalog tags used for grouping and discovery.', 'mds-release-manager')),
 									value: tags,
 									suggestions: data.tagSuggestions || [],
 									onChange: (next) => setTags(next),
@@ -850,44 +947,25 @@
 									__nextHasNoMarginBottom: true,
 										}),
 									},
-								],
-							} )
-							: el(Card, { className: 'mds-editor-card' },
-								el(CardBody, null,
-									el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
-										el(TextControl, {
-											label: __('Record Label', 'mds-release-manager'),
-											placeholder: __('e.g. Independent / Label Name', 'mds-release-manager'),
-											value: recordLabel,
-											onChange: setRecordLabel,
-											__next40pxDefaultSize: true,
-											__nextHasNoMarginBottom: true,
-										}),
-										el(TextControl, {
-											label: __('Distributor', 'mds-release-manager'),
-											placeholder: __('e.g. DistroKid, CD Baby, TuneCore', 'mds-release-manager'),
-											value: distributor,
-											onChange: setDistributor,
-											__next40pxDefaultSize: true,
-											__nextHasNoMarginBottom: true,
-										})
-									)
-								)
-							)
+									...copyrightSections(),
+									...industryCodeSections(),
+							],
+						})
 					);
 				}
 
 				if (tab.name === 'streaming') {
 					return el('div', { className: 'mds-release-tab-body' },
-						el(InfoCallout, {
-							title: __('Streaming Platforms & Audio Preview', 'mds-release-manager'),
-							summary: __('Add direct listening URLs for each streaming service where this release is available. The optional Local Audio Preview (.mp3/.m4a) powers the Unified Release Player directly and overrides automatic provider previews (Apple Music, Deezer, Bandcamp, SoundCloud, Spotify) when set.', 'mds-release-manager'),
-							tip: __('Designer tip: Customize streaming link icons and Release Player styling under Releases → Settings → Block Defaults, and manage audio provider priority under Releases → Settings → Audio Providers.', 'mds-release-manager'),
-						}),
-						el(Card, { className: 'mds-editor-card' },
-							el(CardBody, null,
-								el('h3', { className: 'mds-card-subheading' }, __('Streaming Platforms', 'mds-release-manager')),
-								streamingLinks.length === 0 && el('p', { className: 'description' },
+						el(EditorSettingsDeck, {
+							screenId: 'release-streaming',
+							columns: 2,
+							sections: [
+								{
+									id: 'streaming-platforms',
+									title: __('Streaming Platforms', 'mds-release-manager'),
+									span: 'full',
+									render: () => el(Fragment, null,
+										streamingLinks.length === 0 && el('p', { className: 'description' },
 									__('No streaming links added yet. Click "+ Add Streaming Link" to link Spotify, Apple Music, YouTube, or other providers.', 'mds-release-manager')
 								),
 								streamingLinks.map((row, idx) => {
@@ -898,6 +976,7 @@
 										el(SelectControl, {
 											label: __('Provider', 'mds-release-manager'),
 											hideLabelFromVision: true,
+											'aria-label': __('Provider', 'mds-release-manager'),
 											value: row.provider || '',
 											options: opts,
 											onChange: (val) => {
@@ -911,6 +990,7 @@
 										el(TextControl, {
 											label: __('Streaming URL', 'mds-release-manager'),
 											hideLabelFromVision: true,
+											'aria-label': __('Streaming URL', 'mds-release-manager'),
 											type: 'url',
 											placeholder: 'https://...',
 											value: row.url || '',
@@ -947,16 +1027,18 @@
 											speak(__('Streaming link row added.', 'mds-release-manager'), 'polite');
 										},
 									}, __('+ Add Streaming Link', 'mds-release-manager'))
+									)
 								)
-							)
-						),
-						el(Card, { className: 'mds-editor-card' },
-							el(CardBody, null,
-								el('h3', { className: 'mds-card-subheading' }, __('Local Audio Preview (.mp3 / .m4a)', 'mds-release-manager')),
-								el('div', { className: 'mds-audio-bar' },
+								},
+								{
+									id: 'local-audio-preview',
+									title: __('Local Audio Preview (.mp3 / .m4a)', 'mds-release-manager'),
+									span: 'full',
+									render: () => el(Fragment, null,
+										el('div', { className: 'mds-audio-bar' },
 									el('div', { style: { flex: '1 1 auto' } },
 										el(TextControl, {
-											label: __('Audio Preview URL (.mp3)', 'mds-release-manager'),
+											...fieldLabelProps(__('Audio Preview URL (.mp3)', 'mds-release-manager'), __('A local MP3 or M4A preview overrides automatic provider previews.', 'mds-release-manager')),
 											type: 'url',
 											placeholder: 'https://...',
 											value: audioPreviewUrl,
@@ -978,28 +1060,32 @@
 								audioPreviewUrl && /^https?:\/\//i.test(audioPreviewUrl) && el('div', { className: 'mds-audio-player-preview' },
 									el('audio', { controls: true, preload: 'none', src: audioPreviewUrl })
 								)
-							)
-						)
+									)
+								},
+							],
+						})
 					);
 				}
 
 				// Commerce & Routing tab
 				if (tab.name === 'commerce') {
 				return el('div', { className: 'mds-release-tab-body' },
-					el(InfoCallout, {
-						title: __('Multi-Format Purchase Links', 'mds-release-manager'),
-						summary: __('Configure one Buy Now URL per physical or digital Media Format (Digital Download, CD, Vinyl LP, etc.) and mark one as Primary for direct links and routing. When 2 or more formats are configured, visitors can choose a format in an accessible modal unless overridden below.', 'mds-release-manager'),
-						tip: __('Designer tip: Manage Media Formats and icons under Releases → Media Formats. Site-wide Buy Now styling and default behavior live under Releases → Settings → Block Defaults.', 'mds-release-manager'),
-					}),
-					el(Card, { className: 'mds-editor-card' },
-						el(CardBody, null,
-							el('h3', { className: 'mds-card-subheading' }, __('Purchase Formats', 'mds-release-manager')),
-							buyNowLinks.map((row, idx) =>
+					el(EditorSettingsDeck, {
+						screenId: 'release-commerce',
+						columns: 2,
+						sections: [
+							{
+								id: 'purchase-formats',
+								title: __('Purchase Formats', 'mds-release-manager'),
+								span: 'full',
+								render: () => el(Fragment, null,
+									buyNowLinks.map((row, idx) =>
 								el('div', { key: `buy-${idx}`, className: `mds-buy-now-row${row.primary ? ' is-primary' : ''}` },
-									el('label', { className: 'mds-buy-now-primary' },
+									el('div', { className: 'mds-buy-now-primary' },
 										el('input', {
 											type: 'radio',
 											name: 'mds_react_buy_now_primary',
+											'aria-label': __('Primary', 'mds-release-manager'),
 											checked: Boolean(row.primary),
 											onChange: () => {
 												setBuyNowLinks(buyNowLinks.map((item, i) => ({ ...item, primary: i === idx })));
@@ -1011,6 +1097,7 @@
 									el(SelectControl, {
 										label: __('Media Format', 'mds-release-manager'),
 										hideLabelFromVision: true,
+										'aria-label': __('Media Format', 'mds-release-manager'),
 										value: row.format || '',
 										options: mediaFormatOptions,
 										onChange: (val) => {
@@ -1024,6 +1111,7 @@
 									el(TextControl, {
 										label: __('Store / Edition', 'mds-release-manager'),
 										hideLabelFromVision: true,
+										'aria-label': __('Store / Edition', 'mds-release-manager'),
 										placeholder: __('Store / Edition (optional)', 'mds-release-manager'),
 										value: row.store || '',
 										onChange: (val) => {
@@ -1037,6 +1125,7 @@
 									el(TextControl, {
 										label: __('Buy Now URL', 'mds-release-manager'),
 										hideLabelFromVision: true,
+										'aria-label': __('Buy Now URL', 'mds-release-manager'),
 										type: 'url',
 										placeholder: 'https://...',
 										value: row.url || '',
@@ -1089,11 +1178,15 @@
 										setBuyNowLinks,
 									},
 								})
-							),
-							el('div', { style: { marginTop: '16px', maxWidth: '460px' } },
-								el(SelectControl, {
-									label: __('Buy Now Button Behavior', 'mds-release-manager'),
-									help: __('Controls what happens when a visitor clicks Buy Now in the Release Links block or shortcode for this release.', 'mds-release-manager'),
+								)
+								)
+							},
+							{
+								id: 'buy-now-behavior',
+								title: __('Buy Now Behavior', 'mds-release-manager'),
+								render: () => el('div', { style: { maxWidth: '460px' } },
+									el(SelectControl, {
+									...fieldLabelProps(__('Buy Now Button Behavior', 'mds-release-manager'), __('Choose what happens when a visitor clicks Buy Now for this release.', 'mds-release-manager')),
 									value: buyNowMode,
 									options: [
 										{ value: '', label: __('Use site / block default', 'mds-release-manager') },
@@ -1103,23 +1196,18 @@
 									onChange: setBuyNowMode,
 									__next40pxDefaultSize: true,
 									__nextHasNoMarginBottom: true,
-								})
-							)
-						)
-					),
-					el(PanelBody, {
-						title: __('Advanced: Page Routing Override', 'mds-release-manager'),
-						initialOpen: false,
-						className: 'mds-routing-panel',
-					},
-						el(InfoCallout, {
-							title: __('Per-Release Page Routing', 'mds-release-manager'),
-							summary: __('By default, this release inherits its Primary Artist’s routing policy (displaying the Release Fallback Template or redirecting with a 302 Found redirect). Choose a mode below only if this release needs an individual override.', 'mds-release-manager'),
-							tip: __('Designer tip: Bulk-manage routing for all releases on the Artist Edit screen, or style the fallback page under Releases → Settings → Default Templates.', 'mds-release-manager'),
-						}),
-						el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
+									})
+								),
+							},
+							{
+								id: 'page-routing-override',
+								title: __('Advanced: Page Routing Override', 'mds-release-manager'),
+								collapsed: true,
+								render: () => el(Fragment, null,
+									el('p', { className: 'description' }, __('By default, this release inherits its Primary Artist’s routing policy. Choose an override only when this release needs a different destination.', 'mds-release-manager')),
+									el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
 							el(SelectControl, {
-								label: __('Destination Mode', 'mds-release-manager'),
+								...fieldLabelProps(__('Destination Mode', 'mds-release-manager'), __('Override where fans are sent from this release.', 'mds-release-manager')),
 								value: routingMode,
 								options: data.routingModes || [],
 								onChange: setRoutingMode,
@@ -1127,7 +1215,7 @@
 								__nextHasNoMarginBottom: true,
 							}),
 							routingMode === 'custom_url' && el(TextControl, {
-								label: __('Custom Redirect URL', 'mds-release-manager'),
+								...fieldLabelProps(__('Custom Redirect URL', 'mds-release-manager'), __('Enter the exact destination used for a custom redirect.', 'mds-release-manager')),
 								type: 'url',
 								placeholder: 'https://...',
 								value: routingUrl,
@@ -1144,111 +1232,14 @@
 								href: `${data.artistEditUrl}#mds_artist_release_routing`,
 							}, sprintf(__('Manage all routing for %s →', 'mds-release-manager'), artistTitle))
 						)
-					)
+								)
+							},
+						],
+					})
 				);
 			}
-			if (tab.name === 'copyright') {
-				return el('div', { className: 'mds-release-tab-body' },
-					el(InfoCallout, {
-						title: __('Copyright Legal Notices (℗ / ©)', 'mds-release-manager'),
-						summary: __('Record who owns the master sound recording (℗) and the underlying composition/artwork (©). Saved directly with this Release post and synced across CWR, DDEX, and Image Syndication metadata.', 'mds-release-manager'),
-					}),
-					el(Card, { className: 'mds-editor-card' },
-						el(CardBody, null,
-							el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
-								el(TextControl, {
-									label: __('℗ Master Recording Notice', 'mds-release-manager'),
-									help: __('Year and owner of the recorded audio master (e.g. ℗ 2026 My Company).', 'mds-release-manager'),
-									value: copyrightMeta.p_line || '',
-									placeholder: initCopy.suggested_p_line || '℗ 2026 My Company',
-									onChange: (val) => setCopyrightMeta({ ...copyrightMeta, p_line: val }),
-									__next40pxDefaultSize: true,
-									__nextHasNoMarginBottom: true,
-								}),
-								el(TextControl, {
-									label: __('© Composition & Artwork Notice', 'mds-release-manager'),
-									help: __('Year and owner of the written song, lyrics, and cover art (e.g. © 2026 My Company).', 'mds-release-manager'),
-									value: copyrightMeta.c_line || '',
-									placeholder: initCopy.suggested_c_line || '© 2026 My Company',
-									onChange: (val) => setCopyrightMeta({ ...copyrightMeta, c_line: val }),
-									__next40pxDefaultSize: true,
-									__nextHasNoMarginBottom: true,
-								}),
-								el(TextControl, {
-									label: __('Territory of First Publication (ISO 2-letter)', 'mds-release-manager'),
-									help: __('Optional 2-letter ISO country code (e.g. US, GB, CA).', 'mds-release-manager'),
-									value: copyrightMeta.first_pub_country || '',
-									placeholder: 'US',
-									onChange: (val) => setCopyrightMeta({ ...copyrightMeta, first_pub_country: val.toUpperCase().slice(0, 2) }),
-									__next40pxDefaultSize: true,
-									__nextHasNoMarginBottom: true,
-								}),
-								el(TextControl, {
-									label: __('Metadata Language (ISO 639-2)', 'mds-release-manager'),
-									help: __('3-letter language code used in DDEX & CWR feeds (default: eng).', 'mds-release-manager'),
-									value: copyrightMeta.language || 'eng',
-									placeholder: 'eng',
-									onChange: (val) => setCopyrightMeta({ ...copyrightMeta, language: val.toLowerCase().slice(0, 3) }),
-									__next40pxDefaultSize: true,
-									__nextHasNoMarginBottom: true,
-								})
-							)
-						)
-					)
-				);
-			}
-			// registry_ids tab
-			const hasCatalogLookup = Boolean(window.mdsCrCptModal);
-			const linkedCount = REGISTRY_ID_FIELDS.filter((f) => externalIds[f.key] && String(externalIds[f.key]).trim() !== '').length;
-			const missingLabels = REGISTRY_ID_FIELDS.filter((f) => !externalIds[f.key] || String(externalIds[f.key]).trim() === '').map((f) => f.label.replace(/ (Release|Album|ID|URL).*/i, ''));
-			return el('div', { className: 'mds-release-tab-body' },
-				el(InfoCallout, {
-					title: __('Release Registry & Platform IDs', 'mds-release-manager'),
-					summary: hasCatalogLookup
-						? __('Store verified platform and encyclopedia IDs directly on this Release post. Click "Look Up" to open Catalog Lookup and sync missing IDs automatically.', 'mds-release-manager')
-						: __('Store verified streaming platform and music encyclopedia IDs directly on this Release post to improve structured metadata and cross-platform attribution.', 'mds-release-manager'),
-				}),
-				el(Card, { className: 'mds-editor-card' },
-					el(CardBody, null,
-						el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' } },
-							el('div', null,
-								el('strong', { style: { fontSize: '13px' } }, `${linkedCount} / ${REGISTRY_ID_FIELDS.length} ${__('Linked', 'mds-release-manager')}`),
-								missingLabels.length > 0 && el('span', { style: { marginLeft: '10px', fontSize: '12px', color: '#646970' } }, __('Missing: ', 'mds-release-manager') + missingLabels.join(', '))
-							),
-							hasCatalogLookup && el(Button, {
-								variant: 'primary',
-								onClick: () => {
-									window.dispatchEvent(new CustomEvent('mds-cr:open-studio', { detail: { section: 'research' } }));
-								},
-							}, __('Look Up', 'mds-release-manager'))
-						),
-						el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
-							REGISTRY_ID_FIELDS.map((fld) => {
-								const isMissing = !externalIds[fld.key] || String(externalIds[fld.key]).trim() === '';
-								return el(TextControl, {
-									key: fld.key,
-									label: fld.label + (isMissing ? ' (Missing)' : ''),
-									placeholder: fld.placeholder,
-									value: externalIds[fld.key] || '',
-									onChange: (val) => setExternalIds(Object.assign({}, externalIds, { [fld.key]: val })),
-									__next40pxDefaultSize: true,
-									__nextHasNoMarginBottom: true,
-								});
-							})
-						)
-					)
-				)
-			);
+			return null;
 			}),
-
-			// Keep Description mounted (toggled with `hidden`) so the native WordPress `content` TinyMCE iframe never resets!
-			el('div', { className: 'mds-release-tab-body', hidden: activeTab !== 'story' },
-				el(InfoCallout, {
-					title: __('Release Description', 'mds-release-manager'),
-					summary: __('Write the release description, liner notes, or story displayed on your public Release Page.', 'mds-release-manager'),
-				}),
-				el(ReleaseContentEditorSlot)
-			),
 
 			// Native @wordpress/components Live Preview Modal (Overhauled with device icons & utility toolbar)
 			previewOpen && el(Modal, {

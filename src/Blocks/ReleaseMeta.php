@@ -47,7 +47,7 @@ final class ReleaseMeta {
 			'release_type'         => array(
 				'label'   => 'Release Type',
 				'icon'    => 'mds-brand-icon',
-				'enabled' => false,
+				'enabled' => true,
 			),
 			'release_media_format' => array(
 				'label'   => 'Media Formats',
@@ -67,7 +67,7 @@ final class ReleaseMeta {
 			'artist'               => array(
 				'label'   => 'Artist',
 				'icon'    => 'dashicons dashicons-groups',
-				'enabled' => false,
+				'enabled' => true,
 			),
 			'release_tags'         => array(
 				'label'   => 'Release Tags',
@@ -660,13 +660,47 @@ final class ReleaseMeta {
 			if ( '' !== $icon ) {
 				$output .= '<i class="mds-release-meta__icon ' . esc_attr( $icon ) . '" aria-hidden="true"></i>';
 			}
-			$output .= '<span class="screen-reader-text">' . esc_html( $fields[ $key ]['label'] ) . ': </span><span>' . esc_html( (string) $value ) . '</span></span>';
+			$value_html = esc_html( (string) $value );
+			if ( 'artist' === $key ) {
+				$artist_url = self::artist_permalink_for_release( $post->ID );
+				if ( '' !== $artist_url ) {
+					$value_html = '<a href="' . esc_url( $artist_url ) . '">' . $value_html . '</a>';
+				}
+			}
+			$output .= '<span class="screen-reader-text">' . esc_html( $fields[ $key ]['label'] ) . ': </span><span>' . $value_html . '</span></span>';
 		}
 		if ( '' === $output ) {
 			return '';
 		}
 		$style = self::style_attribute( isset( $attributes['styles'] ) ? $attributes['styles'] : array(), $style_fields );
 		return '<div class="mds-release-meta"' . ( $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>' . $output . '</div>';
+	}
+
+	/**
+	 * Resolves the linked Artist permalink for public Release metadata.
+	 *
+	 * @param int $release_id Release post ID.
+	 * @return string Artist permalink, or an empty string.
+	 */
+	private static function artist_permalink_for_release( int $release_id ): string {
+		$uuid = (string) get_post_meta( $release_id, 'artist_id', true );
+		if ( '' === $uuid ) {
+			return '';
+		}
+		$artists = get_posts(
+			array(
+				'post_type'              => 'artist',
+				'post_status'            => 'publish',
+				'posts_per_page'         => 1,
+				'fields'                 => 'ids',
+				'meta_key'               => '_mds_artist_uuid', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Resolve the stored Artist UUID for public output.
+				'meta_value'             => $uuid, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Exact Artist UUID lookup.
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+		return $artists ? (string) get_permalink( (int) $artists[0] ) : '';
 	}
 
 	/**

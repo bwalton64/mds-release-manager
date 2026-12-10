@@ -14,6 +14,8 @@
 	var Fragment = window.wp.element.Fragment;
 	var useState = window.wp.element.useState;
 	var useMemo = window.wp.element.useMemo;
+	var useEffect = window.wp.element.useEffect;
+	var useRef = window.wp.element.useRef;
 	var render = window.wp.element.render;
 	var createRoot = window.wp.element.createRoot;
 	var __ = window.wp.i18n.__;
@@ -36,6 +38,77 @@
 	var releaseTypes = Array.isArray(config.releaseTypes) && config.releaseTypes.length
 		? config.releaseTypes
 		: ['Single', 'EP', 'Album', 'Digital'];
+
+	function SourceSlot(props) {
+		var sourceId = props.sourceId;
+		var className = props.className;
+		var hostRef = useRef(null);
+		useEffect(function () {
+			var source = document.getElementById(sourceId);
+			var host = hostRef.current;
+			if (!source || !host) {
+				return;
+			}
+			while (source.firstChild) {
+				host.appendChild(source.firstChild);
+			}
+		}, [sourceId]);
+		return el('div', {
+			ref: hostRef,
+			className: className || '',
+		});
+	}
+
+	function CsvPageApp() {
+		var ui = window.MdsAdminUi || {};
+		var PageShell = ui.PageShell;
+		var SettingsDeck = ui.SettingsDeck;
+		if (!PageShell) {
+			return null;
+		}
+
+		var content = el(
+			Fragment,
+			null,
+			SettingsDeck && el(SettingsDeck, {
+				screenId: 'release-import-export',
+				preferencePath: '/mds/v1/settings-layout',
+				columns: 1,
+				sections: [
+					{
+						id: 'export-catalog',
+						title: __('Export Catalog', 'mds-release-manager'),
+						span: 'full',
+						render: function () {
+							return el(SourceSlot, {
+								sourceId: 'mds-csv-export-source',
+								className: 'mds-csv-export-deck-content',
+							});
+						},
+					},
+				],
+			}),
+			!SettingsDeck && el(SourceSlot, {
+				sourceId: 'mds-csv-export-source',
+				className: 'mds-csv-export-fallback',
+			}),
+			el(SourceSlot, {
+				sourceId: 'mds-csv-import-source',
+				className: 'mds-csv-import-surface',
+			})
+		);
+
+		return el(
+			PageShell,
+			{
+				title: __('Import / Export', 'mds-release-manager'),
+				subtitle: __('Catalog Data Tools — CSV, Lossless JSON Backups & Structured XML', 'mds-release-manager'),
+				version: config.version || '',
+				iconSvg: config.iconSvg || '',
+			},
+			content
+		);
+	}
 
 	/**
 	 * Performs an authenticated POST request against an MDS CSV REST endpoint.
@@ -1860,6 +1933,23 @@
 			};
 			exportFormatSelect.addEventListener('change', syncExportFormatUi);
 			syncExportFormatUi();
+		}
+
+		var pageMount = document.getElementById('mds-rm-csv-page-root');
+		if (pageMount && window.MdsAdminUi && window.MdsAdminUi.PageShell) {
+			if (typeof createRoot === 'function') {
+				createRoot(pageMount).render(el(CsvPageApp, null));
+			} else if (typeof render === 'function') {
+				render(el(CsvPageApp, null), pageMount);
+			}
+		} else {
+			['mds-csv-export-source', 'mds-csv-import-source'].forEach(function (id) {
+				var source = document.getElementById(id);
+				if (source) {
+					source.hidden = false;
+					source.removeAttribute('hidden');
+				}
+			});
 		}
 
 		var mount = document.getElementById('mds-csv-wizard-root');

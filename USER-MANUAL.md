@@ -80,32 +80,38 @@ Label mode also shows Published Releases, Published Artists, Catalog Readiness, 
 ### Creating an Artist Profile
 
 1. Go to **Release Studio → Artists** and select **Add Artist**.
-2. Add the Artist name, biography, and **Artist Photo**.
+2. Add the Artist name and **Artist Photo**.
 3. Complete the **Artist Manager** tabs:
- - **Profile & Contact:** Official homepage, optional homepage redirect, default Buy Now URL, and contact details.
- - **Release Routing:** Choose the default destination for all Releases by this Artist.
+ - **About Me:** Biography first, followed by official homepage, optional homepage redirect, default Buy Now URL, and contact details.
+ - **Discography:** Choose the default destination for all Releases by this Artist and manage individual Release routing.
 4. Use **Live Artist Preview** to check the page at desktop, tablet, and mobile sizes.
 5. Select **Publish** or **Update**.
+
+Public Artist pages show the portrait and a prominent Share action. Official Website, Store / Buy, and Booking / Press actions appear when those fields are configured. Long biographies show a **Read more** control. Discography supports Cards and List views, 10 Releases per page by default, and pagination.
+
+The **Artist Discography** block, `[artist-discography]` shortcode, Elementor widget, and Bricks element use the same Cards/List setting and Releases-per-page value.
 
 ### Publishing a Release
 
 1. Go to **Release Studio → Releases** and select **Add Release**.
-2. Add the Release title, description, and cover art.
+2. Add the Release title and cover art.
 3. Complete the **Release Studio** editor tabs:
- - **Identity & Catalog:** UPC/EAN, Release Type, Primary Artist, Record Label, Distributor, and tags.
+ - **About Release:** Movable sections for Description, UPC/EAN, Release Type, Primary Artist, Record Label, Distributor, tags, copyright notices, and verified industry codes.
  - **Streaming & Audio:** Streaming service URLs and an optional local MP3 or M4A preview.
- - **Buy Now & Routing:** Media formats, store or edition labels, purchase URLs, button behavior, and optional per-Release routing override.
- - **Copyright:** Master, composition, artwork, territory, and language notices.
- - **Registry IDs:** Verified platform and encyclopedia identifiers. Companion-provided lookup controls appear only when their integration is active.
+ - **Store & Buy Links:** Media formats, store or edition labels, purchase URLs, button behavior, and optional per-Release routing override.
 4. Select **Live Release Preview** to inspect the page.
 5. Select **Publish** when the Release should be visible publicly.
 
 A Release can be marked as released in the catalog by its UPC/EAN even while its WordPress status remains a draft. WordPress status controls editorial visibility; it is not the catalog release-state decision.
 
+Public Release pages prioritize linked Artist and Release identity, visible Listen-provider buttons, and a primary Buy action. Tracklists are shown when available. If a preview cannot be resolved, Release Studio hides playback controls and displays an unavailable message instead of a zero-duration player.
+
+The Release Links and Release Player block defaults also apply to their shortcode, Elementor, and Bricks outputs, so presentation remains consistent when pages are built outside the default template.
+
 ### Managing Artist Release Routing
 
 1. Open the Artist from **Release Studio → Artists**.
-2. Select **Release Routing** in **Artist Manager**.
+2. Select **Discography** in **Artist Manager**.
 3. Choose one default:
  - **Fallback Page (Default)**
  - **Forward All Releases to Artist Website**

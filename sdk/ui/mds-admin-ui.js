@@ -2179,102 +2179,6 @@
 		},
 	};
 
-	/**
-	 * Unified 92vw x 86vh `Backstage Studio` App-Style Modal host for Release & Artist CPT edit screens.
-	 */
-	function StudioModal( { isOpen, onClose, postId, postType, postTitle, upc, tierLabel, iconSvg, initialSection } ) {
-		const [ sections, setSections ] = useState( () => window.MdsStudioRegistry.getSections( postType ) );
-		const [ activeId, setActiveId ] = useState( initialSection || ( sections[ 0 ] ? sections[ 0 ].id : '' ) );
-
-		useEffect( () => window.MdsStudioRegistry.subscribe( () => {
-			const next = window.MdsStudioRegistry.getSections( postType );
-			setSections( next );
-			setActiveId( ( prev ) => prev || ( next[ 0 ] ? next[ 0 ].id : '' ) );
-		} ), [ postType ] );
-
-		useEffect( () => {
-			if ( ! isOpen ) {
-				return;
-			}
-			const onKey = ( e ) => {
-				if ( 'Escape' === e.key && onClose ) {
-					onClose();
-				}
-			};
-			window.addEventListener( 'keydown', onKey );
-			return () => window.removeEventListener( 'keydown', onKey );
-		}, [ isOpen, onClose ] );
-
-		if ( ! isOpen ) {
-			return null;
-		}
-
-		const groupedMap = new Map();
-		sections.forEach( ( s ) => {
-			const g = s.group || 'STUDIO';
-			if ( ! groupedMap.has( g ) ) {
-				groupedMap.set( g, [] );
-			}
-			groupedMap.get( g ).push( s );
-		} );
-		const groups = Array.from( groupedMap.entries() ).map( ( [ group, items ] ) => ( { group, items } ) );
-		const activeSection = sections.find( ( s ) => s.id === activeId ) || sections[ 0 ] || null;
-
-		const decodeTitle = ( raw ) => {
-			const txt = document.createElement( 'textarea' );
-			txt.innerHTML = String( raw || '' );
-			return txt.value;
-		};
-
-		return el(
-			'div',
-			{
-				className: 'mds-ui-studio-backdrop',
-				role: 'dialog',
-				'aria-modal': 'true',
-				'aria-label': 'Backstage Studio',
-				onClick: ( e ) => {
-					if ( e.target === e.currentTarget && onClose ) {
-						onClose();
-					}
-				},
-			},
-			el(
-				'div',
-				{ className: 'mds-ui-studio-modal' },
-				el(
-					'header',
-					{ className: 'mds-ui-studio-topbar' },
-					el(
-						'div',
-						{ className: 'mds-ui-studio-title-wrap' },
-						iconSvg && el( 'span', { className: 'mds-ui-studio-icon', 'aria-hidden': 'true', dangerouslySetInnerHTML: { __html: iconSvg } } ),
-						el( 'strong', { className: 'mds-ui-studio-title' }, 'Backstage Studio' ),
-						postTitle && el( 'span', { className: 'mds-ui-studio-post-title' }, decodeTitle( postTitle ) ),
-						upc && el( 'span', { className: 'mds-ui-studio-chip' }, 'UPC: ' + upc )
-					),
-					el(
-						'div',
-						{ className: 'mds-ui-studio-actions' },
-						tierLabel && el( 'span', { className: 'mds-ui-studio-tier' }, tierLabel ),
-						el( 'button', { type: 'button', className: 'mds-ui-studio-close', onClick: onClose, 'aria-label': 'Close Backstage Studio' }, '\u00D7' )
-					)
-				),
-				el(
-					'div',
-					{ className: 'mds-ui-studio-body' },
-					el(
-						NavRail,
-						{ groups, activeId: activeSection ? activeSection.id : '', onSelect: setActiveId },
-						activeSection && typeof activeSection.render === 'function'
-							? activeSection.render( { postId, postType, postTitle: decodeTitle( postTitle ), upc, onClose } )
-							: el( 'div', { className: 'mds-ui-card' }, 'No studio sections registered for this post type.' )
-					)
-				)
-			)
-		);
-	}
-
 	function DetectedPluginsTable( { title, description, plugins } ) {
 		const list = Array.isArray( plugins ) ? plugins : [];
 		return el(
@@ -3531,6 +3435,304 @@
 					el( 'span', null, footerLeft || '© 2026 Musty Dungeon Studios (Walton International Business Group LLC)' ),
 					el( 'span', null, footerRight || ( ( title || 'Studio' ) + ( verText ? ' ' + verText : '' ) ) )
 				)
+			)
+		);
+	}
+
+	function ToolkitOverview( { postType, postTitle, readiness = [], contributions = [], recent = [], onNavigate } ) {
+		const checks = Array.isArray( readiness ) ? readiness : [];
+		const missing = checks.filter( ( check ) => ! check.done );
+		const complete = checks.length - missing.length;
+		const score = checks.length ? Math.round( ( complete / checks.length ) * 100 ) : 100;
+		const goals = missing.map( ( check ) => ( {
+			id: check.id || check.label,
+			label: check.label,
+			hint: check.hint || __( 'Complete this item on the record editor.', 'mds-admin-ui' ),
+			done: false,
+			actionLabel: __( 'Review Record', 'mds-admin-ui' ),
+			onAction: check.onAction,
+		} ) );
+		const sections = [
+			{
+				id: 'readiness',
+				title: __( 'Record Readiness', 'mds-admin-ui' ),
+				span: 'full',
+				render: () => el(
+					Fragment,
+					null,
+					el( KpiGrid, { items: [
+						{ id: 'score', label: __( 'Readiness', 'mds-admin-ui' ), value: score + '%', tone: 100 === score ? 'success' : 'warn' },
+						{ id: 'missing', label: __( 'Needs Attention', 'mds-admin-ui' ), value: String( missing.length ), tone: missing.length ? 'warn' : 'success' },
+						{ id: 'tools', label: __( 'Connected Tools', 'mds-admin-ui' ), value: String( contributions.length ) },
+					] } ),
+					goals.length > 0
+						? el( GoalsCard, { title: __( 'Missing or Invalid Fields', 'mds-admin-ui' ), goals } )
+						: el( SettingsNotice, { status: 'success' }, __( 'The core record fields are ready.', 'mds-admin-ui' ) )
+				),
+			},
+			missing.length > 0 && {
+				id: 'next-action',
+				title: __( 'Recommended Next Action', 'mds-admin-ui' ),
+				tone: 'warn',
+				render: () => el( NextActionCard, {
+					item: {
+						title: missing[ 0 ].label,
+						description: missing[ 0 ].hint || __( 'Complete this field before continuing the release workflow.', 'mds-admin-ui' ),
+						primary_action: missing[ 0 ].onAction
+							? { label: __( 'Review Record', 'mds-admin-ui' ), onClick: missing[ 0 ].onAction }
+							: null,
+					},
+				} ),
+			},
+		].filter( Boolean );
+		( Array.isArray( contributions ) ? contributions : [] ).forEach( ( contribution ) => {
+			sections.push( {
+				id: 'tool-' + contribution.id,
+				title: contribution.label,
+				render: () => el(
+					'div',
+					{ className: 'mds-ui-toolkit-contribution' },
+					contribution.description && el( 'p', null, contribution.description ),
+					contribution.firstItem && el( 'button', {
+						type: 'button',
+						className: 'button button-primary',
+						onClick: () => onNavigate && onNavigate( contribution.firstItem.id ),
+					}, __( 'Open', 'mds-admin-ui' ) + ' ' + contribution.label )
+				),
+			} );
+		} );
+		if ( recent.length > 0 ) {
+			sections.push( {
+				id: 'recent',
+				title: __( 'Recent Toolkit Activity', 'mds-admin-ui' ),
+				span: 'full',
+				render: () => el(
+					'ul',
+					{ className: 'mds-ui-recent-list' },
+					recent.slice( 0, 5 ).map( ( entry, index ) => el(
+						'li',
+						{ key: entry.id || index },
+						el( 'button', { type: 'button', className: 'button-link', onClick: () => onNavigate && onNavigate( entry.id ) }, entry.label ),
+						entry.visitedAt && el( 'span', null, entry.visitedAt )
+					) )
+				),
+			} );
+		}
+		return el(
+			'div',
+			{ className: 'mds-ui-toolkit-overview' },
+			el( DashboardDeck, {
+				screenId: 'toolkit-overview-' + ( postType || 'record' ),
+				storageKey: 'toolkit-overview-' + ( postType || 'record' ),
+				columns: 2,
+				maxColumns: 2,
+				sections,
+			} ),
+			complete > 0 && complete === checks.length && el( HealthyCompletedSection, {
+				items: checks.map( ( check ) => ( { id: check.label, title: check.label, is_healthy: true } ) ),
+				label: __( 'Healthy / Completed', 'mds-admin-ui' ),
+			} )
+		);
+	}
+
+	/**
+	 * Reusable Release/Artist record Toolkit host.
+	 */
+	function RecordToolkit( {
+		hostNamespaces = [ 'release-manager' ],
+		postId,
+		postType,
+		postTitle,
+		upc,
+		iconSvg,
+		overview = null,
+		initialSection = 'overview',
+		triggerLabel = __( 'MDS Toolkit', 'mds-admin-ui' ),
+	} ) {
+		const [ revision, setRevision ] = useState( 0 );
+		const [ isOpen, setIsOpen ] = useState( false );
+		const storageKey = 'mds-toolkit-active-' + ( postType || 'record' ) + '-' + ( postId || 0 );
+		const [ activeNav, setActiveNav ] = useState( initialSection || '' );
+		const triggerRef = useRef( null );
+
+		useEffect( () => {
+			const unsubscribe = [];
+			if ( window.MdsExtensionRegistry && typeof window.MdsExtensionRegistry.subscribe === 'function' ) {
+				unsubscribe.push( window.MdsExtensionRegistry.subscribe( () => setRevision( ( value ) => value + 1 ) ) );
+			}
+			if ( window.MdsStudioRegistry && typeof window.MdsStudioRegistry.subscribe === 'function' ) {
+				unsubscribe.push( window.MdsStudioRegistry.subscribe( () => setRevision( ( value ) => value + 1 ) ) );
+			}
+			return () => unsubscribe.forEach( ( fn ) => fn && fn() );
+		}, [] );
+
+		const modals = ( Array.isArray( hostNamespaces ) ? hostNamespaces : [ hostNamespaces ] ).reduce( ( list, namespace ) => {
+			const registered = window.MdsExtensionRegistry
+				? window.MdsExtensionRegistry.getCptModals( namespace, postType )
+				: [];
+			return list.concat( registered || [] );
+		}, [] );
+		const legacySections = ( window.MdsStudioRegistry ? window.MdsStudioRegistry.getSections( postType ) : [] )
+			.filter( ( section ) => {
+				const group = String( section.group || section.label || '' ).toLowerCase();
+				return ! modals.some( ( modal ) => {
+					const label = String( modal.label || '' ).toLowerCase();
+					return group && ( label.includes( group ) || group.includes( label.replace( /\s+studio$/, '' ) ) );
+				} );
+			} );
+		const seen = new Set();
+		const contributions = modals.concat( legacySections.map( ( section ) => ( {
+			id: section.id,
+			label: section.group || section.label,
+			faIcon: '',
+			priority: section.order,
+			navItems: [ {
+				id: section.id,
+				label: section.label,
+				icon: section.icon,
+				legacyRender: section.render,
+			} ],
+		} ) ) )
+			.filter( ( item ) => {
+				if ( ! item || ! item.id || seen.has( item.id ) ) {
+					return false;
+				}
+				seen.add( item.id );
+				return true;
+			} )
+			.sort( ( a, b ) => ( Number( a.priority || a.order ) || 50 ) - ( Number( b.priority || b.order ) || 50 ) );
+
+		const context = { postId, postType, postTitle, upc };
+		const contributionNav = contributions.map( ( contribution ) => {
+			const rawItems = 'function' === typeof contribution.getNavItems
+				? contribution.getNavItems( context )
+				: ( Array.isArray( contribution.navItems ) ? contribution.navItems : [] );
+			const items = rawItems
+				.map( ( item ) => Object.assign( {}, item, {
+					id: contribution.id + ':' + item.id,
+					label: [ 'dashboard', 'overview', 'artist-dashboard' ].includes( item.id )
+						? __( 'Overview', 'mds-admin-ui' )
+						: item.label,
+					tier: undefined,
+					tierLabel: undefined,
+					unlocked: true,
+				} ) );
+			return { contribution, items };
+		} ).filter( ( group ) => group.items.length > 0 );
+		const allNavItems = contributionNav.reduce( ( items, group ) => items.concat( group.items ), [] );
+		const defaultNav = ( allNavItems[ 0 ] && allNavItems[ 0 ].id ) || 'overview';
+		const validNav = new Set( allNavItems.map( ( item ) => item.id ) );
+		const openToolkit = () => {
+			let saved = initialSection || defaultNav;
+			try {
+				saved = window.localStorage && window.localStorage.getItem( storageKey ) ? window.localStorage.getItem( storageKey ) : saved;
+			} catch ( error ) {
+				saved = initialSection || defaultNav;
+			}
+			setActiveNav( validNav.has( saved ) ? saved : defaultNav );
+			setIsOpen( true );
+		};
+		const navigate = ( id ) => {
+			if ( ! validNav.has( id ) ) {
+				return;
+			}
+			setActiveNav( id );
+			try {
+				if ( window.localStorage ) {
+					window.localStorage.setItem( storageKey, id );
+				}
+			} catch ( error ) {
+				// Keep navigation usable when storage is unavailable.
+			}
+		};
+		const activeGroup = contributionNav.find( ( group ) => group.items.some( ( item ) => item.id === activeNav ) );
+		const activeItem = activeGroup && activeGroup.items.find( ( item ) => item.id === activeNav );
+		const activeContribution = activeGroup ? activeGroup.contribution : null;
+		const renderContribution = () => {
+			if ( activeItem && 'function' === typeof activeItem.legacyRender ) {
+				return activeItem.legacyRender( context );
+			}
+			if ( activeContribution && 'function' === typeof activeContribution.render ) {
+				return activeContribution.render( Object.assign( {}, context, {
+					activeNav: activeItem ? activeItem.id.split( ':' ).slice( 1 ).join( ':' ) : 'overview',
+					onNavChange: ( id ) => navigate( activeContribution.id + ':' + id ),
+					close: () => setIsOpen( false ),
+				} ) );
+			}
+			return null;
+		};
+		const recent = [];
+		try {
+			const recentRaw = window.localStorage && window.localStorage.getItem( storageKey + '-recent' );
+			const parsed = recentRaw ? JSON.parse( recentRaw ) : [];
+			recent.push.apply( recent, Array.isArray( parsed ) ? parsed : [] );
+		} catch ( error ) {
+			// Ignore corrupted navigation history.
+		}
+		useEffect( () => {
+			if ( ! isOpen || ! validNav.has( activeNav ) ) {
+				return;
+			}
+			const item = contributionNav.reduce( ( found, group ) => found || group.items.find( ( candidate ) => candidate.id === activeNav ), null );
+			if ( ! item ) {
+				return;
+			}
+			const next = [ { id: activeNav, label: item.label, visitedAt: new Date().toLocaleString() } ]
+				.concat( recent.filter( ( entry ) => entry.id !== activeNav ) )
+				.slice( 0, 5 );
+			try {
+				if ( window.localStorage ) {
+					window.localStorage.setItem( storageKey + '-recent', JSON.stringify( next ) );
+				}
+			} catch ( error ) {
+				// Navigation remains usable without recent history.
+			}
+		}, [ isOpen, activeNav, revision ] );
+
+		if ( 0 === contributions.length ) {
+			return null;
+		}
+		const navGroups = contributionNav.map( ( group ) => ( {
+			heading: group.contribution.label,
+			items: group.items,
+		} ) );
+		return el(
+			Fragment,
+			null,
+			el(
+				'button',
+				{
+					ref: triggerRef,
+					type: 'button',
+					className: 'page-title-action mds-ui-toolkit-trigger',
+					'aria-expanded': isOpen ? 'true' : 'false',
+					onClick: openToolkit,
+				},
+				iconSvg && el( 'span', { className: 'mds-ui-toolkit-trigger-logo', 'aria-hidden': 'true', dangerouslySetInnerHTML: { __html: iconSvg } } ),
+				triggerLabel
+			),
+			isOpen && el(
+				AppModalShell,
+				{
+					isOpen: true,
+					onClose: () => {
+						setIsOpen( false );
+						if ( triggerRef.current ) {
+							triggerRef.current.focus();
+						}
+					},
+					title: triggerLabel,
+					recordTitle: postTitle,
+					upc,
+					iconSvg,
+					navItems: null,
+					navGroups,
+					activeNav,
+					onNavChange: navigate,
+					footerLeft: '',
+					footerRight: '',
+				},
+				renderContribution()
 			)
 		);
 	}
@@ -4835,8 +5037,9 @@
 		BackplaneSettingsShell,
 		SubTabs,
 		NavRail,
-		StudioModal,
 		AppModalShell,
+		ToolkitOverview,
+		RecordToolkit,
 		DetectedPluginsTable,
 		ExtensionRegistry: window.MdsExtensionRegistry,
 		InfoBox,

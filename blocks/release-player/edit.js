@@ -49,7 +49,7 @@
 		showMeta: true,
 		showProgress: true,
 		showTime: true,
-		showTracklist: false,
+		showTracklist: true,
 		showProviderBadge: true,
 		samplerMode: true,
 		previewSeconds: 20,

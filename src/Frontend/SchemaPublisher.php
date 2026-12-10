@@ -44,7 +44,7 @@ final class SchemaPublisher {
 	 * @return void
 	 */
 	public static function output_standalone_schema(): void {
-		if ( defined( 'RANK_MATH_VERSION' ) || defined( 'WPSEO_VERSION' ) ) {
+		if ( defined( 'RANK_MATH_VERSION' ) || defined( 'WPSEO_VERSION' ) || ! self::owns_output() ) {
 			return;
 		}
 		$node = self::build_current_node();
@@ -66,6 +66,9 @@ final class SchemaPublisher {
 	 * @return array<string, mixed>
 	 */
 	public static function inject_rank_math( array $data ): array {
+		if ( ! self::owns_output() ) {
+			return $data;
+		}
 		$node = self::build_current_node();
 		if ( null !== $node ) {
 			$data['mds_rm_music_entity'] = $node;
@@ -82,6 +85,7 @@ final class SchemaPublisher {
 		if ( ! function_exists( 'is_singular' ) ) {
 			return null;
 		}
+
 		if ( is_singular( 'release' ) ) {
 			return self::build_release_schema( (int) get_the_ID() );
 		}
@@ -89,6 +93,15 @@ final class SchemaPublisher {
 			return self::build_artist_schema( (int) get_the_ID() );
 		}
 		return null;
+	}
+
+	/**
+	 * Determines whether an extension has taken ownership of music entity output.
+	 *
+	 * @return bool Whether Release Studio should emit its core baseline graph.
+	 */
+	private static function owns_output(): bool {
+		return (bool) apply_filters( 'mds_rm_schema_publisher_owns_output', true );
 	}
 
 	/**
@@ -104,11 +117,13 @@ final class SchemaPublisher {
 			'url'   => (string) get_permalink( $post_id ),
 		);
 
-		$date = (string) get_post_meta( $post_id, 'release_date', true );
+		$date        = (string) get_post_meta( $post_id, 'release_date', true );
+		$permalink   = (string) get_permalink( $post_id );
+		$node['@id'] = $permalink . '#music-album';
 		if ( '' !== $date ) {
 			$node['datePublished'] = $date;
 		}
-		$barcode = (string) get_post_meta( $post_id, 'barcode', true );
+		$barcode = (string) get_post_meta( $post_id, 'upc_ean', true );
 		if ( '' !== $barcode ) {
 			$node['gtin'] = $barcode;
 		}
@@ -148,11 +163,17 @@ final class SchemaPublisher {
 	 * @return array<string, mixed>
 	 */
 	public static function build_artist_schema( int $post_id ): array {
-		$node = array(
-			'@type' => 'MusicGroup',
-			'name'  => get_the_title( $post_id ),
-			'url'   => (string) get_permalink( $post_id ),
+		$node    = array(
+			'@type'       => 'MusicGroup',
+			'@id'         => (string) get_permalink( $post_id ) . '#music-group',
+			'name'        => get_the_title( $post_id ),
+			'url'         => (string) get_permalink( $post_id ),
+			'description' => mb_substr( trim( (string) wp_strip_all_tags( get_post_field( 'post_content', $post_id ) ) ), 0, 500 ),
 		);
+		$website = esc_url_raw( (string) get_post_meta( $post_id, 'artist_homepage_url', true ) );
+		if ( '' !== $website ) {
+			$node['sameAs'] = array( $website );
+		}
 
 		$image = get_the_post_thumbnail_url( $post_id, 'full' );
 		if ( is_string( $image ) && '' !== $image ) {

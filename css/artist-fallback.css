@@ -40,6 +40,60 @@
 .mds-artist-fallback__body > :first-child {
 	margin-top: 0;
 }
+.mds-artist-fallback__intro {
+	min-width: 0;
+}
+.mds-artist-fallback__body.is-collapsed {
+	max-height: 260px;
+	overflow: hidden;
+	-webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+	mask-image: linear-gradient(to bottom, #000 72%, transparent);
+}
+.mds-artist-fallback__read-more {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 40px;
+	margin-top: 8px;
+	padding: 7px 12px;
+	border: 1px solid var(--mds-theme-border, #c3c4c7);
+	border-radius: 5px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+.mds-artist-fallback__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 20px;
+}
+.mds-artist-fallback__action {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 42px;
+	padding: 8px 14px;
+	border: 1px solid var(--mds-theme-border, #c3c4c7);
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+.mds-artist-fallback__action.is-primary {
+	border-color: var(--mds-theme-accent, #2271b1);
+	background: var(--mds-theme-accent, #2271b1);
+	color: var(--mds-theme-accent-text, #fff);
+}
+.mds-artist-fallback__action:focus-visible,
+.mds-artist-fallback__read-more:focus-visible {
+	outline: 2px solid var(--mds-theme-accent, #2271b1);
+	outline-offset: 2px;
+}
 .mds-artist-fallback > * + * {
 	margin-top: var(--mds-artist-gap, 25px);
 }
@@ -86,15 +140,50 @@
 	}
 	.mds-discography__scroll {
 		-webkit-overflow-scrolling: touch;
+		overflow: visible;
 	}
-	.mds-discography th,
-	.mds-discography td {
-		padding: 0.75em 0.65em;
+	.mds-discography__scroll table,
+	.mds-discography__scroll tbody,
+	.mds-discography__scroll tr,
+	.mds-discography__scroll td {
+		display: block;
+		width: 100%;
+	}
+	.mds-discography__scroll thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+	.mds-discography__scroll tr {
+		padding: 12px;
+		border: 1px solid var(--mds-theme-border, #ddd);
+		border-radius: 8px;
+		margin-bottom: 10px;
+	}
+	.mds-discography__scroll td {
+		display: grid;
+		grid-template-columns: minmax(90px, 35%) minmax(0, 1fr);
+		gap: 10px;
+		border: 0;
+		padding: 4px 0;
+	}
+	.mds-discography__scroll td::before {
+		content: attr(data-label);
+		font-weight: 600;
+	}
+	.mds-discography__scroll td:first-child a {
+		font-weight: 700;
 	}
 	.mds-discography table a {
 		display: inline-block;
 		padding: 6px 0;
 		min-height: 36px;
 		line-height: 1.4;
+	}
+	.mds-artist-fallback__action {
+		flex: 1 1 calc(50% - 8px);
 	}
 }

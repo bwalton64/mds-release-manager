@@ -21,6 +21,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class GutenbergBlocks {
 
 	/**
+	 * Whether Frontstage permits the shared music blocks and shortcodes.
+	 *
+	 * @return bool
+	 */
+	private static function are_blocks_enabled(): bool {
+		$frontstage = '\MDS\Audiohead\Admin\ReleaseManagerAddon';
+		if ( ! is_callable( array( $frontstage, 'get_settings' ) ) ) {
+			return true;
+		}
+		$settings = call_user_func( array( $frontstage, 'get_settings' ) );
+		return ! empty( $settings['enable_blocks'] );
+	}
+
+	/**
 	 * Registers the block editor, block type, and render hooks.
 	 *
 	 * @since 0.9.0
@@ -123,6 +137,9 @@ final class GutenbergBlocks {
 	 * @since 0.9.0
 	 */
 	public static function enqueue_block_editor_assets(): void {
+		if ( ! self::are_blocks_enabled() ) {
+			return;
+		}
 		$script_path = MDS_RM_PATH . 'blocks/core-block-extensions.js';
 
 		wp_register_script(
@@ -214,6 +231,9 @@ final class GutenbergBlocks {
 	 * @since 0.9.0
 	 */
 	public static function register_gutenberg_widget_blocks(): void {
+		if ( ! self::are_blocks_enabled() ) {
+			return;
+		}
 		$color_control = 'blocks/color-control.js';
 		wp_register_script(
 			'mds-rm-color-control',

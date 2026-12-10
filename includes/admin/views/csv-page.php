@@ -10,35 +10,11 @@ declare(strict_types=1);
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-$brand_cfg  = apply_filters( 'mds_admin_brand_config', array() );
-$brand_logo = ( is_array( $brand_cfg ) && ! empty( $brand_cfg['logo_url'] ) ) ? esc_url( (string) $brand_cfg['logo_url'] ) : '';
 ?>
 <div class="wrap mds-settings-wrap mds-csv-wrap">
-	<div class="mds-spa">
-		<header class="mds-spa-header">
-			<div class="mds-spa-brand">
-				<?php if ( '' !== $brand_logo ) : ?>
-					<img src="<?php echo $brand_logo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped via esc_url() above. ?>" alt="" class="mds-spa-logo-img" aria-hidden="true" />
-				<?php else : ?>
-					<span class="mds-brand-icon mds-spa-logo" aria-hidden="true"></span>
-				<?php endif; ?>
-				<div>
-					<h1 class="mds-spa-title"><?php esc_html_e( 'Import / Export', 'mds-release-manager' ); ?></h1>
-					<p class="mds-spa-subtitle"><?php esc_html_e( 'Catalog Data Tools — CSV, Lossless JSON Backups & Structured XML', 'mds-release-manager' ); ?></p>
-				</div>
-			</div>
-			<div class="mds-spa-meta">
-				<?php if ( defined( 'MDS_RM_VERSION' ) ) : ?>
-					<span class="mds-spa-badge"><?php echo esc_html( 'v' . MDS_RM_VERSION ); ?></span>
-				<?php endif; ?>
-				<a href="#mds-export-section" class="button button-secondary button-small mds-spa-header-btn"><?php esc_html_e( 'Export Catalog', 'mds-release-manager' ); ?></a>
-				<a href="#mds-import-section" class="button button-secondary button-small mds-spa-header-btn"><?php esc_html_e( 'Import & Purge', 'mds-release-manager' ); ?></a>
-			</div>
-		</header>
-
-		<div class="mds-spa-body">
+	<div id="mds-rm-csv-page-root"></div>
+	<div id="mds-csv-export-source" hidden>
 	<div id="mds-export-section" class="mds-panel">
-		<h2><?php esc_html_e( 'Export Catalog', 'mds-release-manager' ); ?></h2>
 		<div class="mds-section-info">
 			<span class="dashicons dashicons-download mds-section-info__icon" aria-hidden="true"></span>
 			<div class="mds-section-info__body">
@@ -171,7 +147,9 @@ $brand_logo = ( is_array( $brand_cfg ) && ! empty( $brand_cfg['logo_url'] ) ) ? 
 		})();
 		</script>
 	</div>
+	</div>
 
+	<div id="mds-csv-import-source" hidden>
 	<div id="mds-import-section" class="mds-panel">
 		<h2><?php esc_html_e( 'Import Catalog & Purge Tools', 'mds-release-manager' ); ?></h2>
 		<div class="mds-section-info">
@@ -214,6 +192,5 @@ $brand_logo = ( is_array( $brand_cfg ) && ! empty( $brand_cfg['logo_url'] ) ) ? 
 			</form>
 		</noscript>
 	</div>
-		</div>
 	</div>
 </div>

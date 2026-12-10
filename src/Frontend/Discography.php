@@ -90,6 +90,8 @@ final class Discography {
 		$defaults       = array(
 			'artist_id' => 0,
 			'striped'   => '',
+			'view'      => 'cards',
+			'per_page'  => 10,
 		);
 		foreach ( $style_fields as $field ) {
 			$defaults[ str_replace( '-', '_', $field ) ] = '';
@@ -114,7 +116,13 @@ final class Discography {
 			\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Artist Discography shortcode option: striped' );
 		}
 
-		$content = self::render( $artist_id ? $artist_id : get_the_ID() );
+		$content = self::render(
+			$artist_id ? $artist_id : get_the_ID(),
+			array(
+				'view'     => $attributes['view'],
+				'per_page' => $attributes['per_page'],
+			)
+		);
 		if ( '' === $content ) {
 			return '';
 		}
@@ -149,7 +157,13 @@ final class Discography {
 	 */
 	public static function render_block( array $attributes, string $_content, object $block ): string {
 		$artist_id = ! empty( $attributes['artistId'] ) ? absint( $attributes['artistId'] ) : ( isset( $block->context['postId'] ) ? absint( $block->context['postId'] ) : get_the_ID() );
-		$html      = self::render( $artist_id );
+		$html      = self::render(
+			$artist_id,
+			array(
+				'view'     => $attributes['view'] ?? 'cards',
+				'per_page' => $attributes['perPage'] ?? 10,
+			)
+		);
 		$styles    = self::table_style_variables( $attributes['tableStyles'] ?? array() );
 		return $html ? '<div ' . get_block_wrapper_attributes( $styles ? array( 'style' => $styles ) : array() ) . '>' . $html . '</div>' : '';
 	}
@@ -260,10 +274,11 @@ final class Discography {
 	/**
 	 * Render the discography HTML for an artist.
 	 *
-	 * @param int $artist_id The artist post ID.
+	 * @param int                  $artist_id The artist post ID.
+	 * @param array<string, mixed> $options   Public display options.
 	 * @return string The rendered HTML.
 	 */
-	public static function render( int $artist_id ): string {
+	public static function render( int $artist_id, array $options = array() ): string {
 		$artist = get_post( absint( $artist_id ) );
 		if ( ! $artist instanceof \WP_Post || 'artist' !== $artist->post_type || ( 'publish' !== $artist->post_status && ! current_user_can( 'read_post', $artist->ID ) ) ) {
 			return '';
@@ -286,11 +301,13 @@ final class Discography {
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-		$query   = new \WP_Query(
+		$view     = in_array( (string) ( $options['view'] ?? 'cards' ), array( 'cards', 'list' ), true ) ? (string) ( $options['view'] ?? 'cards' ) : 'cards';
+		$per_page = max( 1, min( 50, absint( $options['per_page'] ?? 10 ) ) );
+		$query    = new \WP_Query(
 			array(
 				'post_type'           => 'release',
 				'post_status'         => 'publish',
-				'posts_per_page'      => 25,
+				'posts_per_page'      => $per_page,
 				'paged'               => $page,
 				'meta_key'            => 'artist_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Paginate releases related by the stored Artist UUID.
 				'meta_value'          => $uuid, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
@@ -301,7 +318,7 @@ final class Discography {
 				'ignore_sticky_posts' => true,
 			)
 		);
-		$columns = apply_filters(
+		$columns  = apply_filters(
 			'mds_rm_discography_columns',
 			array(
 				'title'        => __( 'Title', 'mds-release-manager' ),
@@ -342,10 +359,21 @@ final class Discography {
 
 		ob_start();
 		?>
-		<section class="mds-discography" aria-label="<?php esc_attr_e( 'Discography', 'mds-release-manager' ); ?>">
-			<h2><?php esc_html_e( 'Discography', 'mds-release-manager' ); ?></h2>
+		<section class="mds-discography" data-mds-discography data-default-view="<?php echo esc_attr( $view ); ?>" aria-label="<?php esc_attr_e( 'Discography', 'mds-release-manager' ); ?>">
+			<div class="mds-discography__header">
+				<h2><?php esc_html_e( 'Discography', 'mds-release-manager' ); ?></h2>
+				<div class="mds-discography__views" role="group" aria-label="<?php esc_attr_e( 'Discography view', 'mds-release-manager' ); ?>">
+					<button type="button" class="mds-discography__view" data-view="cards" aria-pressed="<?php echo 'cards' === $view ? 'true' : 'false'; ?>"><?php esc_html_e( 'Cards', 'mds-release-manager' ); ?></button>
+					<button type="button" class="mds-discography__view" data-view="list" aria-pressed="<?php echo 'list' === $view ? 'true' : 'false'; ?>"><?php esc_html_e( 'List', 'mds-release-manager' ); ?></button>
+				</div>
+			</div>
 			<?php if ( $query->posts ) : ?>
-				<div class="mds-discography__scroll" tabindex="0">
+				<div class="mds-discography__cards" data-mds-discography-view="cards" <?php echo 'cards' === $view ? '' : 'hidden'; ?>>
+					<?php foreach ( $query->posts as $release ) : ?>
+						<?php echo self::release_card_html( $release ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped values below. ?>
+					<?php endforeach; ?>
+				</div>
+				<div class="mds-discography__scroll" data-mds-discography-view="list" <?php echo 'list' === $view ? '' : 'hidden'; ?> tabindex="0">
 					<table>
 						<?php
 						echo '<thead><tr>';
@@ -375,7 +403,7 @@ final class Discography {
 										$value = '';
 									}
 									?>
-									<td><?php echo wp_kses_post( $value ); ?></td>
+									<td data-label="<?php echo esc_attr( $label ); ?>"><?php echo wp_kses_post( $value ); ?></td>
 								<?php endforeach; ?>
 							</tr>
 						<?php endforeach; ?>
@@ -405,6 +433,58 @@ final class Discography {
 			<?php endif; ?>
 		</section>
 		<?php
+		$html = (string) ob_get_clean();
+		self::enqueue_view_assets();
+		return $html;
+	}
+
+	/**
+	 * Renders a compact release card.
+	 *
+	 * @param \WP_Post $release Release post.
+	 * @return string Escaped card markup.
+	 */
+	private static function release_card_html( \WP_Post $release ): string {
+		$title        = get_the_title( $release );
+		$permalink    = (string) get_permalink( $release );
+		$cover        = get_the_post_thumbnail_url( $release, 'medium' );
+		$year         = '0000-00-00 00:00:00' !== $release->post_date ? substr( $release->post_date, 0, 4 ) : '';
+		$buy_url      = \MDS\ReleaseManager\Core\ReleaseModel::get_primary_buy_now_url( $release->ID );
+		$streaming    = get_post_meta( $release->ID, 'streaming_links', true );
+		$streaming    = is_string( $streaming ) ? json_decode( $streaming, true ) : array();
+		$listen_url   = is_array( $streaming ) ? (string) reset( $streaming ) : '';
+		$action_url   = '' !== esc_url( $buy_url ) ? $buy_url : ( '' !== esc_url( $listen_url ) ? $listen_url : $permalink );
+		$action_label = '' !== esc_url( $buy_url ) ? __( 'Buy', 'mds-release-manager' ) : ( '' !== esc_url( $listen_url ) ? __( 'Listen', 'mds-release-manager' ) : __( 'View Release', 'mds-release-manager' ) );
+
+		ob_start();
+		?>
+		<article class="mds-discography__card">
+			<a class="mds-discography__card-cover" href="<?php echo esc_url( $permalink ); ?>">
+				<?php if ( is_string( $cover ) && '' !== $cover ) : ?>
+					<img src="<?php echo esc_url( $cover ); ?>" alt="<?php echo esc_attr( $title ); ?>" loading="lazy" decoding="async" />
+				<?php else : ?>
+					<span class="mds-discography__placeholder" aria-hidden="true"></span>
+				<?php endif; ?>
+			</a>
+			<div class="mds-discography__card-body">
+				<h3><a href="<?php echo esc_url( $permalink ); ?>"><?php echo esc_html( $title ); ?></a></h3>
+				<?php if ( '' !== $year ) : ?>
+					<p class="mds-discography__year"><?php echo esc_html( $year ); ?></p>
+				<?php endif; ?>
+				<a class="mds-discography__action" href="<?php echo esc_url( $action_url ); ?>"<?php echo $action_url !== $permalink ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>>
+					<?php echo esc_html( $action_label ); ?>
+				</a>
+			</div>
+		</article>
+		<?php
 		return (string) ob_get_clean();
+	}
+
+	/** Enqueues the tiny progressive-enhancement view switcher. */
+	private static function enqueue_view_assets(): void {
+		$script = 'blocks/artist-discography/view.js';
+		if ( file_exists( MDS_RM_PATH . $script ) ) {
+			wp_enqueue_script( 'mds-rm-discography-view', MDS_RM_URL . $script, array(), (string) filemtime( MDS_RM_PATH . $script ), true );
+		}
 	}
 }

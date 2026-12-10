@@ -104,7 +104,7 @@ final class BlockDefaults {
 				'maxWidth',
 				'shadow',
 			),
-			'artist-discography' => array( 'tableStyles', 'style' ),
+			'artist-discography' => array( 'tableStyles', 'style', 'view', 'perPage' ),
 		);
 		$player_bool_keys  = array( 'showArtwork', 'showMeta', 'showProgress', 'showTime', 'showTracklist', 'showProviderBadge', 'samplerMode', 'compact' );
 		$player_color_keys = array( 'backgroundColor', 'textColor', 'mutedColor', 'accentColor', 'playIconColor', 'borderColor' );
@@ -169,6 +169,18 @@ final class BlockDefaults {
 				}
 				if ( 'buyNowMode' === $key ) {
 					if ( ! is_string( $value ) || ! in_array( $value, array( 'picker', 'direct' ), true ) ) {
+						return self::invalid();
+					}
+					continue;
+				}
+				if ( 'view' === $key ) {
+					if ( ! is_string( $value ) || ! in_array( $value, array( 'cards', 'list' ), true ) ) {
+						return self::invalid();
+					}
+					continue;
+				}
+				if ( 'perPage' === $key ) {
+					if ( ! is_int( $value ) || $value < 1 || $value > 50 ) {
 						return self::invalid();
 					}
 					continue;

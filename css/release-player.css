@@ -234,6 +234,15 @@
 	max-height: 220px;
 	overflow-y: auto;
 }
+.mds-rm-player__tracklist > li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 36px;
+	padding: 6px 8px;
+	border-radius: 6px;
+}
 
 .mds-rm-player__track-btn {
 	display: flex;

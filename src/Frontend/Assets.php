@@ -338,7 +338,7 @@ final class Assets {
 				wp_enqueue_script(
 					'mds-rm-release-editor',
 					MDS_RM_URL . $editor_script,
-					array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-a11y' ),
+					array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-a11y', \MDS\AdminUi\AdminUiLoader::SCRIPT_HANDLE ),
 					filemtime( MDS_RM_PATH . $editor_script ),
 					true
 				);
@@ -366,7 +366,7 @@ final class Assets {
 				wp_enqueue_script(
 					'mds-rm-artist-editor',
 					MDS_RM_URL . $artist_script,
-					array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-a11y' ),
+					array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-a11y', \MDS\AdminUi\AdminUiLoader::SCRIPT_HANDLE ),
 					filemtime( MDS_RM_PATH . $artist_script ),
 					true
 				);
@@ -395,7 +395,7 @@ final class Assets {
 			wp_enqueue_script(
 				'mds-rm-csv-wizard',
 				MDS_RM_URL . $wizard_script,
-				array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-a11y', 'wp-api-fetch' ),
+				array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-a11y', 'wp-api-fetch', \MDS\AdminUi\AdminUiLoader::SCRIPT_HANDLE ),
 				file_exists( MDS_RM_PATH . $wizard_script ) ? (string) filemtime( MDS_RM_PATH . $wizard_script ) : MDS_RM_VERSION,
 				true
 			);
@@ -431,6 +431,8 @@ final class Assets {
 						'aiStatus'     => \MDS\ReleaseManager\Admin\ImportFieldMapper::ai_status(),
 						'counts'       => \MDS\ReleaseManager\Admin\ImportExportHandler::catalog_counts(),
 						'releaseTypes' => $release_types,
+						'version'      => MDS_RM_VERSION,
+						'iconSvg'      => \MDS\ReleaseManager\Core\BrandIcon::svg(),
 					)
 				) . ';',
 				'before'

@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { runSuiteHelper } = require('./helpers/localwp-env');
 
-test('Release Details uses the persisted settings section deck', async ({ browser }) => {
+test('About Release uses the persisted settings section deck', async ({ browser }) => {
 	test.setTimeout(120000);
 	const creds = JSON.parse(runSuiteHelper(['seed']));
 	const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
@@ -17,14 +17,23 @@ test('Release Details uses the persisted settings section deck', async ({ browse
 		]);
 
 		await page.goto('http://bgw-dev.local/wp-admin/post.php?post=92&action=edit', { waitUntil: 'domcontentloaded' });
-		await page.getByRole('tab', { name: 'Release Details' }).click();
+		await page.getByRole('tab', { name: 'About Release' }).click();
+		await expect(page.locator('#content')).toBeVisible();
+		await expect(page.locator('.mds-release-tab-body .mds-section-info')).toHaveCount(0);
+		await expect(page.locator('.mds-ui-tip-btn')).not.toHaveCount(0);
 
-		const deck = page.locator('.mds-ui-settings-deck');
+		const deck = page.locator('.mds-ui-settings-deck').first();
 		const section = page.locator('.mds-ui-settings-section-card').filter({ hasText: 'Label & Distribution' });
 		await expect(deck).toBeVisible();
+		await expect(page.locator('.mds-ui-settings-deck')).toHaveCount(1);
 		await expect(section).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Screen Options' })).toHaveCount(1);
-		await expect(deck.locator('.mds-ui-settings-section-card')).toHaveCount(4);
+		await expect(page.getByRole('tab', { name: 'Copyright' })).toHaveCount(0);
+		await expect(page.getByRole('tab', { name: 'Industry Codes' })).toHaveCount(0);
+		await expect(page.getByRole('heading', { name: 'Copyright & Legal Notices' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Industry Codes' })).toBeVisible();
+		await expect(deck.locator('.mds-ui-settings-section-card')).toHaveCount(7);
+		await expect(deck.locator('#content')).toBeVisible();
+		await expect(deck.locator('[aria-label^="Reorder Release Description"]')).toBeVisible();
 
 		await page.getByRole('button', { name: 'Screen Options' }).click();
 		await expect(page.locator('.mds-ui-settings-visible-sections')).toHaveCount(0);
@@ -36,7 +45,7 @@ test('Release Details uses the persisted settings section deck', async ({ browse
 		await expect(deck.locator('.mds-ui-settings-deck-grid')).toHaveClass(/cols-1/);
 
 		await page.reload({ waitUntil: 'domcontentloaded' });
-		await page.getByRole('tab', { name: 'Release Details' }).click();
+		await page.getByRole('tab', { name: 'About Release' }).click();
 		await expect(deck.locator('.mds-ui-settings-deck-grid')).toHaveClass(/cols-1/);
 
 		await page.getByRole('button', { name: 'Screen Options' }).click();
@@ -46,8 +55,8 @@ test('Release Details uses the persisted settings section deck', async ({ browse
 		const identityHandle = deck.getByRole('button', { name: /Reorder Release Identity/ });
 		await identityHandle.focus();
 		await identityHandle.press('ArrowDown');
-		await expect(deck.locator('.mds-ui-settings-section-card').nth(0)).toContainText('Primary Artist');
-		await expect(deck.locator('.mds-ui-settings-section-card').nth(1)).toContainText('Release Identity');
+		await expect(deck.locator('.mds-ui-settings-section-card').nth(1)).toContainText('Primary Artist');
+		await expect(deck.locator('.mds-ui-settings-section-card').nth(2)).toContainText('Release Identity');
 		await page.getByRole('button', { name: 'Reset Layout' }).click();
 
 		await page.setViewportSize({ width: 782, height: 900 });
@@ -55,6 +64,46 @@ test('Release Details uses the persisted settings section deck', async ({ browse
 		await expect(section).toHaveAttribute('draggable', 'false');
 		const overflow = await page.evaluate(() => document.querySelector('.mds-ui-settings-deck').scrollWidth > document.querySelector('.mds-ui-settings-deck').clientWidth);
 		expect(overflow).toBe(false);
+
+		await page.goto('http://bgw-dev.local/wp-admin/post.php?post=70&action=edit', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByRole('tab', { name: 'About Me' })).toHaveAttribute('aria-selected', 'true');
+		await expect(page.locator('#content')).toBeVisible();
+		await expect(page.getByRole('tab', { name: /^Discography/ })).toBeVisible();
+		await expect(page.getByRole('tab', { name: 'Biography' })).toHaveCount(0);
+		await expect(page.getByRole('tab', { name: 'Profile & Contact' })).toHaveCount(0);
+		await expect(page.locator('.mds-release-tab-body .mds-section-info')).toHaveCount(0);
+		await expect(page.locator('.mds-ui-tip-btn')).not.toHaveCount(0);
+		const artistDeck = page.locator('.mds-ui-settings-deck').first();
+		await expect(artistDeck.locator('#content')).toBeVisible();
+		await expect(artistDeck.locator('[aria-label^="Reorder Biography"]')).toBeVisible();
+		await expect(artistDeck.locator('.mds-ui-settings-section-card')).toHaveCount(3);
+		await expect(page.locator('.mds-editor-about-divider')).toHaveCount(0);
+
+		await page.goto('http://bgw-dev.local/release/what-the-gold/', { waitUntil: 'domcontentloaded' });
+		await expect(page.locator('.mds-release-links__label').first()).toBeVisible();
+		await expect(page.locator('.mds-release-links__link--buy')).toBeVisible();
+		await expect(page.locator('.mds-rm-player__time')).not.toHaveText('0:00 / 0:00');
+		await expect(page.locator('.mds-rm-player__tracklist > li')).toHaveCount(3);
+		await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+		await expect(page.locator('.mds-release-meta__item--artist a')).toContainText('Brian Walton');
+
+		await page.goto('http://bgw-dev.local/artist/brian-walton/', { waitUntil: 'domcontentloaded' });
+		await expect(page.locator('.mds-discography__card')).toHaveCount(10);
+		await expect(page.locator('.mds-discography__cards')).toBeVisible();
+		await page.getByRole('button', { name: 'List' }).click();
+		await expect(page.locator('.mds-discography__scroll')).toBeVisible();
+		await expect(page.locator('.mds-discography__cards')).toBeHidden();
+		await expect(page.locator('[data-mds-artist-bio-toggle]')).toBeVisible();
+		await expect(page.locator('main .mds-artist-fallback__image')).toHaveAttribute('alt', 'Brian Walton');
+
+		await page.goto('http://bgw-dev.local/wp-admin/post.php?post=70&action=edit', { waitUntil: 'domcontentloaded' });
+		await page.getByRole('tab', { name: /^Discography/ }).click();
+		const bulkRouting = page.locator('.mds-ui-settings-section-card').filter({ hasText: 'Bulk Routing Action' });
+		await expect(bulkRouting).toBeVisible();
+		await expect(bulkRouting.locator('.mds-routing-table')).toBeVisible();
+		const decodedTitles = await page.locator('.mds-routing-table tbody a').allTextContents();
+		expect(decodedTitles.some(( title ) => /&#|&[a-z]+;/i.test( title ))).toBe(false);
+		expect(decodedTitles).toContain('What the …. (Gold)');
 
 		await page.goto('http://bgw-dev.local/wp-admin/admin.php?page=mds-release-settings', { waitUntil: 'domcontentloaded' });
 		await expect(page.locator('.mds-ui-settings-deck')).toBeVisible();

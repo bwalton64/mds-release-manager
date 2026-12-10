@@ -14,6 +14,14 @@
 		ToggleControl,
 	} = wp.components;
 	const { __, sprintf } = wp.i18n;
+	const SettingsDeck = window.MdsAdminUi && window.MdsAdminUi.SettingsDeck;
+	const EditorTabs = window.MdsAdminUi && window.MdsAdminUi.EditorTabs;
+	const FieldLabel = window.MdsAdminUi && window.MdsAdminUi.FieldLabel;
+	const fieldLabel = (label, tooltip) => FieldLabel ? el(FieldLabel, { label, tooltip }) : label;
+	const fieldLabelProps = (label, tooltip) => ({ label: fieldLabel(label, tooltip), 'aria-label': label });
+	const decodeEntities = (value) => wp.htmlEntities && typeof wp.htmlEntities.decodeEntities === 'function'
+		? wp.htmlEntities.decodeEntities(String(value || ''))
+		: String(value || '');
 	const speak = wp.a11y && typeof wp.a11y.speak === 'function' ? wp.a11y.speak : () => {};
 
 	const data = window.mdsArtistEditorData;
@@ -84,14 +92,22 @@
 		);
 	}
 
-	function InfoCallout({ title, summary, tip }) {
-		return el('div', { className: 'mds-section-info', role: 'note' },
-			el('span', { className: 'dashicons dashicons-info-outline mds-section-info__icon', 'aria-hidden': true }),
-			el('div', { className: 'mds-section-info__body' },
-				el('strong', { className: 'mds-section-info__title' }, title),
-				el('p', { className: 'mds-section-info__summary' }, summary),
-				tip && el('p', { className: 'mds-section-info__inheritance' }, tip)
-			)
+	function EditorSettingsDeck({ screenId, sections, columns = 2 }) {
+		if (SettingsDeck) {
+			return el(SettingsDeck, {
+				screenId,
+				preferencePath: '/mds/v1/settings-layout',
+				columns,
+				sections,
+			});
+		}
+		return el(Fragment, null,
+			sections.map((section) => el(Card, { key: section.id, className: 'mds-editor-card' },
+				el(CardBody, null,
+					section.title && el('h3', { className: 'mds-card-subheading' }, section.title),
+					section.render()
+				)
+			))
 		);
 	}
 
@@ -104,12 +120,17 @@
 			while (source.firstChild) {
 				host.appendChild(source.firstChild);
 			}
+			return () => {
+				while (host.firstChild) {
+					source.appendChild(host.firstChild);
+				}
+			};
 		}, []);
 		return el('div', { ref: hostRef, className: 'mds-content-editor-slot' });
 	}
 
 	function ArtistWorkspace() {
-		const initialTab = window.location.hash === '#mds_artist_release_routing' ? 'routing' : (data.defaultTab || 'bio');
+		const initialTab = window.location.hash === '#mds_artist_release_routing' ? 'routing' : (data.defaultTab || 'about');
 		const [activeTab, setActiveTab] = useState(initialTab);
 
 		// Profile state
@@ -123,7 +144,7 @@
 		// Release Routing state
 		const [artistPolicy, setArtistPolicy] = useState(data.artistReleasesRoutingMode || 'fallback');
 		const [releases, setReleases] = useState(() =>
-			(Array.isArray(data.releases) ? data.releases : []).map((r) => ({ ...r, dirty: false }))
+			(Array.isArray(data.releases) ? data.releases : []).map((r) => ({ ...r, title: decodeEntities(r.title), dirty: false }))
 		);
 		const [selectedIds, setSelectedIds] = useState({});
 		const [bulkMode, setBulkMode] = useState('');
@@ -488,8 +509,7 @@
 		const showInvalidRedirectWarning = homepageRouting && !isValidExternalUrl(homepageUrl, data.permalink);
 
 		const tabs = [
-			{ name: 'bio', title: __('Biography', 'mds-release-manager') },
-			{ name: 'profile', title: __('Profile & Contact', 'mds-release-manager') },
+			{ name: 'about', title: __('About Me', 'mds-release-manager') },
 			{
 				name: 'routing',
 				title: sprintf(
@@ -512,28 +532,38 @@
 				el('input', { type: 'hidden', name: 'artist_releases_routing_mode', value: artistPolicy })
 			),
 
-			el(TabPanel, {
+			el(EditorTabs || TabPanel, {
 				className: 'mds-release-tabs',
+				core: EditorTabs ? 'release-manager' : undefined,
+				postType: EditorTabs ? 'artist' : undefined,
+				coreTabs: EditorTabs ? tabs : undefined,
+				renderContext: EditorTabs ? { postId: data.postId, activeTab, setActiveTab } : undefined,
 				activeClass: 'is-active',
 				initialTabName: initialTab,
 				onSelect: (tabName) => setActiveTab(tabName),
-				tabs,
+				tabs: EditorTabs ? undefined : tabs,
 			}, (tab) => {
 				const currentTab = tab && tab.name ? tab.name : activeTab;
 				return el(Fragment, null,
-					// Keep Profile & Contact mounted (toggled with `hidden`) so the slotted TinyMCE `artist_contact` iframe never resets!
-					el('div', { className: 'mds-release-tab-body', hidden: currentTab !== 'profile' },
-						el(InfoCallout, {
-							title: __('Artist Profile & Links', 'mds-release-manager'),
-							summary: __('Set your official website, default store link, and booking contact. Together with your Biography and Artist Photo, these power your public Artist Page automatically.', 'mds-release-manager'),
-						}),
-						el(Card, { className: 'mds-editor-card' },
-							el(CardBody, null,
-								el('h3', { className: 'mds-card-subheading' }, __('Official Website & Store', 'mds-release-manager')),
-								el('div', { className: 'mds-audio-bar' },
+					el('div', { className: 'mds-release-tab-body', hidden: currentTab !== 'about' },
+						el(EditorSettingsDeck, {
+							screenId: 'artist-about',
+							columns: 2,
+							sections: [
+								{
+									id: 'artist-biography',
+									title: __('Biography', 'mds-release-manager'),
+									span: 'full',
+									render: () => el(BioEditorSlot),
+								},
+								{
+									id: 'official-website-store',
+									title: __('Official Website & Store', 'mds-release-manager'),
+									render: () => el(Fragment, null,
+										el('div', { className: 'mds-audio-bar' },
 									el('div', { style: { flex: '1 1 auto' } },
 										el(TextControl, {
-											label: __('Official Website URL', 'mds-release-manager'),
+											...fieldLabelProps(__('Official Website URL', 'mds-release-manager'), __('The official website shown on this Artist profile.', 'mds-release-manager')),
 											type: 'url',
 											placeholder: 'https://...',
 											value: homepageUrl,
@@ -552,8 +582,7 @@
 								),
 								el('div', { style: { marginTop: '12px' } },
 									el(ToggleControl, {
-										label: __('Send visitors straight to my official website', 'mds-release-manager'),
-										help: __('When enabled with a valid website URL above, visiting this Artist Page redirects fans directly to your external site.', 'mds-release-manager'),
+										...fieldLabelProps(__('Send visitors straight to my official website', 'mds-release-manager'), __('Redirect visitors from this Artist page to the valid official website above.', 'mds-release-manager')),
 										checked: homepageRouting,
 										onChange: setHomepageRouting,
 										__nextHasNoMarginBottom: true,
@@ -561,8 +590,7 @@
 								),
 								el('div', { style: { marginTop: '16px' } },
 									el(TextControl, {
-										label: __('Default Store / Buy Now URL', 'mds-release-manager'),
-										help: __('Optional default store link used on Releases by this artist that do not set their own Buy Now link.', 'mds-release-manager'),
+										...fieldLabelProps(__('Default Store / Buy Now URL', 'mds-release-manager'), __('Fallback purchase link for this Artist’s releases that do not define their own Buy Now URL.', 'mds-release-manager')),
 										type: 'url',
 										placeholder: 'https://...',
 										value: defaultStoreUrl,
@@ -575,27 +603,25 @@
 									el(Notice, { status: 'warning', isDismissible: false },
 										__('Website redirect is enabled, but the URL above is missing or invalid. Visitors will see your built-in Artist Page until a valid external URL is entered.', 'mds-release-manager')
 									)
-								)
-							)
-						),
-						el(Card, { className: 'mds-editor-card' },
-							el(CardBody, null,
-								el('h3', { className: 'mds-card-subheading' }, __('Contact & Booking', 'mds-release-manager')),
-								el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
+									)
+									)
+								},
+								{
+									id: 'contact-booking',
+									title: __('Contact & Booking', 'mds-release-manager'),
+									render: () => el('div', { className: 'mds-editor-grid mds-editor-grid--2col' },
 									el(TextControl, {
-										label: __('Booking / Press Email', 'mds-release-manager'),
+										...fieldLabelProps(__('Booking / Press Email', 'mds-release-manager'), __('Direct email for booking inquiries, press, or licensing.', 'mds-release-manager')),
 										type: 'email',
 										placeholder: 'booking@mydomain.com',
-										help: __('Direct email for booking inquiries, press, or licensing.', 'mds-release-manager'),
 										value: bookingEmail,
 										onChange: setBookingEmail,
 										__next40pxDefaultSize: true,
 										__nextHasNoMarginBottom: true,
 									}),
 									el(TextControl, {
-										label: __('Management / Label Contact', 'mds-release-manager'),
+										...fieldLabelProps(__('Management / Label Contact', 'mds-release-manager'), __('Optional management company, agent, or record label name.', 'mds-release-manager')),
 										placeholder: __('e.g. Agency or Label Name', 'mds-release-manager'),
-										help: __('Optional management company, agent, or record label name.', 'mds-release-manager'),
 										value: managementContact,
 										onChange: setManagementContact,
 										__next40pxDefaultSize: true,
@@ -603,8 +629,7 @@
 									}),
 									el('div', { className: 'mds-editor-field mds-editor-field--full' },
 										el(TextareaControl, {
-											label: __('Additional Contact & Booking Notes', 'mds-release-manager'),
-											help: __('Optional extra contact details, territory representation, or press instructions shown on your Artist Page.', 'mds-release-manager'),
+											...fieldLabelProps(__('Additional Contact & Booking Notes', 'mds-release-manager'), __('Optional contact details, territory representation, or press instructions shown on the Artist page.', 'mds-release-manager')),
 											rows: 3,
 											value: contactNotes,
 											onChange: setContactNotes,
@@ -612,39 +637,35 @@
 										})
 									)
 								)
-							)
-						)
-					),
-					el('div', { className: 'mds-release-tab-body', hidden: currentTab !== 'bio' },
-						el(InfoCallout, {
-							title: __('Artist Biography', 'mds-release-manager'),
-							summary: __('Write your artist biography shown on your public Artist Page, press kits, and EPKs.', 'mds-release-manager'),
-						}),
-						el(BioEditorSlot)
+								}
+							],
+						})
 					),
 					el('div', { className: 'mds-release-tab-body', hidden: currentTab !== 'routing' },
-						el(InfoCallout, {
-							title: __('Discography & Release Link Destination', 'mds-release-manager'),
-							summary: __('Choose where fans go when they click a release on this artist’s discography, or customize individual releases below.', 'mds-release-manager'),
-						}),
-						el(Card, { className: 'mds-editor-card' },
-							el(CardBody, null,
-								el('div', { style: { maxWidth: '520px' } },
+						el(EditorSettingsDeck, {
+							screenId: 'artist-discography-routing',
+							columns: 1,
+							sections: [
+								{
+									id: 'default-routing-policy',
+									title: __('Default Routing Policy', 'mds-release-manager'),
+									span: 'full',
+									render: () => el('div', { style: { maxWidth: '520px' } },
 									el(SelectControl, {
-										label: __('Default Routing Policy for All Releases', 'mds-release-manager'),
-										help: __('Applies to every release below set to "Inherit Artist Default".', 'mds-release-manager'),
+										...fieldLabelProps(__('Default Routing Policy for All Releases', 'mds-release-manager'), __('Applies to each linked release set to Inherit Artist Default.', 'mds-release-manager')),
 										value: artistPolicy,
 										options: data.artistModes || [],
 										onChange: setArtistPolicy,
 										__next40pxDefaultSize: true,
 										__nextHasNoMarginBottom: true,
 									})
-								)
-							)
-						),
-						el(Card, { className: 'mds-editor-card' },
-							el(CardBody, null,
-								releases.length === 0
+								),
+								},
+								{
+									id: 'release-routing-table',
+									title: __('Bulk Routing Action', 'mds-release-manager'),
+									span: 'full',
+									render: () => releases.length === 0
 									? el('p', { className: 'description' },
 										__('No releases are currently linked to this Artist. Once releases are assigned to this Artist, you can manage their individual and bulk routing rules here.', 'mds-release-manager')
 									)
@@ -652,8 +673,7 @@
 										el('div', { className: 'mds-routing-toolbar' },
 											el('div', { className: 'mds-routing-bulk-controls' },
 												el(SelectControl, {
-													label: __('Bulk routing action', 'mds-release-manager'),
-													hideLabelFromVision: true,
+													...fieldLabelProps(__('Bulk routing action', 'mds-release-manager'), __('Choose the routing mode to apply to all selected releases.', 'mds-release-manager')),
 													value: bulkMode,
 													options: bulkOptions,
 													onChange: setBulkMode,
@@ -665,8 +685,7 @@
 											),
 											el('div', { className: 'mds-routing-search-wrap' },
 												el(SearchControl, {
-													label: __('Filter releases by title or UPC', 'mds-release-manager'),
-													hideLabelFromVision: true,
+													...fieldLabelProps(__('Filter releases', 'mds-release-manager'), __('Filter the table by release title or UPC/EAN.', 'mds-release-manager')),
 													placeholder: __('Filter releases by title or UPC…', 'mds-release-manager'),
 													value: searchQuery,
 													onChange: setSearchQuery,
@@ -726,8 +745,7 @@
 															el('td', null, el('code', null, row.upc || '—')),
 															el('td', null,
 																el(SelectControl, {
-																	label: sprintf(__('Routing mode for %s', 'mds-release-manager'), row.title),
-																	hideLabelFromVision: true,
+																	...fieldLabelProps(sprintf(__('Routing mode for %s', 'mds-release-manager'), row.title), __('Set how visitors are routed from this release.', 'mds-release-manager')),
 																	value: row.ownMode,
 																	options: data.releaseModes || [],
 																	onChange: (val) => updateReleaseRow(row.id, { ownMode: val }),
@@ -738,8 +756,7 @@
 															el('td', null,
 																isCustom
 																	? el(TextControl, {
-																		label: sprintf(__('Custom redirect URL for %s', 'mds-release-manager'), row.title),
-																		hideLabelFromVision: true,
+																		...fieldLabelProps(sprintf(__('Custom redirect URL for %s', 'mds-release-manager'), row.title), __('The exact destination used for this release’s custom redirect.', 'mds-release-manager')),
 																		type: 'url',
 																		placeholder: 'https://...',
 																		value: row.customUrl || '',
@@ -772,8 +789,9 @@
 											}, routingSaving ? __('Saving & syncing…', 'mds-release-manager') : __('Save Routing Changes', 'mds-release-manager'))
 										)
 									)
-							)
-						)
+								},
+							],
+						})
 					)
 				);
 			}),

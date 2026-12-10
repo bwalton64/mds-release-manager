@@ -257,7 +257,7 @@ final class Editor {
 				'default_hidden_boxes' => array( 'pageparentdiv' ),
 				'always_visible_boxes' => array( 'postexcerpt' ),
 				'enforce_order'        => true,
-				'default_tab'          => 'bio',
+				'default_tab'          => 'about',
 			);
 		} else {
 			$config = array(
@@ -266,7 +266,7 @@ final class Editor {
 				'default_hidden_boxes' => array( 'pageparentdiv' ),
 				'always_visible_boxes' => array( 'postexcerpt' ),
 				'enforce_order'        => true,
-				'default_tab'          => 'story',
+				'default_tab'          => 'about',
 			);
 		}
 

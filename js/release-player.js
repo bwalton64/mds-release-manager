@@ -185,7 +185,7 @@
 				this.setStatus( '' );
 				return data;
 			} catch ( err ) {
-				this.setStatus( i18n.unavailable || 'Audio preview unavailable.' );
+				this.setUnavailable();
 				return null;
 			} finally {
 				this.setLoading( false );
@@ -486,7 +486,26 @@
 
 		handlePlaybackError() {
 			this.pause();
+			this.setUnavailable();
+		}
+
+		setUnavailable() {
 			this.setStatus( i18n.unavailable || 'Audio preview unavailable.' );
+			if ( this.playBtn ) {
+				this.playBtn.disabled = true;
+			}
+			const transport = this.root.querySelector( '.mds-rm-player__controls' );
+			const timeline = this.root.querySelector( '.mds-rm-player__timeline' );
+			const tracklist = this.root.querySelector( '.mds-rm-player__tracklist' );
+			if ( transport ) {
+				transport.hidden = true;
+			}
+			if ( timeline ) {
+				timeline.hidden = true;
+			}
+			if ( tracklist ) {
+				tracklist.hidden = true;
+			}
 		}
 
 		highlightTracklist( index ) {

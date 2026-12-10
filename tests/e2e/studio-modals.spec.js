@@ -5,7 +5,7 @@ function runHelper(args) {
 	return runSuiteHelper(args);
 }
 
-async function verifyUnifiedStudio(page, entryLabel, postTitle, minGroups = 3, minNavItems = 8) {
+async function verifyUnifiedStudio(page, postTitle, minGroups = 3, minNavItems = 8) {
 	const consoleErrors = [];
 	const pageErrors = [];
 	const httpErrors = [];
@@ -23,13 +23,12 @@ async function verifyUnifiedStudio(page, entryLabel, postTitle, minGroups = 3, m
 	page.on('response', onResp);
 
 	try {
-		const btn = page.locator('button').filter({ hasText: 'MDS Toolkit' }).first();
+		const btn = page.locator('.mds-ui-toolkit-trigger').first();
 		await expect(btn, 'MDS Toolkit trigger visible').toBeVisible({ timeout: 10000 });
-		const hasTriggerIcon = (await btn.locator('[data-fa-icon], svg').count()) > 0;
-		expect(hasTriggerIcon, 'MDS Toolkit trigger has a Font Awesome SVG icon').toBe(true);
+		const hasTriggerIcon = (await btn.locator('.mds-ui-toolkit-trigger-logo svg').count()) > 0;
+		expect(hasTriggerIcon, 'MDS Toolkit trigger has the brand logo').toBe(true);
 
 		await btn.click();
-		await page.getByRole('menuitem', { name: entryLabel }).click();
 		const frame = page.locator('.mds-ui-app-modal-frame').first();
 		await expect(frame, `MDS Toolkit opens unified ${postTitle}`).toBeVisible({ timeout: 8000 });
 		await expect(frame.locator('.mds-ui-app-modal-title'), 'Unified Toolkit title').toHaveText('MDS Toolkit');
@@ -41,19 +40,24 @@ async function verifyUnifiedStudio(page, entryLabel, postTitle, minGroups = 3, m
 		const navGroupCount = await frame.locator('.mds-ui-app-modal-nav .mds-ui-app-modal-nav-group').count();
 		const navIconCount = await frame.locator('.mds-ui-app-modal-nav .mds-ui-app-modal-nav-btn svg').count();
 
-		// 2. Instant StudioDashboard renders immediately
+		// 2. The shared Toolkit Overview renders immediately.
+		const overviewCount = await frame.getByRole('tab', { name: 'Overview', exact: true }).count();
+		const dashboardCount = await frame.getByRole('tab', { name: 'Dashboard', exact: true }).count();
 		const hasDashboard = (await frame.locator('.mds-ui-studio-dashboard').count()) > 0;
 		const mainText = await frame.locator('.mds-ui-app-modal-main').innerText();
 		const hasObjectObject = mainText.includes('[object Object]');
 
-		console.log(`[STUDIO] ${postTitle}: dockedNav=${dockedNavCount}, nestedSidebar=${nestedSidebarCount}, navGroups=${navGroupCount}, navBtns=${navBtnCount}, navIcons=${navIconCount}, dashboard=${hasDashboard}, httpErrs=${httpErrors.length}, consoleErrs=${consoleErrors.length}`);
+		console.log(`[TOOLKIT] ${postTitle}: dockedNav=${dockedNavCount}, nestedSidebar=${nestedSidebarCount}, navGroups=${navGroupCount}, navBtns=${navBtnCount}, navIcons=${navIconCount}, overview=${hasDashboard}, httpErrs=${httpErrors.length}, consoleErrs=${consoleErrors.length}`);
 
 		expect(dockedNavCount, `${postTitle} has flush-docked AppModalShell sidebar`).toBe(1);
 		expect(nestedSidebarCount, `${postTitle} has zero disconnected nested sidebars`).toBe(0);
 		expect(navGroupCount, `${postTitle} groups all installed workflows`).toBeGreaterThanOrEqual(minGroups);
 		expect(navBtnCount, `${postTitle} sidebar has nav items`).toBeGreaterThanOrEqual(minNavItems);
 		expect(navIconCount, `${postTitle} sidebar items have icons`).toBeGreaterThanOrEqual(minNavItems);
-		expect(hasDashboard, `${postTitle} renders an overview immediately`).toBe(true);
+		expect(overviewCount, `${postTitle} keeps one Overview tab per companion`).toBeGreaterThanOrEqual(minGroups);
+		expect(dashboardCount, `${postTitle} has no duplicate Dashboard tab`).toBe(0);
+		expect(hasDashboard, `${postTitle} renders its first companion Overview immediately`).toBe(true);
+		expect(await frame.locator('.mds-ui-tier-badge, .mds-ui-studio-tier, .mds-ui-header-pill.is-tier-pro, .mds-ui-header-pill.is-tier-free').count()).toBe(0);
 		expect(hasObjectObject, `${postTitle} has no [object Object]`).toBe(false);
 		expect(pageErrors, `${postTitle} zero pageErrors`).toEqual([]);
 		expect(httpErrors, `${postTitle} zero HTTP 4xx/5xx`).toEqual([]);
@@ -88,13 +92,13 @@ test('Verify Unified Record Toolkits on Release 92 & Artist 70', async ({ browse
 		await page.goto('http://bgw-dev.local/wp-admin/post.php?post=92&action=edit', { waitUntil: 'domcontentloaded' });
 		await page.waitForTimeout(1500);
 		await page.evaluate(() => { const d = document.getElementById('post-lock-dialog'); if (d) d.remove(); });
-		await verifyUnifiedStudio(page, 'Catalog Studio', 'Release Studio', 3, 12);
+		await verifyUnifiedStudio(page, 'Release Studio', 3, 12);
 
 		// Artist 70: one Toolkit grouping Catalog, Commerce, and Frontstage.
 		await page.goto('http://bgw-dev.local/wp-admin/post.php?post=70&action=edit', { waitUntil: 'domcontentloaded' });
 		await page.waitForTimeout(1500);
 		await page.evaluate(() => { const d = document.getElementById('post-lock-dialog'); if (d) d.remove(); });
-		await verifyUnifiedStudio(page, 'Catalog Studio', 'Artist Studio', 3, 8);
+		await verifyUnifiedStudio(page, 'Artist Studio', 3, 8);
 
 		await context.close();
 	} finally {

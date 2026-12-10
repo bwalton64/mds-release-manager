@@ -1,7 +1,7 @@
 (function (wp) {
 	const { createElement: el, Fragment, useEffect, useState } = wp.element;
 	const { InspectorControls, useBlockProps } = wp.blockEditor;
-	const { Button, ComboboxControl, Notice, PanelBody } = wp.components;
+	const { Button, ComboboxControl, Notice, PanelBody, RangeControl, SelectControl } = wp.components;
 	const { __, sprintf } = wp.i18n;
 	const ServerSideRender = wp.serverSideRender.ServerSideRender || wp.serverSideRender;
 	const name = 'mds-rm/artist-discography';
@@ -98,6 +98,22 @@
 					isLoading: results.loading || selected.loading,
 					onFilterValueChange: (value) => { setSearch(value.trim()); setPage(1); },
 					onChange: (value) => setAttributes({ artistId: Number(value) || 0 }),
+				}),
+				el(SelectControl, {
+					label: __('Default View', 'mds-release-manager'),
+					value: attributes.view || 'cards',
+					options: [
+						{ label: __('Cards', 'mds-release-manager'), value: 'cards' },
+						{ label: __('Compact List', 'mds-release-manager'), value: 'list' },
+					],
+					onChange: (view) => setAttributes({ view }),
+				}),
+				el(RangeControl, {
+					label: __('Releases Per Page', 'mds-release-manager'),
+					value: attributes.perPage || 10,
+					min: 1,
+					max: 50,
+					onChange: (perPage) => setAttributes({ perPage }),
 				}),
 				!!artistId && el(Button, { variant: 'secondary', onClick: () => setAttributes({ artistId: 0 }) }, __('Use current Artist', 'mds-release-manager')),
 				page > 1 && el(Button, { variant: 'tertiary', onClick: () => setPage(page - 1) }, __('Previous results', 'mds-release-manager')),

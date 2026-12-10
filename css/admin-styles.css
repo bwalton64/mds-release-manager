@@ -1686,6 +1686,16 @@ dialog.mds-preview-dialog::backdrop {
 	padding-bottom: 10px;
 	border-bottom: 1px solid #e2e4e7;
 }
+.mds-csv-export-deck-content .mds-panel {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+.mds-csv-import-surface {
+	margin-top: 20px;
+}
 .mds-csv-form-table {
 	margin-top: 0;
 }
@@ -2586,87 +2596,7 @@ body.mds-rm-catalog-screen .mds-core-header {
 	color: #50575e;
 }
 
-/* Unified Studios Dropdown & Inline Header Checklist */
-.mds-cpt-studios-dropdown {
-	position: relative;
-	display: inline-block;
-	vertical-align: middle;
-}
-
-.mds-cpt-studios-trigger {
-	display: inline-flex !important;
-	align-items: center;
-	gap: 5px;
-	vertical-align: middle;
-}
-
-.mds-cpt-studios-trigger .dashicons {
-	font-size: 15px;
-	width: 15px;
-	height: 15px;
-	line-height: 15px;
-}
-
-.mds-cpt-toolkit-icon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 15px;
-	height: 15px;
-	flex-shrink: 0;
-}
-
-.mds-cpt-toolkit-icon svg {
-	width: 15px;
-	height: 15px;
-	display: block;
-	fill: currentColor;
-}
-
-.mds-cpt-studios-caret {
-	font-size: 11px;
-	margin-left: 2px;
-}
-
-.mds-cpt-studios-menu {
-	position: absolute;
-	top: calc(100% + 4px);
-	left: 0;
-	z-index: 10000;
-	min-width: 210px;
-	padding: 6px;
-	background: #ffffff;
-	border: 1px solid #c3c4c7;
-	border-radius: 6px;
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-}
-
-.mds-cpt-studios-item {
-	appearance: none;
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	width: 100%;
-	padding: 8px 10px;
-	border: 0;
-	border-radius: 4px;
-	background: transparent;
-	color: #1d2327;
-	font-size: 13px;
-	font-weight: 500;
-	text-align: left;
-	cursor: pointer;
-}
-
-.mds-cpt-studios-item:hover,
-.mds-cpt-studios-item:focus-visible {
-	background: #f0f6fc;
-	color: #2271b1;
-	outline: none;
-}
+/* Inline Header Checklist */
 
 .mds-editor-readiness-inline {
 	display: inline-flex;

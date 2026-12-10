@@ -190,13 +190,40 @@ final class ReleaseLinks {
 				continue;
 			}
 			foreach ( $available as $name => &$link ) {
-				if ( 0 === strcasecmp( $name, $provider['name'] ) ) {
+				$provider_key = strtolower( preg_replace( '/[^a-z0-9]+/i', '', (string) $provider['name'] ) ?? '' );
+				$link_key     = strtolower( preg_replace( '/[^a-z0-9]+/i', '', (string) $name ) ?? '' );
+				if ( '' !== $provider_key && $provider_key === $link_key ) {
 					$link['icon']  = ! empty( $provider['icon'] ) ? $provider['icon'] : 'fas fa-link';
 					$link['color'] = isset( $provider['color'] ) ? $provider['color'] : '';
+					$link['title'] = self::provider_label( (string) $provider['name'] );
 				}
 			}
 			unset( $link );
 		}
+		$extended_providers = array(
+			'deezer'   => array(
+				'title' => 'Deezer',
+				'icon'  => 'fab fa-deezer',
+				'color' => '#A238FF',
+			),
+			'bandcamp' => array(
+				'title' => 'Bandcamp',
+				'icon'  => 'fab fa-bandcamp',
+				'color' => '#1DA0C3',
+			),
+			'tidal'    => array(
+				'title' => 'TIDAL',
+				'icon'  => 'fas fa-water',
+				'color' => '#000000',
+			),
+		);
+		foreach ( $available as $name => &$link ) {
+			$key = strtolower( preg_replace( '/[^a-z0-9]+/i', '', (string) $name ) ?? '' );
+			if ( isset( $extended_providers[ $key ] ) ) {
+				$link = array_merge( $link, $extended_providers[ $key ] );
+			}
+		}
+		unset( $link );
 		$buy_now_links = class_exists( 'MDS\ReleaseManager\Core\ReleaseModel' ) ? \MDS\ReleaseManager\Core\ReleaseModel::get_buy_now_links( $post->ID ) : array();
 		$buy_url       = class_exists( 'MDS\ReleaseManager\Core\ReleaseModel' ) ? \MDS\ReleaseManager\Core\ReleaseModel::get_primary_buy_now_url( $post->ID ) : (string) get_post_meta( $post->ID, 'buy_now_link', true );
 		$release_mode  = get_post_meta( $post->ID, 'buy_now_mode', true );
@@ -264,7 +291,7 @@ final class ReleaseLinks {
 			if ( ! $link ) {
 				continue;
 			}
-			$label = '__buy_now' === $name ? __( 'Buy Now', 'mds-release-manager' ) : $name;
+			$label = '__buy_now' === $name ? __( 'Buy Now', 'mds-release-manager' ) : self::provider_label( $name );
 			$title = isset( $link['title'] ) && is_string( $link['title'] ) && '' !== $link['title'] ? $link['title'] : $label;
 			$icon  = isset( $link['icon'] ) && is_string( $link['icon'] ) ? trim( $link['icon'] ) : '';
 			if ( ! preg_match( '/^(?:dashicons dashicons-[a-z0-9-]+|(?:fa[srbl]|fa-(?:solid|regular|brands|light)) fa-[a-z0-9-]+)$/D', $icon ) ) {
@@ -278,11 +305,12 @@ final class ReleaseLinks {
 			$modal_attrs = ( '__buy_now' === $name && $use_buy_modal )
 				? ' data-mds-buy-now-modal="' . esc_attr( $buy_dialog_id ) . '" aria-haspopup="dialog" aria-controls="' . esc_attr( $buy_dialog_id ) . '"'
 				: '';
-			$output     .= '<a class="mds-release-links__link" href="' . esc_url( $link['url'] ) . '" aria-label="' . esc_attr( $title ) . '" title="' . esc_attr( $title ) . '"' .
+			$classes     = 'mds-release-links__link' . ( '__buy_now' === $name ? ' mds-release-links__link--buy' : '' );
+			$output     .= '<a class="' . esc_attr( $classes ) . '" href="' . esc_url( $link['url'] ) . '" aria-label="' . esc_attr( $title ) . '" title="' . esc_attr( $title ) . '"' .
 				( $new_tab ? ' target="_blank" rel="noopener noreferrer"' : '' ) .
 				( $color ? ' style="--mds-links-provider-background:' . esc_attr( $color ) . '"' : '' ) .
 				$modal_attrs .
-				'><i class="' . esc_attr( $icon ) . '" aria-hidden="true"></i></a>';
+				'><i class="' . esc_attr( $icon ) . '" aria-hidden="true"></i><span class="mds-release-links__label">' . esc_html( $title ) . '</span></a>';
 		}
 		$modal_html = '';
 		if ( $use_buy_modal && ! empty( $ordered['__buy_now'] ) ) {
@@ -318,9 +346,9 @@ final class ReleaseLinks {
 		}
 		self::enqueue_assets();
 		$style = ReleaseMeta::style_attribute( isset( $attributes['styles'] ) ? $attributes['styles'] : array(), self::style_fields(), 'links' );
-		return '<div class="mds-release-links"' . ( $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>' .
+		return '<section class="mds-release-links" aria-label="' . esc_attr__( 'Listen and buy this release', 'mds-release-manager' ) . '"' . ( $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>' .
 			'<div class="mds-release-links__buttons">' . $output . '</div>' .
-			$modal_html . '</div>';
+			$modal_html . '</section>';
 	}
 
 	/**
@@ -412,5 +440,26 @@ final class ReleaseLinks {
 		}
 		\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Release Links shortcode option: ' . $name );
 		return true;
+	}
+
+	/**
+	 * Returns a fan-facing label for stored provider identifiers.
+	 *
+	 * @param string $name Stored provider key or display name.
+	 * @return string Display label.
+	 */
+	private static function provider_label( string $name ): string {
+		$labels = array(
+			'applemusic'   => 'Apple Music',
+			'amazonmusic'  => 'Amazon Music',
+			'youtubemusic' => 'YouTube Music',
+			'soundcloud'   => 'SoundCloud',
+			'spotify'      => 'Spotify',
+			'deezer'       => 'Deezer',
+			'bandcamp'     => 'Bandcamp',
+			'tidal'        => 'TIDAL',
+		);
+		$key    = strtolower( preg_replace( '/[^a-z0-9]+/i', '', $name ) ?? '' );
+		return $labels[ $key ] ?? ucwords( str_replace( array( '_', '-' ), ' ', $name ) );
 	}
 }

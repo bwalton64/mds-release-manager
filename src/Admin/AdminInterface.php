@@ -641,7 +641,7 @@ final class AdminInterface {
 				$thumb_url  = (string) get_the_post_thumbnail_url( $release->ID, 'thumbnail' );
 				$releases[] = array(
 					'id'        => (int) $release->ID,
-					'title'     => get_the_title( $release ) ? get_the_title( $release ) : __( '(no title)', 'mds-release-manager' ),
+					'title'     => get_the_title( $release ) ? wp_specialchars_decode( get_the_title( $release ), ENT_QUOTES ) : __( '(no title)', 'mds-release-manager' ),
 					'editUrl'   => (string) get_edit_post_link( $release->ID, 'raw' ),
 					'upc'       => (string) get_post_meta( $release->ID, 'upc_ean', true ),
 					'thumbUrl'  => $thumb_url,
@@ -670,7 +670,7 @@ final class AdminInterface {
 
 		return array(
 			'postId'                    => (int) $post->ID,
-			'defaultTab'                => (string) ( Editor::get_layout_config( 'artist' )['default_tab'] ?? 'bio' ),
+			'defaultTab'                => (string) ( Editor::get_layout_config( 'artist' )['default_tab'] ?? 'about' ),
 			'restBase'                  => esc_url_raw( rest_url( 'mds/v1/' ) ),
 			'nonce'                     => wp_create_nonce( 'wp_rest' ),
 			'permalink'                 => (string) get_permalink( $post->ID ),
@@ -846,7 +846,7 @@ final class AdminInterface {
 
 		return array(
 			'postId'              => (int) $post->ID,
-			'defaultTab'          => (string) ( Editor::get_layout_config( 'release' )['default_tab'] ?? 'story' ),
+			'defaultTab'          => (string) ( Editor::get_layout_config( 'release' )['default_tab'] ?? 'about' ),
 			'permalink'           => (string) get_permalink( $post->ID ),
 			'restBase'            => esc_url_raw( rest_url( 'mds/v1/' ) ),
 			'nonce'               => wp_create_nonce( 'wp_rest' ),

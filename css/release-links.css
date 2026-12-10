@@ -20,17 +20,28 @@
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
-	width: var(--mds-links-button-size-desktop, 44px);
-	height: var(--mds-links-button-size-desktop, 44px);
-	border-radius: var(--mds-links-button-radius-desktop, 50%);
+	gap: 8px;
+	width: auto;
+	min-width: var(--mds-links-button-size-desktop, 44px);
+	min-height: var(--mds-links-button-size-desktop, 44px);
+	padding: 10px 14px;
+	border-radius: var(--mds-links-button-radius-desktop, 999px);
 	color: var(--mds-links-button-color-desktop, #fff);
 	background: var(--mds-links-button-background-desktop, var(--mds-links-provider-background, #333));
 	border-width: var(--mds-links-button-border-width-desktop, 0);
 	border-style: var(--mds-links-button-border-style-desktop, none);
 	border-color: var(--mds-links-button-border-color-desktop, transparent);
 	text-decoration: none;
+	font-weight: 600;
+	line-height: 1.2;
 }
 .mds-release-links__link i { font-size: var(--mds-links-icon-size-desktop, 22px); }
+.mds-release-links__label { font-size: .92rem; white-space: nowrap; }
+.mds-release-links__link--buy {
+	min-width: 132px;
+	color: var(--mds-links-button-color-desktop, #fff);
+	background: var(--mds-links-button-background-desktop, var(--mds-theme-accent, #2271b1));
+}
 .mds-release-links__link .dashicons { width: 1em; height: 1em; }
 .mds-release-links__link:hover { opacity: var(--mds-links-hover-opacity-desktop, .9); }
 .wp-block-mds-rm-release-links .mds-release-links__link:focus-visible {
@@ -57,9 +68,9 @@
 	}
 	.mds-release-links__buttons { gap: var(--mds-links-link-gap-tablet, var(--mds-links-link-gap-desktop, 15px)); }
 	.mds-release-links__link {
-		width: var(--mds-links-button-size-tablet, var(--mds-links-button-size-desktop, 44px));
-		height: var(--mds-links-button-size-tablet, var(--mds-links-button-size-desktop, 44px));
-		border-radius: var(--mds-links-button-radius-tablet, var(--mds-links-button-radius-desktop, 50%));
+		width: auto;
+		min-height: var(--mds-links-button-size-tablet, var(--mds-links-button-size-desktop, 44px));
+		border-radius: var(--mds-links-button-radius-tablet, var(--mds-links-button-radius-desktop, 999px));
 		color: var(--mds-links-button-color-tablet, var(--mds-links-button-color-desktop, #fff));
 		background: var(--mds-links-button-background-tablet, var(--mds-links-button-background-desktop, var(--mds-links-provider-background, #333)));
 		border-width: var(--mds-links-button-border-width-tablet, var(--mds-links-button-border-width-desktop, 0));
@@ -87,14 +98,18 @@
 	}
 	.mds-release-links__buttons { gap: var(--mds-links-link-gap-mobile, var(--mds-links-link-gap-tablet, var(--mds-links-link-gap-desktop, 15px))); }
 	.mds-release-links__link {
-		width: var(--mds-links-button-size-mobile, var(--mds-links-button-size-tablet, var(--mds-links-button-size-desktop, 44px)));
-		height: var(--mds-links-button-size-mobile, var(--mds-links-button-size-tablet, var(--mds-links-button-size-desktop, 44px)));
-		border-radius: var(--mds-links-button-radius-mobile, var(--mds-links-button-radius-tablet, var(--mds-links-button-radius-desktop, 50%)));
+		width: auto;
+		min-height: var(--mds-links-button-size-mobile, var(--mds-links-button-size-tablet, var(--mds-links-button-size-desktop, 44px)));
+		border-radius: var(--mds-links-button-radius-mobile, var(--mds-links-button-radius-tablet, var(--mds-links-button-radius-desktop, 999px)));
 		color: var(--mds-links-button-color-mobile, var(--mds-links-button-color-tablet, var(--mds-links-button-color-desktop, #fff)));
 		background: var(--mds-links-button-background-mobile, var(--mds-links-button-background-tablet, var(--mds-links-button-background-desktop, var(--mds-links-provider-background, #333))));
 		border-width: var(--mds-links-button-border-width-mobile, var(--mds-links-button-border-width-tablet, var(--mds-links-button-border-width-desktop, 0)));
 		border-style: var(--mds-links-button-border-style-mobile, var(--mds-links-button-border-style-tablet, var(--mds-links-button-border-style-desktop, none)));
 		border-color: var(--mds-links-button-border-color-mobile, var(--mds-links-button-border-color-tablet, var(--mds-links-button-border-color-desktop, transparent)));
+	}
+	.mds-release-links__link--buy {
+		width: 100%;
+		justify-content: center;
 	}
 	.mds-release-links__link i { font-size: var(--mds-links-icon-size-mobile, var(--mds-links-icon-size-tablet, var(--mds-links-icon-size-desktop, 22px))); }
 	.mds-release-links__link:hover { opacity: var(--mds-links-hover-opacity-mobile, var(--mds-links-hover-opacity-tablet, var(--mds-links-hover-opacity-desktop, .9))); }

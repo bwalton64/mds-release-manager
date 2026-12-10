@@ -12,6 +12,7 @@ namespace MDS\ReleaseManager\Blocks;
 
 use MDS\ReleaseManager\Config;
 use MDS\ReleaseManager\Core\Audio\AudioApi;
+use MDS\ReleaseManager\Core\TracklistStore;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -39,7 +40,7 @@ final class ReleasePlayer {
 			'showMeta'          => true,
 			'showProgress'      => true,
 			'showTime'          => true,
-			'showTracklist'     => false,
+			'showTracklist'     => true,
 			'showProviderBadge' => true,
 			'samplerMode'       => true,
 			'previewSeconds'    => 20,
@@ -242,10 +243,11 @@ final class ReleasePlayer {
 			}
 		}
 
-		$title   = get_the_title( $release_id );
-		$artist  = self::get_artist_label( $release_id );
-		$artwork = $show_artwork ? get_the_post_thumbnail_url( $release_id, 'thumbnail' ) : '';
-		$rest    = rest_url( Config::REST_NAMESPACE . '/releases/' . $release_id . '/audio' );
+		$title     = get_the_title( $release_id );
+		$artist    = self::get_artist_label( $release_id );
+		$artwork   = $show_artwork ? get_the_post_thumbnail_url( $release_id, 'thumbnail' ) : '';
+		$rest      = rest_url( Config::REST_NAMESPACE . '/releases/' . $release_id . '/audio' );
+		$tracklist = $show_tracklist ? TracklistStore::get_tracklist( $release_id ) : array();
 
 		$classes = array( 'mds-rm-player' );
 		if ( $compact ) {
@@ -340,7 +342,7 @@ final class ReleasePlayer {
 								/>
 							<?php endif; ?>
 							<?php if ( $show_time ) : ?>
-								<span class="mds-rm-player__time" aria-hidden="true">0:00 / 0:00</span>
+								<span class="mds-rm-player__time" aria-hidden="true">—:—</span>
 							<?php endif; ?>
 						</div>
 					<?php endif; ?>
@@ -366,13 +368,33 @@ final class ReleasePlayer {
 			</div>
 
 			<?php if ( $show_tracklist ) : ?>
-				<ol class="mds-rm-player__tracklist" hidden></ol>
+				<ol class="mds-rm-player__tracklist"<?php echo empty( $tracklist ) ? ' hidden' : ''; ?>>
+					<?php foreach ( $tracklist as $track ) : ?>
+						<li>
+							<span class="mds-rm-player__track-name"><?php echo esc_html( (string) ( $track['title'] ?? '' ) ); ?></span>
+							<?php if ( ! empty( $track['duration'] ) ) : ?>
+								<span class="mds-rm-player__track-dur"><?php echo esc_html( self::format_duration( (int) $track['duration'] ) ); ?></span>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+				</ol>
 			<?php endif; ?>
 
 			<div class="mds-rm-player__embed" hidden></div>
 		</div>
 		<?php
 		return trim( (string) ob_get_clean() );
+	}
+
+	/**
+	 * Formats track duration for server-rendered tracklists.
+	 *
+	 * @param int $seconds Duration in seconds.
+	 * @return string Human-readable duration.
+	 */
+	private static function format_duration( int $seconds ): string {
+		$seconds = max( 0, $seconds );
+		return sprintf( '%d:%02d', intdiv( $seconds, 60 ), $seconds % 60 );
 	}
 
 	/**

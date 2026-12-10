@@ -26,6 +26,22 @@ final class Shortcodes {
 	 * @since 0.9.0
 	 */
 	public static function register_hooks(): void {
+		add_action( 'init', array( self::class, 'register_shortcodes' ) );
+	}
+
+	/**
+	 * Register Frontstage-controlled music shortcodes.
+	 *
+	 * @return void
+	 */
+	public static function register_shortcodes(): void {
+		$frontstage = '\MDS\Audiohead\Admin\ReleaseManagerAddon';
+		if ( is_callable( array( $frontstage, 'get_settings' ) ) ) {
+			$settings = call_user_func( array( $frontstage, 'get_settings' ) );
+			if ( empty( $settings['enable_blocks'] ) ) {
+				return;
+			}
+		}
 		add_shortcode( 'release-meta', array( \MDS\ReleaseManager\Blocks\ReleaseMeta::class, 'shortcode' ) );
 		add_shortcode( 'release-links', array( \MDS\ReleaseManager\Blocks\ReleaseLinks::class, 'shortcode' ) );
 		add_shortcode( 'release-player', array( \MDS\ReleaseManager\Blocks\ReleasePlayer::class, 'shortcode' ) );

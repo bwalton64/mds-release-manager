@@ -58,7 +58,7 @@ final class TemplateDefaults {
 				'image_radius'           => 8,
 				'image_shadow'           => 'default',
 				'image_border_color'     => '',
-				'component_order'        => array( 'meta', 'player', 'body', 'links' ),
+				'component_order'        => array( 'meta', 'links', 'body', 'player' ),
 				'show_meta'              => true,
 				'show_player'            => true,
 				'show_links'             => true,
@@ -194,7 +194,7 @@ final class TemplateDefaults {
 	 * @return string[] Canonical ordered list of slot slugs.
 	 */
 	public static function normalize_release_component_order( mixed $value ): array {
-		$canonical = array( 'meta', 'player', 'body', 'links' );
+		$canonical = array( 'meta', 'links', 'body', 'player' );
 
 		if ( is_string( $value ) ) {
 			$legacy_map = array(
@@ -207,6 +207,16 @@ final class TemplateDefaults {
 		}
 
 		if ( ! is_array( $value ) ) {
+			return $canonical;
+		}
+		if ( in_array(
+			array_values( $value ),
+			array(
+				array( 'meta', 'player', 'body', 'links' ),
+				array( 'meta', 'body', 'links', 'player' ),
+			),
+			true
+		) ) {
 			return $canonical;
 		}
 

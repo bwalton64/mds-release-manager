@@ -523,6 +523,51 @@ final class SettingsApi {
 				$post_id    = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				$post_title = $post_id > 0 ? html_entity_decode( (string) get_the_title( $post_id ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '';
 				$upc        = $post_id > 0 && 'release' === $screen->post_type ? trim( (string) get_post_meta( $post_id, 'upc_ean', true ) ) : '';
+				$readiness  = array();
+				if ( $post_id > 0 && 'release' === $screen->post_type ) {
+					$links     = json_decode( (string) get_post_meta( $post_id, 'streaming_links', true ), true );
+					$readiness = array(
+						array(
+							'id'    => 'artwork',
+							'label' => __( 'Cover art', 'mds-release-manager' ),
+							'done'  => has_post_thumbnail( $post_id ),
+						),
+						array(
+							'id'    => 'upc',
+							'label' => __( 'UPC / EAN', 'mds-release-manager' ),
+							'done'  => '' !== $upc,
+						),
+						array(
+							'id'    => 'artist',
+							'label' => __( 'Primary artist', 'mds-release-manager' ),
+							'done'  => '' !== trim( (string) get_post_meta( $post_id, 'artist_id', true ) ),
+						),
+						array(
+							'id'    => 'links',
+							'label' => __( 'Streaming or store links', 'mds-release-manager' ),
+							'done'  => is_array( $links ) && ! empty( $links ),
+						),
+					);
+				} elseif ( $post_id > 0 ) {
+					$post       = get_post( $post_id );
+					$readiness = array(
+						array(
+							'id'    => 'photo',
+							'label' => __( 'Artist photo', 'mds-release-manager' ),
+							'done'  => has_post_thumbnail( $post_id ),
+						),
+						array(
+							'id'    => 'bio',
+							'label' => __( 'Biography', 'mds-release-manager' ),
+							'done'  => $post && '' !== trim( wp_strip_all_tags( (string) $post->post_content ) ),
+						),
+						array(
+							'id'    => 'website',
+							'label' => __( 'Official website', 'mds-release-manager' ),
+							'done'  => '' !== trim( (string) get_post_meta( $post_id, 'artist_homepage_url', true ) ),
+						),
+					);
+				}
 
 				wp_enqueue_script(
 					'mds-rm-cpt-host',
@@ -542,6 +587,7 @@ final class SettingsApi {
 						'version'   => MDS_RM_VERSION,
 						'env'       => self::detect_env(),
 						'iconSvg'   => BrandIcon::svg(),
+						'overview'  => array( 'readiness' => $readiness ),
 					)
 				);
 				do_action( 'mds_rm_cpt_enqueue', (string) $screen->post_type, $post_id, 'mds-rm-cpt-host' );
