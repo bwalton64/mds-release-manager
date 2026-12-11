@@ -2,7 +2,7 @@
 /**
  * Canonical Release / Artist Entity Resolver for the MDS Unified Suite.
  *
- * `mds-release-manager` canonically stores `artist_id` on `release` posts as the
+ * `mds-release-studio` canonically stores `artist_id` on `release` posts as the
  * Artist's `_mds_artist_uuid` string, while legacy/imported records may contain a
  * numeric post ID or an array wrapper. This helper resolves all three safely.
  *

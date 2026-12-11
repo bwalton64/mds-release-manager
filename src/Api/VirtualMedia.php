@@ -2,12 +2,12 @@
 /**
  * Virtual media handling for the plugin.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Api;
+namespace MDS\ReleaseStudio\Api;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -31,7 +31,7 @@ final class VirtualMedia {
 	 * @since 0.9.0
 	 */
 	public static function register_hooks(): void {
-		if ( ! is_multisite() && \MDS\ReleaseManager\Core\Sync::is_hub() ) {
+		if ( ! is_multisite() && \MDS\ReleaseStudio\Core\Sync::is_hub() ) {
 			return;
 		}
 
@@ -72,7 +72,7 @@ final class VirtualMedia {
 	 * @return mixed The stored hub URL or original filter value.
 	 */
 	public static function virtual_attachment_url( mixed $url, $post_id ): mixed {
-		if ( \MDS\ReleaseManager\Core\Sync::is_hub() ) {
+		if ( \MDS\ReleaseStudio\Core\Sync::is_hub() ) {
 			return $url;
 		}
 		$hub_url = get_post_meta( $post_id, '_mds_is_hub_media', true );
@@ -91,7 +91,7 @@ final class VirtualMedia {
 	 * @return mixed The virtual image dimensions or original result.
 	 */
 	public static function virtual_image_downsize( mixed $downsize, $attachment_id ): mixed {
-		if ( \MDS\ReleaseManager\Core\Sync::is_hub() ) {
+		if ( \MDS\ReleaseStudio\Core\Sync::is_hub() ) {
 			return $downsize;
 		}
 		$hub_url = get_post_meta( $attachment_id, '_mds_is_hub_media', true );
@@ -113,7 +113,7 @@ final class VirtualMedia {
 	 */
 	public static function virtual_media_meta_fallback( mixed $value, $object_id, $meta_key ): mixed {
 		static $in_progress = false;
-		if ( $in_progress || \MDS\ReleaseManager\Core\Sync::is_hub() || ! in_array( $meta_key, array( '_wp_attached_file', '_wp_attachment_metadata' ), true ) ) {
+		if ( $in_progress || \MDS\ReleaseStudio\Core\Sync::is_hub() || ! in_array( $meta_key, array( '_wp_attached_file', '_wp_attachment_metadata' ), true ) ) {
 			return $value;
 		}
 
@@ -162,7 +162,7 @@ final class VirtualMedia {
 		}
 
 		$hub_image_id = absint( $hub_image_id );
-		$hub_blog_id  = ! empty( $media_info['hub_blog_id'] ) ? absint( $media_info['hub_blog_id'] ) : \MDS\ReleaseManager\Core\Sync::hub_id();
+		$hub_blog_id  = ! empty( $media_info['hub_blog_id'] ) ? absint( $media_info['hub_blog_id'] ) : \MDS\ReleaseStudio\Core\Sync::hub_id();
 		$hub_media_id = $hub_image_id > 0 ? $hub_blog_id . ':' . $hub_image_id : '';
 		$width        = ! empty( $media_info['width'] ) ? absint( $media_info['width'] ) : 800;
 		$height       = ! empty( $media_info['height'] ) ? absint( $media_info['height'] ) : 800;
@@ -283,7 +283,7 @@ final class VirtualMedia {
 	 * @return \WP_REST_Response The updated attachment REST response.
 	 */
 	public static function force_rest_virtual_attachment( $response, $post ) {
-		if ( \MDS\ReleaseManager\Core\Sync::is_hub() ) {
+		if ( \MDS\ReleaseStudio\Core\Sync::is_hub() ) {
 			return $response;
 		}
 		$hub_url = get_post_meta( $post->ID, '_mds_is_hub_media', true );

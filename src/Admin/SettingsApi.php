@@ -1,14 +1,14 @@
 <?php
 /**
- * 100% AJAX/REST Settings API for MDS Release Manager Core (v3.0).
+ * 100% AJAX/REST Settings API for Release Studio Core (v3.0).
  *
- * Manages ONLY Release Manager Core settings:
+ * Manages ONLY Release Studio Core settings:
  * - General (`global_redirect`, `default_sort`, `fa_source`, `wipe_on_uninstall`, `archive_page_id`, `artist_routing`, `tdm_reservation`, `ai_crawler_policy`, `tdm_policy_url`)
  *
- * Platform/infrastructure settings (Multisite, Cache, Secrets Vault, Licensing, Import/Export)
- * live in `mds-backstage`. AddOn settings inject into this SPA via `window.MdsRmSettingsRegistry`.
+ * External platform and domain settings remain owned by their providers. Extensions
+ * inject neutral Settings tabs through `window.MdsExtensionRegistry`.
  *
- * @package   MDS\ReleaseManager
+ * @package   MDS\ReleaseStudio
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
  * @license   GPL-3.0-or-later
  * @since     3.0.0
@@ -16,12 +16,12 @@
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Admin;
+namespace MDS\ReleaseStudio\Admin;
 
 use MDS\AdminUi\AdminUiLoader;
-use MDS\ReleaseManager\Core\BrandIcon;
-use MDS\ReleaseManager\Frontend\Assets;
-use MDS\ReleaseManager\Frontend\TemplateDefaults;
+use MDS\ReleaseStudio\Core\BrandIcon;
+use MDS\ReleaseStudio\Frontend\Assets;
+use MDS\ReleaseStudio\Frontend\TemplateDefaults;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * REST API and SPA asset loader for Release Manager Core Settings.
+ * REST API and SPA asset loader for Release Studio Core Settings.
  *
  * @since 3.0.0
  */
@@ -106,7 +106,7 @@ final class SettingsApi {
 				'callback'            => static fn(): WP_REST_Response => new WP_REST_Response(
 					array(
 						'ok'       => true,
-						'baseline' => \MDS\ReleaseManager\Frontend\ThemeScheme::detect(),
+						'baseline' => \MDS\ReleaseStudio\Frontend\ThemeScheme::detect(),
 						'defaults' => TemplateDefaults::get_all(),
 					),
 					200
@@ -121,20 +121,20 @@ final class SettingsApi {
 			array(
 				'methods'             => 'POST',
 				'callback'            => static function (): WP_REST_Response {
-					delete_option( 'mds_rm_active_scheme_fingerprint' );
+					delete_option( 'mds_rs_active_scheme_fingerprint' );
 					/**
-					 * Fires when the admin resets Release Manager color overrides to the active theme baseline.
+					 * Fires when the admin resets Release Studio color overrides to the active theme baseline.
 					 *
 					 * Companion extensions may hook this action to clear their own color token overrides.
 					 *
 					 * @since 3.1.2
 					 */
-					do_action( 'mds_rm_reset_style_colors' );
+					do_action( 'mds_rs_reset_style_colors' );
 					return new WP_REST_Response(
 						array(
 							'ok'       => true,
-							'baseline' => \MDS\ReleaseManager\Frontend\ThemeScheme::detect(),
-							'message'  => __( 'Color overrides reset to active WordPress theme baseline.', 'mds-release-manager' ),
+							'baseline' => \MDS\ReleaseStudio\Frontend\ThemeScheme::detect(),
+							'message'  => __( 'Color overrides reset to active WordPress theme baseline.', 'mds-release-studio' ),
 						),
 						200
 					);
@@ -180,12 +180,12 @@ final class SettingsApi {
 
 		if ( '' === $screen || empty( $layout['order'] ) ) {
 			return new WP_REST_Response(
-				array( 'message' => __( 'A valid screen and layout are required.', 'mds-release-manager' ) ),
+				array( 'message' => __( 'A valid screen and layout are required.', 'mds-release-studio' ) ),
 				400
 			);
 		}
 
-		update_user_meta( get_current_user_id(), 'mds_rm_settings_layout_' . $screen, $layout );
+		update_user_meta( get_current_user_id(), 'mds_rs_settings_layout_' . $screen, $layout );
 		return new WP_REST_Response(
 			array(
 				'ok'          => true,
@@ -203,7 +203,7 @@ final class SettingsApi {
 	 * @return array<string, mixed>
 	 */
 	private static function read_settings_layout( string $screen ): array {
-		$stored = '' !== $screen ? get_user_meta( get_current_user_id(), 'mds_rm_settings_layout_' . $screen, true ) : array();
+		$stored = '' !== $screen ? get_user_meta( get_current_user_id(), 'mds_rs_settings_layout_' . $screen, true ) : array();
 		if ( ! is_array( $stored ) ) {
 			return array();
 		}
@@ -234,12 +234,12 @@ final class SettingsApi {
 	}
 
 	/**
-	 * Build normalized Release Manager Core settings payload with selectable options.
+	 * Build normalized Release Studio Core settings payload with selectable options.
 	 *
 	 * @return array<string, mixed>
 	 */
 	public static function get_settings_payload(): array {
-		$tdm = \MDS\ReleaseManager\Core\TdmCompliance::get_settings();
+		$tdm = \MDS\ReleaseStudio\Core\TdmCompliance::get_settings();
 
 		$page_ids = get_posts(
 			array(
@@ -257,7 +257,7 @@ final class SettingsApi {
 		$pages    = array(
 			array(
 				'value' => 0,
-				'label' => __( 'Default Release Archive (/release/)', 'mds-release-manager' ),
+				'label' => __( 'Default Release Archive (/release/)', 'mds-release-studio' ),
 			),
 		);
 		foreach ( $page_ids as $page_id ) {
@@ -268,19 +268,19 @@ final class SettingsApi {
 		}
 
 		$payload = array(
-			'general'   => array(
-				'global_redirect'   => '1' === (string) get_option( 'mds_rm_global_redirect', '0' ),
-				'default_sort'      => (string) get_option( 'mds_rm_default_sort', 'date_desc' ),
-				'fa_source'         => Assets::sanitize_font_awesome_source( get_option( 'mds_rm_fa_support', 'auto' ) ),
+			'general'     => array(
+				'global_redirect'   => '1' === (string) get_option( 'mds_rs_global_redirect', '0' ),
+				'default_sort'      => (string) get_option( 'mds_rs_default_sort', 'date_desc' ),
+				'fa_source'         => Assets::sanitize_font_awesome_source( get_option( 'mds_rs_fa_support', 'auto' ) ),
 				'detected_fa'       => Assets::detect_font_awesome_plugin(),
-				'wipe_on_uninstall' => '1' === (string) get_site_option( 'mds_rm_wipe_on_uninstall', '0' ),
+				'wipe_on_uninstall' => '1' === (string) get_site_option( 'mds_rs_wipe_on_uninstall', '0' ),
 			),
-			'templates' => array(
+			'templates'   => array(
 				'archive_page_id' => TemplateDefaults::get_archive_page_id(),
-				'artist_routing'  => '1' === (string) get_option( 'mds_rm_artist_routing_enabled', '1' ),
+				'artist_routing'  => '1' === (string) get_option( 'mds_rs_artist_routing_enabled', '1' ),
 				'pages'           => $pages,
 			),
-			'tdm'       => array(
+			'tdm'         => array(
 				'tdm_reservation'   => 1 === (int) $tdm['reservation'],
 				'ai_crawler_policy' => (string) $tdm['ai_crawler_policy'],
 				'tdm_policy_url'    => (string) $tdm['policy_url'],
@@ -288,12 +288,12 @@ final class SettingsApi {
 		);
 
 		/**
-		 * Filters the Release Manager Core settings payload.
+		 * Filters the Release Studio Core settings payload.
 		 *
 		 * @since 3.1.2
 		 * @param array<string, mixed> $payload Settings payload.
 		 */
-		$filtered = apply_filters( 'mds_rm_settings_payload', $payload );
+		$filtered = apply_filters( 'mds_rs_settings_payload', $payload );
 		return is_array( $filtered ) ? $filtered : $payload;
 	}
 
@@ -314,25 +314,26 @@ final class SettingsApi {
 	}
 
 	/**
-	 * Persist Release Manager Core settings via AJAX POST.
+	 * Persist Release Studio Core settings via AJAX POST.
 	 *
 	 * @param WP_REST_Request $req REST request.
 	 * @return WP_REST_Response
 	 */
 	public static function save_settings( WP_REST_Request $req ): WP_REST_Response {
-		$general   = $req->get_param( 'general' );
-		$templates = $req->get_param( 'templates' );
-		$tdm       = $req->get_param( 'tdm' );
+		$general      = $req->get_param( 'general' );
+		$templates    = $req->get_param( 'templates' );
+		$tdm          = $req->get_param( 'tdm' );
 
 		if ( is_array( $general ) ) {
-			update_option( 'mds_rm_global_redirect', ! empty( $general['global_redirect'] ) ? '1' : '0', false );
+			update_option( 'mds_rs_global_redirect', ! empty( $general['global_redirect'] ) ? '1' : '0', false );
 			$sort = sanitize_key( (string) ( $general['default_sort'] ?? 'date_desc' ) );
 			if ( in_array( $sort, array( 'date_desc', 'date_asc', 'title_asc', 'title_desc' ), true ) ) {
-				update_option( 'mds_rm_default_sort', $sort, false );
+				update_option( 'mds_rs_default_sort', $sort, false );
 			}
-			update_option( 'mds_rm_fa_support', Assets::sanitize_font_awesome_source( $general['fa_source'] ?? 'auto' ), false );
+
+			update_option( 'mds_rs_fa_support', Assets::sanitize_font_awesome_source( $general['fa_source'] ?? 'auto' ), false );
 			if ( ! is_multisite() || current_user_can( 'manage_network_options' ) ) {
-				update_site_option( 'mds_rm_wipe_on_uninstall', ! empty( $general['wipe_on_uninstall'] ) ? '1' : '0' );
+				update_site_option( 'mds_rs_wipe_on_uninstall', ! empty( $general['wipe_on_uninstall'] ) ? '1' : '0' );
 			}
 		}
 
@@ -346,9 +347,9 @@ final class SettingsApi {
 			if ( isset( $all['archive'] ) && is_array( $all['archive'] ) ) {
 				$all['archive']['enabled'] = true;
 			}
-			update_option( 'mds_rm_template_defaults', $all, false );
-			update_option( 'mds_rm_archive_page_id', absint( $templates['archive_page_id'] ?? 0 ), false );
-			update_option( 'mds_rm_artist_routing_enabled', ! empty( $templates['artist_routing'] ) ? '1' : '0', false );
+			update_option( 'mds_rs_template_defaults', $all, false );
+			update_option( 'mds_rs_archive_page_id', absint( $templates['archive_page_id'] ?? 0 ), false );
+			update_option( 'mds_rs_artist_routing_enabled', ! empty( $templates['artist_routing'] ) ? '1' : '0', false );
 		}
 
 		if ( is_array( $tdm ) ) {
@@ -359,7 +360,7 @@ final class SettingsApi {
 			$reservation = ! empty( $tdm['tdm_reservation'] ) ? 1 : 0;
 			$policy_url  = esc_url_raw( trim( (string) ( $tdm['tdm_policy_url'] ?? '' ) ) );
 			update_option(
-				\MDS\ReleaseManager\Core\TdmCompliance::OPTION_TDM,
+				\MDS\ReleaseStudio\Core\TdmCompliance::OPTION_TDM,
 				array(
 					'enabled'           => 1 === $reservation || '' !== $policy_url,
 					'reservation'       => $reservation,
@@ -380,13 +381,13 @@ final class SettingsApi {
 	}
 
 	/**
-	 * Enqueue `sdk/ui` v2.0 + Dashboard / Settings SPA scripts and fire AddOn injection hooks.
+	 * Enqueue shared UI, Dashboard, Settings, and CPT host scripts with neutral extension hooks.
 	 *
 	 * @param string $hook Current WP Admin screen hook.
 	 * @return void
 	 */
 	public static function enqueue_assets( string $hook ): void {
-		$is_dashboard = ( 'toplevel_page_mds-release-manager' === $hook );
+		$is_dashboard = ( 'toplevel_page_mds-release-studio' === $hook );
 		$is_settings  = ( str_contains( $hook, 'mds-release-settings' ) );
 		$screen       = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		$is_cpt_edit  = in_array( $hook, array( 'post.php', 'post-new.php' ), true )
@@ -397,24 +398,24 @@ final class SettingsApi {
 			return;
 		}
 
-		$ui_loader = MDS_RM_PATH . 'sdk/ui/AdminUiLoader.php';
+		$ui_loader = MDS_RS_PATH . 'sdk/ui/AdminUiLoader.php';
 		if ( ! class_exists( AdminUiLoader::class ) && is_readable( $ui_loader ) ) {
 			require_once $ui_loader;
 		}
 		if ( class_exists( AdminUiLoader::class ) ) {
-			AdminUiLoader::register( AdminUiLoader::VERSION, MDS_RM_URL . 'sdk/ui/', MDS_RM_PATH . 'sdk/ui/' );
+			AdminUiLoader::register( AdminUiLoader::VERSION, MDS_RS_URL . 'sdk/ui/', MDS_RS_PATH . 'sdk/ui/' );
 			AdminUiLoader::enqueue();
 		}
 
 		$shared_config = array(
-			'version'               => MDS_RM_VERSION,
+			'version'               => MDS_RS_VERSION,
 			'env'                   => self::detect_env(),
 			'restRoot'              => esc_url_raw( rest_url( 'mds/v1/' ) ),
 			'nonce'                 => wp_create_nonce( 'wp_rest' ),
 			'iconSvg'               => BrandIcon::svg(),
-			'audiencePortalEnabled' => (bool) apply_filters( 'mds_rm_audience_portal_enabled', true ),
+			'audiencePortalEnabled' => (bool) apply_filters( 'mds_rs_audience_portal_enabled', true ),
 			'adminUrls'             => array(
-				'dashboard'  => admin_url( 'admin.php?page=mds-release-manager' ),
+				'dashboard'  => admin_url( 'admin.php?page=mds-release-studio' ),
 				'releases'   => admin_url( 'edit.php?post_type=release' ),
 				'artists'    => admin_url( 'edit.php?post_type=artist' ),
 				'addRelease' => admin_url( 'post-new.php?post_type=release' ),
@@ -424,16 +425,16 @@ final class SettingsApi {
 		);
 
 		if ( $is_dashboard ) {
-			$css = MDS_RM_PATH . 'css/rm-dashboard.css';
+			$css = MDS_RS_PATH . 'css/rs-dashboard.css';
 			if ( file_exists( $css ) ) {
 				wp_enqueue_style(
-					'mds-rm-dashboard',
-					MDS_RM_URL . 'css/rm-dashboard.css',
+					'mds-rs-dashboard',
+					MDS_RS_URL . 'css/rs-dashboard.css',
 					array( AdminUiLoader::STYLE_HANDLE ),
 					(string) filemtime( $css )
 				);
 			}
-			$js = MDS_RM_PATH . 'js/rm-dashboard-app.js';
+			$js = MDS_RS_PATH . 'js/rs-dashboard-app.js';
 			if ( file_exists( $js ) ) {
 				$dashboard_dependencies = array( 'wp-element', 'wp-api-fetch', 'wp-i18n', 'wp-a11y', 'wp-components', AdminUiLoader::SCRIPT_HANDLE );
 				if ( wp_script_is( 'wp-dataviews', 'registered' ) ) {
@@ -443,34 +444,34 @@ final class SettingsApi {
 					}
 				}
 				wp_enqueue_script(
-					'mds-rm-dashboard-app',
-					MDS_RM_URL . 'js/rm-dashboard-app.js',
+					'mds-rs-dashboard-app',
+					MDS_RS_URL . 'js/rs-dashboard-app.js',
 					$dashboard_dependencies,
 					(string) filemtime( $js ),
 					true
 				);
-				wp_localize_script( 'mds-rm-dashboard-app', 'mdsRmDashboardConfig', $shared_config );
-				do_action( 'mds_rm_dashboard_enqueue', 'mds-rm-dashboard-app' );
+				wp_localize_script( 'mds-rs-dashboard-app', 'mdsRsDashboardConfig', $shared_config );
+				do_action( 'mds_rs_dashboard_enqueue', 'mds-rs-dashboard-app' );
 			}
 		}
 
 		if ( $is_settings ) {
-			$js = MDS_RM_PATH . 'js/rm-settings-app.js';
+			$js = MDS_RS_PATH . 'js/rs-settings-app.js';
 			if ( file_exists( $js ) ) {
 				wp_enqueue_script(
-					'mds-rm-settings-app',
-					MDS_RM_URL . 'js/rm-settings-app.js',
+					'mds-rs-settings-app',
+					MDS_RS_URL . 'js/rs-settings-app.js',
 					array( 'wp-element', 'wp-api-fetch', 'wp-i18n', 'wp-a11y', AdminUiLoader::SCRIPT_HANDLE ),
 					(string) filemtime( $js ),
 					true
 				);
-				wp_localize_script( 'mds-rm-settings-app', 'mdsRmSettingsConfig', $shared_config );
-				do_action( 'mds_rm_settings_enqueue', 'mds-rm-settings-app' );
+				wp_localize_script( 'mds-rs-settings-app', 'mdsRsSettingsConfig', $shared_config );
+				do_action( 'mds_rs_settings_enqueue', 'mds-rs-settings-app' );
 			}
 		}
 
 		if ( $is_cpt_edit && $screen ) {
-			$js = MDS_RM_PATH . 'js/rm-cpt-host.js';
+			$js = MDS_RS_PATH . 'js/rs-cpt-host.js';
 			if ( file_exists( $js ) ) {
 				$post_id    = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				$post_title = $post_id > 0 ? html_entity_decode( (string) get_the_title( $post_id ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '';
@@ -481,22 +482,22 @@ final class SettingsApi {
 					$readiness = array(
 						array(
 							'id'    => 'artwork',
-							'label' => __( 'Cover art', 'mds-release-manager' ),
+							'label' => __( 'Cover art', 'mds-release-studio' ),
 							'done'  => has_post_thumbnail( $post_id ),
 						),
 						array(
 							'id'    => 'upc',
-							'label' => __( 'UPC / EAN', 'mds-release-manager' ),
+							'label' => __( 'UPC / EAN', 'mds-release-studio' ),
 							'done'  => '' !== $upc,
 						),
 						array(
 							'id'    => 'artist',
-							'label' => __( 'Primary artist', 'mds-release-manager' ),
+							'label' => __( 'Primary artist', 'mds-release-studio' ),
 							'done'  => '' !== trim( (string) get_post_meta( $post_id, 'artist_id', true ) ),
 						),
 						array(
 							'id'    => 'links',
-							'label' => __( 'Streaming or store links', 'mds-release-manager' ),
+							'label' => __( 'Streaming or store links', 'mds-release-studio' ),
 							'done'  => is_array( $links ) && ! empty( $links ),
 						),
 					);
@@ -505,44 +506,44 @@ final class SettingsApi {
 					$readiness = array(
 						array(
 							'id'    => 'photo',
-							'label' => __( 'Artist photo', 'mds-release-manager' ),
+							'label' => __( 'Artist photo', 'mds-release-studio' ),
 							'done'  => has_post_thumbnail( $post_id ),
 						),
 						array(
 							'id'    => 'bio',
-							'label' => __( 'Biography', 'mds-release-manager' ),
+							'label' => __( 'Biography', 'mds-release-studio' ),
 							'done'  => $post && '' !== trim( wp_strip_all_tags( (string) $post->post_content ) ),
 						),
 						array(
 							'id'    => 'website',
-							'label' => __( 'Official website', 'mds-release-manager' ),
+							'label' => __( 'Official website', 'mds-release-studio' ),
 							'done'  => '' !== trim( (string) get_post_meta( $post_id, 'artist_homepage_url', true ) ),
 						),
 					);
 				}
 
 				wp_enqueue_script(
-					'mds-rm-cpt-host',
-					MDS_RM_URL . 'js/rm-cpt-host.js',
+					'mds-rs-cpt-host',
+					MDS_RS_URL . 'js/rs-cpt-host.js',
 					array( 'wp-element', 'wp-api-fetch', 'wp-i18n', 'wp-a11y', AdminUiLoader::SCRIPT_HANDLE ),
 					(string) filemtime( $js ),
 					true
 				);
 				wp_localize_script(
-					'mds-rm-cpt-host',
-					'mdsRmCptHost',
+					'mds-rs-cpt-host',
+					'mdsRsCptHost',
 					array(
 						'postId'    => $post_id,
 						'postType'  => (string) $screen->post_type,
 						'postTitle' => $post_title,
 						'upc'       => $upc,
-						'version'   => MDS_RM_VERSION,
+						'version'   => MDS_RS_VERSION,
 						'env'       => self::detect_env(),
 						'iconSvg'   => BrandIcon::svg(),
 						'overview'  => array( 'readiness' => $readiness ),
 					)
 				);
-				do_action( 'mds_rm_cpt_enqueue', (string) $screen->post_type, $post_id, 'mds-rm-cpt-host' );
+				do_action( 'mds_rs_cpt_enqueue', (string) $screen->post_type, $post_id, 'mds-rs-cpt-host' );
 			}
 		}
 	}

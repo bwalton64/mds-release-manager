@@ -1,19 +1,19 @@
 <?php
 /**
- * Free Core manual Tracklist & basic identifier storage (`_mds_rm_tracklist`).
+ * Free Core manual Tracklist & basic identifier storage (`_mds_rs_tracklist`).
  *
  * Transparently falls back to legacy `_mds_md_tracklist` when present so existing
  * sites migrate with zero data loss. Extensions (e.g. MDS Metadata Pro) can filter
- * `mds_rm_sanitize_track_row` to preserve extended fields like `iswc` and `splits`.
+ * `mds_rs_sanitize_track_row` to preserve extended fields like `iswc` and `splits`.
  *
- * @package   MDS\ReleaseManager
+ * @package   MDS\ReleaseStudio
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
  * @license   GPL-3.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -31,7 +31,7 @@ final class TracklistStore {
 	 *
 	 * @var string
 	 */
-	public const META_TRACKLIST = '_mds_rm_tracklist';
+	public const META_TRACKLIST = '_mds_rs_tracklist';
 
 	/**
 	 * Legacy companion meta key checked on read for zero-downtime migration.
@@ -100,7 +100,7 @@ final class TracklistStore {
 			} else {
 				update_post_meta( $post_id, self::META_TRACKLIST, wp_slash( (string) wp_json_encode( $clean, JSON_INVALID_UTF8_SUBSTITUTE ) ) );
 			}
-			do_action( 'mds_rm_tracklist_saved', $post_id, $clean );
+			do_action( 'mds_rs_tracklist_saved', $post_id, $clean );
 		}
 		return $clean;
 	}
@@ -143,7 +143,7 @@ final class TracklistStore {
 			 * @param array<string, mixed> $clean Sanitized base row.
 			 * @param array<string, mixed> $row   Original raw row.
 			 */
-			$filtered = apply_filters( 'mds_rm_sanitize_track_row', $clean, $row );
+			$filtered = apply_filters( 'mds_rs_sanitize_track_row', $clean, $row );
 			$out[]    = is_array( $filtered ) ? $filtered : $clean;
 		}
 		return $out;

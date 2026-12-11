@@ -4,16 +4,15 @@
 	const { BoxControl, Button, Notice, PanelBody, RangeControl, SelectControl, TabPanel, TextControl, ToggleControl } = wp.components;
 	const { __, sprintf } = wp.i18n;
 	const speak = wp.a11y && typeof wp.a11y.speak === 'function' ? wp.a11y.speak : () => {};
-	const config = window.mdsRmDefaultsSettings;
-	const input = document.getElementById('mds-rm-block-defaults');
+	const config = window.mdsRsDefaultsSettings;
+	const input = document.getElementById('mds-rs-block-defaults');
 	let all = Array.isArray(config.defaults) ? {} : { ...config.defaults };
 	const emptyBlocks = [];
-	const { ICON_PRESETS, SectionInfo, ControlGroup, AccordionToolbar, RepeaterCard, ThemeSchemeBar } = window.mdsRmStylePrimitives;
+	const { ICON_PRESETS, SectionInfo, ControlGroup, AccordionToolbar, RepeaterCard, ThemeSchemeBar } = window.mdsRsStylePrimitives;
 
 	const PANEL_IDS = {
 		'release-meta': ['items', 'container', 'typography', 'icons'],
 		'release-links': ['items', 'behavior', 'container', 'buttons'],
-		'release-player': ['modules', 'playback', 'styles'],
 		'artist-discography': ['outer', 'table', 'header', 'rows', 'cells'],
 	};
 
@@ -53,7 +52,7 @@
 				el(SelectControl, {
 					label,
 					value: options.some((option) => option.value === current) ? current : '',
-					options: [{ label: __('Theme / default', 'mds-release-manager'), value: '' }, ...options],
+					options: [{ label: __('Theme / default', 'mds-release-studio'), value: '' }, ...options],
 					onChange: (setting) => set(path, setting),
 					__next40pxDefaultSize: true,
 					__nextHasNoMarginBottom: true,
@@ -64,7 +63,7 @@
 			const current = get(path);
 			return el('div', { className: 'mds-style-field mds-style-field--color' },
 				el('span', { className: 'mds-style-field__label' }, label),
-				customColor !== false && el(window.mdsRmColorControl, {
+				customColor !== false && el(window.mdsRsColorControl, {
 					label,
 					value: current,
 					palette,
@@ -96,7 +95,7 @@
 			const spacePresets = presetChoices(spacing, 'spacing');
 			return el('div', { className: 'mds-style-field mds-style-field--paired' },
 				// translators: %s: Name of the spacing setting.
-				!!spacePresets.length && select(path, sprintf(__('%s (Theme Preset)', 'mds-release-manager'), label), spacePresets),
+				!!spacePresets.length && select(path, sprintf(__('%s (Theme Preset)', 'mds-release-studio'), label), spacePresets),
 				customSpacing !== false && el(BoxControl, {
 					label,
 					values,
@@ -105,52 +104,52 @@
 				})
 			);
 		}
-		return el(PanelBody, { title: __('Outer Section Box', 'mds-release-manager'), ...panelProps },
+		return el(PanelBody, { title: __('Outer Section Box', 'mds-release-studio'), ...panelProps },
 			el(SectionInfo, {
-				title: __('About Outer Section Box', 'mds-release-manager'),
-				summary: __('Styles the outer box surrounding the entire Artist Discography block, including its heading, table, and pagination links.', 'mds-release-manager'),
-				inheritance: __('Individual table layers (Table Frame & Base Text, Column Headers, Table Rows, and Cells) below can override these base colors and typography.', 'mds-release-manager'),
+				title: __('About Outer Section Box', 'mds-release-studio'),
+				summary: __('Styles the outer box surrounding the entire Artist Discography block, including its heading, table, and pagination links.', 'mds-release-studio'),
+				inheritance: __('Individual table layers (Table Frame & Base Text, Column Headers, Table Rows, and Cells) below can override these base colors and typography.', 'mds-release-studio'),
 			}),
-			el(ControlGroup, { title: __('Surface & Link Colors', 'mds-release-manager'), twoCol: true },
-				color(['color', 'background'], __('Background Color', 'mds-release-manager')),
-				color(['color', 'text'], __('Text Color', 'mds-release-manager')),
-				color(['elements', 'link', 'color', 'text'], __('Default Link Color', 'mds-release-manager'))
+			el(ControlGroup, { title: __('Surface & Link Colors', 'mds-release-studio'), twoCol: true },
+				color(['color', 'background'], __('Background Color', 'mds-release-studio')),
+				color(['color', 'text'], __('Text Color', 'mds-release-studio')),
+				color(['elements', 'link', 'color', 'text'], __('Default Link Color', 'mds-release-studio'))
 			),
-			el(ControlGroup, { title: __('Dimensions & Spacing', 'mds-release-manager'), twoCol: true },
-				box('margin', __('Outer Margin', 'mds-release-manager')),
-				box('padding', __('Inner Padding', 'mds-release-manager'))
+			el(ControlGroup, { title: __('Dimensions & Spacing', 'mds-release-studio'), twoCol: true },
+				box('margin', __('Outer Margin', 'mds-release-studio')),
+				box('padding', __('Inner Padding', 'mds-release-studio'))
 			),
-			el(ControlGroup, { title: __('Base Typography', 'mds-release-manager'), twoCol: true },
-				select(['typography', 'fontFamily'], __('Font Family', 'mds-release-manager'), presetChoices(families, 'font-family')),
-				select(['typography', 'fontSize'], __('Font Size (Theme Preset)', 'mds-release-manager'), presetChoices(sizes, 'font-size')),
-				customSize !== false && range(['typography', 'fontSize'], __('Custom Font Size (px)', 'mds-release-manager'), 8, 96),
-				select(['typography', 'fontWeight'], __('Font Weight', 'mds-release-manager'), [
-					{ label: __('Normal (400)', 'mds-release-manager'), value: '400' },
-					{ label: __('Medium (500)', 'mds-release-manager'), value: '500' },
-					{ label: __('Semibold (600)', 'mds-release-manager'), value: '600' },
-					{ label: __('Bold (700)', 'mds-release-manager'), value: '700' },
+			el(ControlGroup, { title: __('Base Typography', 'mds-release-studio'), twoCol: true },
+				select(['typography', 'fontFamily'], __('Font Family', 'mds-release-studio'), presetChoices(families, 'font-family')),
+				select(['typography', 'fontSize'], __('Font Size (Theme Preset)', 'mds-release-studio'), presetChoices(sizes, 'font-size')),
+				customSize !== false && range(['typography', 'fontSize'], __('Custom Font Size (px)', 'mds-release-studio'), 8, 96),
+				select(['typography', 'fontWeight'], __('Font Weight', 'mds-release-studio'), [
+					{ label: __('Normal (400)', 'mds-release-studio'), value: '400' },
+					{ label: __('Medium (500)', 'mds-release-studio'), value: '500' },
+					{ label: __('Semibold (600)', 'mds-release-studio'), value: '600' },
+					{ label: __('Bold (700)', 'mds-release-studio'), value: '700' },
 				]),
-				select(['typography', 'fontStyle'], __('Font Style', 'mds-release-manager'), [
-					{ label: __('Normal', 'mds-release-manager'), value: 'normal' },
-					{ label: __('Italic', 'mds-release-manager'), value: 'italic' },
+				select(['typography', 'fontStyle'], __('Font Style', 'mds-release-studio'), [
+					{ label: __('Normal', 'mds-release-studio'), value: 'normal' },
+					{ label: __('Italic', 'mds-release-studio'), value: 'italic' },
 				]),
-				lineHeight !== false && range(['typography', 'lineHeight'], __('Line Height', 'mds-release-manager'), 0.8, 3, 0.1, ''),
-				range(['typography', 'letterSpacing'], __('Letter Spacing (px)', 'mds-release-manager'), -2, 10, 0.1)
+				lineHeight !== false && range(['typography', 'lineHeight'], __('Line Height', 'mds-release-studio'), 0.8, 3, 0.1, ''),
+				range(['typography', 'letterSpacing'], __('Letter Spacing (px)', 'mds-release-studio'), -2, 10, 0.1)
 			),
-			el(ControlGroup, { title: __('Border & Corners', 'mds-release-manager'), twoCol: true },
-				select(['border', 'style'], __('Border Style', 'mds-release-manager'), [
-					{ label: __('None', 'mds-release-manager'), value: 'none' },
-					{ label: __('Solid', 'mds-release-manager'), value: 'solid' },
-					{ label: __('Dashed', 'mds-release-manager'), value: 'dashed' },
-					{ label: __('Dotted', 'mds-release-manager'), value: 'dotted' },
-					{ label: __('Double', 'mds-release-manager'), value: 'double' },
+			el(ControlGroup, { title: __('Border & Corners', 'mds-release-studio'), twoCol: true },
+				select(['border', 'style'], __('Border Style', 'mds-release-studio'), [
+					{ label: __('None', 'mds-release-studio'), value: 'none' },
+					{ label: __('Solid', 'mds-release-studio'), value: 'solid' },
+					{ label: __('Dashed', 'mds-release-studio'), value: 'dashed' },
+					{ label: __('Dotted', 'mds-release-studio'), value: 'dotted' },
+					{ label: __('Double', 'mds-release-studio'), value: 'double' },
 				]),
-				range(['border', 'width'], __('Border Width (px)', 'mds-release-manager'), 0, 16),
-				color(['border', 'color'], __('Border Color', 'mds-release-manager')),
-				range(['border', 'radius'], __('Corner Radius (px)', 'mds-release-manager'), 0, 48)
+				range(['border', 'width'], __('Border Width (px)', 'mds-release-studio'), 0, 16),
+				color(['border', 'color'], __('Border Color', 'mds-release-studio')),
+				range(['border', 'radius'], __('Corner Radius (px)', 'mds-release-studio'), 0, 48)
 			),
 			!!Object.keys(value).length && el('div', { className: 'mds-reset-row' },
-				el(Button, { variant: 'tertiary', isDestructive: true, onClick: () => onChange(undefined) }, __('Reset Block Container styles', 'mds-release-manager'))
+				el(Button, { variant: 'tertiary', isDestructive: true, onClick: () => onChange(undefined) }, __('Reset Block Container styles', 'mds-release-studio'))
 			)
 		);
 	}
@@ -167,11 +166,11 @@
 			[next[index], next[target]] = [next[target], next[index]];
 			onChange({ items: next });
 		}
-		return el(PanelBody, { title: __('Fields & Ordering', 'mds-release-manager'), ...panelProps },
+		return el(PanelBody, { title: __('Fields & Ordering', 'mds-release-studio'), ...panelProps },
 			el(SectionInfo, {
-				title: __('About Fields & Ordering', 'mds-release-manager'),
-				summary: __('Toggle visibility and reorder metadata fields directly from each row below. Click Customize on any field to change its icon or hover tooltip.', 'mds-release-manager'),
-				inheritance: __('Only fields that have a saved value on a given Release will render on the frontend.', 'mds-release-manager'),
+				title: __('About Fields & Ordering', 'mds-release-studio'),
+				summary: __('Toggle visibility and reorder metadata fields directly from each row below. Click Customize on any field to change its icon or hover tooltip.', 'mds-release-studio'),
+				inheritance: __('Only fields that have a saved value on a given Release will render on the frontend.', 'mds-release-studio'),
 			}),
 			el('div', { className: 'mds-repeater-list' },
 				items.map((item, index) => {
@@ -183,7 +182,7 @@
 						key: name,
 						icon: item.icon || '',
 						title: label,
-						badge: isEnabled ? null : __('Hidden', 'mds-release-manager'),
+						badge: isEnabled ? null : __('Hidden', 'mds-release-studio'),
 						enabled: isEnabled,
 						onToggleEnabled: (enabled) => update(index, { enabled }),
 						canMoveUp: index > 0,
@@ -191,22 +190,22 @@
 						onMoveUp: () => move(index, -1),
 						onMoveDown: () => move(index, 1),
 					},
-						window.mdsRmIconPicker && window.mdsRmIconPicker.IconPickerControl
-							? el(window.mdsRmIconPicker.IconPickerControl, {
-								label: __('Field Icon', 'mds-release-manager'),
-								help: __('Choose a Font Awesome or Dashicons icon, or leave empty for no icon.', 'mds-release-manager'),
+						window.mdsRsIconPicker && window.mdsRsIconPicker.IconPickerControl
+							? el(window.mdsRsIconPicker.IconPickerControl, {
+								label: __('Field Icon', 'mds-release-studio'),
+								help: __('Choose a Font Awesome or Dashicons icon, or leave empty for no icon.', 'mds-release-studio'),
 								value: item.icon || '',
 								defaultCategory: 'meta',
 								onChange: (icon) => update(index, { icon }),
 							})
 							: el(TextControl, {
-								label: __('Icon CSS Classes', 'mds-release-manager'),
+								label: __('Icon CSS Classes', 'mds-release-studio'),
 								value: item.icon || '',
 								onChange: (icon) => update(index, { icon }),
 							}),
 						el(TextControl, {
-							label: __('Field Tooltip Label', 'mds-release-manager'),
-							help: __('Changes the hover text and accessible description for this field, not the displayed metadata value.', 'mds-release-manager'),
+							label: __('Field Tooltip Label', 'mds-release-studio'),
+							help: __('Changes the hover text and accessible description for this field, not the displayed metadata value.', 'mds-release-studio'),
 							value: item.title || '',
 							__next40pxDefaultSize: true,
 							__nextHasNoMarginBottom: true,
@@ -216,7 +215,7 @@
 				})
 			),
 			value.items && el('div', { className: 'mds-reset-row' },
-				el(Button, { variant: 'tertiary', isDestructive: true, onClick: () => onChange({ items: undefined }) }, __('Restore built-in field defaults', 'mds-release-manager'))
+				el(Button, { variant: 'tertiary', isDestructive: true, onClick: () => onChange({ items: undefined }) }, __('Restore built-in field defaults', 'mds-release-studio'))
 			)
 		);
 	}
@@ -254,16 +253,16 @@
 			[next[index], next[target]] = [next[target], next[index]];
 			onChange({ items: next });
 		}
-		return el(PanelBody, { title: __('Streaming Providers & Buy Now', 'mds-release-manager'), ...panelProps },
+		return el(PanelBody, { title: __('Streaming Providers & Buy Now', 'mds-release-studio'), ...panelProps },
 			el(SectionInfo, {
-				title: __('About Streaming Providers & Buy Now', 'mds-release-manager'),
-				summary: __('Manage site-wide streaming providers (Spotify, Apple Music, Bandcamp, etc.) and the Buy Now button. Toggle visibility and reorder buttons directly on each row, or click Customize to edit icons, brand colors, and tooltips.', 'mds-release-manager'),
-				inheritance: __('Provider icons and colors apply across the release editor, shortcodes, Elementor, and blocks. A Shared Button Background in Button Styling overrides individual provider colors.', 'mds-release-manager'),
+				title: __('About Streaming Providers & Buy Now', 'mds-release-studio'),
+				summary: __('Manage site-wide streaming providers (Spotify, Apple Music, Bandcamp, etc.) and the Buy Now button. Toggle visibility and reorder buttons directly on each row, or click Customize to edit icons, brand colors, and tooltips.', 'mds-release-studio'),
+				inheritance: __('Provider icons and colors apply across the release editor, shortcodes, Elementor, and blocks. A Shared Button Background in Button Styling overrides individual provider colors.', 'mds-release-studio'),
 			}),
 			el('div', { className: 'mds-repeater-list' },
 				items.map((item, index) => {
 					const isBuy = item.name === '__buy_now';
-					const label = isBuy ? __('Buy Now', 'mds-release-manager') : item.name;
+					const label = isBuy ? __('Buy Now', 'mds-release-studio') : item.name;
 					const providerIndex = providers.findIndex((provider) => provider.name.toLowerCase() === item.name.toLowerCase());
 					const provider = providers[providerIndex];
 					const conflict = provider && item.icon && item.icon.trim() !== (provider.icon || '').trim();
@@ -274,7 +273,7 @@
 						icon: displayIcon,
 						swatchColor: provider && provider.color ? provider.color : null,
 						title: label,
-						badge: isBuy ? __('Core CTA', 'mds-release-manager') : (!isEnabled ? __('Hidden', 'mds-release-manager') : null),
+						badge: isBuy ? __('Core CTA', 'mds-release-studio') : (!isEnabled ? __('Hidden', 'mds-release-studio') : null),
 						enabled: isEnabled,
 						onToggleEnabled: (enabled) => updateItem(index, { enabled }),
 						canMoveUp: index > 0,
@@ -282,13 +281,13 @@
 						onMoveUp: () => move(index, -1),
 						onMoveDown: () => move(index, 1),
 					},
-						!isBuy && !provider && el(Notice, { status: 'info', isDismissible: false }, __('This saved block override has no configured provider. Existing release URLs and this override are retained.', 'mds-release-manager')),
-						window.mdsRmIconPicker && window.mdsRmIconPicker.IconPickerControl
-							? el(window.mdsRmIconPicker.IconPickerControl, {
-								label: provider ? __('Provider Icon', 'mds-release-manager') : __('Block Icon', 'mds-release-manager'),
+						!isBuy && !provider && el(Notice, { status: 'info', isDismissible: false }, __('This saved block override has no configured provider. Existing release URLs and this override are retained.', 'mds-release-studio')),
+						window.mdsRsIconPicker && window.mdsRsIconPicker.IconPickerControl
+							? el(window.mdsRsIconPicker.IconPickerControl, {
+								label: provider ? __('Provider Icon', 'mds-release-studio') : __('Block Icon', 'mds-release-studio'),
 								help: provider
-									? __('Used across the release editor, shortcodes, Elementor, and blocks unless overridden.', 'mds-release-manager')
-									: __('Changes the icon for this link in blocks.', 'mds-release-manager'),
+									? __('Used across the release editor, shortcodes, Elementor, and blocks unless overridden.', 'mds-release-studio')
+									: __('Changes the icon for this link in blocks.', 'mds-release-studio'),
 								value: provider ? (provider.icon || '') : (item.icon || ''),
 								defaultCategory: isBuy ? 'commerce' : 'brands',
 								onChange: (icon) => {
@@ -297,7 +296,7 @@
 								},
 							})
 							: el(TextControl, {
-								label: __('Icon CSS Classes', 'mds-release-manager'),
+								label: __('Icon CSS Classes', 'mds-release-studio'),
 								value: provider ? (provider.icon || '') : (item.icon || ''),
 								onChange: (icon) => {
 									if (provider) updateProvider(providerIndex, { icon });
@@ -305,24 +304,24 @@
 								},
 							}),
 						!!conflict && el(Notice, { status: 'warning', isDismissible: false },
-							el('p', null, sprintf(__('The saved block icon override is "%s"; it takes precedence over the provider icon in blocks. Other outputs continue to use the provider icon.', 'mds-release-manager'), item.icon)),
-							el(Button, { variant: 'secondary', onClick: () => removeIconOverride(index) }, __('Use provider icon in blocks', 'mds-release-manager')),
+							el('p', null, sprintf(__('The saved block icon override is "%s"; it takes precedence over the provider icon in blocks. Other outputs continue to use the provider icon.', 'mds-release-studio'), item.icon)),
+							el(Button, { variant: 'secondary', onClick: () => removeIconOverride(index) }, __('Use provider icon in blocks', 'mds-release-studio')),
 							' ',
-							el(Button, { variant: 'secondary', onClick: () => { updateProvider(providerIndex, { icon: item.icon }); removeIconOverride(index); } }, __('Use block icon for all outputs', 'mds-release-manager'))
+							el(Button, { variant: 'secondary', onClick: () => { updateProvider(providerIndex, { icon: item.icon }); removeIconOverride(index); } }, __('Use block icon for all outputs', 'mds-release-studio'))
 						),
 						provider && el('div', { className: 'mds-style-field mds-style-field--color' },
-							el('span', { className: 'mds-style-field__label' }, sprintf(__('Brand Background Color for %s', 'mds-release-manager'), label)),
-							el(window.mdsRmColorControl, {
-								label: sprintf(__('Background color for %s', 'mds-release-manager'), label),
+							el('span', { className: 'mds-style-field__label' }, sprintf(__('Brand Background Color for %s', 'mds-release-studio'), label)),
+							el(window.mdsRsColorControl, {
+								label: sprintf(__('Background color for %s', 'mds-release-studio'), label),
 								value: provider.color || '',
 								onChange: (color) => updateProvider(providerIndex, { color: color || '' }),
 							}),
-							el('p', { className: 'mds-style-field__help' }, __('Clearing a built-in provider color restores its default brand color. Provider names are fixed to protect existing release links.', 'mds-release-manager'))
+							el('p', { className: 'mds-style-field__help' }, __('Clearing a built-in provider color restores its default brand color. Provider names are fixed to protect existing release links.', 'mds-release-studio'))
 						),
-						isBuy && el('p', { className: 'mds-style-field__help' }, __('Buy Now uses its default accent background unless a Shared Button Background is set under Button Styling.', 'mds-release-manager')),
+						isBuy && el('p', { className: 'mds-style-field__help' }, __('Buy Now uses its default accent background unless a Shared Button Background is set under Button Styling.', 'mds-release-studio')),
 						el(TextControl, {
-							label: __('Accessible Label & Tooltip', 'mds-release-manager'),
-							help: __('Changes the hover text and screen-reader label in blocks, not the destination URL.', 'mds-release-manager'),
+							label: __('Accessible Label & Tooltip', 'mds-release-studio'),
+							help: __('Changes the hover text and screen-reader label in blocks, not the destination URL.', 'mds-release-studio'),
 							value: item.title || '',
 							__next40pxDefaultSize: true,
 							__nextHasNoMarginBottom: true,
@@ -334,28 +333,28 @@
 								isDestructive: true,
 								disabled: providers.length === 1,
 								onClick: () => {
-									if (window.confirm(sprintf(__('Remove %s from configured providers? Saved release URLs and block overrides remain, but the provider defaults will no longer apply.', 'mds-release-manager'), label))) {
+									if (window.confirm(sprintf(__('Remove %s from configured providers? Saved release URLs and block overrides remain, but the provider defaults will no longer apply.', 'mds-release-studio'), label))) {
 										onProvidersChange(providers.filter((_, i) => i !== providerIndex));
 									}
 								},
-							}, __('Remove provider', 'mds-release-manager'))
+							}, __('Remove provider', 'mds-release-studio'))
 						)
 					);
 				})
 			),
 			el(ControlGroup, {
-				title: __('Add New Streaming Provider', 'mds-release-manager'),
-				description: __('At least one provider must remain configured. Hide its toggle above if it should not appear by default.', 'mds-release-manager'),
+				title: __('Add New Streaming Provider', 'mds-release-studio'),
+				description: __('At least one provider must remain configured. Hide its toggle above if it should not appear by default.', 'mds-release-studio'),
 			},
 				el(TextControl, {
-					label: __('Provider Name', 'mds-release-manager'),
+					label: __('Provider Name', 'mds-release-studio'),
 					value: newName,
 					__next40pxDefaultSize: true,
 					__nextHasNoMarginBottom: true,
 					onChange: setNewName,
 					help: invalidName
-						? __('Enter a unique provider name without markup or encoded characters (maximum 200 characters).', 'mds-release-manager')
-						: __('Provider names are fixed after adding to protect saved release links.', 'mds-release-manager'),
+						? __('Enter a unique provider name without markup or encoded characters (maximum 200 characters).', 'mds-release-studio')
+						: __('Provider names are fixed after adding to protect saved release links.', 'mds-release-studio'),
 				}),
 				el('div', null,
 					el(Button, {
@@ -365,28 +364,28 @@
 							onProvidersChange([...providers, { name, icon: 'fas fa-link', color: '' }]);
 							setNewName('');
 						},
-					}, __('Add Provider', 'mds-release-manager'))
+					}, __('Add Provider', 'mds-release-studio'))
 				)
 			),
 			value.items && el('div', { className: 'mds-reset-row' },
-				el(Button, { variant: 'tertiary', isDestructive: true, onClick: () => onChange({ items: undefined }) }, __('Restore block link defaults', 'mds-release-manager'))
+				el(Button, { variant: 'tertiary', isDestructive: true, onClick: () => onChange({ items: undefined }) }, __('Restore block link defaults', 'mds-release-studio'))
 			)
 		);
 	}
 
 	const PLAYER_MAX_WIDTH_PRESETS = [
-		{ label: __('Full Width (100%)', 'mds-release-manager'), value: '' },
-		{ label: __('Compact (360px)', 'mds-release-manager'), value: '360px' },
-		{ label: __('Medium (480px)', 'mds-release-manager'), value: '480px' },
-		{ label: __('Wide (640px)', 'mds-release-manager'), value: '640px' },
-		{ label: __('Custom…', 'mds-release-manager'), value: '__custom' },
+		{ label: __('Full Width (100%)', 'mds-release-studio'), value: '' },
+		{ label: __('Compact (360px)', 'mds-release-studio'), value: '360px' },
+		{ label: __('Medium (480px)', 'mds-release-studio'), value: '480px' },
+		{ label: __('Wide (640px)', 'mds-release-studio'), value: '640px' },
+		{ label: __('Custom…', 'mds-release-studio'), value: '__custom' },
 	];
 
-	function ReleasePlayerDefaults({ value, onChange, stylePanelProps }) {
+) {
 		const [palette, customColor] = useSettings('color.palette', 'color.custom');
 		const scheme = config.themeScheme || {};
 		const providerOptions = [
-			{ label: __('Auto (Priority Order)', 'mds-release-manager'), value: '' },
+			{ label: __('Auto (Priority Order)', 'mds-release-studio'), value: '' },
 			...(Array.isArray(config.audioProviders) ? config.audioProviders : []).map((p) => ({
 				label: p.label || p.slug,
 				value: p.slug,
@@ -400,27 +399,27 @@
 			const current = value[key] || '';
 			return el('div', { className: 'mds-style-field mds-style-field--color' },
 				el('span', { className: 'mds-style-field__label' }, label),
-				customColor !== false && el(window.mdsRmColorControl, {
+				customColor !== false && el(window.mdsRsColorControl, {
 					label,
 					value: current,
 					palette,
-					fallbackHint: fallbackHex ? sprintf(__('Auto (%s)', 'mds-release-manager'), fallbackHex) : __('Theme default', 'mds-release-manager'),
+					fallbackHint: fallbackHex ? sprintf(__('Auto (%s)', 'mds-release-studio'), fallbackHex) : __('Theme default', 'mds-release-studio'),
 					onChange: (setting) => onChange({ [key]: setting || undefined }),
 				})
 			);
 		}
 
 		return el(Fragment, null,
-			el(PanelBody, { title: __('Player Modules & Source', 'mds-release-manager'), ...stylePanelProps('modules') },
+			el(PanelBody, { title: __('Player Modules & Source', 'mds-release-studio'), ...stylePanelProps('modules') },
 				el(SectionInfo, {
-					title: __('About Release Player Modules', 'mds-release-manager'),
-					summary: __('Configure default visibility for Release Player modules and the default audio source priority across all Release Player blocks and shortcodes.', 'mds-release-manager'),
-					inheritance: __('Individual Release Player blocks can override any setting below in the block inspector.', 'mds-release-manager'),
+					title: __('About Release Player Modules', 'mds-release-studio'),
+					summary: __('Configure default visibility for Release Player modules and the default audio source priority across all Release Player blocks and shortcodes.', 'mds-release-studio'),
+					inheritance: __('Individual Release Player blocks can override any setting below in the block inspector.', 'mds-release-studio'),
 				}),
-				el(ControlGroup, { title: __('Audio Source & Layout', 'mds-release-manager'), twoCol: true },
+				el(ControlGroup, { title: __('Audio Source & Layout', 'mds-release-studio'), twoCol: true },
 					el(SelectControl, {
-						label: __('Default Audio Provider', 'mds-release-manager'),
-						help: __('Auto uses the priority order configured under the Audio Providers tab (or falls back to the built-in HTML5 preview).', 'mds-release-manager'),
+						label: __('Default Audio Provider', 'mds-release-studio'),
+						help: __('Auto uses the priority order configured under the Audio Providers tab (or falls back to the built-in HTML5 preview).', 'mds-release-studio'),
 						value: value.provider || '',
 						options: providerOptions,
 						onChange: (provider) => onChange({ provider: provider || undefined }),
@@ -428,68 +427,68 @@
 						__nextHasNoMarginBottom: true,
 					}),
 					el(ToggleControl, {
-						label: __('Compact Bar Layout', 'mds-release-manager'),
-						help: __('Uses a condensed single-row player layout by default.', 'mds-release-manager'),
+						label: __('Compact Bar Layout', 'mds-release-studio'),
+						help: __('Uses a condensed single-row player layout by default.', 'mds-release-studio'),
 						checked: boolDefault('compact', false),
 						onChange: (compact) => onChange({ compact }),
 						__nextHasNoMarginBottom: true,
 					})
 				),
-				el(ControlGroup, { title: __('Visible Modules', 'mds-release-manager'), twoCol: true },
+				el(ControlGroup, { title: __('Visible Modules', 'mds-release-studio'), twoCol: true },
 					el(ToggleControl, {
-						label: __('Show Artwork', 'mds-release-manager'),
+						label: __('Show Artwork', 'mds-release-studio'),
 						checked: boolDefault('showArtwork', true),
 						onChange: (showArtwork) => onChange({ showArtwork }),
 						__nextHasNoMarginBottom: true,
 					}),
 					el(ToggleControl, {
-						label: __('Show Title & Artist', 'mds-release-manager'),
+						label: __('Show Title & Artist', 'mds-release-studio'),
 						checked: boolDefault('showMeta', true),
 						onChange: (showMeta) => onChange({ showMeta }),
 						__nextHasNoMarginBottom: true,
 					}),
 					el(ToggleControl, {
-						label: __('Show Progress Bar', 'mds-release-manager'),
+						label: __('Show Progress Bar', 'mds-release-studio'),
 						checked: boolDefault('showProgress', true),
 						onChange: (showProgress) => onChange({ showProgress }),
 						__nextHasNoMarginBottom: true,
 					}),
 					el(ToggleControl, {
-						label: __('Show Time Readout', 'mds-release-manager'),
+						label: __('Show Time Readout', 'mds-release-studio'),
 						checked: boolDefault('showTime', true),
 						onChange: (showTime) => onChange({ showTime }),
 						__nextHasNoMarginBottom: true,
 					}),
 					el(ToggleControl, {
-						label: __('Show Tracklist', 'mds-release-manager'),
+						label: __('Show Tracklist', 'mds-release-studio'),
 						checked: boolDefault('showTracklist', false),
 						onChange: (showTracklist) => onChange({ showTracklist }),
 						__nextHasNoMarginBottom: true,
 					}),
 					el(ToggleControl, {
-						label: __('Show Provider Badge', 'mds-release-manager'),
+						label: __('Show Provider Badge', 'mds-release-studio'),
 						checked: boolDefault('showProviderBadge', true),
 						onChange: (showProviderBadge) => onChange({ showProviderBadge }),
 						__nextHasNoMarginBottom: true,
 					})
 				)
 			),
-			el(PanelBody, { title: __('Preview & Sampler Playback', 'mds-release-manager'), ...stylePanelProps('playback') },
+			el(PanelBody, { title: __('Preview & Sampler Playback', 'mds-release-studio'), ...stylePanelProps('playback') },
 				el(SectionInfo, {
-					title: __('About Preview & Sampler Playback', 'mds-release-manager'),
-					summary: __('Controls default preview clip duration and automatic crossfade between tracks when Sampler Mode is enabled.', 'mds-release-manager'),
+					title: __('About Preview & Sampler Playback', 'mds-release-studio'),
+					summary: __('Controls default preview clip duration and automatic crossfade between tracks when Sampler Mode is enabled.', 'mds-release-studio'),
 				}),
-				el(ControlGroup, { title: __('Sampler Controls', 'mds-release-manager'), twoCol: true },
+				el(ControlGroup, { title: __('Sampler Controls', 'mds-release-studio'), twoCol: true },
 					el(ToggleControl, {
-						label: __('Enable Sampler Mode', 'mds-release-manager'),
-						help: __('Automatically advances and crossfades across tracks.', 'mds-release-manager'),
+						label: __('Enable Sampler Mode', 'mds-release-studio'),
+						help: __('Automatically advances and crossfades across tracks.', 'mds-release-studio'),
 						checked: boolDefault('samplerMode', true),
 						onChange: (samplerMode) => onChange({ samplerMode }),
 						__nextHasNoMarginBottom: true,
 					}),
 					el(RangeControl, {
-						label: __('Preview Clip Length (seconds)', 'mds-release-manager'),
-						help: __('Default: 20s. Applied to full-length streams; native timed previews play as provided.', 'mds-release-manager'),
+						label: __('Preview Clip Length (seconds)', 'mds-release-studio'),
+						help: __('Default: 20s. Applied to full-length streams; native timed previews play as provided.', 'mds-release-studio'),
 						min: 10,
 						max: 60,
 						step: 5,
@@ -500,8 +499,8 @@
 						__nextHasNoMarginBottom: true,
 					}),
 					el(RangeControl, {
-						label: __('Crossfade Duration (ms)', 'mds-release-manager'),
-						help: __('Default: 1500ms.', 'mds-release-manager'),
+						label: __('Crossfade Duration (ms)', 'mds-release-studio'),
+						help: __('Default: 1500ms.', 'mds-release-studio'),
 						min: 0,
 						max: 4000,
 						step: 100,
@@ -513,24 +512,24 @@
 					})
 				)
 			),
-			el(PanelBody, { title: __('Colors & Surface Styling', 'mds-release-manager'), ...stylePanelProps('styles') },
+			el(PanelBody, { title: __('Colors & Surface Styling', 'mds-release-studio'), ...stylePanelProps('styles') },
 				el(SectionInfo, {
-					title: __('About Release Player Styling', 'mds-release-manager'),
-					summary: __('Sets site-wide CSS custom property defaults for the Release Player card, typography, accents, border, and elevation.', 'mds-release-manager'),
-					inheritance: __('Leave any color unset to automatically adapt to your active theme color scheme.', 'mds-release-manager'),
+					title: __('About Release Player Styling', 'mds-release-studio'),
+					summary: __('Sets site-wide CSS custom property defaults for the Release Player card, typography, accents, border, and elevation.', 'mds-release-studio'),
+					inheritance: __('Leave any color unset to automatically adapt to your active theme color scheme.', 'mds-release-studio'),
 				}),
-				el(ControlGroup, { title: __('Player Palette', 'mds-release-manager'), twoCol: true },
-					colorField('backgroundColor', __('Background', 'mds-release-manager'), scheme.surface),
-					colorField('textColor', __('Text', 'mds-release-manager'), scheme.text),
-					colorField('mutedColor', __('Muted Text', 'mds-release-manager'), scheme.muted),
-					colorField('accentColor', __('Accent / Play Button', 'mds-release-manager'), scheme.accent),
-					colorField('playIconColor', __('Play Icon', 'mds-release-manager'), scheme.accentText),
-					colorField('borderColor', __('Border', 'mds-release-manager'), scheme.border)
+				el(ControlGroup, { title: __('Player Palette', 'mds-release-studio'), twoCol: true },
+					colorField('backgroundColor', __('Background', 'mds-release-studio'), scheme.surface),
+					colorField('textColor', __('Text', 'mds-release-studio'), scheme.text),
+					colorField('mutedColor', __('Muted Text', 'mds-release-studio'), scheme.muted),
+					colorField('accentColor', __('Accent / Play Button', 'mds-release-studio'), scheme.accent),
+					colorField('playIconColor', __('Play Icon', 'mds-release-studio'), scheme.accentText),
+					colorField('borderColor', __('Border', 'mds-release-studio'), scheme.border)
 				),
-				el(ControlGroup, { title: __('Surface, Border & Sizing', 'mds-release-manager'), twoCol: true },
+				el(ControlGroup, { title: __('Surface, Border & Sizing', 'mds-release-studio'), twoCol: true },
 					el(RangeControl, {
-						label: __('Corner Radius (px)', 'mds-release-manager'),
-						help: __('Default: 10px.', 'mds-release-manager'),
+						label: __('Corner Radius (px)', 'mds-release-studio'),
+						help: __('Default: 10px.', 'mds-release-studio'),
 						min: 0,
 						max: 32,
 						step: 1,
@@ -541,8 +540,8 @@
 						__nextHasNoMarginBottom: true,
 					}),
 					el(RangeControl, {
-						label: __('Border Width (px)', 'mds-release-manager'),
-						help: __('Default: 1px.', 'mds-release-manager'),
+						label: __('Border Width (px)', 'mds-release-studio'),
+						help: __('Default: 1px.', 'mds-release-studio'),
 						min: 0,
 						max: 6,
 						step: 1,
@@ -553,8 +552,8 @@
 						__nextHasNoMarginBottom: true,
 					}),
 					el(RangeControl, {
-						label: __('Inner Padding (px)', 'mds-release-manager'),
-						help: __('Default: 12px.', 'mds-release-manager'),
+						label: __('Inner Padding (px)', 'mds-release-studio'),
+						help: __('Default: 12px.', 'mds-release-studio'),
 						min: 0,
 						max: 32,
 						step: 1,
@@ -565,7 +564,7 @@
 						__nextHasNoMarginBottom: true,
 					}),
 					el(SelectControl, {
-						label: __('Max Width', 'mds-release-manager'),
+						label: __('Max Width', 'mds-release-studio'),
 						value: isPresetWidth ? currentMaxWidth : '__custom',
 						options: PLAYER_MAX_WIDTH_PRESETS,
 						onChange: (preset) => onChange({ maxWidth: preset === '__custom' ? '520px' : (preset || undefined) }),
@@ -573,21 +572,21 @@
 						__nextHasNoMarginBottom: true,
 					}),
 					!isPresetWidth && el(TextControl, {
-						label: __('Custom Max Width', 'mds-release-manager'),
-						help: __('Accepts px, rem, em, %, or vw (e.g. 520px or 36rem).', 'mds-release-manager'),
+						label: __('Custom Max Width', 'mds-release-studio'),
+						help: __('Accepts px, rem, em, %, or vw (e.g. 520px or 36rem).', 'mds-release-studio'),
 						value: currentMaxWidth,
 						onChange: (maxWidth) => onChange({ maxWidth: maxWidth.trim() || undefined }),
 						__next40pxDefaultSize: true,
 						__nextHasNoMarginBottom: true,
 					}),
 					el(SelectControl, {
-						label: __('Elevation Shadow', 'mds-release-manager'),
+						label: __('Elevation Shadow', 'mds-release-studio'),
 						value: value.shadow || '',
 						options: [
-							{ label: __('Default (None)', 'mds-release-manager'), value: '' },
-							{ label: __('None (Flat)', 'mds-release-manager'), value: 'none' },
-							{ label: __('Subtle', 'mds-release-manager'), value: 'subtle' },
-							{ label: __('Elevated', 'mds-release-manager'), value: 'elevated' },
+							{ label: __('Default (None)', 'mds-release-studio'), value: '' },
+							{ label: __('None (Flat)', 'mds-release-studio'), value: 'none' },
+							{ label: __('Subtle', 'mds-release-studio'), value: 'subtle' },
+							{ label: __('Elevated', 'mds-release-studio'), value: 'elevated' },
 						],
 						onChange: (shadow) => onChange({ shadow: shadow || undefined }),
 						__next40pxDefaultSize: true,
@@ -603,7 +602,7 @@
 							Object.keys(value).forEach((k) => { clear[k] = undefined; });
 							onChange(clear);
 						},
-					}, __('Reset all Release Player defaults', 'mds-release-manager'))
+					}, __('Reset all Release Player defaults', 'mds-release-studio'))
 				)
 			)
 		);
@@ -652,10 +651,10 @@
 		const styleVars = cssVarsFromStyles(value.metaStyles, 'meta');
 
 		if (!visible.length) {
-			return el('p', { className: 'mds-bd-preview-empty' }, __('All metadata fields are currently hidden. Enable one or more fields under Fields & Ordering to preview.', 'mds-release-manager'));
+			return el('p', { className: 'mds-bd-preview-empty' }, __('All metadata fields are currently hidden. Enable one or more fields under Fields & Ordering to preview.', 'mds-release-studio'));
 		}
 
-		return el('div', { className: 'wp-block-mds-rm-release-meta', style: styleVars },
+		return el('div', { className: 'wp-block-mds-rs-release-meta', style: styleVars },
 			el('div', { className: 'mds-release-meta' },
 				visible.map((item) => {
 					const sample = SAMPLE_META_VALUES[item.field] || config.metaFields[item.field]?.label || item.field;
@@ -679,18 +678,18 @@
 		const visible = items.filter((item) => item && item.enabled !== false);
 		const styleVars = cssVarsFromStyles(value.linkStyles, 'links');
 		const newTabText = value.newTab !== false
-			? __('Opens in new tab', 'mds-release-manager')
-			: __('Opens in same tab', 'mds-release-manager');
+			? __('Opens in new tab', 'mds-release-studio')
+			: __('Opens in same tab', 'mds-release-studio');
 		const buyModeText = (value.buyNowMode || 'picker') === 'direct'
-			? __('Buy Now: Primary Direct Link', 'mds-release-manager')
-			: __('Buy Now: Choose Format Modal', 'mds-release-manager');
+			? __('Buy Now: Primary Direct Link', 'mds-release-studio')
+			: __('Buy Now: Choose Format Modal', 'mds-release-studio');
 
 		if (!visible.length) {
-			return el('p', { className: 'mds-bd-preview-empty' }, __('All link buttons are currently hidden. Enable one or more providers to preview.', 'mds-release-manager'));
+			return el('p', { className: 'mds-bd-preview-empty' }, __('All link buttons are currently hidden. Enable one or more providers to preview.', 'mds-release-studio'));
 		}
 
 		return el(Fragment, null,
-			el('div', { className: 'wp-block-mds-rm-release-links', style: styleVars },
+			el('div', { className: 'wp-block-mds-rs-release-links', style: styleVars },
 				el('div', { className: 'mds-release-links' },
 					el('div', { className: 'mds-release-links__buttons' },
 						visible.map((item) => {
@@ -698,7 +697,7 @@
 							const provider = list.find((p) => p.name.toLowerCase() === item.name.toLowerCase());
 							const icon = (item.icon && item.icon.trim()) || (provider && provider.icon) || (isBuy ? 'fas fa-shopping-cart' : 'fas fa-link');
 							const bg = isBuy ? '#2271b1' : ((provider && provider.color) || '#333333');
-							const label = item.title || (isBuy ? __('Buy Now', 'mds-release-manager') : item.name);
+							const label = item.title || (isBuy ? __('Buy Now', 'mds-release-studio') : item.name);
 							return el('a', {
 								key: item.name,
 								href: '#preview',
@@ -715,7 +714,7 @@
 		);
 	}
 
-	function ReleasePlayerPreview({ value }) {
+) {
 		const boolDefault = (key, fallback) => (Object.prototype.hasOwnProperty.call(value, key) ? Boolean(value[key]) : fallback);
 		const showArtwork = boolDefault('showArtwork', true);
 		const showMeta = boolDefault('showMeta', true);
@@ -741,41 +740,41 @@
 		if (typeof value.padding === 'number') vars['--mds-player-padding'] = `${value.padding}px`;
 		if (value.maxWidth) vars['--mds-player-max-width'] = value.maxWidth;
 
-		const classes = ['mds-rm-player'];
-		if (compact) classes.push('mds-rm-player--compact');
-		if (shadow === 'subtle' || shadow === 'elevated') classes.push(`mds-rm-player--shadow-${shadow}`);
+		const classes = ['mds-rs-player'];
+		if (compact) classes.push('mds-rs-player--compact');
+		if (shadow === 'subtle' || shadow === 'elevated') classes.push(`mds-rs-player--shadow-${shadow}`);
 
 		const providerList = Array.isArray(config.audioProviders) ? config.audioProviders : [];
 		const selectedProvider = value.provider
 			? (providerList.find((p) => p.slug === value.provider)?.label || value.provider)
-			: (providerList[0]?.label || __('Built-in HTML5 Preview', 'mds-release-manager'));
+			: (providerList[0]?.label || __('Built-in HTML5 Preview', 'mds-release-studio'));
 
 		const formatSecs = (secs) => `0:${String(secs).padStart(2, '0')}`;
 
 		return el('div', { className: classes.join(' '), style: vars },
-			el('div', { className: 'mds-rm-player__main' },
-				showArtwork && el('div', { className: 'mds-rm-player__art' },
+			el('div', { className: 'mds-rs-player__main' },
+				showArtwork && el('div', { className: 'mds-rs-player__art' },
 					el('div', { className: 'mds-bd-preview-art', 'aria-hidden': true },
 						el('span', { className: 'mds-brand-icon' })
 					)
 				),
-				el('div', { className: 'mds-rm-player__controls' },
+				el('div', { className: 'mds-rs-player__controls' },
 					el('button', {
 						type: 'button',
-						className: 'mds-rm-player__btn mds-rm-player__btn--play',
-						'aria-label': __('Play preview', 'mds-release-manager'),
+						className: 'mds-rs-player__btn mds-rs-player__btn--play',
+						'aria-label': __('Play preview', 'mds-release-studio'),
 						onClick: (e) => e.preventDefault(),
-					}, el('span', { className: 'mds-rm-player__icon mds-rm-player__icon--play', 'aria-hidden': true }, '\u25B6'))
+					}, el('span', { className: 'mds-rs-player__icon mds-rs-player__icon--play', 'aria-hidden': true }, '\u25B6'))
 				),
-				el('div', { className: 'mds-rm-player__body' },
-					showMeta && el('div', { className: 'mds-rm-player__meta' },
-						el('span', { className: 'mds-rm-player__title' }, 'Neon Horizons'),
-						el('span', { className: 'mds-rm-player__artist' }, 'The Midnight Drive')
+				el('div', { className: 'mds-rs-player__body' },
+					showMeta && el('div', { className: 'mds-rs-player__meta' },
+						el('span', { className: 'mds-rs-player__title' }, 'Neon Horizons'),
+						el('span', { className: 'mds-rs-player__artist' }, 'The Midnight Drive')
 					),
-					(showProgress || showTime) && el('div', { className: 'mds-rm-player__timeline' },
+					(showProgress || showTime) && el('div', { className: 'mds-rs-player__timeline' },
 						showProgress && el('input', {
 							type: 'range',
-							className: 'mds-rm-player__scrubber',
+							className: 'mds-rs-player__scrubber',
 							min: 0,
 							max: 100,
 							value: 35,
@@ -783,33 +782,33 @@
 							tabIndex: -1,
 							'aria-hidden': true,
 						}),
-						showTime && el('span', { className: 'mds-rm-player__time', 'aria-hidden': true }, `0:11 / ${formatSecs(previewSecs)}`)
+						showTime && el('span', { className: 'mds-rs-player__time', 'aria-hidden': true }, `0:11 / ${formatSecs(previewSecs)}`)
 					)
 				),
 				showTracklist && el('button', {
 					type: 'button',
-					className: 'mds-rm-player__btn mds-rm-player__btn--tracks',
-					'aria-label': __('Toggle tracklist', 'mds-release-manager'),
+					className: 'mds-rs-player__btn mds-rs-player__btn--tracks',
+					'aria-label': __('Toggle tracklist', 'mds-release-studio'),
 					onClick: (e) => e.preventDefault(),
 				}, el('span', { 'aria-hidden': true }, '\u2630'))
 			),
-			showTracklist && el('ol', { className: 'mds-rm-player__tracklist' },
-				el('li', { className: 'mds-rm-player__track is-active' },
-					el('span', { className: 'mds-rm-player__track-num' }, '1.'),
-					el('span', { className: 'mds-rm-player__track-title' }, 'Neon Horizons'),
-					el('span', { className: 'mds-rm-player__track-dur' }, formatSecs(previewSecs))
+			showTracklist && el('ol', { className: 'mds-rs-player__tracklist' },
+				el('li', { className: 'mds-rs-player__track is-active' },
+					el('span', { className: 'mds-rs-player__track-num' }, '1.'),
+					el('span', { className: 'mds-rs-player__track-title' }, 'Neon Horizons'),
+					el('span', { className: 'mds-rs-player__track-dur' }, formatSecs(previewSecs))
 				),
-				el('li', { className: 'mds-rm-player__track' },
-					el('span', { className: 'mds-rm-player__track-num' }, '2.'),
-					el('span', { className: 'mds-rm-player__track-title' }, 'Night Runner'),
-					el('span', { className: 'mds-rm-player__track-dur' }, formatSecs(previewSecs))
+				el('li', { className: 'mds-rs-player__track' },
+					el('span', { className: 'mds-rs-player__track-num' }, '2.'),
+					el('span', { className: 'mds-rs-player__track-title' }, 'Night Runner'),
+					el('span', { className: 'mds-rs-player__track-dur' }, formatSecs(previewSecs))
 				)
 			),
-			showProviderBadge && el('div', { className: 'mds-rm-player__footer' },
-				el('span', { className: 'mds-rm-player__badge' },
+			showProviderBadge && el('div', { className: 'mds-rs-player__footer' },
+				el('span', { className: 'mds-rs-player__badge' },
 					// translators: %s: Audio provider name.
-					sprintf(__('Preview via %s', 'mds-release-manager'), selectedProvider),
-					samplerMode ? ` · ${sprintf(__('Sampler (%dms fade)', 'mds-release-manager'), crossfadeMs)}` : ''
+					sprintf(__('Preview via %s', 'mds-release-studio'), selectedProvider),
+					samplerMode ? ` · ${sprintf(__('Sampler (%dms fade)', 'mds-release-studio'), crossfadeMs)}` : ''
 				)
 			)
 		);
@@ -854,16 +853,16 @@
 			outerStyle['--mds-discography-link-color'] = wrapper.elements.link.color.text;
 		}
 
-		return el('div', { className: 'wp-block-mds-rm-artist-discography', style: outerStyle },
+		return el('div', { className: 'wp-block-mds-rs-artist-discography', style: outerStyle },
 			el('div', { className: 'mds-discography' },
 				el('div', { className: 'mds-discography__scroll' },
 					el('table', { className: 'mds-bd-preview-table' },
 						el('thead', null,
 							el('tr', null,
-								el('th', null, __('Year', 'mds-release-manager')),
-								el('th', null, __('Release', 'mds-release-manager')),
-								el('th', null, __('Format', 'mds-release-manager')),
-								el('th', null, __('Label', 'mds-release-manager'))
+								el('th', null, __('Year', 'mds-release-studio')),
+								el('th', null, __('Release', 'mds-release-studio')),
+								el('th', null, __('Format', 'mds-release-studio')),
+								el('th', null, __('Label', 'mds-release-studio'))
 							)
 						),
 						el('tbody', null,
@@ -894,10 +893,9 @@
 	}
 
 	const BLOCK_TITLES = {
-		'release-meta': __('Release Meta', 'mds-release-manager'),
-		'release-links': __('Release Links', 'mds-release-manager'),
-		'release-player': __('Release Player', 'mds-release-manager'),
-		'artist-discography': __('Artist Discography', 'mds-release-manager'),
+		'release-meta': __('Release Meta', 'mds-release-studio'),
+		'release-links': __('Release Links', 'mds-release-studio'),
+		'artist-discography': __('Artist Discography', 'mds-release-studio'),
 	};
 
 	function BlockLivePreview({ slug, value, providers, canvasMode }) {
@@ -912,29 +910,28 @@
 			: undefined;
 		const canvasLabel = canvasMode === 'theme'
 			// translators: %s: Active theme name.
-			? sprintf(__('Active Theme (%s)', 'mds-release-manager'), scheme.themeName || (isDark ? __('Dark', 'mds-release-manager') : __('Light', 'mds-release-manager')))
-			: (isDark ? __('Dark canvas', 'mds-release-manager') : __('Light canvas', 'mds-release-manager'));
+			? sprintf(__('Active Theme (%s)', 'mds-release-studio'), scheme.themeName || (isDark ? __('Dark', 'mds-release-studio') : __('Light', 'mds-release-studio')))
+			: (isDark ? __('Dark canvas', 'mds-release-studio') : __('Light canvas', 'mds-release-studio'));
 
 		return el('aside', {
 			id: `mds-bd-live-preview-${slug}`,
 			className: 'mds-tpl-preview-col',
 			role: 'region',
 			// translators: %s: Block name.
-			'aria-label': sprintf(__('%s Live Preview', 'mds-release-manager'), BLOCK_TITLES[slug] || slug),
+			'aria-label': sprintf(__('%s Live Preview', 'mds-release-studio'), BLOCK_TITLES[slug] || slug),
 		},
 			el('div', { className: 'mds-tpl-preview-card' },
 				el('div', { className: 'mds-tpl-preview-card__header' },
-					el('strong', null, sprintf(__('Live Preview — %s', 'mds-release-manager'), BLOCK_TITLES[slug] || slug)),
+					el('strong', null, sprintf(__('Live Preview — %s', 'mds-release-studio'), BLOCK_TITLES[slug] || slug)),
 					el('span', { className: 'mds-tpl-preview-card__hint' }, canvasLabel)
 				),
 				el('div', { className: `mds-bd-preview-stage${isDark ? ' is-dark' : ''}`, style: stageStyle },
 					slug === 'release-meta' && el(ReleaseMetaPreview, { value }),
 					slug === 'release-links' && el(ReleaseLinksPreview, { value, providers }),
-					slug === 'release-player' && el(ReleasePlayerPreview, { value }),
 					slug === 'artist-discography' && el(ArtistDiscographyPreview, { value })
 				),
 				el('p', { className: 'mds-bd-preview-caption' },
-					__('Updates in real time as you adjust controls. Click Save Settings to apply site-wide.', 'mds-release-manager')
+					__('Updates in real time as you adjust controls. Click Save Settings to apply site-wide.', 'mds-release-studio')
 				)
 			)
 		);
@@ -973,7 +970,7 @@
 			fields.replaceChildren(...next.flatMap((provider) => ['name', 'icon', 'color'].map((key) => {
 				const field = document.createElement('input');
 				field.type = 'hidden';
-				field.name = `mds_rm_providers[${key}][]`;
+				field.name = `mds_rs_providers[${key}][]`;
 				field.value = provider[key] || '';
 				return field;
 			})));
@@ -982,11 +979,10 @@
 		}
 		const isMeta = slug === 'release-meta';
 		const isLinks = slug === 'release-links';
-		const isPlayer = slug === 'release-player';
 		const isDiscography = slug === 'artist-discography';
 		const canvasBtnLabel = canvasMode === 'theme'
-			? __('Canvas: Active Theme', 'mds-release-manager')
-			: (canvasMode === 'dark' ? __('Canvas: Dark', 'mds-release-manager') : __('Canvas: Light', 'mds-release-manager'));
+			? __('Canvas: Active Theme', 'mds-release-studio')
+			: (canvasMode === 'dark' ? __('Canvas: Dark', 'mds-release-studio') : __('Canvas: Light', 'mds-release-studio'));
 
 		return el(BlockEditorProvider, { settings: config.editorSettings, value: emptyBlocks, onInput: () => {}, onChange: () => {} },
 			el('div', { className: 'mds-bd-toolbar' },
@@ -1008,52 +1004,51 @@
 						'aria-expanded': isPreviewOpen,
 						'aria-controls': `mds-bd-live-preview-${slug}`,
 						onClick: onTogglePreview,
-					}, isPreviewOpen ? __('Hide Live Preview', 'mds-release-manager') : __('Show Live Preview', 'mds-release-manager'))
+					}, isPreviewOpen ? __('Hide Live Preview', 'mds-release-studio') : __('Show Live Preview', 'mds-release-studio'))
 				)
 			),
 			el('div', { className: `mds-bd-workspace${isPreviewOpen ? ' has-preview' : ''}` },
 				el('div', { className: 'mds-bd-controls-col' },
 					isMeta && el(Items, { value, onChange: change, panelProps: stylePanelProps('items') }),
 					isLinks && el(LinkProviders, { value, onChange: change, providers, onProvidersChange: changeProviders, panelProps: stylePanelProps('items') }),
-					isLinks && el(PanelBody, { title: __('Behavior & Display', 'mds-release-manager'), ...stylePanelProps('behavior') },
+					isLinks && el(PanelBody, { title: __('Behavior & Display', 'mds-release-studio'), ...stylePanelProps('behavior') },
 						el(SectionInfo, {
-							title: __('About Behavior & Display', 'mds-release-manager'),
-							summary: __('Controls link target behavior when visitors click a streaming or Buy Now button.', 'mds-release-manager'),
-							inheritance: __('Applies site-wide to all Release Links blocks unless overridden on an individual block.', 'mds-release-manager'),
+							title: __('About Behavior & Display', 'mds-release-studio'),
+							summary: __('Controls link target behavior when visitors click a streaming or Buy Now button.', 'mds-release-studio'),
+							inheritance: __('Applies site-wide to all Release Links blocks unless overridden on an individual block.', 'mds-release-studio'),
 						}),
-						el(ControlGroup, { title: __('Interaction Defaults', 'mds-release-manager'), twoCol: true },
+						el(ControlGroup, { title: __('Interaction Defaults', 'mds-release-studio'), twoCol: true },
 							el(ToggleControl, {
-								label: __('Open Links in a New Tab', 'mds-release-manager'),
-								help: __('Adds target="_blank" and rel="noopener noreferrer" to streaming and Buy Now links.', 'mds-release-manager'),
+								label: __('Open Links in a New Tab', 'mds-release-studio'),
+								help: __('Adds target="_blank" and rel="noopener noreferrer" to streaming and Buy Now links.', 'mds-release-studio'),
 								checked: value.newTab !== false,
 								__nextHasNoMarginBottom: true,
 								onChange: (newTab) => change({ newTab }),
 							}),
 							el(SelectControl, {
-								label: __('Multi-Format Buy Now Behavior', 'mds-release-manager'),
-								help: __('When a release has multiple Media Formats and no WooCommerce White-Label override is active, choose whether clicking Buy Now opens a format picker modal or links directly to the Primary format.', 'mds-release-manager'),
+								label: __('Multi-Format Buy Now Behavior', 'mds-release-studio'),
+								help: __('When a release has multiple Media Formats and no WooCommerce White-Label override is active, choose whether clicking Buy Now opens a format picker modal or links directly to the Primary format.', 'mds-release-studio'),
 								value: value.buyNowMode || 'picker',
 								__next40pxDefaultSize: true,
 								__nextHasNoMarginBottom: true,
 								options: [
-									{ label: __('Choose Format Modal (Recommended)', 'mds-release-manager'), value: 'picker' },
-									{ label: __('Primary Direct Link', 'mds-release-manager'), value: 'direct' },
+									{ label: __('Choose Format Modal (Recommended)', 'mds-release-studio'), value: 'picker' },
+									{ label: __('Primary Direct Link', 'mds-release-studio'), value: 'direct' },
 								],
 								onChange: (buyNowMode) => change({ buyNowMode }),
 							})
 						)
 					),
-					isPlayer && el(ReleasePlayerDefaults, { value, onChange: change, stylePanelProps }),
-					isMeta && el(window.mdsRmReleaseMetaControls, { standalone: true, stylePanelProps, attributes: value, setAttributes: change }),
-					isLinks && el(window.mdsRmReleaseLinksControls, { standalone: true, stylePanelProps, attributes: value, setAttributes: change }),
+					isMeta && el(window.mdsRsReleaseMetaControls, { standalone: true, stylePanelProps, attributes: value, setAttributes: change }),
+					isLinks && el(window.mdsRsReleaseLinksControls, { standalone: true, stylePanelProps, attributes: value, setAttributes: change }),
 					isMeta && value.metaStyles && el('div', { className: 'mds-reset-row' },
-						el(Button, { variant: 'tertiary', isDestructive: true, onClick: () => change({ metaStyles: undefined }) }, __('Reset Release Meta styles', 'mds-release-manager'))
+						el(Button, { variant: 'tertiary', isDestructive: true, onClick: () => change({ metaStyles: undefined }) }, __('Reset Release Meta styles', 'mds-release-studio'))
 					),
 					isLinks && value.linkStyles && el('div', { className: 'mds-reset-row' },
-						el(Button, { variant: 'tertiary', isDestructive: true, onClick: () => change({ linkStyles: undefined }) }, __('Reset Release Links styles', 'mds-release-manager'))
+						el(Button, { variant: 'tertiary', isDestructive: true, onClick: () => change({ linkStyles: undefined }) }, __('Reset Release Links styles', 'mds-release-studio'))
 					),
 					isDiscography && el(WrapperStyles, { panelProps: stylePanelProps('outer'), value: value.style || {}, onChange: (style) => change({ style }) }),
-					isDiscography && el(window.mdsRmDiscographyTableControls, { standalone: true, stylePanelProps, value: value.tableStyles || {}, onChange: (tableStyles) => change({ tableStyles }) })
+					isDiscography && el(window.mdsRsDiscographyTableControls, { standalone: true, stylePanelProps, value: value.tableStyles || {}, onChange: (tableStyles) => change({ tableStyles }) })
 				),
 				isPreviewOpen && el(BlockLivePreview, { slug, value, providers, canvasMode })
 			)
@@ -1068,14 +1063,14 @@
 		function togglePreview() {
 			const next = !isPreviewOpen;
 			setIsPreviewOpen(next);
-			speak(next ? __('Live preview shown.', 'mds-release-manager') : __('Live preview hidden.', 'mds-release-manager'), 'polite');
+			speak(next ? __('Live preview shown.', 'mds-release-studio') : __('Live preview hidden.', 'mds-release-studio'), 'polite');
 		}
 
 		function cycleCanvas() {
 			const order = ['theme', 'light', 'dark'];
 			const next = order[(order.indexOf(canvasMode) + 1) % order.length];
 			setCanvasMode(next);
-			speak(sprintf(__('Preview canvas switched to %s.', 'mds-release-manager'), next), 'polite');
+			speak(sprintf(__('Preview canvas switched to %s.', 'mds-release-studio'), next), 'polite');
 		}
 
 		function resetColorOverrides() {
@@ -1083,7 +1078,6 @@
 			const colorKeys = {
 				'release-meta': { nested: 'metaStyles', keys: ['background', 'color', 'icon_color', 'border_color'] },
 				'release-links': { nested: 'linkStyles', keys: ['background', 'color', 'border_color', 'button_background', 'button_color', 'button_border_color'] },
-				'release-player': { keys: ['backgroundColor', 'textColor', 'mutedColor', 'accentColor', 'playIconColor', 'borderColor'] },
 				'artist-discography': { nested: 'tableStyles', keys: ['header-background', 'header-color', 'body-background', 'body-color', 'stripe-background', 'cell-border-color', 'link-color'] },
 			};
 			Object.entries(colorKeys).forEach(([slug, spec]) => {
@@ -1111,14 +1105,13 @@
 			input.dispatchEvent(new Event('change', { bubbles: true }));
 			setPresetRevision((r) => r + 1);
 			setCanvasMode('theme');
-			speak(__('Reset block color overrides to the detected theme baseline. Click Save Settings to persist.', 'mds-release-manager'), 'polite');
+			speak(__('Reset block color overrides to the detected theme baseline. Click Save Settings to persist.', 'mds-release-studio'), 'polite');
 		}
 
 		const tabs = [
-			{ name: 'release-meta', title: __('Release Meta', 'mds-release-manager') },
-			{ name: 'release-links', title: __('Release Links', 'mds-release-manager') },
-			{ name: 'release-player', title: __('Release Player', 'mds-release-manager') },
-			{ name: 'artist-discography', title: __('Artist Discography', 'mds-release-manager') },
+			{ name: 'release-meta', title: __('Release Meta', 'mds-release-studio') },
+			{ name: 'release-links', title: __('Release Links', 'mds-release-studio') },
+			{ name: 'artist-discography', title: __('Artist Discography', 'mds-release-studio') },
 		];
 		return el(Fragment, null,
 			el(ThemeSchemeBar, { scheme: config.themeScheme || {}, onResetColors: resetColorOverrides }),

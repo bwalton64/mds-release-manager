@@ -4,7 +4,7 @@
  *
  * Run: php tests/brand-icon.php
  *
- * @package   MDS\ReleaseManager
+ * @package   MDS\ReleaseStudio
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
  * @license   GPL-3.0-or-later
  */
@@ -16,11 +16,11 @@ declare(strict_types=1);
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', dirname( __DIR__ ) . '/' );
 }
-if ( ! defined( 'MDS_RM_PATH' ) ) {
-	define( 'MDS_RM_PATH', dirname( __DIR__ ) . '/' );
+if ( ! defined( 'MDS_RS_PATH' ) ) {
+	define( 'MDS_RS_PATH', dirname( __DIR__ ) . '/' );
 }
-if ( ! defined( 'MDS_RM_URL' ) ) {
-	define( 'MDS_RM_URL', 'https://mustydungeon.com/wp-content/plugins/mds-release-manager/' );
+if ( ! defined( 'MDS_RS_URL' ) ) {
+	define( 'MDS_RS_URL', 'https://mustydungeon.com/wp-content/plugins/mds-release-studio/' );
 }
 
 if ( ! function_exists( 'esc_attr' ) ) {
@@ -36,11 +36,11 @@ if ( ! function_exists( 'sanitize_key' ) ) {
 
 require_once dirname( __DIR__ ) . '/src/Core/BrandIcon.php';
 
-use MDS\ReleaseManager\Core\BrandIcon;
+use MDS\ReleaseStudio\Core\BrandIcon;
 
 $svg   = BrandIcon::svg();
 $uri   = BrandIcon::data_uri();
-$icons = BrandIcon::updater_icons( 'mds-release-manager' );
+$icons = BrandIcon::updater_icons( 'mds-release-studio' );
 
 if ( ! str_contains( $svg, '<svg ' ) || ! str_contains( $svg, 'fill="currentColor"' ) || ! str_contains( $svg, 'aria-hidden="true"' ) ) {
 	fwrite( STDERR, "FAIL: BrandIcon::svg() did not produce expected themed accessible SVG.\n" );

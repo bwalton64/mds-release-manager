@@ -2,13 +2,13 @@
  * MDS Release Studio — 100% AJAX/SPA dashboard.
  *
  * One application serving Artist runway and Label reporting modes from the
- * same catalog payload. Backend identifiers remain mds-release-manager for
+ * same catalog payload. Backend identifiers remain mds-release-studio for
  * extension compatibility.
  */
 ( function ( wp ) {
 	'use strict';
 
-	if ( ! wp || ! wp.element || ! window.MdsAdminUi || ! window.mdsRmDashboardConfig ) {
+	if ( ! wp || ! wp.element || ! window.MdsAdminUi || ! window.mdsRsDashboardConfig ) {
 		return;
 	}
 
@@ -23,15 +23,15 @@
 		InfoBox,
 		StudioHomeShell,
 	} = window.MdsAdminUi;
-	const cfg = window.mdsRmDashboardConfig;
+	const cfg = window.mdsRsDashboardConfig;
 	const ext = window.MdsExtensionRegistry;
 	const MODE_STORAGE_KEY = 'mds_release_studio_mode';
 
 	// Backwards-compatible alias delegating to canonical window.MdsExtensionRegistry.
-	window.MdsRmDashboardRegistry = {
-		registerWidget: ( widget ) => ext.registerDashboardWidget( 'release-manager', widget ),
-		getWidgets: () => ext.getDashboardWidgets( 'release-manager' ),
-		subscribe: ( fn ) => ext.subscribe( () => fn( ext.getDashboardWidgets( 'release-manager' ) ) ),
+	window.MdsRsDashboardRegistry = {
+		registerWidget: ( widget ) => ext.registerDashboardWidget( 'release-studio', widget ),
+		getWidgets: () => ext.getDashboardWidgets( 'release-studio' ),
+		subscribe: ( fn ) => ext.subscribe( () => fn( ext.getDashboardWidgets( 'release-studio' ) ) ),
 	};
 
 	function getStoredMode() {
@@ -86,21 +86,21 @@
 				onClick: () => act( { action: 'choose_release', release_method: id } ),
 			},
 			el( 'strong', null, label ),
-			el( 'span', { className: 'mds-rm-onboarding__choice-detail' }, detail )
+			el( 'span', { className: 'mds-rs-onboarding__choice-detail' }, detail )
 		);
 
 		let content = null;
 		if ( progress.dismissed ) {
 			content = el(
 				'div',
-				{ className: 'mds-rm-onboarding__resume' },
+				{ className: 'mds-rs-onboarding__resume' },
 				el( 'p', null, 'Your Artist runway setup is paused. Resume when you are ready.' ),
 				el( 'button', { type: 'button', className: 'button button-primary', disabled: busy, onClick: () => act( { action: 'resume' } ) }, 'Resume setup' )
 			);
 		} else if ( progress.completed ) {
 			content = el(
 				'div',
-				{ className: 'mds-rm-onboarding__success', role: 'status' },
+				{ className: 'mds-rs-onboarding__success', role: 'status' },
 				el( 'p', null, 'Your draft Artist and Release are ready.' ),
 				progress.releaseEditUrl && el( 'a', { className: 'button button-primary', href: progress.releaseEditUrl }, 'Continue editing Release' ),
 				progress.artistEditUrl && el( 'a', { className: 'button', href: progress.artistEditUrl }, 'Open Artist draft' )
@@ -109,7 +109,7 @@
 			content = el(
 				'form',
 				{
-					className: 'mds-rm-onboarding__form',
+					className: 'mds-rs-onboarding__form',
 					onSubmit: ( event ) => {
 						event.preventDefault();
 						act( { action: 'create_artist', artist_name: artistName, artist_bio: artistBio } );
@@ -134,7 +134,7 @@
 		} else if ( progress.step === 'import' ) {
 			content = el(
 				'div',
-				{ className: 'mds-rm-onboarding__handoff' },
+				{ className: 'mds-rs-onboarding__handoff' },
 				el( 'p', null, 'Your setup is saved. Continue with Release Studio Import/Export, then return here whenever you need to resume.' ),
 				el( 'a', { className: 'button button-primary', href: progress.importUrl }, 'Open Import / Export' ),
 				el( 'button', { type: 'button', className: 'button', disabled: busy, onClick: () => act( { action: 'reset_release_choice' } ) }, 'Choose a different Release method' )
@@ -142,8 +142,8 @@
 		} else {
 			content = el(
 				'div',
-				{ className: 'mds-rm-onboarding__release' },
-				el( 'fieldset', { className: 'mds-rm-onboarding__choices' },
+				{ className: 'mds-rs-onboarding__release' },
+				el( 'fieldset', { className: 'mds-rs-onboarding__choices' },
 					el( 'legend', null, 'How would you like to start this Release?' ),
 					choiceButton( 'manual', 'Create manually', 'Start an empty draft.' ),
 					choiceButton( 'upc', 'Start with a UPC / EAN', 'Create a draft identified by its barcode.' ),
@@ -152,7 +152,7 @@
 				( progress.releaseMethod === 'manual' || progress.releaseMethod === 'upc' ) && el(
 					'form',
 					{
-						className: 'mds-rm-onboarding__form',
+						className: 'mds-rs-onboarding__form',
 						onSubmit: ( event ) => {
 							event.preventDefault();
 							act( { action: 'create_release', release_title: releaseTitle, upc_ean: upc } );
@@ -188,10 +188,10 @@
 					? [ { label: 'Pause setup', onClick: () => act( { action: 'dismiss' } ) } ]
 					: [],
 			},
-			el( 'div', { className: 'mds-rm-onboarding', 'data-step': progress.step },
+			el( 'div', { className: 'mds-rs-onboarding', 'data-step': progress.step },
 				! progress.completed && ! progress.dismissed && el(
 					'p',
-					{ className: 'mds-rm-onboarding__intro' },
+					{ className: 'mds-rs-onboarding__intro' },
 					progress.step === 'artist' ? 'Create a draft Artist first. Your profile will not be published by this setup.' : 'Add one Release draft or choose the existing catalog import flow.'
 				),
 				actionError && el( 'div', { className: 'notice notice-error', role: 'alert' }, el( 'p', null, actionError ) ),
@@ -344,7 +344,7 @@
 
 		const titleCell = ( item ) => el(
 			'div',
-			{ className: 'mds-rm-pipeline__title' },
+			{ className: 'mds-rs-pipeline__title' },
 			el( 'a', { href: item.editUrl }, item.title || '(Untitled release)' ),
 			el( 'span', null, item.upc || 'No UPC / EAN' )
 		);
@@ -410,10 +410,10 @@
 			} )
 			: el(
 				'div',
-				{ className: 'mds-rm-pipeline__table-wrap' },
+				{ className: 'mds-rs-pipeline__table-wrap' },
 				el(
 					'table',
-					{ className: 'widefat striped mds-rm-pipeline__table' },
+					{ className: 'widefat striped mds-rs-pipeline__table' },
 					el( 'caption', { className: 'screen-reader-text' }, 'Release pipeline' ),
 					el( 'thead', null, el(
 						'tr',
@@ -423,7 +423,7 @@
 							{ key: column.id, scope: 'col', 'aria-sort': query.orderby === column.id ? ( query.order === 'asc' ? 'ascending' : 'descending' ) : 'none' },
 							el(
 								'button',
-								{ type: 'button', className: 'mds-rm-pipeline__sort', onClick: () => sortBy( column.id ) },
+								{ type: 'button', className: 'mds-rs-pipeline__sort', onClick: () => sortBy( column.id ) },
 								column.label,
 								query.orderby === column.id ? ( query.order === 'asc' ? ' ↑' : ' ↓' ) : ''
 							)
@@ -449,15 +449,15 @@
 
 		return el(
 			'section',
-			{ className: 'mds-rm-pipeline mds-ui-card', 'aria-labelledby': 'mds-rm-pipeline-heading' },
+			{ className: 'mds-rs-pipeline mds-ui-card', 'aria-labelledby': 'mds-rs-pipeline-heading' },
 			el(
 				'header',
-				{ className: 'mds-rm-pipeline__header' },
+				{ className: 'mds-rs-pipeline__header' },
 				el( 'div', null,
-					el( 'h2', { id: 'mds-rm-pipeline-heading' }, 'Release pipeline' ),
+					el( 'h2', { id: 'mds-rs-pipeline-heading' }, 'Release pipeline' ),
 					el( 'p', null, 'Search, filter, and save your private view of every Release status.' )
 				),
-				el( 'span', { className: 'mds-rm-pipeline__count', role: 'status' }, total + ' releases' )
+				el( 'span', { className: 'mds-rs-pipeline__count', role: 'status' }, total + ' releases' )
 			),
 			error && el(
 				Notice,
@@ -466,10 +466,10 @@
 			),
 			el(
 				'div',
-				{ className: 'mds-rm-pipeline__filters' },
+				{ className: 'mds-rs-pipeline__filters' },
 				el(
 					'div',
-					{ className: 'mds-rm-pipeline__search' },
+					{ className: 'mds-rs-pipeline__search' },
 					el( SearchControl, { label: 'Search releases', value: query.search, placeholder: 'Search title, artist, or UPC', onChange: ( search ) => patchQuery( { search } ) } )
 				),
 				el( SelectControl, { label: 'Status', value: query.status, options: statusOptions, onChange: ( status ) => patchQuery( { status } ) } ),
@@ -478,7 +478,7 @@
 			),
 			el(
 				'div',
-				{ className: 'mds-rm-pipeline__views', 'aria-label': 'Private saved views' },
+				{ className: 'mds-rs-pipeline__views', 'aria-label': 'Private saved views' },
 				el( SelectControl, { label: 'Private view', value: viewState.selected, options: selectViewOptions, onChange: selectView } ),
 				el( TextControl, { label: 'New view name', value: viewName, placeholder: 'For example: Upcoming with gaps', onChange: setViewName } ),
 				el( Button, { variant: 'primary', onClick: saveView, disabled: saving || ! viewName.trim() }, saving ? 'Saving…' : 'Save private view' )
@@ -486,7 +486,7 @@
 			el( 'div', { 'data-renderer': DataViews ? 'dataviews' : 'table', 'aria-busy': loading }, table ),
 			! DataViews && el(
 				'nav',
-				{ className: 'mds-rm-pipeline__pagination', 'aria-label': 'Release pipeline pagination' },
+				{ className: 'mds-rs-pipeline__pagination', 'aria-label': 'Release pipeline pagination' },
 				el( 'span', null, 'Page ' + query.page + ' of ' + totalPages ),
 				el( 'button', { type: 'button', className: 'button', disabled: loading || query.page <= 1, onClick: () => setQuery( ( current ) => Object.assign( {}, current, { page: current.page - 1 } ) ) }, 'Previous' ),
 				el( 'button', { type: 'button', className: 'button', disabled: loading || query.page >= totalPages, onClick: () => setQuery( ( current ) => Object.assign( {}, current, { page: current.page + 1 } ) ) }, 'Next' )
@@ -499,15 +499,15 @@
 		const [ onboarding, setOnboarding ] = useState( null );
 		const [ artistId, setArtistId ] = useState( 0 );
 		const [ mode, setMode ] = useState( 'artist' );
-		const [ addonWidgets, setAddonWidgets ] = useState( () => ext.getDashboardWidgets( 'release-manager' ) );
+		const [ addonWidgets, setAddonWidgets ] = useState( () => ext.getDashboardWidgets( 'release-studio' ) );
 		const [ contributions, setContributions ] = useState( () => ext.getPortalContributions
-			? ext.getPortalContributions( 'release-manager' )
+			? ext.getPortalContributions( 'release-studio' )
 			: [] );
 		const [ error, setError ] = useState( '' );
 
 		useEffect( () => ext.subscribe( () => {
-			setAddonWidgets( ext.getDashboardWidgets( 'release-manager' ) );
-			setContributions( ext.getPortalContributions ? ext.getPortalContributions( 'release-manager' ) : [] );
+			setAddonWidgets( ext.getDashboardWidgets( 'release-studio' ) );
+			setContributions( ext.getPortalContributions ? ext.getPortalContributions( 'release-studio' ) : [] );
 		} ), [] );
 
 		useEffect( () => {
@@ -587,10 +587,10 @@
 				},
 				{
 					id: 'share-catalog',
-					label: 'Step 3: Add a Release Player or Smart Link to your site',
+					label: 'Step 3: Add a basic audio preview or streaming links to your site',
 					done: false,
-					detail: 'Use the Release Player block or shortcode on any page',
-					href: ( cfg.adminUrls && cfg.adminUrls.settings ) || 'admin.php?page=mds-rm-settings',
+					detail: 'Add a preview URL in the Release editor or install Frontstage for enhanced players and shortcodes',
+					href: ( cfg.adminUrls && cfg.adminUrls.settings ) || 'admin.php?page=mds-rs-settings',
 				},
 			]
 			: [
@@ -619,7 +619,7 @@
 
 		const dashboardWidgets = [
 			{
-				id: 'rm-readiness-goals',
+				id: 'rs-readiness-goals',
 				title: 'Catalog Readiness Goals',
 				render: () => el( GoalsCard, {
 					title: 'Catalog Readiness Goals',
@@ -628,7 +628,7 @@
 				} ),
 			},
 			{
-				id: 'rm-recent-releases',
+				id: 'rs-recent-releases',
 				title: 'Recent Releases',
 				render: () => el(
 					DashboardWidgetCard,
@@ -825,7 +825,7 @@
 	}
 
 	function mount() {
-		const root = document.getElementById( 'mds-rm-dashboard-root' );
+		const root = document.getElementById( 'mds-rs-dashboard-root' );
 		if ( ! root ) {
 			return;
 		}

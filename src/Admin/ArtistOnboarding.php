@@ -2,12 +2,12 @@
 /**
  * Artist Release Studio onboarding contract.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Admin;
+namespace MDS\ReleaseStudio\Admin;
 
 use WP_Error;
 use WP_REST_Request;
@@ -27,7 +27,7 @@ final class ArtistOnboarding {
 	 *
 	 * @var string
 	 */
-	public const META_KEY = 'mds_rm_release_studio_onboarding';
+	public const META_KEY = 'mds_rs_release_studio_onboarding';
 
 	/**
 	 * Registers the private onboarding route.
@@ -90,7 +90,7 @@ final class ArtistOnboarding {
 		} elseif ( 'resume' === $action ) {
 			$state['dismissed'] = false;
 		} elseif ( $state['dismissed'] && in_array( $action, array( 'create_artist', 'choose_release', 'create_release', 'reset_release_choice' ), true ) ) {
-			return new WP_Error( 'mds_rm_onboarding_paused', __( 'Resume Release Studio setup before continuing.', 'mds-release-manager' ), array( 'status' => 409 ) );
+			return new WP_Error( 'mds_rs_onboarding_paused', __( 'Resume Release Studio setup before continuing.', 'mds-release-studio' ), array( 'status' => 409 ) );
 		} elseif ( 'create_artist' === $action ) {
 			$result = self::create_artist( $request, $state );
 			if ( is_wp_error( $result ) ) {
@@ -99,20 +99,20 @@ final class ArtistOnboarding {
 			$state = $result;
 		} elseif ( 'choose_release' === $action ) {
 			if ( $state['completed'] ) {
-				return new WP_Error( 'mds_rm_onboarding_completed', __( 'Release Studio setup is already complete.', 'mds-release-manager' ), array( 'status' => 409 ) );
+				return new WP_Error( 'mds_rs_onboarding_completed', __( 'Release Studio setup is already complete.', 'mds-release-studio' ), array( 'status' => 409 ) );
 			}
 			$method = sanitize_key( (string) $request->get_param( 'release_method' ) );
 			if ( 0 === $state['artist_id'] || ! in_array( $method, array( 'manual', 'upc', 'import' ), true ) ) {
-				return new WP_Error( 'mds_rm_onboarding_release_choice', __( 'Choose a Release method after creating an Artist.', 'mds-release-manager' ), array( 'status' => 400 ) );
+				return new WP_Error( 'mds_rs_onboarding_release_choice', __( 'Choose a Release method after creating an Artist.', 'mds-release-studio' ), array( 'status' => 400 ) );
 			}
-			if ( 'import' === $method && ( ! current_user_can( 'manage_options' ) || ! \MDS\ReleaseManager\Core\Sync::is_hub() ) ) {
-				return new WP_Error( 'mds_rm_onboarding_import_forbidden', __( 'Import is available to Release Studio administrators on the Hub site.', 'mds-release-manager' ), array( 'status' => 403 ) );
+			if ( 'import' === $method && ( ! current_user_can( 'manage_options' ) || ! \MDS\ReleaseStudio\Core\Sync::is_hub() ) ) {
+				return new WP_Error( 'mds_rs_onboarding_import_forbidden', __( 'Import is available to Release Studio administrators on the Hub site.', 'mds-release-studio' ), array( 'status' => 403 ) );
 			}
 			$state['release_method'] = $method;
 			$state['step']           = 'import' === $method ? 'import' : 'release';
 		} elseif ( 'reset_release_choice' === $action ) {
 			if ( 0 === $state['artist_id'] || $state['completed'] ) {
-				return new WP_Error( 'mds_rm_onboarding_choice_state', __( 'There is no pending Release choice to reset.', 'mds-release-manager' ), array( 'status' => 409 ) );
+				return new WP_Error( 'mds_rs_onboarding_choice_state', __( 'There is no pending Release choice to reset.', 'mds-release-studio' ), array( 'status' => 409 ) );
 			}
 			$state['release_method'] = '';
 			$state['step']           = 'release';
@@ -123,14 +123,14 @@ final class ArtistOnboarding {
 			}
 			$state = $result;
 		} else {
-			return new WP_Error( 'mds_rm_onboarding_action', __( 'That Release Studio action is not available.', 'mds-release-manager' ), array( 'status' => 400 ) );
+			return new WP_Error( 'mds_rs_onboarding_action', __( 'That Release Studio action is not available.', 'mds-release-studio' ), array( 'status' => 400 ) );
 		}
 
 		$state     = self::normalize_state( $state );
 		$saved     = update_user_meta( $user_id, self::META_KEY, $state );
 		$persisted = self::normalize_state( get_user_meta( $user_id, self::META_KEY, true ) );
 		if ( false === $saved && $state !== $persisted ) {
-			return new WP_Error( 'mds_rm_onboarding_save', __( 'Could not save Release Studio progress.', 'mds-release-manager' ), array( 'status' => 500 ) );
+			return new WP_Error( 'mds_rs_onboarding_save', __( 'Could not save Release Studio progress.', 'mds-release-studio' ), array( 'status' => 500 ) );
 		}
 
 		return new WP_REST_Response( self::payload( $state ), 200 );
@@ -209,15 +209,15 @@ final class ArtistOnboarding {
 	 */
 	private static function create_artist( WP_REST_Request $request, array $state ) {
 		if ( $state['artist_id'] > 0 || $state['completed'] ) {
-			return new WP_Error( 'mds_rm_onboarding_artist_exists', __( 'An Artist setup is already in progress.', 'mds-release-manager' ), array( 'status' => 409 ) );
+			return new WP_Error( 'mds_rs_onboarding_artist_exists', __( 'An Artist setup is already in progress.', 'mds-release-studio' ), array( 'status' => 409 ) );
 		}
 		if ( ! self::can_create( 'artist' ) ) {
-			return new WP_Error( 'mds_rm_onboarding_artist_forbidden', __( 'You are not allowed to create Artists on this site.', 'mds-release-manager' ), array( 'status' => 403 ) );
+			return new WP_Error( 'mds_rs_onboarding_artist_forbidden', __( 'You are not allowed to create Artists on this site.', 'mds-release-studio' ), array( 'status' => 403 ) );
 		}
 
 		$name = trim( sanitize_text_field( (string) $request->get_param( 'artist_name' ) ) );
 		if ( '' === $name ) {
-			return new WP_Error( 'mds_rm_onboarding_artist_name', __( 'Enter an Artist name.', 'mds-release-manager' ), array( 'status' => 400 ) );
+			return new WP_Error( 'mds_rs_onboarding_artist_name', __( 'Enter an Artist name.', 'mds-release-studio' ), array( 'status' => 400 ) );
 		}
 
 		$artist_id = wp_insert_post(
@@ -230,7 +230,7 @@ final class ArtistOnboarding {
 			true
 		);
 		if ( is_wp_error( $artist_id ) || 0 === (int) $artist_id ) {
-			return is_wp_error( $artist_id ) ? $artist_id : new WP_Error( 'mds_rm_onboarding_artist_create', __( 'Could not create the Artist draft.', 'mds-release-manager' ), array( 'status' => 500 ) );
+			return is_wp_error( $artist_id ) ? $artist_id : new WP_Error( 'mds_rs_onboarding_artist_create', __( 'Could not create the Artist draft.', 'mds-release-studio' ), array( 'status' => 500 ) );
 		}
 
 		$uuid = wp_generate_uuid4();
@@ -250,24 +250,24 @@ final class ArtistOnboarding {
 	 */
 	private static function create_release( WP_REST_Request $request, array $state ) {
 		if ( $state['artist_id'] <= 0 || $state['completed'] ) {
-			return new WP_Error( 'mds_rm_onboarding_release_state', __( 'Create an Artist before starting a Release.', 'mds-release-manager' ), array( 'status' => 409 ) );
+			return new WP_Error( 'mds_rs_onboarding_release_state', __( 'Create an Artist before starting a Release.', 'mds-release-studio' ), array( 'status' => 409 ) );
 		}
 		if ( ! in_array( $state['release_method'], array( 'manual', 'upc' ), true ) ) {
-			return new WP_Error( 'mds_rm_onboarding_release_method', __( 'Choose Manual setup or UPC/EAN setup first.', 'mds-release-manager' ), array( 'status' => 400 ) );
+			return new WP_Error( 'mds_rs_onboarding_release_method', __( 'Choose Manual setup or UPC/EAN setup first.', 'mds-release-studio' ), array( 'status' => 400 ) );
 		}
 		if ( ! self::can_create( 'release' ) ) {
-			return new WP_Error( 'mds_rm_onboarding_release_forbidden', __( 'You are not allowed to create Releases on this site.', 'mds-release-manager' ), array( 'status' => 403 ) );
+			return new WP_Error( 'mds_rs_onboarding_release_forbidden', __( 'You are not allowed to create Releases on this site.', 'mds-release-studio' ), array( 'status' => 403 ) );
 		}
 
 		$title = trim( sanitize_text_field( (string) $request->get_param( 'release_title' ) ) );
 		$upc   = 'upc' === $state['release_method']
-			? \MDS\ReleaseManager\Core\ReleaseModel::normalize_upc( $request->get_param( 'upc_ean' ) )
+			? \MDS\ReleaseStudio\Core\ReleaseModel::normalize_upc( $request->get_param( 'upc_ean' ) )
 			: '';
 		if ( '' === $title ) {
-			return new WP_Error( 'mds_rm_onboarding_release_title', __( 'Enter a Release title.', 'mds-release-manager' ), array( 'status' => 400 ) );
+			return new WP_Error( 'mds_rs_onboarding_release_title', __( 'Enter a Release title.', 'mds-release-studio' ), array( 'status' => 400 ) );
 		}
 		if ( 'upc' === $state['release_method'] && '' === $upc ) {
-			return new WP_Error( 'mds_rm_onboarding_upc', __( 'Enter a UPC/EAN containing digits.', 'mds-release-manager' ), array( 'status' => 400 ) );
+			return new WP_Error( 'mds_rs_onboarding_upc', __( 'Enter a UPC/EAN containing digits.', 'mds-release-studio' ), array( 'status' => 400 ) );
 		}
 		if ( '' !== $upc ) {
 			$existing = get_posts(
@@ -282,7 +282,7 @@ final class ArtistOnboarding {
 				)
 			);
 			if ( ! empty( $existing ) ) {
-				return new WP_Error( 'mds_rm_onboarding_upc_exists', __( 'That UPC/EAN already belongs to another Release.', 'mds-release-manager' ), array( 'status' => 409 ) );
+				return new WP_Error( 'mds_rs_onboarding_upc_exists', __( 'That UPC/EAN already belongs to another Release.', 'mds-release-studio' ), array( 'status' => 409 ) );
 			}
 		}
 
@@ -295,7 +295,7 @@ final class ArtistOnboarding {
 			true
 		);
 		if ( is_wp_error( $release_id ) || 0 === (int) $release_id ) {
-			return is_wp_error( $release_id ) ? $release_id : new WP_Error( 'mds_rm_onboarding_release_create', __( 'Could not create the Release draft.', 'mds-release-manager' ), array( 'status' => 500 ) );
+			return is_wp_error( $release_id ) ? $release_id : new WP_Error( 'mds_rs_onboarding_release_create', __( 'Could not create the Release draft.', 'mds-release-studio' ), array( 'status' => 500 ) );
 		}
 
 		$artist_uuid = (string) get_post_meta( $state['artist_id'], '_mds_artist_uuid', true );
@@ -341,7 +341,7 @@ final class ArtistOnboarding {
 			'releaseMethod'  => $state['release_method'],
 			'completed'      => (bool) $state['completed'],
 			'dismissed'      => (bool) $state['dismissed'],
-			'canImport'      => current_user_can( 'manage_options' ) && \MDS\ReleaseManager\Core\Sync::is_hub(),
+			'canImport'      => current_user_can( 'manage_options' ) && \MDS\ReleaseStudio\Core\Sync::is_hub(),
 			'artistEditUrl'  => $artist_id > 0 ? (string) get_edit_post_link( $artist_id, 'raw' ) : '',
 			'releaseEditUrl' => $release_id > 0 ? (string) get_edit_post_link( $release_id, 'raw' ) : '',
 			'importUrl'      => ImportExportHandler::transfer_admin_url(),

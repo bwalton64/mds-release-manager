@@ -2,12 +2,12 @@
 /**
  * Renders the plugin's Release fallback content.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Frontend;
+namespace MDS\ReleaseStudio\Frontend;
 
 use WP_Block;
 use WP_Post;
@@ -86,7 +86,7 @@ final class FrontendTemplates {
 	 * Optionally renders the Release Archive template on Classic/Hybrid themes when enabled.
 	 *
 	 * On Block Themes (WordPress 6.7+ / 7.x), `BlockTemplates` registers the native
-	 * `mds-release-manager//archive-release` template directly in the Site Editor.
+	 * `mds-release-studio//archive-release` template directly in the Site Editor.
 	 *
 	 * @since 2.1.0
 	 * @param string $template Resolved theme template path.
@@ -100,16 +100,16 @@ final class FrontendTemplates {
 		if ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() && function_exists( 'register_block_template' ) ) {
 			return $template;
 		}
-		$custom = MDS_RM_PATH . 'templates/archive-release-catalog.php';
+		$custom = MDS_RS_PATH . 'templates/archive-release-catalog.php';
 		return file_exists( $custom ) ? $custom : $template;
 	}
 
 	/** Enqueues fallback styles for eligible Artist pages. */
 	public static function enqueue_artist_assets(): void {
-		\MDS\ReleaseManager\Core\TemplateLoader::enqueue_editable_style( 'mds-discography', 'css/artist-fallback.css' );
+		\MDS\ReleaseStudio\Core\TemplateLoader::enqueue_editable_style( 'mds-discography', 'css/artist-fallback.css' );
 		$script = 'js/artist-frontend.js';
-		if ( file_exists( MDS_RM_PATH . $script ) ) {
-			wp_enqueue_script( 'mds-rm-artist-frontend', MDS_RM_URL . $script, array(), (string) filemtime( MDS_RM_PATH . $script ), true );
+		if ( file_exists( MDS_RS_PATH . $script ) ) {
+			wp_enqueue_script( 'mds-rs-artist-frontend', MDS_RS_URL . $script, array(), (string) filemtime( MDS_RS_PATH . $script ), true );
 		}
 	}
 
@@ -132,7 +132,7 @@ final class FrontendTemplates {
 		try {
 			$tpl             = TemplateDefaults::get( 'artist' );
 			$visited_blocks  = array();
-			$has_discography = self::content_has_component( $post->post_content, 'mds-rm/artist-discography', 'artist-discography', $visited_blocks );
+			$has_discography = self::content_has_component( $post->post_content, 'mds-rs/artist-discography', 'artist-discography', $visited_blocks );
 			$show_portrait   = ! empty( $tpl['show_portrait'] );
 			$show_discog     = ! empty( $tpl['show_discography'] );
 			$show_contact    = ! empty( $tpl['show_contact'] );
@@ -147,10 +147,10 @@ final class FrontendTemplates {
 						'alt'   => get_the_title( $post->ID ),
 					)
 				) : '',
-				'discography'         => ( $show_discog && ! $has_discography ) ? self::render_fallback_block( 'mds-rm/artist-discography', array( 'artistId' => $post->ID ) ) : '',
+				'discography'         => ( $show_discog && ! $has_discography ) ? self::render_fallback_block( 'mds-rs/artist-discography', array( 'artistId' => $post->ID ) ) : '',
 				'discography_heading' => (string) ( $tpl['discography_heading'] ?? '' ),
 				'contact'             => $show_contact ? get_post_meta( $post->ID, 'artist_contact', true ) : '',
-				'contact_heading'     => (string) ( $tpl['contact_heading'] ?? __( 'Contact Information', 'mds-release-manager' ) ),
+				'contact_heading'     => (string) ( $tpl['contact_heading'] ?? __( 'Contact Information', 'mds-release-studio' ) ),
 				'website_url'         => (string) get_post_meta( $post->ID, 'artist_homepage_url', true ),
 				'store_url'           => (string) get_post_meta( $post->ID, 'artist_default_store_url', true ),
 				'booking_email'       => (string) get_post_meta( $post->ID, 'artist_booking_email', true ),
@@ -158,7 +158,7 @@ final class FrontendTemplates {
 				'section_order'       => (string) ( $tpl['section_order'] ?? 'discography_first' ),
 				'style'               => TemplateDefaults::get_artist_style_attribute(),
 			);
-			return \MDS\ReleaseManager\Core\TemplateLoader::render( 'templates/artist-fallback.php', $args );
+			return \MDS\ReleaseStudio\Core\TemplateLoader::render( 'templates/artist-fallback.php', $args );
 		} finally {
 			$rendering = false;
 		}
@@ -174,7 +174,7 @@ final class FrontendTemplates {
 			return false;
 		}
 		$post = get_post();
-		if ( ! $post instanceof WP_Post || 'artist' !== $post->post_type || \MDS\ReleaseManager\Core\BuilderDetection::detect_builder( $post->ID ) ) {
+		if ( ! $post instanceof WP_Post || 'artist' !== $post->post_type || \MDS\ReleaseStudio\Core\BuilderDetection::detect_builder( $post->ID ) ) {
 			return false;
 		}
 		return $post;
@@ -192,12 +192,12 @@ final class FrontendTemplates {
 			|| is_admin()
 			|| ! $post_id
 			|| '' !== ArtistRouting::resolve_release_redirect( $post_id )
-			|| \MDS\ReleaseManager\Core\BuilderDetection::detect_builder( $post_id )
+			|| \MDS\ReleaseStudio\Core\BuilderDetection::detect_builder( $post_id )
 		) {
 			return;
 		}
 
-		\MDS\ReleaseManager\Core\TemplateLoader::enqueue_editable_style( 'mds-release-fallback', 'css/release-fallback.css' );
+		\MDS\ReleaseStudio\Core\TemplateLoader::enqueue_editable_style( 'mds-release-fallback', 'css/release-fallback.css' );
 	}
 
 	/**
@@ -221,11 +221,11 @@ final class FrontendTemplates {
 		try {
 			$tpl            = TemplateDefaults::get( 'release' );
 			$visited_blocks = array();
-			$has_meta       = self::content_has_component( $post->post_content, 'mds-rm/release-meta', 'release-meta', $visited_blocks );
+			$has_meta       = self::content_has_component( $post->post_content, 'mds-rs/release-meta', 'release-meta', $visited_blocks );
 			$visited_blocks = array();
-			$has_player     = self::content_has_component( $post->post_content, 'mds-rm/release-player', 'release-player', $visited_blocks );
+			$has_player     = self::content_has_component( $post->post_content, 'mds-rs/release-player', 'release-player', $visited_blocks );
 			$visited_blocks = array();
-			$has_links      = self::content_has_component( $post->post_content, 'mds-rm/release-links', 'release-links', $visited_blocks );
+			$has_links      = self::content_has_component( $post->post_content, 'mds-rs/release-links', 'release-links', $visited_blocks );
 			$layout         = (string) ( $tpl['layout'] ?? 'split' );
 			if ( ! in_array( $layout, array( 'split', 'stacked' ), true ) ) {
 				$layout = 'split';
@@ -240,12 +240,12 @@ final class FrontendTemplates {
 				'mobile_order'    => (string) ( $tpl['mobile_order'] ?? 'image_first' ),
 				'component_order' => TemplateDefaults::normalize_release_component_order( $tpl['component_order'] ?? null ),
 				'style'           => TemplateDefaults::get_release_style_attribute(),
-				'meta_html'       => ( ! empty( $tpl['show_meta'] ) && ! $has_meta ) ? self::render_fallback_block( 'mds-rm/release-meta', array( 'releaseId' => $post->ID ) ) : '',
-				'player_html'     => ( ! empty( $tpl['show_player'] ) && ! $has_player ) ? self::render_fallback_block( 'mds-rm/release-player', array( 'releaseId' => $post->ID ) ) : '',
-				'links_html'      => ( ! empty( $tpl['show_links'] ) && ! $has_links ) ? self::render_fallback_block( 'mds-rm/release-links', array( 'releaseId' => $post->ID ) ) : '',
+				'meta_html'       => ( ! empty( $tpl['show_meta'] ) && ! $has_meta ) ? self::render_fallback_block( 'mds-rs/release-meta', array( 'releaseId' => $post->ID ) ) : '',
+				'player_html'     => ( ! empty( $tpl['show_player'] ) && ! $has_player ) ? self::render_basic_audio( $post->ID ) : '',
+				'links_html'      => ( ! empty( $tpl['show_links'] ) && ! $has_links ) ? self::render_fallback_block( 'mds-rs/release-links', array( 'releaseId' => $post->ID ) ) : '',
 			);
 
-			return \MDS\ReleaseManager\Core\TemplateLoader::render( 'templates/release-fallback.php', $args );
+			return \MDS\ReleaseStudio\Core\TemplateLoader::render( 'templates/release-fallback.php', $args );
 		} finally {
 			$rendering = false;
 		}
@@ -267,6 +267,23 @@ final class FrontendTemplates {
 				'innerHTML'    => '',
 				'innerContent' => array(),
 			)
+		);
+	}
+
+	/**
+	 * Render the baseline WordPress-native audio preview.
+	 *
+	 * @param int $post_id Release post ID.
+	 * @return string
+	 */
+	private static function render_basic_audio( int $post_id ): string {
+		$audio_url = esc_url( (string) get_post_meta( $post_id, 'audio_preview_url', true ) );
+		if ( '' === $audio_url ) {
+			return '';
+		}
+		return sprintf(
+			'<audio class="mds-release-audio" controls preload="metadata" src="%s"></audio>',
+			$audio_url
 		);
 	}
 
@@ -297,7 +314,7 @@ final class FrontendTemplates {
 
 		$post_id = get_queried_object_id();
 		if (
-			\MDS\ReleaseManager\Core\BuilderDetection::detect_builder( $post_id )
+			\MDS\ReleaseStudio\Core\BuilderDetection::detect_builder( $post_id )
 			|| (
 				$instance instanceof WP_Block
 				&& isset( $instance->context['postId'] )
@@ -395,7 +412,7 @@ final class FrontendTemplates {
 			|| 'release' !== $post->post_type
 			|| ( $post_id && absint( $post_id ) !== $post->ID )
 			|| '' !== ArtistRouting::resolve_release_redirect( $post->ID )
-			|| \MDS\ReleaseManager\Core\BuilderDetection::detect_builder( $post->ID )
+			|| \MDS\ReleaseStudio\Core\BuilderDetection::detect_builder( $post->ID )
 		) {
 			return false;
 		}

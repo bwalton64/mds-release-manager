@@ -1,13 +1,13 @@
 <?php
 /**
- * Template and editable asset helpers for the MDS Release Manager plugin.
+ * Template and editable asset helpers for the Release Studio plugin.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -26,8 +26,8 @@ final class TemplateLoader {
 	 */
 	public static function get_db_templates(): array {
 		$templates = is_multisite()
-		? get_site_option( 'mds_rm_db_templates', array() )
-		: get_option( 'mds_rm_db_templates', array() );
+		? get_site_option( 'mds_rs_db_templates', array() )
+		: get_option( 'mds_rs_db_templates', array() );
 		return is_array( $templates ) ? $templates : array();
 	}
 
@@ -45,17 +45,17 @@ final class TemplateLoader {
 			|| 'templates' !== dirname( $template_name )
 			|| 'php' !== strtolower( pathinfo( $template_name, PATHINFO_EXTENSION ) )
 		) {
-			wp_die( esc_html__( 'The requested Release Studio template is invalid.', 'mds-release-manager' ) );
+			wp_die( esc_html__( 'The requested Release Studio template is invalid.', 'mds-release-studio' ) );
 			return '';
 		}
 
 		if ( ! is_array( $args ) ) {
-			wp_die( esc_html__( 'The requested Release Studio template arguments are invalid.', 'mds-release-manager' ) );
+			wp_die( esc_html__( 'The requested Release Studio template arguments are invalid.', 'mds-release-studio' ) );
 			return '';
 		}
 
-		$theme_template = locate_template( 'mds-release-manager/' . $template_name );
-		$template_path  = $theme_template ? $theme_template : MDS_RM_PATH . $template_name;
+		$theme_template = locate_template( 'mds-release-studio/' . $template_name );
+		$template_path  = $theme_template ? $theme_template : MDS_RS_PATH . $template_name;
 
 		return self::render_file( $template_path, $args );
 	}
@@ -69,11 +69,11 @@ final class TemplateLoader {
 	 */
 	public static function render_admin_view( string $view, array $args = array() ): string {
 		if ( ! in_array( $view, array( 'artist-workspace-box.php', 'release-workspace-box.php', 'csv-page.php', 'settings-page.php' ), true ) ) {
-			wp_die( esc_html__( 'The requested Release Studio template is invalid.', 'mds-release-manager' ) );
+			wp_die( esc_html__( 'The requested Release Studio template is invalid.', 'mds-release-studio' ) );
 			return '';
 		}
 
-		return self::render_file( MDS_RM_PATH . 'includes/admin/views/' . $view, $args );
+		return self::render_file( MDS_RS_PATH . 'includes/admin/views/' . $view, $args );
 	}
 
 	/**
@@ -85,7 +85,7 @@ final class TemplateLoader {
 	 */
 	private static function render_file( string $template_path, array $args ): string {
 		if ( ! is_readable( $template_path ) ) {
-			wp_die( esc_html__( 'The requested Release Studio template could not be found.', 'mds-release-manager' ) );
+			wp_die( esc_html__( 'The requested Release Studio template could not be found.', 'mds-release-studio' ) );
 			return '';
 		}
 
@@ -153,14 +153,14 @@ final class TemplateLoader {
 	public static function enqueue_editable_style( $handle, $rel_path, $deps = array(), $fallback = '' ): void {
 		$db_templates = self::get_db_templates();
 		if ( isset( $db_templates[ $rel_path ] ) && trim( $db_templates[ $rel_path ] ) !== '' ) {
-			wp_register_style( $handle, false, $deps, MDS_RM_VERSION );
+			wp_register_style( $handle, false, $deps, MDS_RS_VERSION );
 			wp_enqueue_style( $handle );
 			wp_add_inline_style( $handle, $db_templates[ $rel_path ] );
 		} else {
 			$asset      = '' === $fallback ? $rel_path : $fallback;
-			$asset_path = MDS_RM_PATH . $asset;
-			$ver        = file_exists( $asset_path ) ? filemtime( $asset_path ) : MDS_RM_VERSION;
-			wp_register_style( $handle, MDS_RM_URL . $asset, $deps, $ver );
+			$asset_path = MDS_RS_PATH . $asset;
+			$ver        = file_exists( $asset_path ) ? filemtime( $asset_path ) : MDS_RS_VERSION;
+			wp_register_style( $handle, MDS_RS_URL . $asset, $deps, $ver );
 			wp_enqueue_style( $handle );
 		}
 	}
@@ -177,13 +177,13 @@ final class TemplateLoader {
 	public static function enqueue_editable_script( $handle, $rel_path, $deps = array(), $in_footer = true ): void {
 		$db_templates = self::get_db_templates();
 		if ( isset( $db_templates[ $rel_path ] ) && trim( $db_templates[ $rel_path ] ) !== '' ) {
-			wp_register_script( $handle, false, $deps, MDS_RM_VERSION, $in_footer );
+			wp_register_script( $handle, false, $deps, MDS_RS_VERSION, $in_footer );
 			wp_enqueue_script( $handle );
 			wp_add_inline_script( $handle, $db_templates[ $rel_path ] );
 		} else {
-			$asset_path = MDS_RM_PATH . $rel_path;
-			$ver        = file_exists( $asset_path ) ? filemtime( $asset_path ) : MDS_RM_VERSION;
-			wp_register_script( $handle, MDS_RM_URL . $rel_path, $deps, $ver, $in_footer );
+			$asset_path = MDS_RS_PATH . $rel_path;
+			$ver        = file_exists( $asset_path ) ? filemtime( $asset_path ) : MDS_RS_VERSION;
+			wp_register_script( $handle, MDS_RS_URL . $rel_path, $deps, $ver, $in_footer );
 			wp_enqueue_script( $handle );
 		}
 	}

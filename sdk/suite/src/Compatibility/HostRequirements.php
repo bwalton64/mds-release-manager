@@ -67,7 +67,7 @@ if ( ! class_exists( __NAMESPACE__ . '\HostRequirements', false ) ) {
 			if ( 'mds-system-manager' === $slug && class_exists( '\MDS\SystemManager\Plugin', false ) ) {
 				return true;
 			}
-			if ( 'mds-release-manager' === $slug && class_exists( '\MDS\ReleaseManager\Plugin', false ) ) {
+			if ( 'mds-release-studio' === $slug && class_exists( '\MDS\ReleaseStudio\Plugin', false ) ) {
 				return true;
 			}
 			$file = self::plugin_file( $slug );
@@ -174,7 +174,7 @@ if ( ! class_exists( __NAMESPACE__ . '\HostRequirements', false ) ) {
 		public static function label( string $slug ): string {
 			$labels = array(
 				'mds-system-manager'  => 'System Manager',
-				'mds-release-manager' => 'Release Studio',
+				'mds-release-studio' => 'Release Studio',
 			);
 			return $labels[ sanitize_key( $slug ) ] ?? ucwords( str_replace( '-', ' ', sanitize_key( $slug ) ) );
 		}

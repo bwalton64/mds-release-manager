@@ -14,27 +14,27 @@ jQuery(document).ready(function($) {
         e.preventDefault();
         var $btn = $(this).find('.mds-save-settings-btn');
         var submittedChanges = changes;
-        $btn.prop('disabled', true).text(mds_rm_data.saving);
+        $btn.prop('disabled', true).text(mds_rs_data.saving);
         $.ajax({
-            url: mds_rm_data.rest_url,
+            url: mds_rs_data.rest_url,
             method: 'POST',
-            beforeSend: function(xhr) { xhr.setRequestHeader('X-WP-Nonce', mds_rm_data.nonce); },
+            beforeSend: function(xhr) { xhr.setRequestHeader('X-WP-Nonce', mds_rs_data.nonce); },
             data: new FormData($('#mds-settings-form')[0]),
             processData: false,
             contentType: false,
             success: function(res) {
-                $btn.prop('disabled', false).text(mds_rm_data.save_settings);
+                $btn.prop('disabled', false).text(mds_rs_data.save_settings);
                 if (res.success) {
                     savedChanges = submittedChanges;
                     $('.mds-tab-pane.active .mds-save-status').fadeIn().delay(3000).fadeOut();
-                    if (changes !== savedChanges) alert(mds_rm_data.unsaved_after_save);
+                    if (changes !== savedChanges) alert(mds_rs_data.unsaved_after_save);
                 } else {
-                    alert(mds_rm_data.save_error);
+                    alert(mds_rs_data.save_error);
                 }
             },
             error: function(xhr) {
-                $btn.prop('disabled', false).text(mds_rm_data.save_settings);
-                alert(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : mds_rm_data.save_error);
+                $btn.prop('disabled', false).text(mds_rs_data.save_settings);
+                alert(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : mds_rs_data.save_error);
             }
         });
     });
@@ -48,12 +48,12 @@ jQuery(document).ready(function($) {
         $btn.prop('disabled', true).text(workingText);
         $status.text('').hide();
 
-        var purgeUrl = mds_rm_data.rest_url.replace('/settings', '/purge-cache');
+        var purgeUrl = mds_rs_data.rest_url.replace('/settings', '/purge-cache');
         $.ajax({
             url: purgeUrl,
             method: 'POST',
             data: { mode: mode },
-            beforeSend: function(xhr) { xhr.setRequestHeader('X-WP-Nonce', mds_rm_data.nonce); },
+            beforeSend: function(xhr) { xhr.setRequestHeader('X-WP-Nonce', mds_rs_data.nonce); },
             success: function(res) {
                 $btn.prop('disabled', false).text(originalText);
                 var msg = res && res.message ? res.message : 'Cache action completed.';
@@ -99,7 +99,7 @@ jQuery(document).ready(function($) {
         $btn.prop('disabled', true).text('Syncing...');
         $status.hide();
 
-        var sync_url = mds_rm_data.rest_url.replace('/settings', '/sync-network');
+        var sync_url = mds_rs_data.rest_url.replace('/settings', '/sync-network');
         var job_id = '';
 
         function runSyncBatch() {
@@ -107,7 +107,7 @@ jQuery(document).ready(function($) {
                 url: sync_url,
                 method: 'POST',
                 data: { job_id: job_id },
-                beforeSend: function(xhr) { xhr.setRequestHeader('X-WP-Nonce', mds_rm_data.nonce); },
+                beforeSend: function(xhr) { xhr.setRequestHeader('X-WP-Nonce', mds_rs_data.nonce); },
                 success: function(res) {
                     if (res.done === false && res.job_id) {
                         job_id = res.job_id;

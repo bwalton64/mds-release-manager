@@ -1,7 +1,7 @@
 <?php
 /**
  * Functional verification of every styling control across all four Gutenberg blocks:
- * Release Meta, Release Links, Release Player, and Artist Discography.
+ * Release Meta, Release Links, and Artist Discography.
  *
  * Run with: php tests/block-styles-parity.php
  */
@@ -35,15 +35,15 @@ function sanitize_hex_color( $value ) {
 	return preg_match( '/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i', $value ) ? $value : '';
 }
 function get_option( $name, $fallback = false ) {
-	return 'mds_rm_block_defaults' === $name ? ( $GLOBALS['defaults'] ?? array() ) : $fallback;
+	return 'mds_rs_block_defaults' === $name ? ( $GLOBALS['defaults'] ?? array() ) : $fallback;
 }
 
 require __DIR__ . '/../vendor/autoload.php';
-use MDS\ReleaseManager\Blocks\BlockDefaults;
-use MDS\ReleaseManager\Blocks\ReleaseLinks;
-use MDS\ReleaseManager\Blocks\ReleaseLinksBlock;
-use MDS\ReleaseManager\Blocks\ReleaseMeta;
-use MDS\ReleaseManager\Frontend\Discography;
+use MDS\ReleaseStudio\Blocks\BlockDefaults;
+use MDS\ReleaseStudio\Blocks\ReleaseLinks;
+use MDS\ReleaseStudio\Blocks\ReleaseLinksBlock;
+use MDS\ReleaseStudio\Blocks\ReleaseMeta;
+use MDS\ReleaseStudio\Frontend\Discography;
 
 function assert_style( bool $cond, string $msg ): void {
 	if ( ! $cond ) {
@@ -128,28 +128,7 @@ foreach ( array_keys( $links_attrs['linkStyles'] ) as $k ) {
 	assert_style( str_contains( $links_wrapper['style'] ?? '', $css_var ), "Release Links missing rendered CSS var {$css_var}" );
 }
 
-// 3. Release Player: verify theme presets, rgba, hex, width presets, and shadow validate AND resolve in style_value().
-$player_attrs = array(
-	'backgroundColor' => 'var(--wp--preset--color--base)',
-	'textColor'       => 'var(--wp--preset--color--contrast)',
-	'mutedColor'      => 'rgba(243, 244, 246, 0.7)',
-	'accentColor'     => '#a5b4fc',
-	'playIconColor'   => '#111827',
-	'borderColor'     => 'var(--wp--preset--color--accent-2)',
-	'borderRadius'    => 16,
-	'borderWidth'     => 2,
-	'padding'         => 16,
-	'maxWidth'        => '480px',
-	'shadow'          => 'elevated',
-);
-assert_style( true === BlockDefaults::validate( array( 'release-player' => $player_attrs ) ), 'Release Player full style set (including theme presets & rgba) must validate.' );
-foreach ( array( 'backgroundColor', 'textColor', 'mutedColor', 'accentColor', 'playIconColor', 'borderColor' ) as $ck ) {
-	$resolved_color = ReleaseLinksBlock::style_value( $player_attrs[ $ck ], 'color' );
-	assert_style( '' !== $resolved_color, "Release Player color {$ck} ({$player_attrs[$ck]}) must pass ReleaseLinksBlock::style_value()." );
-}
-assert_style( '480px' === ReleaseLinksBlock::style_value( $player_attrs['maxWidth'], 'width' ), 'Release Player maxWidth must pass ReleaseLinksBlock::style_value().' );
-
-// 4. Artist Discography: verify tableStyles (including theme presets + striped dark/light fallback) emit CSS vars.
+// 3. Artist Discography: verify tableStyles (including theme presets + striped dark/light fallback) emit CSS vars.
 $disco_styles = array(
 	'striped'            => true,
 	'table-background'   => 'var(--wp--preset--color--base)',
@@ -175,4 +154,4 @@ foreach ( array_keys( $disco_styles ) as $k ) {
 	assert_style( str_contains( $disco_css, "--mds-discography-{$k}:" ), "Discography missing rendered CSS var --mds-discography-{$k}:" );
 }
 
-echo "All 4 block styling parity & functional checks passed.\n";
+echo "All 3 baseline block styling parity & functional checks passed.\n";

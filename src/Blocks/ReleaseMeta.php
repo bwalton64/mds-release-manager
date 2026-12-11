@@ -2,12 +2,12 @@
 /**
  * Shared rendering and configuration for the Release Meta Block.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Blocks;
+namespace MDS\ReleaseStudio\Blocks;
 
 use WP_Post;
 
@@ -191,32 +191,9 @@ final class ReleaseMeta {
 		);
 	}
 
-	/**
-	 * Adds native Release Meta typography controls supported by the shortcode.
-	 *
-	 * @return array<string, array{label: string, type: string}> Shortcode style fields.
-	 */
-	private static function shortcode_style_fields(): array {
-		$fields                      = self::style_fields();
-		$fields['font_size']['type'] = 'font_size';
-		$fields['font_style']        = array(
-			'label' => 'Font Style',
-			'type'  => 'font_style',
-		);
-		$fields['text_align']        = array(
-			'label' => 'Text Alignment',
-			'type'  => 'text_align',
-		);
-		$fields['letter_spacing']    = array(
-			'label' => 'Letter Spacing',
-			'type'  => 'length',
-		);
-		return $fields;
-	}
-
 	/** Registers the frontend Release Meta stylesheet. */
 	public static function register_assets(): void {
-		wp_register_style( 'mds-release-meta', MDS_RM_URL . 'css/release-meta.css', array( 'dashicons' ), filemtime( MDS_RM_PATH . 'css/release-meta.css' ) );
+		wp_register_style( 'mds-release-meta', MDS_RS_URL . 'css/release-meta.css', array( 'dashicons' ), filemtime( MDS_RS_PATH . 'css/release-meta.css' ) );
 	}
 
 	/** Enqueues the frontend Release Meta stylesheet. */
@@ -225,7 +202,7 @@ final class ReleaseMeta {
 			self::register_assets();
 		}
 		wp_enqueue_style( 'mds-release-meta' );
-		\MDS\ReleaseManager\Frontend\Assets::enqueue_font_awesome();
+		\MDS\ReleaseStudio\Frontend\Assets::enqueue_font_awesome();
 	}
 
 	/**
@@ -255,7 +232,7 @@ final class ReleaseMeta {
 	 */
 	public static function resolve_post( $upc = '', $context_post_id = 0 ): ?WP_Post {
 		if ( ! is_scalar( $upc ) ) {
-			\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Release Meta UPC/EAN.' );
+			\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid Release Meta UPC/EAN.' );
 			return null;
 		}
 		$upc             = (string) $upc;
@@ -284,7 +261,7 @@ final class ReleaseMeta {
 			 * @param WP_Post|null $resolved_post   Resolved Release post, or null to continue.
 			 * @param int          $context_post_id Current context post ID.
 			 */
-			$context_post = apply_filters( 'mds_rm_release_context_post', null, $context_post_id );
+			$context_post = apply_filters( 'mds_rs_release_context_post', null, $context_post_id );
 			if ( $context_post instanceof WP_Post && 'release' === $context_post->post_type && self::can_display( $context_post ) ) {
 				if ( $use_cache ) {
 					self::$resolved_cache[ $cache_key ] = $context_post;
@@ -293,10 +270,10 @@ final class ReleaseMeta {
 			}
 		}
 		if ( '' === $upc ) {
-			$upc = apply_filters( 'mds_rm_release_meta_context_upc', '', $context_post_id );
+			$upc = apply_filters( 'mds_rs_release_meta_context_upc', '', $context_post_id );
 		}
 		if ( ! is_scalar( $upc ) ) {
-			\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Release Meta context UPC/EAN.' );
+			\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid Release Meta context UPC/EAN.' );
 			return null;
 		}
 		$upc = (string) $upc;
@@ -307,7 +284,7 @@ final class ReleaseMeta {
 			return null;
 		}
 		if ( ! preg_match( '/^\d+$/D', $upc ) ) {
-			\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Release Meta UPC/EAN.' );
+			\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid Release Meta UPC/EAN.' );
 			if ( $use_cache ) {
 				self::$resolved_cache[ $cache_key ] = null;
 			}
@@ -340,7 +317,7 @@ final class ReleaseMeta {
 			);
 		}
 		if ( count( $posts ) > 1 ) {
-			\MDS\ReleaseManager\Core\Logger::report_failure( 'Cannot render metadata: duplicate UPC/EAN ' . $upc );
+			\MDS\ReleaseStudio\Core\Logger::report_failure( 'Cannot render metadata: duplicate UPC/EAN ' . $upc );
 			if ( $use_cache ) {
 				self::$resolved_cache[ $cache_key ] = null;
 			}
@@ -361,16 +338,16 @@ final class ReleaseMeta {
 	 * @param int|string $context_id Current post context.
 	 * @return WP_Post|null The readable Release, if found.
 	 */
-	public static function resolve_shortcode_source( $release_id, $upc, $context_id = 0 ): ?WP_Post {
+	public static function resolve_source( $release_id, $upc, $context_id = 0 ): ?WP_Post {
 		if ( is_scalar( $release_id ) && '' !== (string) $release_id && '0' !== (string) $release_id ) {
 			$id   = (string) $release_id;
 			$post = preg_match( '/\A[1-9][0-9]*\z/D', $id ) ? get_post( (int) $id ) : null;
 			if ( self::can_display( $post ) ) {
 				return $post;
 			}
-			\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Release shortcode release_id.' );
+			\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid Release shortcode release_id.' );
 		} elseif ( ! is_scalar( $release_id ) ) {
-			\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Release shortcode release_id.' );
+			\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid Release shortcode release_id.' );
 		}
 
 		if ( is_scalar( $upc ) && '' !== (string) $upc ) {
@@ -401,7 +378,7 @@ final class ReleaseMeta {
 		$release_id = $attributes['release_id'] ?? ( $attributes['releaseId'] ?? 0 );
 		$upc        = $attributes['upc'] ?? ( $attributes['upcOverride'] ?? '' );
 		$context_id = $context_post_id ? $context_post_id : get_the_ID();
-		return self::resolve_shortcode_source( $release_id, $upc, $context_id );
+		return self::resolve_source( $release_id, $upc, $context_id );
 	}
 
 	/**
@@ -460,23 +437,23 @@ final class ReleaseMeta {
 				return get_the_title( $post );
 			case 'release_type':
 			case 'release_format':
-				$value = \MDS\ReleaseManager\Core\ReleaseModel::format_name( $post->ID );
+				$value = \MDS\ReleaseStudio\Core\ReleaseModel::format_name( $post->ID );
 				if ( is_wp_error( $value ) ) {
-					\MDS\ReleaseManager\Core\Logger::report_failure( 'Release ' . $post->ID . ': ' . $value->get_error_message() );
+					\MDS\ReleaseStudio\Core\Logger::report_failure( 'Release ' . $post->ID . ': ' . $value->get_error_message() );
 					return '';
 				}
 				return $value;
 			case 'release_media_format':
 				$terms = wp_get_post_terms( $post->ID, 'release_media_format', array( 'fields' => 'names' ) );
 				if ( is_wp_error( $terms ) ) {
-					\MDS\ReleaseManager\Core\Logger::report_failure( 'Release ' . $post->ID . ': ' . $terms->get_error_message() );
+					\MDS\ReleaseStudio\Core\Logger::report_failure( 'Release ' . $post->ID . ': ' . $terms->get_error_message() );
 					return '';
 				}
 				return $terms ? implode( ', ', $terms ) : '';
 			case 'release_tags':
 				$terms = wp_get_post_terms( $post->ID, 'release_tag', array( 'fields' => 'names' ) );
 				if ( is_wp_error( $terms ) ) {
-					\MDS\ReleaseManager\Core\Logger::report_failure( 'Release ' . $post->ID . ': ' . $terms->get_error_message() );
+					\MDS\ReleaseStudio\Core\Logger::report_failure( 'Release ' . $post->ID . ': ' . $terms->get_error_message() );
 					return '';
 				}
 				return $terms ? implode( ', ', $terms ) : get_post_meta( $post->ID, 'release_tags', true );
@@ -597,7 +574,7 @@ final class ReleaseMeta {
 				if ( '' !== $value ) {
 					$declarations[] = '--mds-' . $prefix . '-' . str_replace( '_', '-', $name ) . '-' . $device . ':' . $value;
 				} elseif ( ! is_scalar( $styles[ $device ][ $name ] ) || '' !== (string) $styles[ $device ][ $name ] ) {
-					\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Release ' . ( 'links' === $prefix ? 'Links' : 'Meta' ) . ' style: ' . $name . ' (' . $device . ')' );
+					\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid Release ' . ( 'links' === $prefix ? 'Links' : 'Meta' ) . ' style: ' . $name . ' (' . $device . ')' );
 				}
 			}
 		}
@@ -614,7 +591,7 @@ final class ReleaseMeta {
 	public static function render( $attributes = array(), $context_post_id = 0 ) {
 		$upc        = isset( $attributes['upc'] ) ? $attributes['upc'] : '';
 		$release_id = isset( $attributes['release_id'] ) ? $attributes['release_id'] : ( isset( $attributes['releaseId'] ) ? $attributes['releaseId'] : 0 );
-		$post       = self::resolve_shortcode_source( $release_id, $upc, $context_post_id );
+		$post       = self::resolve_source( $release_id, $upc, $context_post_id );
 		return $post ? self::render_post( $post, $attributes ) : '';
 	}
 
@@ -633,7 +610,7 @@ final class ReleaseMeta {
 		$output = '';
 		foreach ( $items as $item ) {
 			if ( ! is_array( $item ) || empty( $item['field'] ) || ! is_string( $item['field'] ) || ! isset( $fields[ $item['field'] ] ) ) {
-				\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Release Meta field.' );
+				\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid Release Meta field.' );
 				continue;
 			}
 			if ( empty( $item['enabled'] ) ) {
@@ -647,13 +624,13 @@ final class ReleaseMeta {
 			$title = isset( $item['title'] ) && is_string( $item['title'] ) ? $item['title'] : $fields[ $key ]['label'];
 			$icon  = isset( $item['icon'] ) && is_string( $item['icon'] ) ? trim( $item['icon'] ) : $fields[ $key ]['icon'];
 			if ( in_array( $key, array( 'release_type', 'release_format' ), true ) && $icon === $fields[ $key ]['icon'] ) {
-				$term_icon = \MDS\ReleaseManager\Core\ReleaseModel::get_release_type_icon_for_post( $post->ID );
+				$term_icon = \MDS\ReleaseStudio\Core\ReleaseModel::get_release_type_icon_for_post( $post->ID );
 				if ( '' !== $term_icon ) {
 					$icon = $term_icon;
 				}
 			}
 			if ( '' !== $icon && 'mds-brand-icon' !== $icon && ! preg_match( '/^(?:dashicons dashicons-[a-z0-9-]+|(?:fa[srbl]|fa-(?:solid|regular|brands|light)) fa-[a-z0-9-]+)$/D', $icon ) ) {
-				\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Release Meta icon for ' . $key );
+				\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid Release Meta icon for ' . $key );
 				$icon = '';
 			}
 			$output .= '<span class="mds-release-meta__item mds-release-meta__item--' . esc_attr( $key ) . '"' . ( '' !== $title ? ' title="' . esc_attr( $title ) . '"' : '' ) . '>';
@@ -701,81 +678,5 @@ final class ReleaseMeta {
 			)
 		);
 		return $artists ? (string) get_permalink( (int) $artists[0] ) : '';
-	}
-
-	/**
-	 * Converts Release Meta shortcode attributes to renderer options.
-	 *
-	 * @param array|string $atts Shortcode attributes.
-	 * @return string The rendered release metadata.
-	 */
-	public static function shortcode( $atts ): string {
-		$defaults = array(
-			'id'         => '',
-			'upc'        => '',
-			'release_id' => '',
-			'fields'     => '',
-		);
-		foreach ( self::fields() as $key => $field ) {
-			$defaults[ 'icon_' . $key ]  = $field['icon'];
-			$defaults[ 'title_' . $key ] = $field['label'];
-		}
-		$style_fields = self::shortcode_style_fields();
-		foreach ( $style_fields as $key => $_definition ) {
-			foreach ( array( '', '_tablet', '_mobile' ) as $suffix ) {
-				$defaults[ $key . $suffix ] = '';
-			}
-		}
-		$atts = shortcode_atts( $defaults, $atts, 'release-meta' );
-		if ( '' === trim( (string) $atts['release_id'] ) && '' !== trim( (string) $atts['id'] ) ) {
-			$atts['release_id'] = $atts['id'];
-		}
-		$selected = '' === trim( $atts['fields'] ) ? null : array_map( 'trim', explode( ',', $atts['fields'] ) );
-		$items    = self::default_items();
-		if ( null !== $selected ) {
-			$by_key = array();
-			foreach ( $items as $item ) {
-				$by_key[ $item['field'] ] = $item;
-			}
-			$items = array();
-			foreach ( $selected as $key ) {
-				if ( isset( $by_key[ $key ] ) ) {
-					$by_key[ $key ]['enabled'] = true;
-					$items[]                   = $by_key[ $key ];
-				} else {
-					\MDS\ReleaseManager\Core\Logger::diagnostic( 'Unknown Release Meta field: ' . sanitize_text_field( $key ) );
-				}
-			}
-		}
-		foreach ( $items as &$item ) {
-			$item['icon']  = $atts[ 'icon_' . $item['field'] ];
-			$item['title'] = $atts[ 'title_' . $item['field'] ];
-		}
-		unset( $item );
-		$styles = array();
-		foreach ( $style_fields as $key => $_definition ) {
-			foreach ( array(
-				'desktop' => '',
-				'tablet'  => '_tablet',
-				'mobile'  => '_mobile',
-			) as $device => $suffix ) {
-				$styles[ $device ][ $key ] = $atts[ $key . $suffix ];
-			}
-		}
-		$post   = self::resolve_shortcode_source( $atts['release_id'], $atts['upc'], get_the_ID() );
-		$output = $post ? self::render_post(
-			$post,
-			array(
-				'items'  => $items,
-				'styles' => $styles,
-			),
-			$style_fields
-		) : '';
-		foreach ( array( 'font_style', 'text_align', 'letter_spacing' ) as $wrapper_style ) {
-			if ( ! empty( $atts[ $wrapper_style ] ) || ! empty( $atts[ $wrapper_style . '_tablet' ] ) || ! empty( $atts[ $wrapper_style . '_mobile' ] ) ) {
-				return $output ? '<div class="wp-block-mds-rm-release-meta">' . $output . '</div>' : '';
-			}
-		}
-		return $output;
 	}
 }

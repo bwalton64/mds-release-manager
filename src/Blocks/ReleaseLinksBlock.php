@@ -2,12 +2,12 @@
 /**
  * Release Links block source selection and rendering.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Blocks;
+namespace MDS\ReleaseStudio\Blocks;
 
 use WP_Block;
 use WP_Post;
@@ -80,7 +80,7 @@ final class ReleaseLinksBlock {
 	 * @return array Paginated results.
 	 */
 	public static function choices( WP_REST_Request $request ): array {
-		$result = \MDS\ReleaseManager\Core\ReleaseSearch::search_paginated(
+		$result = \MDS\ReleaseStudio\Core\ReleaseSearch::search_paginated(
 			array(
 				'search' => (string) $request['search'],
 				'page'   => (int) $request['page'],
@@ -124,7 +124,7 @@ final class ReleaseLinksBlock {
 	 * @return array Picker records.
 	 */
 	private static function labels( array $posts ): array {
-		return \MDS\ReleaseManager\Core\ReleaseSearch::describe( $posts );
+		return \MDS\ReleaseStudio\Core\ReleaseSearch::describe( $posts );
 	}
 
 	/**

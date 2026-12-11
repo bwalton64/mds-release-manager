@@ -42,7 +42,7 @@ function get_the_title( $post ) {
 }
 
 require __DIR__ . '/../vendor/autoload.php';
-use MDS\ReleaseManager\Core\ReleaseSearch;
+use MDS\ReleaseStudio\Core\ReleaseSearch;
 
 function check_search( $condition, $message ) {
 	if ( ! $condition ) {
@@ -90,11 +90,11 @@ check_search(
 check_search( 'Other Artist' === $described[1]['artist'] && '' === $described[1]['upc'], 'Records without a UPC must keep an empty string.' );
 
 function apply_filters( $hook, $item, $post ) {
-	if ( ! empty( $GLOBALS['enable_picker_filter'] ) && 'mds_rm_release_picker_item' === $hook ) {
+	if ( ! empty( $GLOBALS['enable_picker_filter'] ) && 'mds_rs_release_picker_item' === $hook ) {
 		$item['bandcamp_album_id'] = 'bc-' . $post->ID;
 		$item['id']                = 999999; // Core identity fields must remain authoritative.
 	}
-	if ( ! empty( $GLOBALS['enable_picker_filter'] ) && 'mds_rm_artist_picker_item' === $hook ) {
+	if ( ! empty( $GLOBALS['enable_picker_filter'] ) && 'mds_rs_artist_picker_item' === $hook ) {
 		$item['artist_url'] = 'https://artist-' . $post->ID . '.bandcamp.com';
 		$item['subdomain']  = 'artist-' . $post->ID;
 		$item['id']         = 888888;

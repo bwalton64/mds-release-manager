@@ -2,16 +2,16 @@
 /**
  * Background synchronization queue supporting Action Scheduler with WP-Cron fallback.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  * @since   2.1.0
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core\Sync;
+namespace MDS\ReleaseStudio\Core\Sync;
 
-use MDS\ReleaseManager\Core\Logger;
-use MDS\ReleaseManager\Core\Sync;
+use MDS\ReleaseStudio\Core\Logger;
+use MDS\ReleaseStudio\Core\Sync;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,14 +30,14 @@ final class SyncQueue {
 	 *
 	 * @var string
 	 */
-	public const HOOK = 'mds_rm_process_sync_queue';
+	public const HOOK = 'mds_rs_process_sync_queue';
 
 	/**
 	 * Action Scheduler group identifier.
 	 *
 	 * @var string
 	 */
-	public const GROUP = 'mds-release-manager';
+	public const GROUP = 'mds-release-studio';
 
 	/**
 	 * Registers the background worker callback hook.

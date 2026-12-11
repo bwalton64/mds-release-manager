@@ -2,12 +2,12 @@
 /**
  * Artist and per-release routing engine.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Frontend;
+namespace MDS\ReleaseStudio\Frontend;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -21,9 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 2. Per-release override (`release_routing_mode` + optional `release_routing_url`)
  *
  * Extensions (such as MDS WooCommerce Integration) can register additional routing
- * modes via `mds_rm_release_routing_modes`, resolve redirect URLs via
- * `mds_rm_resolve_release_redirect_url`, and customize table previews via
- * `mds_rm_routing_destination_preview`.
+ * modes via `mds_rs_release_routing_modes`, resolve redirect URLs via
+ * `mds_rs_resolve_release_redirect_url`, and customize table previews via
+ * `mds_rs_routing_destination_preview`.
  */
 final class ArtistRouting {
 
@@ -67,10 +67,10 @@ final class ArtistRouting {
 		}
 
 		$modes = array(
-			'fallback'            => __( 'Fallback Page (Default)', 'mds-release-manager' ),
-			'artist_website'      => __( 'Forward All Releases to Artist Website', 'mds-release-manager' ),
-			'buy_now_or_artist'   => __( 'Primary Buy Now URL (fallback to Artist Website)', 'mds-release-manager' ),
-			'buy_now_or_fallback' => __( 'Primary Buy Now URL (fallback to Release Page)', 'mds-release-manager' ),
+			'fallback'            => __( 'Fallback Page (Default)', 'mds-release-studio' ),
+			'artist_website'      => __( 'Forward All Releases to Artist Website', 'mds-release-studio' ),
+			'buy_now_or_artist'   => __( 'Primary Buy Now URL (fallback to Artist Website)', 'mds-release-studio' ),
+			'buy_now_or_fallback' => __( 'Primary Buy Now URL (fallback to Release Page)', 'mds-release-studio' ),
 		);
 
 		/**
@@ -80,7 +80,7 @@ final class ArtistRouting {
 		 * @param array<string, string> $extra_modes Extension modes (`slug => label`).
 		 * @param string                $context     Context (`artist` or `release`).
 		 */
-		$extra = apply_filters( 'mds_rm_release_routing_modes', array(), 'artist' );
+		$extra = apply_filters( 'mds_rs_release_routing_modes', array(), 'artist' );
 		if ( is_array( $extra ) ) {
 			foreach ( $extra as $slug => $label ) {
 				$clean_slug = sanitize_key( (string) $slug );
@@ -109,14 +109,14 @@ final class ArtistRouting {
 		}
 
 		$modes = array(
-			'inherit'        => __( 'Inherit Artist Default', 'mds-release-manager' ),
-			'fallback'       => __( 'Fallback Page (No Redirect)', 'mds-release-manager' ),
-			'artist_website' => __( 'Artist Website', 'mds-release-manager' ),
-			'buy_now'        => __( 'Primary Buy Now URL', 'mds-release-manager' ),
-			'custom_url'     => __( 'Custom URL', 'mds-release-manager' ),
+			'inherit'        => __( 'Inherit Artist Default', 'mds-release-studio' ),
+			'fallback'       => __( 'Fallback Page (No Redirect)', 'mds-release-studio' ),
+			'artist_website' => __( 'Artist Website', 'mds-release-studio' ),
+			'buy_now'        => __( 'Primary Buy Now URL', 'mds-release-studio' ),
+			'custom_url'     => __( 'Custom URL', 'mds-release-studio' ),
 		);
 
-		$extra = apply_filters( 'mds_rm_release_routing_modes', array(), 'release' );
+		$extra = apply_filters( 'mds_rs_release_routing_modes', array(), 'release' );
 		if ( is_array( $extra ) ) {
 			foreach ( $extra as $slug => $label ) {
 				$clean_slug = sanitize_key( (string) $slug );
@@ -243,43 +243,43 @@ final class ArtistRouting {
 					'own_mode'       => $own_mode,
 					'effective_mode' => 'fallback',
 					'url'            => '',
-					'label'          => __( 'Fallback Page', 'mds-release-manager' ),
+					'label'          => __( 'Fallback Page', 'mds-release-studio' ),
 					'is_warning'     => false,
 				);
 
 			case 'artist_website':
 				$candidate_url = $artist_url;
 				if ( '' === $candidate_url ) {
-					$warning_label = __( 'No Artist Website URL set — shows fallback', 'mds-release-manager' );
+					$warning_label = __( 'No Artist Website URL set — shows fallback', 'mds-release-studio' );
 				}
 				break;
 
 			case 'buy_now':
 			case 'buy_now_or_fallback':
-				$candidate_url = class_exists( 'MDS\ReleaseManager\Core\ReleaseModel' )
-					? \MDS\ReleaseManager\Core\ReleaseModel::get_primary_buy_now_url( $release_id )
+				$candidate_url = class_exists( 'MDS\ReleaseStudio\Core\ReleaseModel' )
+					? \MDS\ReleaseStudio\Core\ReleaseModel::get_primary_buy_now_url( $release_id )
 					: (string) get_post_meta( $release_id, 'buy_now_link', true );
 				if ( '' === $candidate_url ) {
-					$warning_label = __( 'No Buy Now URL set — shows fallback', 'mds-release-manager' );
+					$warning_label = __( 'No Buy Now URL set — shows fallback', 'mds-release-studio' );
 				}
 				break;
 
 			case 'buy_now_or_artist':
-				$candidate_url = class_exists( 'MDS\ReleaseManager\Core\ReleaseModel' )
-					? \MDS\ReleaseManager\Core\ReleaseModel::get_primary_buy_now_url( $release_id )
+				$candidate_url = class_exists( 'MDS\ReleaseStudio\Core\ReleaseModel' )
+					? \MDS\ReleaseStudio\Core\ReleaseModel::get_primary_buy_now_url( $release_id )
 					: (string) get_post_meta( $release_id, 'buy_now_link', true );
 				if ( '' === $candidate_url ) {
 					$candidate_url = $artist_url;
 				}
 				if ( '' === $candidate_url ) {
-					$warning_label = __( 'No Buy Now or Artist URL set — shows fallback', 'mds-release-manager' );
+					$warning_label = __( 'No Buy Now or Artist URL set — shows fallback', 'mds-release-studio' );
 				}
 				break;
 
 			case 'custom_url':
 				$candidate_url = (string) get_post_meta( $release_id, 'release_routing_url', true );
 				if ( '' === $candidate_url ) {
-					$warning_label = __( 'No Custom URL entered — shows fallback', 'mds-release-manager' );
+					$warning_label = __( 'No Custom URL entered — shows fallback', 'mds-release-studio' );
 				}
 				break;
 
@@ -293,9 +293,9 @@ final class ArtistRouting {
 				 * @param int    $release_id     Release post ID.
 				 * @param int    $artist_id      Linked Artist post ID (or 0).
 				 */
-				$candidate_url = (string) apply_filters( 'mds_rm_resolve_release_redirect_url', '', $effective_mode, $release_id, $artist_id );
+				$candidate_url = (string) apply_filters( 'mds_rs_resolve_release_redirect_url', '', $effective_mode, $release_id, $artist_id );
 				if ( '' === $candidate_url ) {
-					$warning_label = __( 'Extension target unavailable — shows fallback', 'mds-release-manager' );
+					$warning_label = __( 'Extension target unavailable — shows fallback', 'mds-release-studio' );
 				}
 				break;
 		}
@@ -307,7 +307,7 @@ final class ArtistRouting {
 			'url'            => $is_valid ? $candidate_url : '',
 			'label'          => $is_valid
 				? $candidate_url
-				: ( '' !== $warning_label ? $warning_label : __( 'Invalid or self-referencing URL — shows fallback', 'mds-release-manager' ) ),
+				: ( '' !== $warning_label ? $warning_label : __( 'Invalid or self-referencing URL — shows fallback', 'mds-release-studio' ) ),
 			'is_warning'     => ! $is_valid,
 		);
 
@@ -322,7 +322,7 @@ final class ArtistRouting {
 		 * @param int    $release_id     Release post ID.
 		 * @param string $effective_mode Effective routing mode slug.
 		 */
-		$filtered = apply_filters( 'mds_rm_routing_destination_preview', $result, $release_id, $effective_mode );
+		$filtered = apply_filters( 'mds_rs_routing_destination_preview', $result, $release_id, $effective_mode );
 		if ( is_array( $filtered ) ) {
 			if ( isset( $filtered['label'] ) && is_string( $filtered['label'] ) && '' !== trim( $filtered['label'] ) ) {
 				$result['label'] = $filtered['label'];

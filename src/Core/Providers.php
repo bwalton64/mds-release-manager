@@ -1,13 +1,13 @@
 <?php
 /**
- * Streaming provider defaults for the MDS Release Manager plugin.
+ * Streaming provider defaults for the Release Studio plugin.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -24,7 +24,7 @@ final class Providers {
 	 * @return array The configured provider data.
 	 */
 	public static function defaults(): array {
-		$providers = get_option( 'mds_rm_providers', false );
+		$providers = get_option( 'mds_rs_providers', false );
 
 		if ( empty( $providers ) || ! is_array( $providers ) ) {
 			$providers = array(
@@ -55,7 +55,7 @@ final class Providers {
 				),
 			);
 			// Save defaults so they populate the settings page.
-			update_option( 'mds_rm_providers', $providers );
+			update_option( 'mds_rs_providers', $providers );
 		} else {
 			// Restore brand colors for older configurations with blank colors.
 			$brand_colors = array(
@@ -73,10 +73,11 @@ final class Providers {
 				}
 			}
 			if ( $updated ) {
-				update_option( 'mds_rm_providers', $providers );
+				update_option( 'mds_rs_providers', $providers );
 			}
 		}
 
-		return $providers;
+		$providers = apply_filters( 'mds_rs_provider_defaults', $providers );
+		return is_array( $providers ) ? $providers : array();
 	}
 }

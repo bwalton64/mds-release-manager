@@ -1,8 +1,8 @@
 <?php
 /**
- * Unified native WordPress React Release Manager meta box mount point.
+ * Unified native WordPress React Release Studio meta box mount point.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php echo $args['content_editor_html'] ?? ''; ?>
 	</div>
 	<div id="mds-woo-buy-now-slot-source" hidden>
-		<?php do_action( 'mds_rm_after_buy_now_field', $args['post'] ); ?>
+		<?php do_action( 'mds_rs_after_buy_now_field', $args['post'] ); ?>
 	</div>
 </div>
 	<?php

@@ -8,29 +8,29 @@ Stable tag: 3.2.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Build and manage a complete music catalog in Release Studio, with Artist and Label modes, guided onboarding, a private Label pipeline, discographies, streaming links, and audio previews.
+Build and manage a rudimentary WordPress music catalog in Release Studio, with Artist and Label modes, guided onboarding, a private Label pipeline, basic discography, streaming links, and standard audio previews.
 
 == Description ==
 
-**Release Studio** adds dedicated **Releases** (`release`) and **Artists** (`artist`) content types to WordPress. Its visible administrative workspace is **Release Studio**; the installed plugin slug and backend compatibility names remain `mds-release-manager`. Organize the catalog with **Release Types** (`release_type`), **Media Formats** (`release_media_format`), and **Release Tags** (`release_tag`), and manage UPC/EAN barcodes, record labels, distributors, streaming links, multi-format Buy Now links, local audio previews, registry IDs, structured data, and content-protection signals.
+**Release Studio** adds dedicated **Releases** (`release`) and **Artists** (`artist`) content types to WordPress. Its visible administrative workspace is **Release Studio**; the installed plugin slug and backend compatibility names remain `mds-release-studio`. Organize the catalog with **Release Types** (`release_type`), **Media Formats** (`release_media_format`), and **Release Tags** (`release_tag`), and manage UPC/EAN barcodes, record labels, distributors, streaming links, multi-format Buy Now links, local audio previews, registry IDs, structured data, and content-protection signals.
 
 Release Studio has two modes. **Artist** mode provides a draft-first onboarding runway, next actions, active work, upcoming dates, roster filtering, and catalog attention items. Administrators can switch to **Label** mode for a private, searchable Release pipeline with status, stage, and Artist filters; readiness scoring; pagination; sorting; and per-user saved views.
 
-Five Gutenberg blocks (category **Release Studio**) and matching shortcodes display catalog data anywhere:
+Three baseline Gutenberg blocks display catalog data:
 
-* **Release Meta** (`mds-rm/release-meta` / `[release-meta]`) — Release year, label, distributor, UPC/EAN, format, and tags.
-* **Release Links** (`mds-rm/release-links` / `[release-links]`) — Streaming service buttons and multi-format Buy Now modal or direct link.
-* **Release Player** (`mds-rm/release-player` / `[release-player]`) — Mobile-first, zero-bandwidth Just-in-Time audio preview player.
-* **Artist Discography** (`mds-rm/artist-discography` / `[artist-discography]`) — Responsive discography table.
-* **Catalog / Discography Explorer** (`mds-rm/catalog-explorer` / `[catalog-explorer]`) — Filterable catalog grid and archive explorer.
+* **Release Meta** (`mds-rs/release-meta`) — Release year, label, distributor, UPC/EAN, format, and tags.
+* **Release Links** (`mds-rs/release-links`) — Streaming service buttons and multi-format Buy Now modal or direct link.
+* **Artist Discography** (`mds-rs/artist-discography`) — Responsive discography block.
 
-Release and Artist pages automatically render clean, theme-aware layouts configurable under **Release Studio → Settings → Fallback Templates & Routing**. On WordPress Multisite, catalog synchronization and Hub-and-Spoke topology auto-detect across sites where `mds-release-manager` is active, with built-in coalesced cache purging and CSV/JSON/XML catalog transfer.
+Audio previews use the standard WordPress/HTML5 player. Enhanced players, shortcodes, normalization tools, Catalog Explorer, Elementor, and Bricks capabilities are supplied by installed client plugins such as Frontstage.
+
+Release and Artist pages automatically render clean, theme-aware layouts configurable under **Release Studio → Settings → Fallback Templates & Routing**. On WordPress Multisite, catalog synchronization and Hub-and-Spoke topology auto-detect across sites where `mds-release-studio` is active, with built-in coalesced cache purging and CSV/JSON/XML catalog transfer.
 
 The standalone build is WordPress.org-pristine: it contains the catalog core and neutral extension points, requires no commercial companion, does not poll providers, and does not create provider evidence snapshots. Optional companions can contribute UI and services at runtime, while the core never displays dependency-specific dead controls.
 
 == Installation ==
 
-1. Upload the `mds-release-manager` folder to `wp-content/plugins`, or upload the plugin ZIP through **Plugins → Add New → Upload Plugin**.
+1. Upload the `mds-release-studio` folder to `wp-content/plugins`, or upload the plugin ZIP through **Plugins → Add New → Upload Plugin**.
 2. Activate **Release Studio**.
 3. Open **Release Studio → Dashboard**. Complete the Artist runway or select **Label** if you are an administrator who needs the catalog pipeline.
 4. Review **Release Studio → Settings** (**General & Catalog**, **Fallback Templates & Routing**, **AI & Content Protection**, and **Installed Plugins**).
@@ -54,21 +54,9 @@ No. The Artist runway creates draft records. A Release draft can be started manu
 
 No. The standalone plugin manages canonical WordPress catalog data and exposes neutral extension contracts. Provider polling, externally materialized evidence, and provider-backed decisions belong to separately installed companions.
 
-= Which shortcodes are available? =
+= Are enhanced shortcodes and players included? =
 
-Use `[release-meta]`, `[release-links]`, `[release-player]`, `[artist-discography]`, and `[catalog-explorer]`. Release shortcodes automatically detect the current Release and accept `release_id` or `upc`:
-
-`[release-meta release_id="92" fields="release_title,release_type,upc_ean" gap="12px"]`
-
-`[release-links release_id="92" order="Spotify,Apple Music,__buy_now" buy_now_mode="picker"]`
-
-`[release-player release_id="92" show_tracklist="1" max_width="480px" shadow="subtle"]`
-
-`[artist-discography artist_id="70" striped="1" header_background="#222222"]`
-
-`[catalog-explorer per_page="12"]`
-
-See `USER-MANUAL.md` for full attribute tables and configuration details.
+No. Release Studio intentionally provides only the baseline WordPress-native experience. Frontstage supplies enhanced shortcodes, player presentation, normalization, Catalog Explorer, Elementor, and Bricks integrations.
 
 = How are icons loaded? =
 
@@ -76,7 +64,7 @@ Under **Release Studio → Settings → General & Catalog**, **Font Awesome Icon
 
 = Can I use this on WordPress Multisite? =
 
-Yes. Core Hub-and-Spoke catalog sync auto-detects cleanly when `mds-release-manager` is active across sites on a network, while optional **Backstage** adds managed multisite/remote spoke governance and VirtualMedia controls.
+Yes. Core Hub-and-Spoke catalog sync auto-detects cleanly when `mds-release-studio` is active across sites on a network, while optional **Backstage** adds managed multisite/remote spoke governance and VirtualMedia controls.
 
 == Changelog ==
 
@@ -115,36 +103,36 @@ Yes. Core Hub-and-Spoke catalog sync auto-detects cleanly when `mds-release-mana
 
 = 2.1.0 =
 
-* Added the native **Catalog / Discography Explorer** (`mds-rm/catalog-explorer` Gutenberg block, `[catalog-explorer]` shortcode, `GET /mds/v1/catalog` public REST endpoint) with server-rendered initial load, live search (title, artist, UPC/EAN), faceted filters (Artist, Release Type, Year, Release Tags, Record Label, Media Format), sorting, active filter chips, bookmarkable URL query sync, configurable **Numbered Pagination** or **Load More**, inline 1-click JIT Audio Preview buttons, and an optional **Use Catalog Explorer on `/release/` Archive Page** toggle in **Default Templates**.
+* Added the native **Catalog / Discography Explorer** (`mds-rs/catalog-explorer` Gutenberg block, `[catalog-explorer]` shortcode, `GET /mds/v1/catalog` public REST endpoint) with server-rendered initial load, live search (title, artist, UPC/EAN), faceted filters (Artist, Release Type, Year, Release Tags, Record Label, Media Format), sorting, active filter chips, bookmarkable URL query sync, configurable **Numbered Pagination** or **Load More**, inline 1-click JIT Audio Preview buttons, and an optional **Use Catalog Explorer on `/release/` Archive Page** toggle in **Default Templates**.
 * Renamed `CsvHandler` → `ImportExportHandler` and `CsvFieldMapper` → `ImportFieldMapper` for format-agnostic CSV/JSON/XML import/export support.
-* Moved direct Gemini/OpenAI LLM column mapping out of Free Core into companion `mds-metadata` via neutral `mds_rm_import_ai_status` / `mds_rm_import_ai_map_columns` filters for a 100% self-contained, Clean-Core WordPress.org experience.
+* Moved direct Gemini/OpenAI LLM column mapping out of Free Core into companion `mds-metadata` via neutral `mds_rs_import_ai_status` / `mds_rs_import_ai_map_columns` filters for a 100% self-contained, Clean-Core WordPress.org experience.
 
 = 2.0.4 =
 
-* Added **Release Player** (`show_player` + `player` slot) to **Releases > Settings > Default Templates** and automatic Release fallback pages (`templates/release-fallback.php`, Live Release Preview), suppressed automatically when `mds-rm/release-player` or `[release-player]` is placed manually in post content.
+* Added **Release Player** (`show_player` + `player` slot) to **Releases > Settings > Default Templates** and automatic Release fallback pages (`templates/release-fallback.php`, Live Release Preview), suppressed automatically when `mds-rs/release-player` or `[release-player]` is placed manually in post content.
 * Replaced the **Component Order** dropdown in **Default Templates > Component Visibility & Order** with a visual stack-order list featuring **Up / Down arrow buttons**, inline Show/Hide toggles, `wp.a11y.speak()` announcements, and live Release Player preview.
-* Added the `mds-rm/release-editor/upc-actions` SlotFill, live editor state accessor (`window.mdsRmGetReleaseEditorState`), and `mds-rm:apply-release-metadata` CustomEvent bridge for companion metadata plugins.
+* Added the `mds-rs/release-editor/upc-actions` SlotFill, live editor state accessor (`window.mdsRsGetReleaseEditorState`), and `mds-rs:apply-release-metadata` CustomEvent bridge for companion metadata plugins.
 
 = 2.0.2 =
 
 * Redesigned **Releases > Import/Export** to match **Releases > Settings** with a 3-step React Import Wizard (**Upload & Mode > Map Columns & Validate > Run Import**).
 * Added **Purge & Reload** and standalone **Danger Zone: Purge Catalog Only** (`POST /mds/v1/csv/purge`) with mandatory `"PURGE"` confirmation, batched Hub + Multisite Spoke cleanup, and protection for WooCommerce `product` posts.
-* Added **Smart Column Mapping** (header synonyms + sample-data sniffing for DistroKid, TuneCore, CD Baby, Symphonic, Bandcamp, and Export) plus optional AI assistance via Google Gemini (`MDS_RM_GEMINI_API_KEY`), OpenAI (`MDS_RM_OPENAI_API_KEY`), or `mds_rm_csv_ai_map_columns`.
+* Added **Smart Column Mapping** (header synonyms + sample-data sniffing for DistroKid, TuneCore, CD Baby, Symphonic, Bandcamp, and Export) plus optional AI assistance via Google Gemini (`MDS_RS_GEMINI_API_KEY`), OpenAI (`MDS_RS_OPENAI_API_KEY`), or `mds_rs_csv_ai_map_columns`.
 * Added **Duplicate & Identical-Record Rules** (skip identical records without DB writes or Spoke syncs, skip all existing UPCs, or force overwrite, plus within-CSV UPC deduplication).
 * Added **Multi-Format Export & Restore (CSV / JSON / XML)** with Artist, Release Type, and Status filters, Excel-safe UTF-8 BOM, separate `{Provider} Link` columns, a Blank CSV Template download, and lossless JSON/XML backup restoration (including Artist profiles and multi-format `buy_now_links`) with XXE/DOCTYPE protection.
 
 = 2.0.1 =
 
-* Fixed Network Admin settings save (`NetworkAdmin::register_hooks()`) where the form action name did not match the hooked `network_admin_edit_mds_rm_save_network_settings` handler.
-* Added centralized native WordPress `Update URI` GitHub Releases updater (`GitHubUpdater` + `ExtensionApi::register_github_updater()`) supporting private repos via `MDS_RM_GITHUB_TOKEN` and public repos with zero token.
+* Fixed Network Admin settings save (`NetworkAdmin::register_hooks()`) where the form action name did not match the hooked `network_admin_edit_mds_rs_save_network_settings` handler.
+* Added centralized native WordPress `Update URI` GitHub Releases updater (`GitHubUpdater` + `ExtensionApi::register_github_updater()`) supporting private repos via `MDS_RS_GITHUB_TOKEN` and public repos with zero token.
 
 = 2.0.0 =
 
-* Introduced the versioned `MDS\ReleaseManager\Api\ExtensionApi` (`2.0.0`) facade, Unified Audio API (`AudioApi`), and mobile-first **Release Player** (`mds-rm/release-player` / `[release-player]`) with built-in HTML5 preview fallback.
+* Introduced the versioned `MDS\ReleaseStudio\Api\ExtensionApi` (`2.0.0`) facade, Unified Audio API (`AudioApi`), and mobile-first **Release Player** (`mds-rs/release-player` / `[release-player]`) with built-in HTML5 preview fallback.
 * Added automatic theme color-scheme detection (`ThemeScheme`) via WordPress Global Styles (`theme.json`), sticky real-time **Live Preview** and starter presets (**Auto-Match Theme**, **Twenty Twenty-Five — Light**, **Twenty Twenty-Five — Evening**) across both **Block Defaults** and **Default Templates**, and a unified theme-swatch color picker across all four Gutenberg blocks.
 * Upgraded Hub-and-Spoke Multisite synchronization with a transport-agnostic `SyncTransportInterface`, asynchronous `SyncQueue` (Action Scheduler with WP-Cron fallback), and lifecycle mirroring (`trash`/`untrash`/`delete`).
 * Replaced legacy Release and Artist meta boxes with tabbed native React workspaces, added Live Preview modals, Cache Management (9 cache plugins), 2-tier Artist/Release routing, and Media Formats multi-format Buy Now modals.
-* Retired the legacy `Audio Player Manager` tab and `MDS_RM_*` global class aliases; see `changelog.md` for full details.
+* Retired the legacy `Audio Player Manager` tab and `MDS_RS_*` global class aliases; see `changelog.md` for full details.
 
 = 1.0.0 =
 Includes Release and Artist content types, Release Meta / Release Links / Release Player / Artist Discography blocks and shortcodes, theme-aware Default Templates and Block Defaults with Live Preview, Hub-and-Spoke Multisite sync with Virtual Media, CSV import/export, 9-plugin Cache Management, and WordPress Abilities API integration. See the bundled `changelog.md` for the full version history.

@@ -100,7 +100,7 @@ test('Verify Active Audience-Specific Core Portals (WCAG 2.2 AA)', async ({ brow
 			]);
 		}
 
-		await verifyPortal(page, 'Release Studio Dashboard', 'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-manager', 'artist');
+		await verifyPortal(page, 'Release Studio Dashboard', 'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-studio', 'artist');
 		await verifyPortal(page, 'MDS Backstage Dashboard', 'http://bgw-dev.local/wp-admin/options-general.php?page=mds-system-manager', 'administrator');
 		await verifyPortal(page, 'Cloud Gateway Dashboard', 'http://api.bgw-dev.local/wp-admin/admin.php?page=mds-cloud-gateway', 'administrator');
 

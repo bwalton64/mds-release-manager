@@ -23,7 +23,7 @@ $action = $args[0] ?? '';
 
 if ( 'sync-seed' === $action ) {
 	$missing     = new stdClass();
-	$previous_job = get_option( 'mds_rm_network_sync_job', $missing );
+	$previous_job = get_option( 'mds_rs_network_sync_job', $missing );
 	if ( is_array( $previous_job ) && 'running' === ( $previous_job['status'] ?? '' ) ) {
 		WP_CLI::error( 'A network synchronization is already active; refusing to replace its state.' );
 	}
@@ -53,7 +53,7 @@ if ( 'sync-seed' === $action ) {
 			}
 		}
 
-		echo 'MDS_RM_TEST_JSON:' . wp_json_encode( $state );
+		echo 'MDS_RS_TEST_JSON:' . wp_json_encode( $state );
 	} catch ( Throwable $error ) {
 		foreach ( $state['posts'] as $post_ids ) {
 			foreach ( $post_ids as $post_id ) {
@@ -66,30 +66,30 @@ if ( 'sync-seed' === $action ) {
 }
 
 if ( 'sync-batch' === $action ) {
-	$job_id = getenv( 'MDS_RM_SYNC_TEST_JOB_ID' );
-	$result = MDS_RM_Sync::run_network_sync_batch( is_string( $job_id ) ? $job_id : '' );
+	$job_id = getenv( 'MDS_RS_SYNC_TEST_JOB_ID' );
+	$result = MDS_RS_Sync::run_network_sync_batch( is_string( $job_id ) ? $job_id : '' );
 	if ( is_wp_error( $result ) ) {
 		WP_CLI::error( $result->get_error_message() );
 	}
-	echo 'MDS_RM_TEST_JSON:' . wp_json_encode( $result );
+	echo 'MDS_RS_TEST_JSON:' . wp_json_encode( $result );
 	return;
 }
 
 if ( 'sync-cleanup' === $action ) {
-	$state = json_decode( getenv( 'MDS_RM_SYNC_TEST_STATE' ), true, 512, JSON_THROW_ON_ERROR );
+	$state = json_decode( getenv( 'MDS_RS_SYNC_TEST_STATE' ), true, 512, JSON_THROW_ON_ERROR );
 	foreach ( $state['posts'] as $post_ids ) {
 		foreach ( $post_ids as $post_id ) {
 			$check( wp_delete_post( (int) $post_id, true ) );
 		}
 	}
 
-	$job_id      = getenv( 'MDS_RM_SYNC_TEST_JOB_ID' );
-	$current_job = get_option( 'mds_rm_network_sync_job' );
+	$job_id      = getenv( 'MDS_RS_SYNC_TEST_JOB_ID' );
+	$current_job = get_option( 'mds_rs_network_sync_job' );
 	if ( $job_id && is_array( $current_job ) && hash_equals( $job_id, (string) ( $current_job['job_id'] ?? '' ) ) ) {
 		if ( $state['previous_job']['exists'] ) {
-			update_option( 'mds_rm_network_sync_job', $state['previous_job']['value'], false );
+			update_option( 'mds_rs_network_sync_job', $state['previous_job']['value'], false );
 		} else {
-			delete_option( 'mds_rm_network_sync_job' );
+			delete_option( 'mds_rs_network_sync_job' );
 		}
 	}
 	return;
@@ -122,10 +122,10 @@ if ( 'export-seed' === $action ) {
 			);
 			$state['releases'][] = $release_id;
 			update_post_meta( $release_id, 'upc_ean', (string) ( $base_upc + $index ) );
-			$check( wp_set_post_terms( $release_id, array( (int) $term->term_id ), 'release_type' ) );
+			$check( wp_set_post_terms( $release_id, array( (int) $ters->term_id ), 'release_type' ) );
 		}
 
-		echo 'MDS_RM_TEST_JSON:' . wp_json_encode( $state );
+		echo 'MDS_RS_TEST_JSON:' . wp_json_encode( $state );
 	} catch ( Throwable $error ) {
 		foreach ( $state['releases'] as $release_id ) {
 			wp_delete_post( $release_id, true );
@@ -136,7 +136,7 @@ if ( 'export-seed' === $action ) {
 }
 
 if ( 'export-cleanup' === $action ) {
-	$state = json_decode( getenv( 'MDS_RM_EXPORT_TEST_STATE' ), true, 512, JSON_THROW_ON_ERROR );
+	$state = json_decode( getenv( 'MDS_RS_EXPORT_TEST_STATE' ), true, 512, JSON_THROW_ON_ERROR );
 	foreach ( $state['releases'] as $release_id ) {
 		$check( wp_delete_post( (int) $release_id, true ) );
 	}
@@ -144,7 +144,7 @@ if ( 'export-cleanup' === $action ) {
 }
 
 if ( 'check-upc' === $action ) {
-	$previous_migration = get_option( 'mds_rm_normalized_upc_migration_complete', new stdClass() );
+	$previous_migration = get_option( 'mds_rs_normalized_upc_migration_complete', new stdClass() );
 	$had_migration      = ! ( $previous_migration instanceof stdClass );
 	$upc                = (string) random_int( 10000000000, 99999999999 );
 	$legacy_upc         = substr( $upc, 0, 5 ) . '-' . substr( $upc, 5 );
@@ -167,13 +167,13 @@ if ( 'check-upc' === $action ) {
 		);
 		update_post_meta( $post_id, 'upc_ean', $legacy_upc );
 		delete_post_meta( $post_id, '_mds_normalized_upc' );
-		update_option( 'mds_rm_normalized_upc_migration_complete', '0', false );
+		update_option( 'mds_rs_normalized_upc_migration_complete', '0', false );
 
-		$legacy_result = \MDS\ReleaseManager\Core\ReleaseModel::validate( 0, $upc, array( (int) $term->term_id ) );
+		$legacy_result = \MDS\ReleaseStudio\Core\ReleaseModel::validate( 0, $upc, array( (int) $ters->term_id ) );
 		update_post_meta( $post_id, '_mds_normalized_upc', $upc );
-		$indexed_result = \MDS\ReleaseManager\Core\ReleaseModel::validate( 0, $upc, array( (int) $term->term_id ) );
+		$indexed_result = \MDS\ReleaseStudio\Core\ReleaseModel::validate( 0, $upc, array( (int) $ters->term_id ) );
 
-		echo 'MDS_RM_TEST_JSON:' . wp_json_encode(
+		echo 'MDS_RS_TEST_JSON:' . wp_json_encode(
 			array(
 				'legacy_error'  => is_wp_error( $legacy_result ) ? $legacy_result->get_error_code() : '',
 				'indexed_error' => is_wp_error( $indexed_result ) ? $indexed_result->get_error_code() : '',
@@ -184,9 +184,9 @@ if ( 'check-upc' === $action ) {
 			wp_delete_post( $post_id, true );
 		}
 		if ( $had_migration ) {
-			update_option( 'mds_rm_normalized_upc_migration_complete', $previous_migration, false );
+			update_option( 'mds_rs_normalized_upc_migration_complete', $previous_migration, false );
 		} else {
-			delete_option( 'mds_rm_normalized_upc_migration_complete' );
+			delete_option( 'mds_rs_normalized_upc_migration_complete' );
 		}
 	}
 	return;

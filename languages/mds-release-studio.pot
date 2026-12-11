@@ -2,8 +2,8 @@
 # This file is distributed under the GPL-3.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MDS Release Manager 3.2.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mds-release-manager\n"
+"Project-Id-Version: Release Studio 3.2.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mds-release-studio\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -12,28 +12,28 @@ msgstr ""
 "POT-Creation-Date: 2026-12-05T18:06:14+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
-"X-Domain: mds-release-manager\n"
+"X-Domain: mds-release-studio\n"
 
 #. Plugin Name of the plugin
-#: mds-release-manager.php
+#: mds-release-studio.php
 #: src/Api/Abilities.php:53
 #: src/Config.php:92
-msgid "MDS Release Manager"
+msgid "Release Studio"
 msgstr ""
 
 #. Plugin URI of the plugin
 #. Author URI of the plugin
-#: mds-release-manager.php
+#: mds-release-studio.php
 msgid "https://mustydungeon.com"
 msgstr ""
 
 #. Description of the plugin
-#: mds-release-manager.php
-msgid "Comprehensive Artist Release Manager."
+#: mds-release-studio.php
+msgid "Comprehensive Artist Release Studio."
 msgstr ""
 
 #. Author of the plugin
-#: mds-release-manager.php
+#: mds-release-studio.php
 #: src/Blocks/GutenbergBlocks.php:113
 msgid "Musty Dungeon Studios"
 msgstr ""
@@ -190,7 +190,7 @@ msgstr ""
 
 #: includes/admin/views/settings-page.php:51
 #: src/Admin/AdminInterface.php:1048
-msgid "Release Manager Settings"
+msgid "Release Studio Settings"
 msgstr ""
 
 #: includes/admin/views/settings-page.php:52
@@ -212,7 +212,7 @@ msgid "Standalone"
 msgstr ""
 
 #: includes/admin/views/settings-page.php:69
-msgid "Release Manager Settings Tabs"
+msgid "Release Studio Settings Tabs"
 msgstr ""
 
 #: includes/admin/views/settings-page.php:70
@@ -281,7 +281,7 @@ msgid "Designate which site acts as the writable Catalog Hub and optionally paus
 msgstr ""
 
 #: includes/admin/views/settings-page.php:141
-msgid "Hub-and-Spoke synchronization activates automatically whenever MDS Release Manager is active on 2 or more sites. Unrelated sites (such as API gateways) remain untouched."
+msgid "Hub-and-Spoke synchronization activates automatically whenever Release Studio is active on 2 or more sites. Unrelated sites (such as API gateways) remain untouched."
 msgstr ""
 
 #: includes/admin/views/settings-page.php:148
@@ -334,7 +334,7 @@ msgid "Control whether your catalog database records are preserved or permanentl
 msgstr ""
 
 #: includes/admin/views/settings-page.php:227
-msgid "Permanently delete all Releases, Artists, and plugin data when MDS Release Manager is uninstalled"
+msgid "Permanently delete all Releases, Artists, and plugin data when Release Studio is uninstalled"
 msgstr ""
 
 #: includes/admin/views/settings-page.php:229
@@ -526,7 +526,7 @@ msgstr ""
 #: src/Admin/Dashboard.php:60
 #: src/Admin/Dashboard.php:61
 #: js/dashboard.js:48
-msgid "Release Manager"
+msgid "Release Studio"
 msgstr ""
 
 #: src/Admin/AdminInterface.php:272
@@ -636,7 +636,7 @@ msgid "Tags"
 msgstr ""
 
 #: src/Admin/AdminInterface.php:1252
-msgid "Release Manager Navigation"
+msgid "Release Studio Navigation"
 msgstr ""
 
 #: src/Admin/AdminInterface.php:1265
@@ -644,7 +644,7 @@ msgid "Catalog Sections"
 msgstr ""
 
 #: src/Admin/Dashboard.php:71
-msgid "Release Manager Dashboard"
+msgid "Release Studio Dashboard"
 msgstr ""
 
 #: src/Admin/Dashboard.php:275
@@ -1039,7 +1039,7 @@ msgid "Save Network Settings"
 msgstr ""
 
 #: src/Api/Abilities.php:316
-msgid "Update network-wide settings for the multisite release manager"
+msgid "Update network-wide settings for the multisite release studio"
 msgstr ""
 
 #: src/Api/Abilities.php:325
@@ -1185,7 +1185,7 @@ msgid "No audio preview is available for this release."
 msgstr ""
 
 #: src/Blocks/BlockDefaults.php:37
-msgid "Site-wide presentation and behavior defaults for MDS Release Manager blocks."
+msgid "Site-wide presentation and behavior defaults for Release Studio blocks."
 msgstr ""
 
 #: src/Blocks/BlockDefaults.php:292
@@ -1815,7 +1815,7 @@ msgid "MDS Secret Vault is storing secrets with minimum security"
 msgstr ""
 
 #: src/Core/Security/CredentialsAdmin.php:384
-msgid "MDS Secret Vault is encrypted with WordPress salts (dedicated MDS_RM_SECRETS_KEY recommended)"
+msgid "MDS Secret Vault is encrypted with WordPress salts (dedicated MDS_RS_SECRETS_KEY recommended)"
 msgstr ""
 
 #: src/Core/Security/CredentialsAdmin.php:400
@@ -1823,7 +1823,7 @@ msgid "Security"
 msgstr ""
 
 #: src/Core/Security/CredentialsAdmin.php:407
-msgid "Open Release Manager → Settings → Credentials"
+msgid "Open Release Studio → Settings → Credentials"
 msgstr ""
 
 #: src/Core/Security/SecretVault.php:391
@@ -1835,7 +1835,7 @@ msgid "Enable the PHP sodium extension (recommended) or OpenSSL extension in you
 msgstr ""
 
 #: src/Core/Security/SecretVault.php:393
-msgid "Define MDS_RM_SECRETS_KEY in wp-config.php (use the Generate Key button below) and click Re-encrypt All Secrets once encryption is enabled."
+msgid "Define MDS_RS_SECRETS_KEY in wp-config.php (use the Generate Key button below) and click Re-encrypt All Secrets once encryption is enabled."
 msgstr ""
 
 #: src/Core/Security/SecretVault.php:394
@@ -1843,11 +1843,11 @@ msgid "For zero database storage, supply credentials via server environment vari
 msgstr ""
 
 #: src/Core/Security/SecretVault.php:397
-msgid "Secrets are encrypted at rest using WordPress auth salts. Defining a dedicated MDS_RM_SECRETS_KEY in wp-config.php isolates vault encryption from salt resets and enables zero-downtime key rotation."
+msgid "Secrets are encrypted at rest using WordPress auth salts. Defining a dedicated MDS_RS_SECRETS_KEY in wp-config.php isolates vault encryption from salt resets and enables zero-downtime key rotation."
 msgstr ""
 
 #: src/Core/Security/SecretVault.php:398
-msgid "Click Generate MDS_RM_SECRETS_KEY below and add the define() line to wp-config.php above \"That's all, stop editing!\"."
+msgid "Click Generate MDS_RS_SECRETS_KEY below and add the define() line to wp-config.php above \"That's all, stop editing!\"."
 msgstr ""
 
 #: src/Core/Security/SecretVault.php:399
@@ -1946,15 +1946,15 @@ msgstr ""
 
 #: src/Core/TemplateLoader.php:48
 #: src/Core/TemplateLoader.php:72
-msgid "The requested Release Manager template is invalid."
+msgid "The requested Release Studio template is invalid."
 msgstr ""
 
 #: src/Core/TemplateLoader.php:53
-msgid "The requested Release Manager template arguments are invalid."
+msgid "The requested Release Studio template arguments are invalid."
 msgstr ""
 
 #: src/Core/TemplateLoader.php:88
-msgid "The requested Release Manager template could not be found."
+msgid "The requested Release Studio template could not be found."
 msgstr ""
 
 #: src/Frontend/ArtistRouting.php:70
@@ -2104,7 +2104,7 @@ msgid "One or more default template settings are invalid."
 msgstr ""
 
 #: src/Frontend/ThemeScheme.php:138
-msgid "MDS Release Manager:"
+msgid "Release Studio:"
 msgstr ""
 
 #: src/Frontend/ThemeScheme.php:213
@@ -4037,7 +4037,7 @@ msgid "Key rotation failed."
 msgstr ""
 
 #: js/admin-credentials.js:180
-msgid "Generated a new 256-bit MDS_RM_SECRETS_KEY snippet."
+msgid "Generated a new 256-bit MDS_RS_SECRETS_KEY snippet."
 msgstr ""
 
 #: js/admin-credentials.js:183
@@ -4117,11 +4117,11 @@ msgid "Master Key & Zero-Downtime Rotation"
 msgstr ""
 
 #: js/admin-credentials.js:353
-msgid "Define MDS_RM_SECRETS_KEY in wp-config.php to isolate vault encryption from WordPress auth salts. To rotate keys without downtime, move your previous key to MDS_RM_SECRETS_KEY_OLD, set the new MDS_RM_SECRETS_KEY, and click Re-encrypt All Secrets."
+msgid "Define MDS_RS_SECRETS_KEY in wp-config.php to isolate vault encryption from WordPress auth salts. To rotate keys without downtime, move your previous key to MDS_RS_SECRETS_KEY_OLD, set the new MDS_RS_SECRETS_KEY, and click Re-encrypt All Secrets."
 msgstr ""
 
 #: js/admin-credentials.js:361
-msgid "Generate MDS_RM_SECRETS_KEY"
+msgid "Generate MDS_RS_SECRETS_KEY"
 msgstr ""
 
 #: js/admin-credentials.js:366
@@ -4725,7 +4725,7 @@ msgid "1 Credit / BYO-LLM"
 msgstr ""
 
 #: js/csv-wizard.js:1490
-msgid "Analyzes your CSV header row and sample values to automatically map columns to Release Manager catalog fields."
+msgid "Analyzes your CSV header row and sample values to automatically map columns to Release Studio catalog fields."
 msgstr ""
 
 #: js/csv-wizard.js:1491

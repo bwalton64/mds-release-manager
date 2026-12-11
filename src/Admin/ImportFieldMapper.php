@@ -6,23 +6,23 @@
  * Bandcamp, Symphonic) and sample cell contents (UPCs, dates, streaming URLs,
  * media URLs, Release Types) with optional Gemini/OpenAI or custom filter AI assist.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  * @since   2.1.0
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Admin;
+namespace MDS\ReleaseStudio\Admin;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Maps arbitrary import columns to canonical MDS Release Manager fields.
+ * Maps arbitrary import columns to canonical Release Studio fields.
  *
  * Includes built-in header-synonym and sample-data heuristic detection plus
- * neutral extension filters (`mds_rm_import_ai_status`, `mds_rm_import_ai_map_columns`)
+ * neutral extension filters (`mds_rs_import_ai_status`, `mds_rs_import_ai_map_columns`)
  * so companion extensions (such as MDS Metadata) can provide AI-assisted mapping.
  *
  * @since 2.1.0
@@ -37,67 +37,67 @@ final class ImportFieldMapper {
 	public static function target_fields(): array {
 		$fields = array(
 			'upc_ean'              => array(
-				'label'    => __( 'UPC / EAN (Required)', 'mds-release-manager' ),
+				'label'    => __( 'UPC / EAN (Required)', 'mds-release-studio' ),
 				'required' => true,
 				'group'    => 'core',
 			),
 			'release_type'         => array(
-				'label'    => __( 'Release Type — Single, EP, Album, Digital (Required)', 'mds-release-manager' ),
+				'label'    => __( 'Release Type — Single, EP, Album, Digital (Required)', 'mds-release-studio' ),
 				'required' => true,
 				'group'    => 'core',
 			),
 			'title'                => array(
-				'label'    => __( 'Release Title', 'mds-release-manager' ),
+				'label'    => __( 'Release Title', 'mds-release-studio' ),
 				'required' => false,
 				'group'    => 'core',
 			),
 			'artist'               => array(
-				'label'    => __( 'Artist Name', 'mds-release-manager' ),
+				'label'    => __( 'Artist Name', 'mds-release-studio' ),
 				'required' => false,
 				'group'    => 'core',
 			),
 			'release_date'         => array(
-				'label'    => __( 'Release Date', 'mds-release-manager' ),
+				'label'    => __( 'Release Date', 'mds-release-studio' ),
 				'required' => false,
 				'group'    => 'core',
 			),
 			'record_label'         => array(
-				'label'    => __( 'Record Label', 'mds-release-manager' ),
+				'label'    => __( 'Record Label', 'mds-release-studio' ),
 				'required' => false,
 				'group'    => 'metadata',
 			),
 			'distributor'          => array(
-				'label'    => __( 'Distributor', 'mds-release-manager' ),
+				'label'    => __( 'Distributor', 'mds-release-studio' ),
 				'required' => false,
 				'group'    => 'metadata',
 			),
 			'buy_now_link'         => array(
-				'label'    => __( 'Buy Now Link (URL)', 'mds-release-manager' ),
+				'label'    => __( 'Buy Now Link (URL)', 'mds-release-studio' ),
 				'required' => false,
 				'group'    => 'commerce',
 			),
 			'tags'                 => array(
-				'label'    => __( 'Release Tags (comma-separated)', 'mds-release-manager' ),
+				'label'    => __( 'Release Tags (comma-separated)', 'mds-release-studio' ),
 				'required' => false,
 				'group'    => 'metadata',
 			),
 			'featured_image_url'   => array(
-				'label'    => __( 'Featured Image / Cover Art URL', 'mds-release-manager' ),
+				'label'    => __( 'Featured Image / Cover Art URL', 'mds-release-studio' ),
 				'required' => false,
 				'group'    => 'media',
 			),
 			'audio_preview_url'    => array(
-				'label'    => __( 'Audio Preview URL (.mp3)', 'mds-release-manager' ),
+				'label'    => __( 'Audio Preview URL (.mp3)', 'mds-release-studio' ),
 				'required' => false,
 				'group'    => 'media',
 			),
 			'about'                => array(
-				'label'    => __( 'About / Description', 'mds-release-manager' ),
+				'label'    => __( 'About / Description', 'mds-release-studio' ),
 				'required' => false,
 				'group'    => 'core',
 			),
 			'streaming_links_json' => array(
-				'label'    => __( 'Streaming Links (JSON Object)', 'mds-release-manager' ),
+				'label'    => __( 'Streaming Links (JSON Object)', 'mds-release-studio' ),
 				'required' => false,
 				'group'    => 'streaming',
 			),
@@ -106,7 +106,7 @@ final class ImportFieldMapper {
 		foreach ( self::provider_names() as $provider_name ) {
 			$fields[ 'provider:' . $provider_name ] = array(
 				/* translators: %s: Streaming provider name (e.g. Spotify). */
-				'label'    => sprintf( __( '%s Link (URL)', 'mds-release-manager' ), $provider_name ),
+				'label'    => sprintf( __( '%s Link (URL)', 'mds-release-studio' ), $provider_name ),
 				'required' => false,
 				'group'    => 'streaming',
 			);
@@ -122,7 +122,7 @@ final class ImportFieldMapper {
 	 */
 	public static function provider_names(): array {
 		$names      = array( 'Spotify', 'Apple Music', 'Amazon Music', 'YouTube Music', 'SoundCloud', 'Bandcamp' );
-		$configured = function_exists( 'get_option' ) ? get_option( 'mds_rm_providers', array() ) : array();
+		$configured = function_exists( 'get_option' ) ? get_option( 'mds_rs_providers', array() ) : array();
 		if ( is_array( $configured ) ) {
 			foreach ( $configured as $entry ) {
 				$name = is_array( $entry ) ? trim( (string) ( $entry['name'] ?? '' ) ) : '';
@@ -138,7 +138,7 @@ final class ImportFieldMapper {
 	 * Reports whether an extension has registered AI column-mapping assistance.
 	 *
 	 * Core never makes direct external LLM calls; companion plugins (such as MDS Metadata)
-	 * register themselves via `mds_rm_import_ai_status` and `mds_rm_import_ai_map_columns`.
+	 * register themselves via `mds_rs_import_ai_status` and `mds_rs_import_ai_map_columns`.
 	 *
 	 * @return array{available: bool, provider: string, label: string}
 	 */
@@ -146,7 +146,7 @@ final class ImportFieldMapper {
 		$default = array(
 			'available' => false,
 			'provider'  => 'none',
-			'label'     => __( 'Not Configured', 'mds-release-manager' ),
+			'label'     => __( 'Not Configured', 'mds-release-studio' ),
 		);
 
 		if ( function_exists( 'apply_filters' ) ) {
@@ -156,24 +156,24 @@ final class ImportFieldMapper {
 			 * @since 2.1.0
 			 * @param array{available: bool, provider: string, label: string} $status Default status.
 			 */
-			$filtered = apply_filters( 'mds_rm_import_ai_status', $default );
+			$filtered = apply_filters( 'mds_rs_import_ai_status', $default );
 			if ( is_array( $filtered ) && ! empty( $filtered['available'] ) ) {
 				return array(
 					'available' => true,
 					'provider'  => sanitize_key( (string) ( $filtered['provider'] ?? 'custom' ) ),
-					'label'     => (string) ( $filtered['label'] ?? __( 'AI Provider', 'mds-release-manager' ) ),
+					'label'     => (string) ( $filtered['label'] ?? __( 'AI Provider', 'mds-release-studio' ) ),
 				);
 			}
 		}
 
 		if (
 			function_exists( 'has_filter' )
-			&& ( has_filter( 'mds_rm_import_ai_map_columns' ) || has_filter( 'mds_rm_csv_ai_map_columns' ) )
+			&& ( has_filter( 'mds_rs_import_ai_map_columns' ) || has_filter( 'mds_rs_csv_ai_map_columns' ) )
 		) {
 			return array(
 				'available' => true,
 				'provider'  => 'custom',
-				'label'     => __( 'Custom AI Provider', 'mds-release-manager' ),
+				'label'     => __( 'Custom AI Provider', 'mds-release-studio' ),
 			);
 		}
 
@@ -253,8 +253,8 @@ final class ImportFieldMapper {
 		$status = self::ai_status();
 		if ( ! $status['available'] ) {
 			return new \WP_Error(
-				'mds_rm_ai_unconfigured',
-				__( 'No AI column-mapping provider is active.', 'mds-release-manager' ),
+				'mds_rs_ai_unconfigured',
+				__( 'No AI column-mapping provider is active.', 'mds-release-studio' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -284,15 +284,15 @@ final class ImportFieldMapper {
 			 * @param array<int, string[]>           $trimmed_rows  Up to 3 truncated sample rows.
 			 * @param array<string, array>           $valid_targets Allowed target field keys and labels.
 			 */
-			$raw_map = apply_filters( 'mds_rm_import_ai_map_columns', null, $headers, $trimmed_rows, $valid_targets );
+			$raw_map = apply_filters( 'mds_rs_import_ai_map_columns', null, $headers, $trimmed_rows, $valid_targets );
 
-			if ( null === $raw_map && function_exists( 'has_filter' ) && has_filter( 'mds_rm_csv_ai_map_columns' ) ) {
+			if ( null === $raw_map && function_exists( 'has_filter' ) && has_filter( 'mds_rs_csv_ai_map_columns' ) ) {
 				/**
 				 * Legacy filter alias for AI-generated CSV column mappings.
 				 *
 				 * @since 2.0.2
 				 */
-				$raw_map = apply_filters( 'mds_rm_csv_ai_map_columns', null, $headers, $trimmed_rows, $valid_targets );
+				$raw_map = apply_filters( 'mds_rs_csv_ai_map_columns', null, $headers, $trimmed_rows, $valid_targets );
 			}
 		}
 
@@ -301,8 +301,8 @@ final class ImportFieldMapper {
 		}
 		if ( ! is_array( $raw_map ) ) {
 			return new \WP_Error(
-				'mds_rm_ai_invalid_response',
-				__( 'The AI provider returned an unreadable mapping response. You can still use the built-in Smart Mapper.', 'mds-release-manager' ),
+				'mds_rs_ai_invalid_response',
+				__( 'The AI provider returned an unreadable mapping response. You can still use the built-in Smart Mapper.', 'mds-release-studio' ),
 				array( 'status' => 502 )
 			);
 		}
@@ -322,7 +322,7 @@ final class ImportFieldMapper {
 					'confidence' => 'ai',
 					'reason'     => sprintf(
 						/* translators: %s: AI provider label (e.g. Google Gemini). */
-						__( 'Mapped by %s', 'mds-release-manager' ),
+						__( 'Mapped by %s', 'mds-release-studio' ),
 						$status['label']
 					),
 				);
@@ -431,7 +431,7 @@ final class ImportFieldMapper {
 				'target'     => $exact_map[ $norm ],
 				'score'      => 100,
 				'confidence' => 'high',
-				'reason'     => __( 'Exact header match', 'mds-release-manager' ),
+				'reason'     => __( 'Exact header match', 'mds-release-studio' ),
 			);
 		}
 
@@ -443,7 +443,7 @@ final class ImportFieldMapper {
 					'target'     => 'provider:' . $provider,
 					'score'      => 98,
 					'confidence' => 'high',
-					'reason'     => __( 'Provider column match', 'mds-release-manager' ),
+					'reason'     => __( 'Provider column match', 'mds-release-studio' ),
 				);
 			}
 		}
@@ -468,7 +468,7 @@ final class ImportFieldMapper {
 						'target'     => $target,
 						'score'      => 75,
 						'confidence' => 'medium',
-						'reason'     => __( 'Header keyword match', 'mds-release-manager' ),
+						'reason'     => __( 'Header keyword match', 'mds-release-studio' ),
 					);
 				}
 			}
@@ -532,7 +532,7 @@ final class ImportFieldMapper {
 				'target'     => 'upc_ean',
 				'score'      => 85,
 				'confidence' => 'medium',
-				'reason'     => __( 'Detected 12–13 digit UPC/EAN values', 'mds-release-manager' ),
+				'reason'     => __( 'Detected 12–13 digit UPC/EAN values', 'mds-release-studio' ),
 			);
 		}
 		if ( $json_hits >= $threshold ) {
@@ -540,7 +540,7 @@ final class ImportFieldMapper {
 				'target'     => 'streaming_links_json',
 				'score'      => 85,
 				'confidence' => 'medium',
-				'reason'     => __( 'Detected JSON streaming links', 'mds-release-manager' ),
+				'reason'     => __( 'Detected JSON streaming links', 'mds-release-studio' ),
 			);
 		}
 		if ( $audio_hits >= $threshold ) {
@@ -548,7 +548,7 @@ final class ImportFieldMapper {
 				'target'     => 'audio_preview_url',
 				'score'      => 85,
 				'confidence' => 'medium',
-				'reason'     => __( 'Detected audio file URLs', 'mds-release-manager' ),
+				'reason'     => __( 'Detected audio file URLs', 'mds-release-studio' ),
 			);
 		}
 		if ( $img_hits >= $threshold ) {
@@ -556,7 +556,7 @@ final class ImportFieldMapper {
 				'target'     => 'featured_image_url',
 				'score'      => 80,
 				'confidence' => 'medium',
-				'reason'     => __( 'Detected image URLs', 'mds-release-manager' ),
+				'reason'     => __( 'Detected image URLs', 'mds-release-studio' ),
 			);
 		}
 		foreach ( $domain_hits as $provider_name => $hits ) {
@@ -569,7 +569,7 @@ final class ImportFieldMapper {
 						'confidence' => 'medium',
 						'reason'     => sprintf(
 							/* translators: %s: Streaming provider name. */
-							__( 'Detected %s URLs in sample rows', 'mds-release-manager' ),
+							__( 'Detected %s URLs in sample rows', 'mds-release-studio' ),
 							$matched_provider
 						),
 					);
@@ -581,7 +581,7 @@ final class ImportFieldMapper {
 				'target'     => 'release_type',
 				'score'      => 82,
 				'confidence' => 'medium',
-				'reason'     => __( 'Detected Single/EP/Album/Digital values', 'mds-release-manager' ),
+				'reason'     => __( 'Detected Single/EP/Album/Digital values', 'mds-release-studio' ),
 			);
 		}
 		if ( $date_hits >= $threshold ) {
@@ -589,7 +589,7 @@ final class ImportFieldMapper {
 				'target'     => 'release_date',
 				'score'      => 70,
 				'confidence' => 'medium',
-				'reason'     => __( 'Detected date values', 'mds-release-manager' ),
+				'reason'     => __( 'Detected date values', 'mds-release-studio' ),
 			);
 		}
 

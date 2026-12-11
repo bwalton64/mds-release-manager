@@ -2,12 +2,12 @@
 /**
  * Handles CSV import and export for release posts.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Admin;
+namespace MDS\ReleaseStudio\Admin;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -147,15 +147,15 @@ final class ImportExportHandler {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return new \WP_Error(
 				'mds_csv_forbidden',
-				__( 'You are not allowed to manage CSV data.', 'mds-release-manager' ),
+				__( 'You are not allowed to manage CSV data.', 'mds-release-studio' ),
 				array( 'status' => 403 )
 			);
 		}
 
-		if ( ! \MDS\ReleaseManager\Core\Sync::is_hub() ) {
+		if ( ! \MDS\ReleaseStudio\Core\Sync::is_hub() ) {
 			return new \WP_Error(
 				'mds_csv_hub_only',
-				__( 'CSV import and catalog purge are only available on the Hub site.', 'mds-release-manager' ),
+				__( 'CSV import and catalog purge are only available on the Hub site.', 'mds-release-studio' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -187,7 +187,7 @@ final class ImportExportHandler {
 		return array(
 			'releases' => $count_post_type( 'release' ),
 			'artists'  => $count_post_type( 'artist' ),
-			'spokes'   => count( \MDS\ReleaseManager\Core\Sync::base_spoke_sites() ),
+			'spokes'   => count( \MDS\ReleaseStudio\Core\Sync::base_spoke_sites() ),
 		);
 	}
 
@@ -205,7 +205,7 @@ final class ImportExportHandler {
 		if ( ! is_array( $headers ) || empty( $headers ) ) {
 			return new \WP_Error(
 				'mds_csv_invalid_headers',
-				__( 'Please provide at least one CSV header column.', 'mds-release-manager' ),
+				__( 'Please provide at least one CSV header column.', 'mds-release-studio' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -236,7 +236,7 @@ final class ImportExportHandler {
 		if ( ! is_array( $headers ) || empty( $headers ) ) {
 			return new \WP_Error(
 				'mds_csv_invalid_headers',
-				__( 'Please provide at least one CSV header column.', 'mds-release-manager' ),
+				__( 'Please provide at least one CSV header column.', 'mds-release-studio' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -270,7 +270,7 @@ final class ImportExportHandler {
 		if ( 'PURGE' !== $confirm ) {
 			return new \WP_Error(
 				'mds_csv_purge_confirm_required',
-				__( 'You must confirm the purge by typing PURGE.', 'mds-release-manager' ),
+				__( 'You must confirm the purge by typing PURGE.', 'mds-release-studio' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -334,16 +334,16 @@ final class ImportExportHandler {
 		};
 
 		// Temporarily pause per-post Hub delete fan-out so Spokes are purged cleanly in batches.
-		$had_delete_hook = has_action( 'before_delete_post', array( \MDS\ReleaseManager\Core\Sync::class, 'on_hub_delete_post' ) );
+		$had_delete_hook = has_action( 'before_delete_post', array( \MDS\ReleaseStudio\Core\Sync::class, 'on_hub_delete_post' ) );
 		if ( false !== $had_delete_hook ) {
-			remove_action( 'before_delete_post', array( \MDS\ReleaseManager\Core\Sync::class, 'on_hub_delete_post' ), 10 );
+			remove_action( 'before_delete_post', array( \MDS\ReleaseStudio\Core\Sync::class, 'on_hub_delete_post' ), 10 );
 		}
 
 		try {
 			$deleted_hub = $delete_batch_on_current_site( $batch_size );
 		} finally {
 			if ( false !== $had_delete_hook ) {
-				add_action( 'before_delete_post', array( \MDS\ReleaseManager\Core\Sync::class, 'on_hub_delete_post' ), 10, 1 );
+				add_action( 'before_delete_post', array( \MDS\ReleaseStudio\Core\Sync::class, 'on_hub_delete_post' ), 10, 1 );
 			}
 		}
 
@@ -351,7 +351,7 @@ final class ImportExportHandler {
 		$remaining_spokes = 0;
 
 		if ( is_multisite() ) {
-			$spoke_sites = \MDS\ReleaseManager\Core\Sync::base_spoke_sites();
+			$spoke_sites = \MDS\ReleaseStudio\Core\Sync::base_spoke_sites();
 			foreach ( $spoke_sites as $spoke_blog_id ) {
 				switch_to_blog( $spoke_blog_id );
 				try {
@@ -365,7 +365,7 @@ final class ImportExportHandler {
 
 		$done = ( 0 === $remaining_hub && 0 === $remaining_spokes );
 		if ( $done ) {
-			\MDS\ReleaseManager\Core\Sync::purge_cache( 'csv_purge' );
+			\MDS\ReleaseStudio\Core\Sync::purge_cache( 'csv_purge' );
 		}
 
 		return array(
@@ -390,7 +390,7 @@ final class ImportExportHandler {
 		if ( ! is_array( $rows ) ) {
 			return new \WP_Error(
 				'mds_csv_invalid_rows',
-				__( 'Batch rows must be an array.', 'mds-release-manager' ),
+				__( 'Batch rows must be an array.', 'mds-release-studio' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -398,7 +398,7 @@ final class ImportExportHandler {
 		if ( count( $rows ) > 50 ) {
 			return new \WP_Error(
 				'mds_csv_batch_too_large',
-				__( 'Each import batch may contain at most 50 rows.', 'mds-release-manager' ),
+				__( 'Each import batch may contain at most 50 rows.', 'mds-release-studio' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -493,7 +493,7 @@ final class ImportExportHandler {
 		}
 
 		if ( $is_last_batch ) {
-			\MDS\ReleaseManager\Core\Sync::purge_cache( 'csv_import' );
+			\MDS\ReleaseStudio\Core\Sync::purge_cache( 'csv_import' );
 		}
 
 		return array(
@@ -638,14 +638,14 @@ final class ImportExportHandler {
 		if ( '' === $trimmed ) {
 			return new \WP_Error(
 				'mds_xml_empty',
-				__( 'The XML file is empty.', 'mds-release-manager' ),
+				__( 'The XML file is empty.', 'mds-release-studio' ),
 				array( 'status' => 400 )
 			);
 		}
 		if ( preg_match( '/<!(?:DOCTYPE|ENTITY)\b/i', $trimmed ) ) {
 			return new \WP_Error(
 				'mds_xml_forbidden_dtd',
-				__( 'XML files containing DOCTYPE or ENTITY declarations are not allowed.', 'mds-release-manager' ),
+				__( 'XML files containing DOCTYPE or ENTITY declarations are not allowed.', 'mds-release-studio' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -661,7 +661,7 @@ final class ImportExportHandler {
 		if ( false === $xml ) {
 			return new \WP_Error(
 				'mds_xml_invalid',
-				__( 'The XML file could not be parsed. Please ensure it is a valid MDS catalog XML export.', 'mds-release-manager' ),
+				__( 'The XML file could not be parsed. Please ensure it is a valid MDS catalog XML export.', 'mds-release-studio' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -901,11 +901,11 @@ final class ImportExportHandler {
 	 * @param string[]                                      $errors             Accumulated error messages.
 	 */
 	private static function flush_pending_sync_items( array &$pending_sync_items, array &$errors ): void {
-		$batch_results = \MDS\ReleaseManager\Core\Sync::broadcast_batch_to_spokes( array_values( $pending_sync_items ) );
+		$batch_results = \MDS\ReleaseStudio\Core\Sync::broadcast_batch_to_spokes( array_values( $pending_sync_items ) );
 		foreach ( $batch_results as $sync_key => $sync_res ) {
 			if ( is_wp_error( $sync_res ) ) {
 				/* translators: %1$s: Record key. %2$s: Error message. */
-				$errors[] = sprintf( __( '%1$s saved but synchronization failed: %2$s', 'mds-release-manager' ), $sync_key, $sync_res->get_error_message() );
+				$errors[] = sprintf( __( '%1$s saved but synchronization failed: %2$s', 'mds-release-studio' ), $sync_key, $sync_res->get_error_message() );
 			}
 		}
 		$pending_sync_items = array();
@@ -961,7 +961,7 @@ final class ImportExportHandler {
 			$title = 'Untitled';
 		}
 
-		$format_id       = \MDS\ReleaseManager\Core\ReleaseModel::format_id( $format );
+		$format_id       = \MDS\ReleaseStudio\Core\ReleaseModel::format_id( $format );
 		$release_found   = '' === $upc ? array() : get_posts(
 			array(
 				'post_type'              => 'release',
@@ -976,15 +976,15 @@ final class ImportExportHandler {
 			)
 		);
 		$release_post_id = 1 === count( $release_found ) ? (int) $release_found[0] : 0;
-		$validation      = \MDS\ReleaseManager\Core\ReleaseModel::validate( $release_post_id, $upc, $format_id ? array( $format_id ) : array() );
+		$validation      = \MDS\ReleaseStudio\Core\ReleaseModel::validate( $release_post_id, $upc, $format_id ? array( $format_id ) : array() );
 		if ( count( $release_found ) > 1 || is_wp_error( $validation ) ) {
 			$message = count( $release_found ) > 1
-				? __( 'More than one release has this UPC/EAN.', 'mds-release-manager' )
+				? __( 'More than one release has this UPC/EAN.', 'mds-release-studio' )
 				: $validation->get_error_message();
 			return array(
 				'status' => 'error',
 				/* translators: %1$d: CSV row number. %2$s: Error message. */
-				'error'  => sprintf( __( 'Row %1$d: %2$s', 'mds-release-manager' ), $row_number, $message ),
+				'error'  => sprintf( __( 'Row %1$d: %2$s', 'mds-release-studio' ), $row_number, $message ),
 			);
 		}
 
@@ -1027,7 +1027,7 @@ final class ImportExportHandler {
 		$is_update = 0 !== $release_post_id;
 		if ( $is_update ) {
 			if ( 'skip_existing' === $duplicate_mode ) {
-				\MDS\ReleaseManager\Core\ReleaseModel::release_upc_lock( $upc );
+				\MDS\ReleaseStudio\Core\ReleaseModel::release_upc_lock( $upc );
 				return array(
 					'status' => 'skipped_existing',
 					'error'  => '',
@@ -1051,7 +1051,7 @@ final class ImportExportHandler {
 					'streaming_links'    => $streaming_links,
 				);
 				if ( self::is_release_identical( $existing_snapshot, $incoming_snapshot ) ) {
-					\MDS\ReleaseManager\Core\ReleaseModel::release_upc_lock( $upc );
+					\MDS\ReleaseStudio\Core\ReleaseModel::release_upc_lock( $upc );
 					return array(
 						'status' => 'unchanged',
 						'error'  => '',
@@ -1133,11 +1133,11 @@ final class ImportExportHandler {
 		}
 
 		if ( is_wp_error( $release_post_id ) || ! $release_post_id ) {
-			\MDS\ReleaseManager\Core\ReleaseModel::release_upc_lock( $upc );
+			\MDS\ReleaseStudio\Core\ReleaseModel::release_upc_lock( $upc );
 			return array(
 				'status' => 'error',
 				/* translators: %d: CSV row number. */
-				'error'  => sprintf( __( 'Row %d: could not save the release.', 'mds-release-manager' ), $row_number ),
+				'error'  => sprintf( __( 'Row %d: could not save the release.', 'mds-release-studio' ), $row_number ),
 			);
 		}
 
@@ -1180,11 +1180,11 @@ final class ImportExportHandler {
 
 		$result = wp_set_post_terms( $release_post_id, array( $format_id ), 'release_type', false );
 		if ( is_wp_error( $result ) ) {
-			\MDS\ReleaseManager\Core\ReleaseModel::release_upc_lock( $upc );
+			\MDS\ReleaseStudio\Core\ReleaseModel::release_upc_lock( $upc );
 			return array(
 				'status' => 'error',
 				/* translators: %1$d: CSV row number. %2$s: Error message. */
-				'error'  => sprintf( __( 'Row %1$d: %2$s', 'mds-release-manager' ), $row_number, $result->get_error_message() ),
+				'error'  => sprintf( __( 'Row %1$d: %2$s', 'mds-release-studio' ), $row_number, $result->get_error_message() ),
 			);
 		}
 		delete_post_meta( $release_post_id, 'release_format' );
@@ -1197,7 +1197,7 @@ final class ImportExportHandler {
 			wp_set_post_terms( $release_post_id, array(), 'release_tag', false );
 		}
 
-		\MDS\ReleaseManager\Core\ReleaseModel::release_upc_lock( $upc );
+		\MDS\ReleaseStudio\Core\ReleaseModel::release_upc_lock( $upc );
 		$pending_sync_items[ 'release:' . $release_post_id ] = array(
 			'id'        => $release_post_id,
 			'post_type' => 'release',
@@ -1221,8 +1221,8 @@ final class ImportExportHandler {
 
 		add_submenu_page(
 			Dashboard::MENU_SLUG,
-			__( 'Import/Export', 'mds-release-manager' ),
-			__( 'Import/Export', 'mds-release-manager' ),
+			__( 'Import/Export', 'mds-release-studio' ),
+			__( 'Import/Export', 'mds-release-studio' ),
 			'manage_options',
 			'mds-release-csv',
 			array( self::class, 'csv_page' )
@@ -1237,7 +1237,7 @@ final class ImportExportHandler {
 	public static function verify_csv_request(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die(
-				esc_html__( 'You are not allowed to manage CSV data.', 'mds-release-manager' ),
+				esc_html__( 'You are not allowed to manage CSV data.', 'mds-release-studio' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -1352,7 +1352,7 @@ final class ImportExportHandler {
 			return new \WP_REST_Response(
 				array(
 					'ok'    => false,
-					'error' => __( 'Failed to initialize export stream.', 'mds-release-manager' ),
+					'error' => __( 'Failed to initialize export stream.', 'mds-release-studio' ),
 				),
 				500
 			);
@@ -1503,11 +1503,11 @@ final class ImportExportHandler {
 		$stream = new \SplTempFileObject();
 		if ( empty( $catalog['releases'] ) ) {
 			if ( false === $stream->fputcsv( array( 'No data found in WordPress posts.' ) ) ) {
-				wp_die( esc_html__( 'Could not create the CSV export.', 'mds-release-manager' ) );
+				wp_die( esc_html__( 'Could not create the CSV export.', 'mds-release-studio' ) );
 			}
 		} else {
 			if ( false === $stream->fputcsv( $headers ) ) {
-				wp_die( esc_html__( 'Could not create the CSV export.', 'mds-release-manager' ) );
+				wp_die( esc_html__( 'Could not create the CSV export.', 'mds-release-studio' ) );
 			}
 			foreach ( $catalog['releases'] as $rel ) {
 				$row = array(
@@ -1534,7 +1534,7 @@ final class ImportExportHandler {
 					$row[] = (string) wp_json_encode( $rel['streaming_links'] );
 				}
 				if ( false === $stream->fputcsv( $row ) ) {
-					wp_die( esc_html__( 'Could not create the CSV export.', 'mds-release-manager' ) );
+					wp_die( esc_html__( 'Could not create the CSV export.', 'mds-release-studio' ) );
 				}
 			}
 		}
@@ -1655,14 +1655,14 @@ final class ImportExportHandler {
 			}
 
 			foreach ( $releases as $release ) {
-				$format = \MDS\ReleaseManager\Core\ReleaseModel::format_name( $release->ID );
-				if ( \MDS\ReleaseManager\Core\ReleaseModel::has_legacy_format_conflict( $release->ID ) ) {
+				$format = \MDS\ReleaseStudio\Core\ReleaseModel::format_name( $release->ID );
+				if ( \MDS\ReleaseStudio\Core\ReleaseModel::has_legacy_format_conflict( $release->ID ) ) {
 					/* translators: %d: Release post ID. */
-					wp_die( esc_html( sprintf( __( 'Cannot export release %d: its format conflicts with legacy data. Resolve the conflict first.', 'mds-release-manager' ), $release->ID ) ) );
+					wp_die( esc_html( sprintf( __( 'Cannot export release %d: its format conflicts with legacy data. Resolve the conflict first.', 'mds-release-studio' ), $release->ID ) ) );
 				}
 				if ( is_wp_error( $format ) ) {
 					/* translators: %1$d: Release post ID. %2$s: Error message. */
-					wp_die( esc_html( sprintf( __( 'Cannot export release %1$d: %2$s', 'mds-release-manager' ), $release->ID, $format->get_error_message() ) ) );
+					wp_die( esc_html( sprintf( __( 'Cannot export release %1$d: %2$s', 'mds-release-studio' ), $release->ID, $format->get_error_message() ) ) );
 				}
 
 				$a_uuid          = (string) get_post_meta( $release->ID, 'artist_id', true );
@@ -1880,15 +1880,15 @@ final class ImportExportHandler {
 	public static function import_csv(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die(
-				esc_html__( 'You are not allowed to manage CSV data.', 'mds-release-manager' ),
+				esc_html__( 'You are not allowed to manage CSV data.', 'mds-release-studio' ),
 				'',
 				array( 'response' => 403 )
 			);
 		}
 
-		if ( ! \MDS\ReleaseManager\Core\Sync::is_hub() ) {
+		if ( ! \MDS\ReleaseStudio\Core\Sync::is_hub() ) {
 			wp_die(
-				esc_html__( 'CSV import is only available on the Hub site.', 'mds-release-manager' ),
+				esc_html__( 'CSV import is only available on the Hub site.', 'mds-release-studio' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -1902,7 +1902,7 @@ final class ImportExportHandler {
 		if ( empty( $tmp_name ) ) {
 			self::csv_redirect_with_message(
 				'mds_csv_missing_file',
-				__( 'Please select a CSV file to import.', 'mds-release-manager' ),
+				__( 'Please select a CSV file to import.', 'mds-release-studio' ),
 				'error'
 			);
 		}
@@ -1910,7 +1910,7 @@ final class ImportExportHandler {
 		if ( ! is_string( $tmp_name ) || ! is_uploaded_file( $tmp_name ) ) {
 			self::csv_redirect_with_message(
 				'mds_csv_file_error',
-				__( 'The uploaded CSV file could not be opened.', 'mds-release-manager' ),
+				__( 'The uploaded CSV file could not be opened.', 'mds-release-studio' ),
 				'error'
 			);
 		}
@@ -1929,7 +1929,7 @@ final class ImportExportHandler {
 		if ( empty( $ext_check['ext'] ) || $file_size <= 0 || $file_size > 10 * 1024 * 1024 ) {
 			self::csv_redirect_with_message(
 				'mds_csv_invalid_file',
-				__( 'Invalid file type or file exceeds the 10 MB import limit.', 'mds-release-manager' ),
+				__( 'Invalid file type or file exceeds the 10 MB import limit.', 'mds-release-studio' ),
 				'error'
 			);
 		}
@@ -1940,7 +1940,7 @@ final class ImportExportHandler {
 		if ( ! WP_Filesystem() ) {
 			self::csv_redirect_with_message(
 				'mds_csv_file_error',
-				__( 'The uploaded CSV file could not be opened.', 'mds-release-manager' ),
+				__( 'The uploaded CSV file could not be opened.', 'mds-release-studio' ),
 				'error'
 			);
 		}
@@ -1950,7 +1950,7 @@ final class ImportExportHandler {
 		if ( false === $csv_content ) {
 			self::csv_redirect_with_message(
 				'mds_csv_file_error',
-				__( 'The uploaded CSV file could not be opened.', 'mds-release-manager' ),
+				__( 'The uploaded CSV file could not be opened.', 'mds-release-studio' ),
 				'error'
 			);
 		}
@@ -1974,7 +1974,7 @@ final class ImportExportHandler {
 
 		// Build dynamic list of streaming provider names (configured + legacy defaults).
 		$provider_names       = array( 'Spotify', 'Apple Music', 'Amazon Music', 'YouTube Music', 'Soundcloud' );
-		$configured_providers = get_option( 'mds_rm_providers', array() );
+		$configured_providers = get_option( 'mds_rs_providers', array() );
 		if ( is_array( $configured_providers ) ) {
 			foreach ( $configured_providers as $configured_provider ) {
 				if (
@@ -2007,7 +2007,7 @@ final class ImportExportHandler {
 				if ( in_array( 'UPC/EAN', $trimmed_row, true ) ) {
 					$headers = $trimmed_row;
 					if ( ! in_array( 'Release Type', $headers, true ) ) {
-						self::csv_redirect_with_message( 'mds_csv_missing_format', __( 'The CSV must include a Release Type column.', 'mds-release-manager' ), 'error' );
+						self::csv_redirect_with_message( 'mds_csv_missing_format', __( 'The CSV must include a Release Type column.', 'mds-release-studio' ), 'error' );
 					}
 				}
 				continue;
@@ -2015,7 +2015,7 @@ final class ImportExportHandler {
 
 			if ( count( $headers ) !== count( $row ) ) {
 				/* translators: %d: CSV row number. */
-				$errors[] = sprintf( __( 'Row %d: incorrect number of columns.', 'mds-release-manager' ), $row_number );
+				$errors[] = sprintf( __( 'Row %d: incorrect number of columns.', 'mds-release-studio' ), $row_number );
 				continue;
 			}
 			$data   = array_combine( $headers, $row );
@@ -2068,9 +2068,9 @@ final class ImportExportHandler {
 		}
 
 		if ( ! $headers ) {
-			self::csv_redirect_with_message( 'mds_csv_missing_header', __( 'The CSV must include UPC/EAN and Release Type columns.', 'mds-release-manager' ), 'error' );
+			self::csv_redirect_with_message( 'mds_csv_missing_header', __( 'The CSV must include UPC/EAN and Release Type columns.', 'mds-release-studio' ), 'error' );
 		}
-		\MDS\ReleaseManager\Core\Sync::purge_cache( 'csv_import' );
+		\MDS\ReleaseStudio\Core\Sync::purge_cache( 'csv_import' );
 		self::csv_redirect_with_message(
 			'mds_csv_import_complete',
 			sprintf( 'CSV import complete: %1$d created, %2$d updated.', $imported, $updated ) . ( $errors ? ' ' . implode( ' ', $errors ) : '' ),
@@ -2138,8 +2138,8 @@ final class ImportExportHandler {
 		if ( is_array( $type_terms ) ) {
 			foreach ( $type_terms as $term ) {
 				$type_options[] = array(
-					'id'   => (int) $term->term_id,
-					'name' => (string) $term->name,
+					'id'   => (int) $ters->term_id,
+					'name' => (string) $ters->name,
 				);
 			}
 		}
@@ -2152,6 +2152,6 @@ final class ImportExportHandler {
 		);
 
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The template escapes the URL and emits the nonce field.
-		echo \MDS\ReleaseManager\Core\TemplateLoader::render_admin_view( 'csv-page.php', $args );
+		echo \MDS\ReleaseStudio\Core\TemplateLoader::render_admin_view( 'csv-page.php', $args );
 	}
 }

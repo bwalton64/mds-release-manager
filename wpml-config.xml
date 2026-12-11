@@ -34,13 +34,13 @@
 		<custom-field action="translate">_mds_lyrics</custom-field>
 	</custom-fields>
 	<admin-texts>
-		<key name="mds_rm_template_defaults">
+		<key name="mds_rs_template_defaults">
 			<key name="artist">
 				<key name="discography_heading" />
 				<key name="contact_heading" />
 			</key>
 		</key>
-		<key name="mds_rm_providers" />
-		<key name="mds_rm_block_defaults" />
+		<key name="mds_rs_providers" />
+		<key name="mds_rs_block_defaults" />
 	</admin-texts>
 </wpml-config>

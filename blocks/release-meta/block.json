@@ -1,14 +1,41 @@
 {
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
-  "name": "mds-rm/release-meta",
+  "name": "mds-rs/release-meta",
   "title": "Release Meta",
-  "category": "mds-release-manager",
-  "textdomain": "mds-release-manager",
+  "category": "mds-release-studio",
+  "textdomain": "mds-release-studio",
   "usesContext": [
     "postId",
     "postType"
   ],
+  "supports": {
+    "html": false,
+    "align": [ "wide", "full" ],
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true,
+      "fontFamily": true,
+      "fontStyle": true,
+      "fontWeight": true,
+      "letterSpacing": true
+    },
+    "border": {
+      "color": true,
+      "radius": true,
+      "style": true,
+      "width": true
+    }
+  },
   "attributes": {
     "upcOverride": {
       "type": "string",
@@ -57,6 +84,6 @@
       "additionalProperties": true
     }
   },
-  "editorScript": "mds-rm-release-meta-editor",
-  "editorStyle": "mds-rm-release-meta-editor-style"
+  "editorScript": "mds-rs-release-meta-editor",
+  "editorStyle": "mds-rs-release-meta-editor-style"
 }

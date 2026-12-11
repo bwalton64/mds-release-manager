@@ -2,12 +2,12 @@
 /**
  * Detects builder-owned post content.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
 use WP_Post;
 
@@ -26,7 +26,7 @@ final class BuilderDetection {
 	 * Detects the builder responsible for a post, if any.
 	 *
 	 * Third-party integrations can return a builder slug with the
-	 * mds_rm_detected_content_builder filter.
+	 * mds_rs_detected_content_builder filter.
 	 *
 	 * @since 0.9.0
 	 * @param mixed $post_id The post ID, normalized by absint().
@@ -55,7 +55,7 @@ final class BuilderDetection {
 			$builder = self::detect_breakdance( $post );
 		}
 
-		$builder = apply_filters( 'mds_rm_detected_content_builder', $builder, $post );
+		$builder = apply_filters( 'mds_rs_detected_content_builder', $builder, $post );
 		return is_string( $builder ) ? sanitize_key( $builder ) : '';
 	}
 

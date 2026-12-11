@@ -1,13 +1,13 @@
 <?php
 /**
- * Site-wide defaults for the Release Manager blocks.
+ * Site-wide defaults for the Release Studio blocks.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Blocks;
+namespace MDS\ReleaseStudio\Blocks;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -24,17 +24,17 @@ final class BlockDefaults {
 	}
 
 	/**
-	 * Registers the `mds_rm_block_defaults` option with the WordPress Settings API.
+	 * Registers the `mds_rs_block_defaults` option with the WordPress Settings API.
 	 *
 	 * @return void
 	 */
 	public static function register_option(): void {
 		register_setting(
-			'mds_rm_settings',
-			'mds_rm_block_defaults',
+			'mds_rs_settings',
+			'mds_rs_block_defaults',
 			array(
 				'type'              => 'object',
-				'description'       => __( 'Site-wide presentation and behavior defaults for Release Studio blocks.', 'mds-release-manager' ),
+				'description'       => __( 'Site-wide presentation and behavior defaults for Release Studio blocks.', 'mds-release-studio' ),
 				'sanitize_callback' => array( self::class, 'sanitize_option' ),
 				'default'           => array(),
 				'show_in_rest'      => false,
@@ -43,7 +43,7 @@ final class BlockDefaults {
 	}
 
 	/**
-	 * Sanitizes `mds_rm_block_defaults` when saved through the Settings API.
+	 * Sanitizes `mds_rs_block_defaults` when saved through the Settings API.
 	 *
 	 * @param mixed $value Submitted option value.
 	 * @return array<string, mixed> Validated defaults or previously saved value.
@@ -52,7 +52,7 @@ final class BlockDefaults {
 		if ( true === self::validate( $value ) ) {
 			return is_array( $value ) ? $value : array();
 		}
-		$existing = get_option( 'mds_rm_block_defaults', array() );
+		$existing = get_option( 'mds_rs_block_defaults', array() );
 		return is_array( $existing ) ? $existing : array();
 	}
 
@@ -63,7 +63,7 @@ final class BlockDefaults {
 	 * @return array Defaults.
 	 */
 	public static function get( string $slug ): array {
-		$all = get_option( 'mds_rm_block_defaults', array() );
+		$all = get_option( 'mds_rs_block_defaults', array() );
 		return is_array( $all ) && isset( $all[ $slug ] ) && is_array( $all[ $slug ] ) ? $all[ $slug ] : array();
 	}
 
@@ -77,43 +77,10 @@ final class BlockDefaults {
 		if ( ! is_array( $all ) ) {
 			return self::invalid();
 		}
-		$keys              = array(
+		$keys = array(
 			'release-meta'       => array( 'metaStyles', 'items' ),
 			'release-links'      => array( 'linkStyles', 'items', 'newTab', 'buyNowMode' ),
-			'release-player'     => array(
-				'provider',
-				'showArtwork',
-				'showMeta',
-				'showProgress',
-				'showTime',
-				'showTracklist',
-				'showProviderBadge',
-				'samplerMode',
-				'previewSeconds',
-				'crossfadeMs',
-				'compact',
-				'backgroundColor',
-				'textColor',
-				'mutedColor',
-				'accentColor',
-				'playIconColor',
-				'borderColor',
-				'borderRadius',
-				'borderWidth',
-				'padding',
-				'maxWidth',
-				'shadow',
-			),
 			'artist-discography' => array( 'tableStyles', 'style', 'view', 'perPage' ),
-		);
-		$player_bool_keys  = array( 'showArtwork', 'showMeta', 'showProgress', 'showTime', 'showTracklist', 'showProviderBadge', 'samplerMode', 'compact' );
-		$player_color_keys = array( 'backgroundColor', 'textColor', 'mutedColor', 'accentColor', 'playIconColor', 'borderColor' );
-		$player_int_ranges = array(
-			'previewSeconds' => array( 10, 60 ),
-			'crossfadeMs'    => array( 0, 4000 ),
-			'borderRadius'   => array( 0, 32 ),
-			'borderWidth'    => array( 0, 6 ),
-			'padding'        => array( 0, 32 ),
 		);
 		foreach ( $all as $slug => $settings ) {
 			if ( ! isset( $keys[ $slug ] ) || ! is_array( $settings ) ) {
@@ -122,44 +89,6 @@ final class BlockDefaults {
 			foreach ( $settings as $key => $value ) {
 				if ( ! in_array( $key, $keys[ $slug ], true ) ) {
 					return self::invalid();
-				}
-				if ( 'release-player' === $slug ) {
-					if ( in_array( $key, $player_bool_keys, true ) ) {
-						if ( ! is_bool( $value ) ) {
-							return self::invalid();
-						}
-						continue;
-					}
-					if ( isset( $player_int_ranges[ $key ] ) ) {
-						if ( ! is_int( $value ) || $value < $player_int_ranges[ $key ][0] || $value > $player_int_ranges[ $key ][1] ) {
-							return self::invalid();
-						}
-						continue;
-					}
-					if ( in_array( $key, $player_color_keys, true ) ) {
-						if ( ! is_string( $value ) || ( '' !== trim( $value ) && '' === ReleaseLinksBlock::style_value( trim( $value ), 'color' ) ) ) {
-							return self::invalid();
-						}
-						continue;
-					}
-					if ( 'maxWidth' === $key ) {
-						if ( ! is_string( $value ) || ( '' !== trim( $value ) && '' === ReleaseLinksBlock::style_value( trim( $value ), 'width' ) ) ) {
-							return self::invalid();
-						}
-						continue;
-					}
-					if ( 'shadow' === $key ) {
-						if ( ! is_string( $value ) || ! in_array( $value, array( 'none', 'subtle', 'elevated' ), true ) ) {
-							return self::invalid();
-						}
-						continue;
-					}
-					if ( 'provider' === $key ) {
-						if ( ! is_string( $value ) || ( '' !== $value && sanitize_key( $value ) !== $value ) ) {
-							return self::invalid();
-						}
-						continue;
-					}
 				}
 				if ( 'newTab' === $key ) {
 					if ( ! is_bool( $value ) ) {
@@ -261,7 +190,7 @@ final class BlockDefaults {
 						}
 						if ( is_string( $field ) && is_string( $setting ) && strlen( $setting ) <= 200
 							&& false !== strpos(
-								\MDS\ReleaseManager\Frontend\Discography::table_style_variables(
+								\MDS\ReleaseStudio\Frontend\Discography::table_style_variables(
 									array(
 										$field    => $setting,
 										'striped' => true,
@@ -301,7 +230,7 @@ final class BlockDefaults {
 	 * @return \WP_Error Validation error.
 	 */
 	private static function invalid(): \WP_Error {
-		return new \WP_Error( 'mds_rm_invalid_block_defaults', __( 'The block defaults contain an unsupported value. Review the settings and try again.', 'mds-release-manager' ), array( 'status' => 400 ) );
+		return new \WP_Error( 'mds_rs_invalid_block_defaults', __( 'The block defaults contain an unsupported value. Review the settings and try again.', 'mds-release-studio' ), array( 'status' => 400 ) );
 	}
 
 	/**
@@ -343,10 +272,9 @@ final class BlockDefaults {
 	 */
 	public static function apply_to_block( array $block ): array {
 		$names = array(
-			'mds-rm/release-meta'       => 'release-meta',
-			'mds-rm/release-links'      => 'release-links',
-			'mds-rm/release-player'     => 'release-player',
-			'mds-rm/artist-discography' => 'artist-discography',
+			'mds-rs/release-meta'       => 'release-meta',
+			'mds-rs/release-links'      => 'release-links',
+			'mds-rs/artist-discography' => 'artist-discography',
 		);
 		$name  = $block['blockName'] ?? '';
 		if ( ! isset( $names[ $name ] ) ) {
@@ -365,16 +293,12 @@ final class BlockDefaults {
 	 */
 	public static function resolve( string $slug, array $attributes ): array {
 		$defaults = self::get( $slug );
-		if ( 'release-player' === $slug ) {
-			$merged = $defaults;
-			foreach ( $attributes as $key => $val ) {
-				if ( null !== $val && '' !== $val ) {
-					$merged[ $key ] = $val;
-				} elseif ( ! array_key_exists( $key, $merged ) ) {
-					$merged[ $key ] = $val;
-				}
-			}
-			return $merged;
+		if ( 'release-meta' === $slug ) {
+			unset( $attributes['metaStyles'], $attributes['styles'] );
+		} elseif ( 'release-links' === $slug ) {
+			unset( $attributes['linkStyles'], $attributes['styles'], $attributes['items'], $attributes['itemOverrides'], $attributes['itemOrder'] );
+		} elseif ( 'artist-discography' === $slug ) {
+			unset( $attributes['tableStyles'] );
 		}
 		$style_key = array(
 			'release-meta'       => 'metaStyles',
@@ -385,48 +309,11 @@ final class BlockDefaults {
 			return $attributes;
 		}
 
-		$site_styles = is_array( $defaults[ $style_key ] ?? null ) ? $defaults[ $style_key ] : array();
-		$own_styles  = is_array( $attributes[ $style_key ] ?? null ) ? $attributes[ $style_key ] : array();
-		if ( is_array( $attributes['styles']['desktop'] ?? null ) ) {
-			foreach ( $attributes['styles']['desktop'] as $key => $_value ) {
-				if ( ! array_key_exists( $key, $own_styles ) ) {
-					unset( $site_styles[ $key ] );
-				}
-			}
-		}
-		foreach ( $own_styles as $key => $value ) {
-			if ( is_array( $value ) && isset( $site_styles[ $key ] ) && is_string( $site_styles[ $key ] ) ) {
-				$site_styles[ $key ] = array_fill_keys( array( 'top', 'right', 'bottom', 'left' ), $site_styles[ $key ] );
-			}
-		}
-		$styles = array_replace_recursive( $site_styles, $own_styles );
-		if ( $styles ) {
-			$attributes[ $style_key ] = $styles;
-		}
-
 		if ( 'artist-discography' === $slug ) {
-			$site_wrapper = is_array( $defaults['style'] ?? null ) ? $defaults['style'] : array();
-			$own_wrapper  = is_array( $attributes['style'] ?? null ) ? $attributes['style'] : array();
-			if ( ! empty( $attributes['textColor'] ) ) {
-				unset( $site_wrapper['color']['text'] );
-			}
-			if ( ! empty( $attributes['backgroundColor'] ) ) {
-				unset( $site_wrapper['color']['background'] );
-			}
-			if ( ! empty( $attributes['fontSize'] ) ) {
-				unset( $site_wrapper['typography']['fontSize'] );
-			}
-			if ( ! empty( $attributes['fontFamily'] ) ) {
-				unset( $site_wrapper['typography']['fontFamily'] );
-			}
-			foreach ( array( 'margin', 'padding' ) as $spacing ) {
-				if ( is_array( $own_wrapper['spacing'][ $spacing ] ?? null ) && is_string( $site_wrapper['spacing'][ $spacing ] ?? null ) ) {
-					$site_wrapper['spacing'][ $spacing ] = array_fill_keys( array( 'top', 'right', 'bottom', 'left' ), $site_wrapper['spacing'][ $spacing ] );
+			foreach ( array( 'view', 'perPage' ) as $behavior_key ) {
+				if ( ! array_key_exists( $behavior_key, $attributes ) && array_key_exists( $behavior_key, $defaults ) ) {
+					$attributes[ $behavior_key ] = $defaults[ $behavior_key ];
 				}
-			}
-			$wrapper = array_replace_recursive( $site_wrapper, $own_wrapper );
-			if ( $wrapper ) {
-				$attributes['style'] = $wrapper;
 			}
 			return $attributes;
 		}
@@ -438,6 +325,7 @@ final class BlockDefaults {
 			if ( ! array_key_exists( 'buyNowMode', $attributes ) && isset( $defaults['buyNowMode'] ) && in_array( $defaults['buyNowMode'], array( 'picker', 'direct' ), true ) ) {
 				$attributes['buyNowMode'] = $defaults['buyNowMode'];
 			}
+			return $attributes;
 		}
 
 		// Old saved lists are complete overrides. New edits may override fields individually.

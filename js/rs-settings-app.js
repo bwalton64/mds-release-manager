@@ -1,30 +1,30 @@
 /**
- * MDS Release Manager Core — 100% AJAX/SPA Settings (`sdk/ui/` v2.0).
+ * Release Studio Core — 100% AJAX/SPA Settings (`sdk/ui/` v2.0).
  *
  * Organized into clear, layman-friendly sub-tabs with appropriate controls,
  * InfoBoxes, (?) FieldLabel tooltips, and ImpactBoxes:
  *   - General
- *   - + Dynamic Extension Settings Sub-Tabs injected via `window.MdsRmSettingsRegistry`
+ *   - + Dynamic Extension Settings Sub-Tabs injected via `window.MdsRsSettingsRegistry`
  *     (zero separate extension settings pages).
  */
 ( function ( wp ) {
 	'use strict';
 
-	if ( ! wp || ! wp.element || ! window.MdsAdminUi || ! window.mdsRmSettingsConfig ) {
+	if ( ! wp || ! wp.element || ! window.MdsAdminUi || ! window.mdsRsSettingsConfig ) {
 		return;
 	}
 
 	const { createElement: el, useState, useEffect } = wp.element;
 	const { PageShell, SubTabs, InfoBox, ImpactBox, FieldLabel, SaveBar, SettingsShell, SettingsDeck } = window.MdsAdminUi;
 	const ToggleControl = wp.components && wp.components.ToggleControl;
-	const cfg = window.mdsRmSettingsConfig;
+	const cfg = window.mdsRsSettingsConfig;
 
 	const ext = window.MdsExtensionRegistry;
 	// Backwards-compatible alias delegating to canonical window.MdsExtensionRegistry.
-	window.MdsRmSettingsRegistry = {
-		registerSubTab: ( tab ) => ext.registerSettingsTab( 'release-manager', tab ),
-		getSubTabs: () => ext.getSettingsTabs( 'release-manager' ),
-		subscribe: ( fn ) => ext.subscribe( () => fn( ext.getSettingsTabs( 'release-manager' ) ) ),
+	window.MdsRsSettingsRegistry = {
+		registerSubTab: ( tab ) => ext.registerSettingsTab( 'release-studio', tab ),
+		getSubTabs: () => ext.getSettingsTabs( 'release-studio' ),
+		subscribe: ( fn ) => ext.subscribe( () => fn( ext.getSettingsTabs( 'release-studio' ) ) ),
 	};
 
 	function ToggleRow( { label, tip, checked, onChange, help } ) {
@@ -49,12 +49,12 @@
 		const [ activeTab, setActiveTab ] = useState(
 			[ 'templates', 'tdm', 'plugins' ].includes( requestedTab ) ? 'general' : requestedTab
 		);
-		const [ injectedTabs, setInjectedTabs ] = useState( () => window.MdsRmSettingsRegistry.getSubTabs() );
+		const [ injectedTabs, setInjectedTabs ] = useState( () => window.MdsRsSettingsRegistry.getSubTabs() );
 		const [ settings, setSettings ] = useState( null );
 		const [ saving, setSaving ] = useState( false );
 		const [ notice, setNotice ] = useState( null );
 
-		useEffect( () => window.MdsRmSettingsRegistry.subscribe( setInjectedTabs ), [] );
+		useEffect( () => window.MdsRsSettingsRegistry.subscribe( setInjectedTabs ), [] );
 
 		useEffect( () => {
 			let active = true;
@@ -139,7 +139,7 @@
 				activeTab: 'settings',
 				onTabChange: ( id ) => {
 					if ( 'dashboard' === id ) {
-						window.location.href = 'admin.php?page=mds-release-manager';
+						window.location.href = 'admin.php?page=mds-release-studio';
 					}
 				},
 			},
@@ -295,7 +295,7 @@
 	}
 
 	function mount() {
-		const root = document.getElementById( 'mds-rm-settings-root' );
+		const root = document.getElementById( 'mds-rs-settings-root' );
 		if ( ! root ) {
 			return;
 		}

@@ -6,18 +6,18 @@
  * Multisite spoke blogs using single-switch batch execution, batch SQL shadow
  * lookup, deferred term counting, spoke health checks, and protected spoke meta.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  * @since   2.1.0
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core\Sync;
+namespace MDS\ReleaseStudio\Core\Sync;
 
-use MDS\ReleaseManager\Api\VirtualMedia;
-use MDS\ReleaseManager\Core\Cache;
-use MDS\ReleaseManager\Core\ReleaseModel;
-use MDS\ReleaseManager\Core\Sync;
+use MDS\ReleaseStudio\Api\VirtualMedia;
+use MDS\ReleaseStudio\Core\Cache;
+use MDS\ReleaseStudio\Core\ReleaseModel;
+use MDS\ReleaseStudio\Core\Sync;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -146,18 +146,18 @@ final class MultisiteTransport implements SyncTransportInterface {
 	 */
 	private static function validate_spoke_site( int $spoke_id ): ?string {
 		if ( $spoke_id <= 0 ) {
-			return __( 'Invalid spoke site ID.', 'mds-release-manager' );
+			return __( 'Invalid spoke site ID.', 'mds-release-studio' );
 		}
 
 		if ( function_exists( 'get_site' ) ) {
 			$site = get_site( $spoke_id );
 			if ( ! $site ) {
 				/* translators: %d: Spoke site ID. */
-				return sprintf( __( 'Spoke site %d does not exist.', 'mds-release-manager' ), $spoke_id );
+				return sprintf( __( 'Spoke site %d does not exist.', 'mds-release-studio' ), $spoke_id );
 			}
 			if ( ! empty( $site->deleted ) || ! empty( $site->archived ) || ! empty( $site->spam ) ) {
 				/* translators: %d: Spoke site ID. */
-				return sprintf( __( 'Spoke site %d is inactive (archived, deleted, or spam).', 'mds-release-manager' ), $spoke_id );
+				return sprintf( __( 'Spoke site %d is inactive (archived, deleted, or spam).', 'mds-release-studio' ), $spoke_id );
 			}
 		}
 
@@ -330,7 +330,7 @@ final class MultisiteTransport implements SyncTransportInterface {
 
 		if ( $sync_conflict ) {
 			/* translators: %d: Spoke site ID. */
-			return sprintf( __( 'Conflicting shadow records were found on site %d.', 'mds-release-manager' ), $spoke_id );
+			return sprintf( __( 'Conflicting shadow records were found on site %d.', 'mds-release-studio' ), $spoke_id );
 		}
 
 		$post_data = array(
@@ -363,7 +363,7 @@ final class MultisiteTransport implements SyncTransportInterface {
 
 		if ( ! $shadow_post_id || is_wp_error( $shadow_post_id ) ) {
 			/* translators: %d: Spoke site ID. */
-			return sprintf( __( 'Could not save the shadow record on site %d.', 'mds-release-manager' ), $spoke_id );
+			return sprintf( __( 'Could not save the shadow record on site %d.', 'mds-release-studio' ), $spoke_id );
 		}
 
 		$shadow_post_id = (int) $shadow_post_id;
@@ -417,7 +417,7 @@ final class MultisiteTransport implements SyncTransportInterface {
 							$term_ids[] = $tid;
 						} else {
 							/* translators: %d: Spoke site ID. */
-							$errors[] = sprintf( __( 'Could not synchronize a taxonomy term on site %d.', 'mds-release-manager' ), $spoke_id );
+							$errors[] = sprintf( __( 'Could not synchronize a taxonomy term on site %d.', 'mds-release-studio' ), $spoke_id );
 						}
 					}
 					if ( count( $term_ids ) !== count( $names ) ) {
@@ -429,15 +429,15 @@ final class MultisiteTransport implements SyncTransportInterface {
 				}
 				if ( is_wp_error( $result ) ) {
 					/* translators: %1$d: Spoke site ID. %2$s: Error message. */
-					$errors[] = sprintf( __( 'Could not synchronize taxonomy on site %1$d: %2$s', 'mds-release-manager' ), $spoke_id, $result->get_error_message() );
+					$errors[] = sprintf( __( 'Could not synchronize taxonomy on site %1$d: %2$s', 'mds-release-studio' ), $spoke_id, $result->get_error_message() );
 				}
 			}
 
 			if ( 'release_media_format' === $tax && $media_icons ) {
 				foreach ( $media_icons as $term_name => $icon_val ) {
 					$spoke_term = get_term_by( 'name', $term_name, 'release_media_format' );
-					if ( $spoke_term && ! is_wp_error( $spoke_term ) && get_term_meta( (int) $spoke_term->term_id, ReleaseModel::MEDIA_FORMAT_ICON_META_KEY, true ) !== $icon_val ) {
-						update_term_meta( (int) $spoke_term->term_id, ReleaseModel::MEDIA_FORMAT_ICON_META_KEY, $icon_val );
+					if ( $spoke_term && ! is_wp_error( $spoke_term ) && get_term_meta( (int) $spoke_ters->term_id, ReleaseModel::MEDIA_FORMAT_ICON_META_KEY, true ) !== $icon_val ) {
+						update_term_meta( (int) $spoke_ters->term_id, ReleaseModel::MEDIA_FORMAT_ICON_META_KEY, $icon_val );
 					}
 				}
 			}
@@ -445,8 +445,8 @@ final class MultisiteTransport implements SyncTransportInterface {
 			if ( 'release_type' === $tax && $release_type_icons ) {
 				foreach ( $release_type_icons as $term_name => $icon_val ) {
 					$spoke_term = get_term_by( 'name', $term_name, 'release_type' );
-					if ( $spoke_term && ! is_wp_error( $spoke_term ) && get_term_meta( (int) $spoke_term->term_id, ReleaseModel::RELEASE_TYPE_ICON_META_KEY, true ) !== $icon_val ) {
-						update_term_meta( (int) $spoke_term->term_id, ReleaseModel::RELEASE_TYPE_ICON_META_KEY, $icon_val );
+					if ( $spoke_term && ! is_wp_error( $spoke_term ) && get_term_meta( (int) $spoke_ters->term_id, ReleaseModel::RELEASE_TYPE_ICON_META_KEY, true ) !== $icon_val ) {
+						update_term_meta( (int) $spoke_ters->term_id, ReleaseModel::RELEASE_TYPE_ICON_META_KEY, $icon_val );
 					}
 				}
 			}
@@ -464,7 +464,7 @@ final class MultisiteTransport implements SyncTransportInterface {
 		 * @param string                      $post_type      Post type (`release` or `artist`).
 		 * @param array<string, array<mixed>> $meta           Synchronized Hub meta array.
 		 */
-		do_action( 'mds_rm_after_shadow_sync', $shadow_post_id, $spoke_id, $post_id, $post_type, $meta );
+		do_action( 'mds_rs_after_shadow_sync', $shadow_post_id, $spoke_id, $post_id, $post_type, $meta );
 
 		return $errors ? implode( ' ', $errors ) : null;
 	}
@@ -555,7 +555,7 @@ final class MultisiteTransport implements SyncTransportInterface {
 		 * @param string[] $protected_keys Meta keys preserved on the Spoke.
 		 * @param string   $post_type      Post type (`release` or `artist`).
 		 */
-		$protected = apply_filters( 'mds_rm_spoke_protected_meta_keys', $excluded_keys, $post_type );
+		$protected = apply_filters( 'mds_rs_spoke_protected_meta_keys', $excluded_keys, $post_type );
 		$protected = is_array( $protected )
 			? array_values( array_unique( array_merge( $excluded_keys, array_filter( $protected, 'is_string' ) ) ) )
 			: $excluded_keys;

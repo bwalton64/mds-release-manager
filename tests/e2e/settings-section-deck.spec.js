@@ -82,8 +82,8 @@ test('About Release uses the persisted settings section deck', async ({ browser 
 		await page.goto('http://bgw-dev.local/release/what-the-gold/', { waitUntil: 'domcontentloaded' });
 		await expect(page.locator('.mds-release-links__label').first()).toBeVisible();
 		await expect(page.locator('.mds-release-links__link--buy')).toBeVisible();
-		await expect(page.locator('.mds-rm-player__time')).not.toHaveText('0:00 / 0:00');
-		await expect(page.locator('.mds-rm-player__tracklist > li')).toHaveCount(3);
+		await expect(page.locator('.mds-rs-player__time')).not.toHaveText('0:00 / 0:00');
+		await expect(page.locator('.mds-rs-player__tracklist > li')).toHaveCount(3);
 		await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
 		await expect(page.locator('.mds-release-meta__item--artist a')).toContainText('Brian Walton');
 

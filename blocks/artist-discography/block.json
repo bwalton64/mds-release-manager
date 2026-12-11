@@ -1,10 +1,10 @@
 {
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
-  "name": "mds-rm/artist-discography",
+  "name": "mds-rs/artist-discography",
   "title": "Artist Discography",
-  "category": "mds-release-manager",
-  "textdomain": "mds-release-manager",
+  "category": "mds-release-studio",
+  "textdomain": "mds-release-studio",
   "usesContext": [
     "postId",
     "postType"
@@ -54,6 +54,6 @@
     },
     "shadow": true
   },
-  "editorScript": "mds-rm-artist-discography-editor",
-  "style": "mds-rm-discography-block"
+  "editorScript": "mds-rs-artist-discography-editor",
+  "style": "mds-rs-discography-block"
 }

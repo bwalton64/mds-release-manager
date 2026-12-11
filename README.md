@@ -1,6 +1,6 @@
 # Release Studio
 
-WordPress catalog core for Artists, Releases, discographies, streaming links, and audio previews. Its visible administrative workspace is **Release Studio**; backend slugs, namespaces, content types, hooks, and the public Extension API remain compatible with `mds-release-manager`.
+Rudimentary WordPress catalog core for Artists, Releases, basic discography, streaming links, and standard audio previews. The visible workspace and backend identity are both **Release Studio** (`mds-release-studio`).
 
 - **Version:** `3.2.1` (Extension API `3.0.0`)
 - **Requirements:** WordPress `7.0+` (Tested up to `7.x`) · PHP `8.0+`
@@ -15,10 +15,11 @@ WordPress catalog core for Artists, Releases, discographies, streaming links, an
 - **Release Studio dashboard:** A shared dashboard shell with **Artist** and **Label** modes. Artist mode provides first-run runway onboarding, next actions, active work, upcoming releases, roster filtering, attention items, recent work, and catalog completeness. Label mode adds a private, filterable Release pipeline with search, status, stage, Artist, sorting, pagination, readiness scoring, and per-user saved views.
 - **Artist onboarding:** Create a draft Artist, then start a Release manually, start it with a UPC/EAN, or hand off to the existing catalog importer. Import is available only to administrators on the Hub site. The wizard can be paused and resumed without publishing drafts.
 - **Releases and Artists:** Dedicated `release` and `artist` post types with `release_type`, `release_media_format`, and `release_tag` taxonomies, UPC/EAN normalization, copyright notices, registry IDs, artwork, streaming links, multi-format purchase links, routing, and audio previews.
-- **Five Gutenberg blocks and matching shortcodes:** Release Meta, Release Links, Release Player, Artist Discography, and Catalog / Discography Explorer.
-- **Theme-aware public displays:** Release, Artist, and Release Archive templates; native block templates; automatic theme color detection; block defaults; Elementor, Breakdance, Classic Editor, and shortcode compatibility.
+- **Three baseline Gutenberg blocks:** Release Meta, Release Links, and Artist Discography.
+- **WordPress-native public displays:** Basic Release, Artist, and Release Archive templates, standard audio preview playback, native blocks, and theme-aware baseline presentation.
+- **Client-owned enhancements:** Frontstage supplies enhanced players, blocks, shortcodes, normalization, Elementor, and Bricks; Backstage supplies commercial-domain enhancements.
 - **Hub-and-Spoke Multisite:** Auto-detected Hub ownership, read-only Spoke copies, asynchronous synchronization, lifecycle mirroring, VirtualMedia, and cache purging.
-- **Catalog operations:** CSV, JSON, and XML import/export, duplicate handling, Hub-only catalog purge, SecretVault, content-protection settings, WordPress Abilities, REST access, and structured data.
+- **Catalog operations:** CSV, JSON, and XML import/export, duplicate handling, Hub-only catalog purge, content-protection settings, WordPress Abilities, REST access, and structured data.
 
 ## Release State and Readiness
 
@@ -33,15 +34,16 @@ Canonical Release state is distinct from WordPress editorial visibility:
 
 Release Studio is the standalone catalog core:
 
-- It owns catalog content, public displays, core settings, onboarding, Studio reporting, and neutral extension contracts.
+- It owns catalog content, rudimentary public displays, core settings, onboarding, Studio reporting, and neutral extension contracts.
+- Technical credentials belong to System Manager; enhanced presentation belongs to client plugins.
 - It does not require Catalog Studio, Platform Manager, Backstage, Store Studio, Frontstage, or Marketing Studio for core catalog workflows.
 - It does not poll third-party catalog providers, own provider snapshots, or make a provider-backed release decision.
 - Companion-only UI and services are contributed at runtime through extension hooks, registries, and the versioned Extension API. When a companion is absent, standalone Release Studio shows no dead controls or companion-specific dependency.
-- Backend slugs such as `mds-release-manager`, `release`, `artist`, `mds-rm`, `mds/v1`, and existing `mds_rm_*` hooks remain unchanged even though the visible admin title is **Release Studio**.
+- Backend slugs such as `mds-release-studio`, `release`, `artist`, `mds-rs`, `mds/v1`, and existing `mds_rs_*` hooks remain unchanged even though the visible admin title is **Release Studio**.
 
 ## Installation
 
-1. Copy this repository into `wp-content/plugins/mds-release-manager/`.
+1. Copy this repository into `wp-content/plugins/mds-release-studio/`.
 2. Install PHP dependencies:
  ```bash
    composer install
@@ -62,7 +64,6 @@ composer phpcbf
 php tests/artist-onboarding.php
 php tests/release-pipeline-api.php
 php tests/theme-scheme.php
-php tests/audio-api.php
 php tests/block-defaults.php
 php tests/block-styles-parity.php
 php tests/cache.php
@@ -83,12 +84,12 @@ Release Studio tests also live under `tests/e2e/`, including `label-pipeline.spe
 
 ## REST and Companion Integration
 
-Core dashboards and onboarding use authenticated `mds/v1` REST routes. The Label pipeline and private saved views are administrator-only; onboarding progress is limited to users who can edit posts. Companion plugins integrate through `MDS\ReleaseManager\Api\ExtensionApi` (`MDS_RM_API_VERSION = '3.0.0'`), `mds_rm_*` hooks, and `window.MdsExtensionRegistry`.
+Core dashboards and onboarding use authenticated `mds/v1` REST routes. The Label pipeline and private saved views are administrator-only; onboarding progress is limited to users who can edit posts. Companion plugins integrate through `MDS\ReleaseStudio\Api\ExtensionApi` (`MDS_RS_API_VERSION = '3.0.0'`), `mds_rs_*` hooks, and `window.MdsExtensionRegistry`.
 
 Key extension surfaces include:
 
-- Release context: `mds_rm_release_context_post` and `mds_rm_release_meta_context_upc`
-- Settings and UI: `mds_rm_dashboard_enqueue`, `mds_rm_settings_enqueue`, `mds_rm_cpt_enqueue`, `mds_rm_site_settings_tabs`, and `mds_rm_dynamic_block_context_attrs`
-- Audio and synchronization: `mds_rm_audio_providers`, `mds_rm_audio_manifest`, `mds_rm_sync_target_sites`, `mds_rm_spoke_protected_meta_keys`, `mds_rm_after_shadow_sync`, and `mds_rm_purge_cache`
+- Release context: `mds_rs_release_context_post` and `mds_rs_release_meta_context_upc`
+- Settings and UI: `mds_rs_dashboard_enqueue`, `mds_rs_settings_enqueue`, `mds_rs_cpt_enqueue`, `mds_rs_site_settings_tabs`, and `mds_rs_dynamic_block_context_attrs`
+- Audio and synchronization: `mds_rs_audio_providers`, `mds_rs_audio_manifest`, `mds_rs_sync_target_sites`, `mds_rs_spoke_protected_meta_keys`, `mds_rs_after_shadow_sync`, and `mds_rs_purge_cache`
 
 See the user manual for workflows that do not require internal extension details.

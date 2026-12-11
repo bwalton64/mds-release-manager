@@ -3,16 +3,16 @@
  * Free Core baseline Schema.org JSON-LD publisher (`MusicAlbum`, `MusicRecording`, `MusicGroup`)
  * with collision-free Yoast SEO & Rank Math interop and neutral extension filters.
  *
- * @package   MDS\ReleaseManager
+ * @package   MDS\ReleaseStudio
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
  * @license   GPL-3.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Frontend;
+namespace MDS\ReleaseStudio\Frontend;
 
-use MDS\ReleaseManager\Core\TracklistStore;
+use MDS\ReleaseStudio\Core\TracklistStore;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Emits baseline Schema.org JSON-LD for Release and Artist posts in Free Core.
  *
- * Extensions (e.g. MDS Metadata Pro) filter `mds_rm_schema_release` and `mds_rm_schema_artist`
+ * Extensions (e.g. MDS Metadata Pro) filter `mds_rs_schema_release` and `mds_rs_schema_artist`
  * to enrich nodes with `iswcCode`, `sameAs` entity graphs, and `MusicComposition.lyric`.
  *
  * @since 2.2.0
@@ -55,7 +55,7 @@ final class SchemaPublisher {
 		$json    = wp_json_encode( $payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG );
 		if ( is_string( $json ) && '' !== $json ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD encoded via wp_json_encode().
-			echo "\n<script type=\"application/ld+json\" class=\"mds-rm-schema\">" . $json . "</script>\n";
+			echo "\n<script type=\"application/ld+json\" class=\"mds-rs-schema\">" . $json . "</script>\n";
 		}
 	}
 
@@ -71,7 +71,7 @@ final class SchemaPublisher {
 		}
 		$node = self::build_current_node();
 		if ( null !== $node ) {
-			$data['mds_rm_music_entity'] = $node;
+			$data['mds_rs_music_entity'] = $node;
 		}
 		return $data;
 	}
@@ -101,7 +101,7 @@ final class SchemaPublisher {
 	 * @return bool Whether Release Studio should emit its core baseline graph.
 	 */
 	private static function owns_output(): bool {
-		return (bool) apply_filters( 'mds_rm_schema_publisher_owns_output', true );
+		return (bool) apply_filters( 'mds_rs_schema_publisher_owns_output', true );
 	}
 
 	/**
@@ -152,7 +152,7 @@ final class SchemaPublisher {
 			$node['track'] = $track_nodes;
 		}
 
-		$filtered = apply_filters( 'mds_rm_schema_release', $node, $post_id );
+		$filtered = apply_filters( 'mds_rs_schema_release', $node, $post_id );
 		return is_array( $filtered ) ? $filtered : $node;
 	}
 
@@ -180,7 +180,7 @@ final class SchemaPublisher {
 			$node['image'] = $image;
 		}
 
-		$filtered = apply_filters( 'mds_rm_schema_artist', $node, $post_id );
+		$filtered = apply_filters( 'mds_rs_schema_artist', $node, $post_id );
 		return is_array( $filtered ) ? $filtered : $node;
 	}
 }

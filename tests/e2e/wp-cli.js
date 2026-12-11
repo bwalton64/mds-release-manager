@@ -2,15 +2,15 @@ const { spawnSync } = require('node:child_process');
 
 function spawnWpCli(args, env = {}) {
 	return spawnSync(
-		process.env.MDS_RM_PHP,
+		process.env.MDS_RS_PHP,
 		[
-			...(process.env.MDS_RM_PHP_INI ? ['-c', process.env.MDS_RM_PHP_INI] : []),
-			process.env.MDS_RM_WP_CLI,
-			`--path=${process.env.MDS_RM_WP_PATH}`,
-			`--url=${process.env.MDS_RM_TEST_URL}`,
+			...(process.env.MDS_RS_PHP_INI ? ['-c', process.env.MDS_RS_PHP_INI] : []),
+			process.env.MDS_RS_WP_CLI,
+			`--path=${process.env.MDS_RS_WP_PATH}`,
+			`--url=${process.env.MDS_RS_TEST_URL}`,
 			...args,
 		],
-		{ cwd: process.env.MDS_RM_WP_PATH, encoding: 'utf8', env: { ...process.env, ...env } }
+		{ cwd: process.env.MDS_RS_WP_PATH, encoding: 'utf8', env: { ...process.env, ...env } }
 	);
 }
 
@@ -29,7 +29,7 @@ function runWpCli(args, env) {
 }
 
 function readWpJson(args, env) {
-	const marker = 'MDS_RM_TEST_JSON:';
+	const marker = 'MDS_RS_TEST_JSON:';
 	const output = runWpCli(args, env);
 	const markerIndex = output.lastIndexOf(marker);
 
@@ -43,7 +43,7 @@ function readWpJson(args, env) {
 function getRewriteRules() {
 	const rules = readWpJson([
 		'eval',
-		"echo 'MDS_RM_TEST_JSON:' . wp_json_encode(array_keys(get_option('rewrite_rules')));",
+		"echo 'MDS_RS_TEST_JSON:' . wp_json_encode(array_keys(get_option('rewrite_rules')));",
 	]);
 	if (!Array.isArray(rules)) {
 		throw new Error('WP-CLI returned an invalid rewrite-rule list.');

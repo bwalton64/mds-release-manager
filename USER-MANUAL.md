@@ -14,7 +14,7 @@ Release Studio remains usable by itself. Optional companion plugins may contribu
 ### Installation & Activation
 
 1. Go to **Plugins → Add New → Upload Plugin**.
-2. Choose the `mds-release-manager` ZIP file and select **Install Now**.
+2. Choose the `mds-release-studio` ZIP file and select **Install Now**.
 3. Select **Activate Plugin**.
 4. Open **Release Studio** from the WordPress Admin menu.
 
@@ -89,7 +89,7 @@ Label mode also shows Published Releases, Published Artists, Catalog Readiness, 
 
 Public Artist pages show the portrait and a prominent Share action. Official Website, Store / Buy, and Booking / Press actions appear when those fields are configured. Long biographies show a **Read more** control. Discography supports Cards and List views, 10 Releases per page by default, and pagination.
 
-The **Artist Discography** block, `[artist-discography]` shortcode, Elementor widget, and Bricks element use the same Cards/List setting and Releases-per-page value.
+The baseline **Artist Discography** block controls the Cards/List presentation and Releases-per-page value. Frontstage provides matching enhanced shortcode and builder integrations when installed.
 
 ### Publishing a Release
 
@@ -106,7 +106,7 @@ A Release can be marked as released in the catalog by its UPC/EAN even while its
 
 Public Release pages prioritize linked Artist and Release identity, visible Listen-provider buttons, and a primary Buy action. Tracklists are shown when available. If a preview cannot be resolved, Release Studio hides playback controls and displays an unavailable message instead of a zero-duration player.
 
-The Release Links and Release Player block defaults also apply to their shortcode, Elementor, and Bricks outputs, so presentation remains consistent when pages are built outside the default template.
+Release Links block defaults apply to the baseline Gutenberg output. Enhanced player, shortcode, Elementor, and Bricks settings are owned by Frontstage.
 
 ### Managing Artist Release Routing
 
@@ -143,15 +143,15 @@ Open the Block Editor and search for the **Release Studio** block category:
 
 1. Add **Release Meta** for catalog details.
 2. Add **Release Links** for streaming and Buy Now options.
-3. Add **Release Player** for on-demand audio preview.
+3. Add an audio preview URL for standard WordPress playback, or install Frontstage for an enhanced player.
 4. Add **Artist Discography** for a Release table.
 5. Add **Catalog / Discography Explorer** for search, filters, sorting, and pagination.
 
-Blocks detect the current Release or Artist automatically. On another page, select a specific record in the block settings. Matching shortcodes are available for Classic Editor and widget workflows.
+Baseline blocks detect the current Release or Artist automatically. On another page, select a specific record in the block settings. Matching shortcodes and advanced presentation workflows are supplied by Frontstage.
 
 ## Settings & Customization
 
-Open **Release Studio → Settings**. The screen title remains **Release Studio** even though the installed plugin slug remains `mds-release-manager`.
+Open **Release Studio → Settings**. The screen title remains **Release Studio** even though the installed plugin slug remains `mds-release-studio`.
 
 ### General
 

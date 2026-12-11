@@ -7,7 +7,7 @@
  *   2. Structured JSON `error_log()` when `verbose_php_logging` is enabled (or always for `error`/`critical`).
  *   3. Optional external error-monitoring hook (`mds_suite_error_reported`) for Sentry/GlitchTip in staging/prod.
  *
- * Zero overhead in production when debug logging is off. Never loaded in `mds-release-manager` Core.
+ * Zero overhead in production when debug logging is off. Never loaded in `mds-release-studio` Core.
  *
  * @package   MDS\SuiteSdk
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)

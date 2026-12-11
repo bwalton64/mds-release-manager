@@ -2,12 +2,12 @@
 /**
  * Shared Release catalog search for editor pickers.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -399,7 +399,7 @@ final class ReleaseSearch {
 			 * @since 2.0.0
 			 * @param int[] $release_ids Release post IDs about to be described.
 			 */
-			do_action( 'mds_rm_prime_release_picker_items', $release_ids );
+			do_action( 'mds_rs_prime_release_picker_items', $release_ids );
 		}
 
 		$names = self::artist_names( $posts );
@@ -419,7 +419,7 @@ final class ReleaseSearch {
 					 * @param array   $item Picker record with id, title, artist, and upc.
 					 * @param \WP_Post $post Release post object.
 					 */
-					$filtered = apply_filters( 'mds_rm_release_picker_item', $item, $post );
+					$filtered = apply_filters( 'mds_rs_release_picker_item', $item, $post );
 					if ( is_array( $filtered ) ) {
 						$item = array_merge( $filtered, $item );
 					}
@@ -484,7 +484,7 @@ final class ReleaseSearch {
 			 * @since 2.0.0
 			 * @param int[] $artist_ids Artist post IDs about to be described.
 			 */
-			do_action( 'mds_rm_prime_artist_picker_items', $artist_ids );
+			do_action( 'mds_rs_prime_artist_picker_items', $artist_ids );
 		}
 
 		return array_map(
@@ -502,7 +502,7 @@ final class ReleaseSearch {
 					 * @param array   $item   Picker record with id, title, and uuid.
 					 * @param \WP_Post $artist Artist post object.
 					 */
-					$filtered = apply_filters( 'mds_rm_artist_picker_item', $item, $artist );
+					$filtered = apply_filters( 'mds_rs_artist_picker_item', $item, $artist );
 					if ( is_array( $filtered ) ) {
 						$item = array_merge( $filtered, $item );
 					}

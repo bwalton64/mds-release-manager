@@ -2,9 +2,8 @@
 /**
  * Unified Secret & Encryption Bridge (`MDS\SuiteSdk\Security\SecretBridge`).
  *
- * Consolidates `getenv()` / `wp-config.php` constant overrides, Core Hub `SecretVault`
- * envelope encryption, and legacy libsodium/AES-256-GCM payload encryption across all
- * MDS companion plugins.
+ * Consolidates `getenv()` / `wp-config.php` constant overrides, System Manager
+ * credential storage, and authenticated payload encryption across client plugins.
  *
  * @package   MDS\SuiteSdk
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
@@ -53,7 +52,7 @@ final class SecretBridge {
 	}
 
 	/**
-	 * Retrieve a secret from Core's Hub `SecretVault` when available.
+	 * Retrieve a secret from the System Manager credential vault.
 	 *
 	 * @param string               $namespace Vault namespace (e.g. `promote_meta`).
 	 * @param string               $field     Field key.
@@ -61,9 +60,9 @@ final class SecretBridge {
 	 * @return string
 	 */
 	public static function get_vault_secret( string $namespace, string $field, array $options = array() ): string {
-		if ( class_exists( \MDS\ReleaseManager\Core\Security\SecretVault::class ) ) {
+		if ( class_exists( \MDS\SystemManager\Hub\Security\CredentialVault::class ) ) {
 			return trim(
-				(string) \MDS\ReleaseManager\Core\Security\SecretVault::get(
+				(string) \MDS\SystemManager\Hub\Security\CredentialVault::get(
 					sanitize_key( $namespace ),
 					sanitize_key( $field ),
 					$options
@@ -74,7 +73,7 @@ final class SecretBridge {
 	}
 
 	/**
-	 * Persist a secret into Core's Hub `SecretVault` when available.
+	 * Persist a secret into the System Manager credential vault.
 	 *
 	 * @param string $namespace Vault namespace.
 	 * @param string $field     Field key.
@@ -82,15 +81,13 @@ final class SecretBridge {
 	 * @return bool True if stored via Core SecretVault.
 	 */
 	public static function set_vault_secret( string $namespace, string $field, string $value ): bool {
-		if (
-			class_exists( \MDS\ReleaseManager\Core\Security\SecretVault::class )
-			&& method_exists( \MDS\ReleaseManager\Core\Security\SecretVault::class, 'set' )
-		) {
-			return (bool) \MDS\ReleaseManager\Core\Security\SecretVault::set(
+		if ( class_exists( \MDS\SystemManager\Hub\Security\CredentialVault::class ) ) {
+			$result = \MDS\SystemManager\Hub\Security\CredentialVault::set(
 				sanitize_key( $namespace ),
 				sanitize_key( $field ),
 				trim( $value )
 			);
+			return ! empty( $result['saved'] );
 		}
 		return false;
 	}
@@ -100,7 +97,7 @@ final class SecretBridge {
 	 *
 	 * @param string $plaintext Plaintext string or JSON.
 	 * @param string $key       32-byte binary key.
-	 * @param string $aad       Optional Hub SecretVault AAD context; when non-empty and SecretVault is active, uses `encrypt_envelope()`.
+	 * @param string $aad       Optional authenticated context.
 	 * @return string Version-prefixed ciphertext or empty string on failure.
 	 */
 	public static function encrypt_payload( string $plaintext, string $key, string $aad = '' ): string {
@@ -108,20 +105,16 @@ final class SecretBridge {
 			return '';
 		}
 
-		if ( '' !== $aad && class_exists( \MDS\ReleaseManager\Core\Security\SecretVault::class ) ) {
-			return \MDS\ReleaseManager\Core\Security\SecretVault::encrypt_envelope( $plaintext, $aad );
-		}
-
 		if ( function_exists( 'sodium_crypto_aead_xchacha20poly1305_ietf_encrypt' ) ) {
 			$nonce  = random_bytes( SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES );
-			$cipher = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt( $plaintext, '', $nonce, $key );
+			$cipher = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt( $plaintext, $aad, $nonce, $key );
 			return 'v1s:' . base64_encode( $nonce . $cipher ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 		}
 
 		if ( function_exists( 'openssl_encrypt' ) ) {
 			$iv     = random_bytes( 12 );
 			$tag    = '';
-			$cipher = openssl_encrypt( $plaintext, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag );
+			$cipher = openssl_encrypt( $plaintext, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag, $aad );
 			if ( is_string( $cipher ) ) {
 				return 'v1o:' . base64_encode( $iv . $tag . $cipher ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 			}
@@ -143,11 +136,6 @@ final class SecretBridge {
 			return '';
 		}
 
-		if ( str_starts_with( $encoded, 'mds_v2:' ) && '' !== $aad && class_exists( \MDS\ReleaseManager\Core\Security\SecretVault::class ) ) {
-			$opened = \MDS\ReleaseManager\Core\Security\SecretVault::decrypt_envelope( $encoded, $aad );
-			return null !== $opened ? (string) ( $opened['plaintext'] ?? '' ) : '';
-		}
-
 		if ( str_starts_with( $encoded, 'v1s:' ) && function_exists( 'sodium_crypto_aead_xchacha20poly1305_ietf_decrypt' ) ) {
 			$bin = base64_decode( substr( $encoded, 4 ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
 			if ( ! is_string( $bin ) || strlen( $bin ) <= SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES ) {
@@ -155,12 +143,12 @@ final class SecretBridge {
 			}
 			$nonce  = substr( $bin, 0, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES );
 			$cipher = substr( $bin, SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES );
-			$plain  = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt( $cipher, '', $nonce, $key );
+			$plain  = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt( $cipher, $aad, $nonce, $key );
 			return is_string( $plain ) ? $plain : '';
 		}
 
 		if ( str_starts_with( $encoded, 'v1o:' ) && function_exists( 'openssl_decrypt' ) ) {
-			return self::decrypt_openssl_gcm( substr( $encoded, 4 ), $key );
+			return self::decrypt_openssl_gcm( substr( $encoded, 4 ), $key, $aad );
 		}
 
 		if ( str_starts_with( $encoded, 'mds_sodium_v1:' ) && function_exists( 'sodium_crypto_secretbox_open' ) ) {
@@ -175,7 +163,7 @@ final class SecretBridge {
 		}
 
 		if ( str_starts_with( $encoded, 'mds_openssl_v1:' ) && function_exists( 'openssl_decrypt' ) ) {
-			return self::decrypt_openssl_gcm( substr( $encoded, 15 ), $key );
+			return self::decrypt_openssl_gcm( substr( $encoded, 15 ), $key, $aad );
 		}
 
 		return '';
@@ -234,7 +222,7 @@ final class SecretBridge {
 	 * @param string $key            32-byte binary key.
 	 * @return string
 	 */
-	private static function decrypt_openssl_gcm( string $base64_payload, string $key ): string {
+	private static function decrypt_openssl_gcm( string $base64_payload, string $key, string $aad = '' ): string {
 		$bin = base64_decode( $base64_payload, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
 		if ( ! is_string( $bin ) || strlen( $bin ) <= 28 ) {
 			return '';
@@ -242,7 +230,7 @@ final class SecretBridge {
 		$iv     = substr( $bin, 0, 12 );
 		$tag    = substr( $bin, 12, 16 );
 		$cipher = substr( $bin, 28 );
-		$plain  = openssl_decrypt( $cipher, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag );
+		$plain  = openssl_decrypt( $cipher, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag, $aad );
 		return is_string( $plain ) ? $plain : '';
 	}
 }

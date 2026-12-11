@@ -87,7 +87,7 @@ function check_uninstall_fixture( $condition, $message ) {
 	}
 }
 
-$site_options = array( 'mds_rm_providers' => array(), 'mds_rm_wc_integrated_sites' => array( 2 ) );
+$site_options = array( 'mds_rs_providers' => array(), 'mds_rs_wc_integrated_sites' => array( 2 ) );
 $site_posts   = array(
 	1 => (object) array( 'ID' => 1, 'post_type' => 'release', 'post_status' => 'trash' ),
 	2 => (object) array( 'ID' => 2, 'post_type' => 'artist', 'post_status' => 'trash' ),
@@ -100,10 +100,10 @@ $site_posts   = array(
 foreach ( array( array( true, false ), array( false, true ), array( true, true ) ) as list( $multisite, $wipe ) ) {
 	$blog_stack      = array( 1 );
 	$network_options = array(
-		'mds_rm_wipe_on_uninstall'    => $wipe ? '1' : '0',
-		'mds_rm_master_blog_id'      => 1,
-		'mds_rm_db_templates'        => array(),
-		'mds_rm_wc_integrated_sites' => array( 2 ),
+		'mds_rs_wipe_on_uninstall'    => $wipe ? '1' : '0',
+		'mds_rs_master_blog_id'      => 1,
+		'mds_rs_db_templates'        => array(),
+		'mds_rs_wc_integrated_sites' => array( 2 ),
 	);
 	if ( $multisite ) {
 		$network_options['spoke_sites'] = array( 105 );
@@ -119,11 +119,11 @@ foreach ( array( array( true, false ), array( false, true ), array( true, true )
 		check_uninstall_fixture( array_keys( $posts[ $id ] ) === ( $in_wipe ? array( 5, 6 ) : array_keys( $site_posts ) ), "Unexpected post deletion scope on site {$id}." );
 		$expected_options = $site_options;
 		if ( 1 === $id || $in_wipe ) {
-			unset( $expected_options['mds_rm_providers'] );
+			unset( $expected_options['mds_rs_providers'] );
 		}
 		check_uninstall_fixture( $expected_options === $local_options[ $id ], "Unexpected option deletion scope on site {$id}." );
 	}
-	check_uninstall_fixture( $network_options === ( $wipe ? array( 'mds_rm_wc_integrated_sites' => array( 2 ) ) : $network_before ), 'Unexpected network option deletion scope.' );
+	check_uninstall_fixture( $network_options === ( $wipe ? array( 'mds_rs_wc_integrated_sites' => array( 2 ) ) : $network_before ), 'Unexpected network option deletion scope.' );
 	check_uninstall_fixture( array( 1 ) === $blog_stack, 'The original blog context was not restored.' );
 }
 

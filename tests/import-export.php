@@ -1,10 +1,10 @@
 <?php
 /**
- * Standalone unit tests for MDS\ReleaseManager\Admin\ImportFieldMapper & ImportExportHandler.
+ * Standalone unit tests for MDS\ReleaseStudio\Admin\ImportFieldMapper & ImportExportHandler.
  *
  * Run with: php tests/import-export.php
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ if ( ! class_exists( 'WP_Error' ) ) {
 }
 
 $GLOBALS['mds_test_options'] = array(
-	'mds_rm_providers' => array(
+	'mds_rs_providers' => array(
 		array( 'name' => 'Bandcamp' ),
 		array( 'name' => 'Tidal' ),
 	),
@@ -77,8 +77,8 @@ if ( ! function_exists( 'apply_filters' ) ) {
 require_once __DIR__ . '/../src/Admin/ImportFieldMapper.php';
 require_once __DIR__ . '/../src/Admin/ImportExportHandler.php';
 
-use MDS\ReleaseManager\Admin\ImportFieldMapper;
-use MDS\ReleaseManager\Admin\ImportExportHandler;
+use MDS\ReleaseStudio\Admin\ImportFieldMapper;
+use MDS\ReleaseStudio\Admin\ImportExportHandler;
 
 $failures = array();
 $assert   = static function ( bool $condition, string $label ) use ( &$failures ): void {
@@ -178,7 +178,7 @@ $assert( 1 === count( $assigned ), 'Only one column assigned to upc_ean when mul
 $status_before = ImportFieldMapper::ai_status();
 $assert( false === $status_before['available'], 'AI status is unavailable without keys or filter' );
 
-$GLOBALS['mds_test_filters']['mds_rm_csv_ai_map_columns'] = array(
+$GLOBALS['mds_test_filters']['mds_rs_csv_ai_map_columns'] = array(
 	static function (): array {
 		return array(
 			'0' => 'upc_ean',

@@ -159,8 +159,8 @@ final class HelpTrayClient {
 			$plugin = 'mds-backstage';
 			$label  = __( 'MDS Backstage', 'mds-backstage' );
 		} elseif ( str_starts_with( $page_slug, 'mds-release' ) || in_array( $post_type, array( 'release', 'artist' ), true ) ) {
-			$plugin = 'mds-release-manager';
-			$label  = __( 'MDS Release Manager', 'mds-backstage' );
+			$plugin = 'mds-release-studio';
+			$label  = __( 'Release Studio', 'mds-backstage' );
 		} elseif ( str_starts_with( $page_slug, 'mds-frontstage' ) ) {
 			$plugin = 'mds-frontstage';
 			$label  = __( 'MDS Frontstage', 'mds-backstage' );
@@ -277,15 +277,15 @@ final class HelpTrayClient {
 	}
 
 	/**
-	 * Dispatches a proxy call via MDS Backstage LicenseBroker (in-process on Multisite, HTTPS remotely).
+	 * Dispatches a proxy call via the System Manager LicenseBroker.
 	 *
 	 * @param string               $service Proxy service slug (`docs-query` or `docs-ask`).
 	 * @param array<string, mixed> $payload Request payload.
 	 * @return array<string, mixed>|WP_Error
 	 */
 	private static function call_gateway_proxy( string $service, array $payload ) {
-		if ( class_exists( '\MDS\Backstage\Api\LicenseBroker' ) && method_exists( '\MDS\Backstage\Api\LicenseBroker', 'call_proxy' ) ) {
-			$res = \MDS\Backstage\Api\LicenseBroker::call_proxy( $service, $payload );
+		if ( class_exists( \MDS\SystemManagerBridge\SystemManagerBridge::class ) ) {
+			$res = \MDS\SystemManagerBridge\SystemManagerBridge::call_proxy( $service, $payload, 'mds-docs' );
 			if ( is_array( $res ) ) {
 				return $res;
 			}

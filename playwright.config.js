@@ -26,7 +26,7 @@ module.exports = defineConfig({
 	workers: 1,
 	reporter: 'list',
 	use: {
-		baseURL: process.env.MDS_RM_TEST_URL,
+		baseURL: process.env.MDS_RS_TEST_URL,
 		browserName: 'chromium',
 		headless: true,
 	},

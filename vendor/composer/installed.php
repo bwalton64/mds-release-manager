@@ -1,8 +1,8 @@
 <?php return array(
     'root' => array(
-        'name' => 'mds/mds-release-manager',
-        'pretty_version' => '1.0.0',
-        'version' => '1.0.0.0',
+        'name' => 'mds/mds-release-studio',
+        'pretty_version' => '3.2.1',
+        'version' => '3.2.1.0',
         'reference' => null,
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
@@ -19,9 +19,9 @@
             'aliases' => array(),
             'dev_requirement' => true,
         ),
-        'mds/mds-release-manager' => array(
-            'pretty_version' => '1.0.0',
-            'version' => '1.0.0.0',
+        'mds/mds-release-studio' => array(
+            'pretty_version' => '3.2.1',
+            'version' => '3.2.1.0',
             'reference' => null,
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',

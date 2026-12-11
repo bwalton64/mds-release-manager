@@ -8,14 +8,14 @@
  * GeneratePress), and Core Customizer — and automatically resets designer color
  * overrides whenever the active theme or color scheme changes.
  *
- * @package   MDS\ReleaseManager
+ * @package   MDS\ReleaseStudio
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
  * @license   GPL-3.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Frontend;
+namespace MDS\ReleaseStudio\Frontend;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -33,14 +33,14 @@ final class ThemeScheme {
 	 *
 	 * @var string
 	 */
-	public const FINGERPRINT_OPTION = 'mds_rm_active_scheme_fingerprint';
+	public const FINGERPRINT_OPTION = 'mds_rs_active_scheme_fingerprint';
 
 	/**
 	 * Transient key storing a one-time admin notice after an automatic baseline reset.
 	 *
 	 * @var string
 	 */
-	public const RESET_NOTICE_TRANSIENT = 'mds_rm_scheme_reset_notice';
+	public const RESET_NOTICE_TRANSIENT = 'mds_rs_scheme_reset_notice';
 
 	/**
 	 * In-memory cache of the detected scheme for the current request.
@@ -135,7 +135,7 @@ final class ThemeScheme {
 		delete_transient( self::RESET_NOTICE_TRANSIENT );
 		printf(
 			'<div class="notice notice-info is-dismissible"><p><strong>%s</strong> %s</p></div>',
-			esc_html__( 'Release Studio:', 'mds-release-manager' ),
+			esc_html__( 'Release Studio:', 'mds-release-studio' ),
 			esc_html( $notice )
 		);
 	}
@@ -144,7 +144,7 @@ final class ThemeScheme {
 	 * Detects the active theme or page-builder color scheme and derives adaptive tokens.
 	 *
 	 * Priority waterfall:
-	 * 1. Extensible `mds_rm_theme_scheme_sources` filter
+	 * 1. Extensible `mds_rs_theme_scheme_sources` filter
 	 * 2. Elementor Active Kit (`elementor_active_kit` -> `_elementor_page_settings`)
 	 * 3. Bricks Builder Theme Styles (`bricks_theme_styles`)
 	 * 4. WordPress Global Styles (`theme.json` & Site Editor variations)
@@ -180,7 +180,7 @@ final class ThemeScheme {
 		 * @param array<int, array<string, string>> $sources Custom source candidates.
 		 */
 		if ( function_exists( 'apply_filters' ) ) {
-			$custom_sources = apply_filters( 'mds_rm_theme_scheme_sources', array() );
+			$custom_sources = apply_filters( 'mds_rs_theme_scheme_sources', array() );
 			if ( is_array( $custom_sources ) ) {
 				$sources = $custom_sources;
 			}
@@ -210,7 +210,7 @@ final class ThemeScheme {
 		$text         = '';
 		$accent       = '';
 		$source       = 'default';
-		$source_label = __( 'Theme Default', 'mds-release-manager' );
+		$source_label = __( 'Theme Default', 'mds-release-studio' );
 
 		foreach ( $sources as $candidate ) {
 			if ( ! is_array( $candidate ) ) {
@@ -268,7 +268,7 @@ final class ThemeScheme {
 		$stripe      = self::mix( $bg, $text, $is_dark ? 0.06 : 0.04 );
 
 		$scheme = array(
-			'themeName'   => '' !== $theme_name ? $theme_name : __( 'Active Theme', 'mds-release-manager' ),
+			'themeName'   => '' !== $theme_name ? $theme_name : __( 'Active Theme', 'mds-release-studio' ),
 			'stylesheet'  => $stylesheet,
 			'source'      => $source,
 			'sourceLabel' => $source_label,
@@ -293,7 +293,7 @@ final class ThemeScheme {
 		 * @since 1.2.0
 		 * @param array<string, mixed> $scheme Detected scheme tokens.
 		 */
-		$filtered     = function_exists( 'apply_filters' ) ? apply_filters( 'mds_rm_theme_scheme', $scheme ) : $scheme;
+		$filtered     = function_exists( 'apply_filters' ) ? apply_filters( 'mds_rs_theme_scheme', $scheme ) : $scheme;
 		self::$cached = is_array( $filtered ) ? $filtered : $scheme;
 
 		return self::$cached;
@@ -351,11 +351,11 @@ final class ThemeScheme {
 
 		if ( function_exists( 'set_transient' ) ) {
 			$mode_label = ! empty( $scheme['isDark'] )
-				? __( 'Dark', 'mds-release-manager' )
-				: __( 'Light', 'mds-release-manager' );
+				? __( 'Dark', 'mds-release-studio' )
+				: __( 'Light', 'mds-release-studio' );
 			$message    = sprintf(
 				/* translators: 1: Theme name, 2: Detection source label, 3: Light or Dark mode label. */
-				__( 'Detected a theme or color scheme change (%1$s via %2$s — %3$s). Designer color overrides in Default Templates and Block Defaults were reset to match the new baseline.', 'mds-release-manager' ),
+				__( 'Detected a theme or color scheme change (%1$s via %2$s — %3$s). Designer color overrides in Default Templates and Block Defaults were reset to match the new baseline.', 'mds-release-studio' ),
 				(string) ( $scheme['themeName'] ?? '' ),
 				(string) ( $scheme['sourceLabel'] ?? '' ),
 				$mode_label
@@ -377,7 +377,7 @@ final class ThemeScheme {
 			return;
 		}
 
-		// 1. Clear color overrides in Default Templates (`mds_rm_template_defaults`).
+		// 1. Clear color overrides in Default Templates (`mds_rs_template_defaults`).
 		$tpl = get_option( TemplateDefaults::OPTION_NAME, null );
 		if ( is_array( $tpl ) ) {
 			$clear_keys = array(
@@ -398,12 +398,11 @@ final class ThemeScheme {
 			update_option( TemplateDefaults::OPTION_NAME, $tpl );
 		}
 
-		// 2. Clear color overrides in Block Defaults (`mds_rm_block_defaults`).
-		$blocks = get_option( 'mds_rm_block_defaults', null );
+		// 2. Clear color overrides in Block Defaults (`mds_rs_block_defaults`).
+		$blocks = get_option( 'mds_rs_block_defaults', null );
 		if ( is_array( $blocks ) ) {
 			$meta_color_keys   = array( 'background', 'color', 'icon_color', 'border_color' );
 			$links_color_keys  = array( 'background', 'color', 'border_color', 'button_background', 'button_color', 'button_border_color' );
-			$player_color_keys = array( 'backgroundColor', 'textColor', 'mutedColor', 'accentColor', 'playIconColor', 'borderColor' );
 			$table_color_keys  = array( 'header-background', 'header-color', 'body-background', 'body-color', 'stripe-background', 'cell-border-color', 'link-color' );
 
 			if ( isset( $blocks['release-meta']['metaStyles'] ) && is_array( $blocks['release-meta']['metaStyles'] ) ) {
@@ -416,11 +415,6 @@ final class ThemeScheme {
 					unset( $blocks['release-links']['linkStyles'][ $k ] );
 				}
 			}
-			if ( isset( $blocks['release-player'] ) && is_array( $blocks['release-player'] ) ) {
-				foreach ( $player_color_keys as $k ) {
-					unset( $blocks['release-player'][ $k ] );
-				}
-			}
 			if ( isset( $blocks['artist-discography']['tableStyles'] ) && is_array( $blocks['artist-discography']['tableStyles'] ) ) {
 				foreach ( $table_color_keys as $k ) {
 					unset( $blocks['artist-discography']['tableStyles'][ $k ] );
@@ -430,7 +424,7 @@ final class ThemeScheme {
 				unset( $blocks['artist-discography']['style']['color'] );
 			}
 
-			update_option( 'mds_rm_block_defaults', $blocks );
+			update_option( 'mds_rs_block_defaults', $blocks );
 		}
 	}
 
@@ -466,19 +460,11 @@ final class ThemeScheme {
 		return array(
 			array(
 				'id'          => 'auto',
-				'label'       => __( 'Reset Color Overrides to Baseline', 'mds-release-manager' ),
-				'description' => __( 'Clears explicit color overrides so all blocks automatically inherit the detected theme or page-builder color scheme.', 'mds-release-manager' ),
+				'label'       => __( 'Reset Color Overrides to Baseline', 'mds-release-studio' ),
+				'description' => __( 'Clears explicit color overrides so all blocks automatically inherit the detected theme or page-builder color scheme.', 'mds-release-studio' ),
 				'blocks'      => array(
 					'release-meta'       => array( 'metaStyles' => null ),
 					'release-links'      => array( 'linkStyles' => null ),
-					'release-player'     => array(
-						'backgroundColor' => null,
-						'textColor'       => null,
-						'mutedColor'      => null,
-						'accentColor'     => null,
-						'playIconColor'   => null,
-						'borderColor'     => null,
-					),
 					'artist-discography' => array(
 						'style'       => null,
 						'tableStyles' => null,
@@ -497,8 +483,8 @@ final class ThemeScheme {
 		return array(
 			array(
 				'id'          => 'auto',
-				'label'       => __( 'Reset Color Overrides to Baseline', 'mds-release-manager' ),
-				'description' => __( 'Clears explicit color overrides so Release, Artist, and Archive pages automatically inherit the detected theme or page-builder scheme.', 'mds-release-manager' ),
+				'label'       => __( 'Reset Color Overrides to Baseline', 'mds-release-studio' ),
+				'description' => __( 'Clears explicit color overrides so Release, Artist, and Archive pages automatically inherit the detected theme or page-builder scheme.', 'mds-release-studio' ),
 				'templates'   => array(
 					'release' => array(
 						'container_bg'       => '',
@@ -574,7 +560,7 @@ final class ThemeScheme {
 
 		return array(
 			'source'      => 'elementor',
-			'sourceLabel' => __( 'Elementor Kit', 'mds-release-manager' ),
+			'sourceLabel' => __( 'Elementor Kit', 'mds-release-studio' ),
 			'bg'          => $bg,
 			'text'        => $text,
 			'accent'      => $accent,
@@ -628,7 +614,7 @@ final class ThemeScheme {
 
 		return array(
 			'source'      => 'bricks',
-			'sourceLabel' => __( 'Bricks Theme Styles', 'mds-release-manager' ),
+			'sourceLabel' => __( 'Bricks Theme Styles', 'mds-release-studio' ),
 			'bg'          => $bg,
 			'text'        => $text,
 			'accent'      => $accent,
@@ -692,7 +678,7 @@ final class ThemeScheme {
 
 		return array(
 			'source'      => 'global_styles',
-			'sourceLabel' => __( 'WordPress Global Styles', 'mds-release-manager' ),
+			'sourceLabel' => __( 'WordPress Global Styles', 'mds-release-studio' ),
 			'bg'          => $bg,
 			'text'        => $text,
 			'accent'      => $accent,
@@ -718,7 +704,7 @@ final class ThemeScheme {
 					if ( '' !== $bg || '' !== $txt || '' !== $acc ) {
 						return array(
 							'source'      => 'kadence',
-							'sourceLabel' => __( 'Kadence Global Palette', 'mds-release-manager' ),
+							'sourceLabel' => __( 'Kadence Global Palette', 'mds-release-studio' ),
 							'bg'          => $bg,
 							'text'        => $txt,
 							'accent'      => $acc,
@@ -736,7 +722,7 @@ final class ThemeScheme {
 				if ( '' !== $bg || '' !== $txt || '' !== $acc ) {
 					return array(
 						'source'      => 'astra',
-						'sourceLabel' => __( 'Astra Theme Settings', 'mds-release-manager' ),
+						'sourceLabel' => __( 'Astra Theme Settings', 'mds-release-studio' ),
 						'bg'          => $bg,
 						'text'        => $txt,
 						'accent'      => $acc,
@@ -753,7 +739,7 @@ final class ThemeScheme {
 				if ( '' !== $bg || '' !== $txt || '' !== $acc ) {
 					return array(
 						'source'      => 'generatepress',
-						'sourceLabel' => __( 'GeneratePress Settings', 'mds-release-manager' ),
+						'sourceLabel' => __( 'GeneratePress Settings', 'mds-release-studio' ),
 						'bg'          => $bg,
 						'text'        => $txt,
 						'accent'      => $acc,
@@ -770,7 +756,7 @@ final class ThemeScheme {
 				if ( '' !== $hex ) {
 					return array(
 						'source'      => 'customizer',
-						'sourceLabel' => __( 'WordPress Customizer', 'mds-release-manager' ),
+						'sourceLabel' => __( 'WordPress Customizer', 'mds-release-studio' ),
 						'bg'          => $hex,
 						'text'        => '',
 						'accent'      => '',

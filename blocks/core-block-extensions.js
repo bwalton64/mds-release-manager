@@ -27,16 +27,16 @@
     ];
 
     if (wp.blocks && typeof wp.blocks.updateCategory === 'function') {
-        wp.blocks.updateCategory('mds-release-manager', {
+        wp.blocks.updateCategory('mds-release-studio', {
             icon: el('span', { className: 'mds-brand-icon', 'aria-hidden': true })
         });
     }
 
-    var mdsBlockPrefixes = ['mds-rm/'].concat(
-        Array.isArray(window.mdsRmBlockPrefixes) ? window.mdsRmBlockPrefixes : []
+    var mdsBlockPrefixes = ['mds-rs/'].concat(
+        Array.isArray(window.mdsRsBlockPrefixes) ? window.mdsRsBlockPrefixes : []
     );
 
-    addFilter('blocks.registerBlockType', 'mds-rm/add-attributes', function(settings, name) {
+    addFilter('blocks.registerBlockType', 'mds-rs/add-attributes', function(settings, name) {
         if (mdsBlockPrefixes.some(function(prefix) { return name.indexOf(prefix) === 0; })) {
             settings.icon = el('span', { className: 'mds-brand-icon', 'aria-hidden': true });
         }
@@ -82,7 +82,7 @@
             );
         };
     }, 'withMdsControls');
-    addFilter('editor.BlockEdit', 'mds-rm/add-controls', withMdsControls);
+    addFilter('editor.BlockEdit', 'mds-rs/add-controls', withMdsControls);
 
     var withMdsIndicator = createHigherOrderComponent(function(BlockListBlock) {
         return function(props) {
@@ -94,7 +94,7 @@
             return el(BlockListBlock, props);
         };
     }, 'withMdsIndicator');
-    addFilter('editor.BlockListBlock', 'mds-rm/add-indicator', withMdsIndicator);
+    addFilter('editor.BlockListBlock', 'mds-rs/add-indicator', withMdsIndicator);
 
 
 })(window.wp);

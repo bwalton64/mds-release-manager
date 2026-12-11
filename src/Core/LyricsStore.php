@@ -1,18 +1,18 @@
 <?php
 /**
- * Free Core manual Song Lyrics storage (`_mds_rm_lyrics`) and LRC parser.
+ * Free Core manual Song Lyrics storage (`_mds_rs_lyrics`) and LRC parser.
  *
  * Enforces copyright ownership guardrails (`owned`, `licensed`, `link_only`) and
  * transparently falls back to legacy `_mds_md_lyrics` for zero-downtime migration.
  *
- * @package   MDS\ReleaseManager
+ * @package   MDS\ReleaseStudio
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
  * @license   GPL-3.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,7 +30,7 @@ final class LyricsStore {
 	 *
 	 * @var string
 	 */
-	public const META_LYRICS = '_mds_rm_lyrics';
+	public const META_LYRICS = '_mds_rs_lyrics';
 
 	/**
 	 * Legacy companion meta key checked on read.
@@ -78,7 +78,7 @@ final class LyricsStore {
 			} else {
 				update_post_meta( $post_id, self::META_LYRICS, wp_slash( (string) wp_json_encode( $clean, JSON_INVALID_UTF8_SUBSTITUTE ) ) );
 			}
-			do_action( 'mds_rm_lyrics_saved', $post_id, $clean );
+			do_action( 'mds_rs_lyrics_saved', $post_id, $clean );
 		}
 		return $clean;
 	}

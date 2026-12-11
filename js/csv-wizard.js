@@ -77,7 +77,7 @@
 				sections: [
 					{
 						id: 'export-catalog',
-						title: __('Export Catalog', 'mds-release-manager'),
+						title: __('Export Catalog', 'mds-release-studio'),
 						span: 'full',
 						render: function () {
 							return el(SourceSlot, {
@@ -101,8 +101,8 @@
 		return el(
 			PageShell,
 			{
-				title: __('Import / Export', 'mds-release-manager'),
-				subtitle: __('Catalog Data Tools — CSV, Lossless JSON Backups & Structured XML', 'mds-release-manager'),
+				title: __('Import / Export', 'mds-release-studio'),
+				subtitle: __('Catalog Data Tools — CSV, Lossless JSON Backups & Structured XML', 'mds-release-studio'),
 				version: config.version || '',
 				iconSvg: config.iconSvg || '',
 			},
@@ -133,7 +133,7 @@
 					if (!response.ok) {
 						var message =
 							(data && data.message) ||
-							__('Request failed. Please try again.', 'mds-release-manager');
+							__('Request failed. Please try again.', 'mds-release-studio');
 						throw new Error(message);
 					}
 					return data;
@@ -280,11 +280,11 @@
 	function ConfidenceBadge(props) {
 		var confidence = props.confidence || 'none';
 		var labelMap = {
-			high: __('High', 'mds-release-manager'),
-			medium: __('Medium', 'mds-release-manager'),
-			ai: __('AI', 'mds-release-manager'),
-			manual: __('Manual', 'mds-release-manager'),
-			none: __('Skipped', 'mds-release-manager'),
+			high: __('High', 'mds-release-studio'),
+			medium: __('Medium', 'mds-release-studio'),
+			ai: __('AI', 'mds-release-studio'),
+			manual: __('Manual', 'mds-release-studio'),
+			none: __('Skipped', 'mds-release-studio'),
 		};
 		return el(
 			'span',
@@ -405,7 +405,7 @@
 			var opts = [
 				{
 					value: '',
-					label: __('— Skip Column —', 'mds-release-manager'),
+					label: __('— Skip Column —', 'mds-release-studio'),
 				},
 			];
 			Object.keys(targetFields).forEach(function (key) {
@@ -587,7 +587,7 @@
 				speak(
 					sprintf(
 						/* translators: %1$d: release count, %2$s: format name (JSON/XML). */
-						__('Loaded %1$d releases from %2$s backup.', 'mds-release-manager'),
+						__('Loaded %1$d releases from %2$s backup.', 'mds-release-studio'),
 						outRows.length,
 						formatCode.toUpperCase()
 					)
@@ -614,7 +614,7 @@
 							setErrorMsg(
 								__(
 									'The JSON file does not contain any releases to import.',
-									'mds-release-manager'
+									'mds-release-studio'
 								)
 							);
 							return;
@@ -623,12 +623,12 @@
 							list,
 							artists,
 							'json',
-							__('MDS JSON Backup Schema', 'mds-release-manager')
+							__('MDS JSON Backup Schema', 'mds-release-studio')
 						);
 						return;
 					} catch (parseErr) {
 						setErrorMsg(
-							__('The selected JSON file could not be parsed.', 'mds-release-manager')
+							__('The selected JSON file could not be parsed.', 'mds-release-studio')
 						);
 						return;
 					}
@@ -639,7 +639,7 @@
 						setErrorMsg(
 							__(
 								'XML files containing DOCTYPE or ENTITY declarations are not allowed.',
-								'mds-release-manager'
+								'mds-release-studio'
 							)
 						);
 						return;
@@ -651,7 +651,7 @@
 							setErrorMsg(
 								__(
 									'The selected XML file could not be parsed. Please ensure it is a valid MDS XML export.',
-									'mds-release-manager'
+									'mds-release-studio'
 								)
 							);
 							return;
@@ -722,7 +722,7 @@
 							setErrorMsg(
 								__(
 									'The XML file does not contain any <release> entries under <mds_catalog>.',
-									'mds-release-manager'
+									'mds-release-studio'
 								)
 							);
 							return;
@@ -731,12 +731,12 @@
 							xmlReleases,
 							xmlArtists,
 							'xml',
-							__('MDS XML Catalog Schema', 'mds-release-manager')
+							__('MDS XML Catalog Schema', 'mds-release-studio')
 						);
 						return;
 					} catch (xmlErr) {
 						setErrorMsg(
-							__('The selected XML file could not be parsed.', 'mds-release-manager')
+							__('The selected XML file could not be parsed.', 'mds-release-studio')
 						);
 						return;
 					}
@@ -747,7 +747,7 @@
 					setErrorMsg(
 						__(
 							'The selected CSV file appears to be empty or has no data rows.',
-							'mds-release-manager'
+							'mds-release-studio'
 						)
 					);
 					setFileName('');
@@ -768,7 +768,7 @@
 				speak(
 					sprintf(
 						/* translators: %1$d: row count, %2$d: column count. */
-						__('Parsed %1$d rows and %2$d columns.', 'mds-release-manager'),
+						__('Parsed %1$d rows and %2$d columns.', 'mds-release-studio'),
 						parsed.rows.length,
 						parsed.headers.length
 					)
@@ -777,7 +777,7 @@
 			};
 			reader.onerror = function () {
 				setErrorMsg(
-					__('Could not read the selected CSV file.', 'mds-release-manager')
+					__('Could not read the selected CSV file.', 'mds-release-studio')
 				);
 			};
 			reader.readAsText(file);
@@ -799,7 +799,7 @@
 						setMappings(data.suggestions);
 						var msg = sprintf(
 							/* translators: %s: AI provider label. */
-							__('AI column mapping applied using %s.', 'mds-release-manager'),
+							__('AI column mapping applied using %s.', 'mds-release-studio'),
 							aiStatus.label || 'AI'
 						);
 						setInfoMsg(msg);
@@ -824,7 +824,7 @@
 							target: newTarget,
 							confidence: newTarget ? 'manual' : 'none',
 							reason: newTarget
-								? __('Manually selected', 'mds-release-manager')
+								? __('Manually selected', 'mds-release-studio')
 								: '',
 						};
 					}
@@ -894,13 +894,13 @@
 				var msg = isMultisite
 					? sprintf(
 							/* translators: %1$d: Hub deleted count, %2$d: Spoke deleted count. */
-							__('Purged %1$d Hub records and %2$d Spoke records…', 'mds-release-manager'),
+							__('Purged %1$d Hub records and %2$d Spoke records…', 'mds-release-studio'),
 							hubDel,
 							spokeDel
 						)
 					: sprintf(
 							/* translators: %d: Hub deleted count. */
-							__('Purged %d catalog records…', 'mds-release-manager'),
+							__('Purged %d catalog records…', 'mds-release-studio'),
 							hubDel
 						);
 				setInfoMsg(msg);
@@ -909,13 +909,13 @@
 					var doneMsg = isMultisite
 						? sprintf(
 								/* translators: %1$d: Hub deleted count, %2$d: Spoke deleted count. */
-								__('Catalog purge complete: removed %1$d Hub entries and %2$d Spoke entries. WooCommerce products were left untouched.', 'mds-release-manager'),
+								__('Catalog purge complete: removed %1$d Hub entries and %2$d Spoke entries. WooCommerce products were left untouched.', 'mds-release-studio'),
 								summary.deletedHub,
 								summary.deletedSpokes
 							)
 						: sprintf(
 								/* translators: %d: Hub deleted count. */
-								__('Catalog purge complete: removed %d release and artist entries. WooCommerce products were left untouched.', 'mds-release-manager'),
+								__('Catalog purge complete: removed %d release and artist entries. WooCommerce products were left untouched.', 'mds-release-studio'),
 								summary.deletedHub
 							);
 					setInfoMsg(doneMsg);
@@ -981,7 +981,7 @@
 			var chain = Promise.resolve();
 
 			if (mode === 'purge_reload') {
-				setPhaseLabel(__('Purging existing artists and releases…', 'mds-release-manager'));
+				setPhaseLabel(__('Purging existing artists and releases…', 'mds-release-studio'));
 				chain = chain.then(function () {
 					return executePurgeLoop('PURGE', function (hubDel, spokeDel) {
 						totalPurgedHub = hubDel;
@@ -990,13 +990,13 @@
 							isMultisite
 								? sprintf(
 										/* translators: %1$d: Hub deleted count, %2$d: Spoke deleted count. */
-										__('Purging catalog (%1$d Hub, %2$d Spoke removed)…', 'mds-release-manager'),
+										__('Purging catalog (%1$d Hub, %2$d Spoke removed)…', 'mds-release-studio'),
 										hubDel,
 										spokeDel
 									)
 								: sprintf(
 										/* translators: %d: Hub deleted count. */
-										__('Purging catalog (%d removed)…', 'mds-release-manager'),
+										__('Purging catalog (%d removed)…', 'mds-release-studio'),
 										hubDel
 									)
 						);
@@ -1023,7 +1023,7 @@
 					setPhaseLabel(
 						sprintf(
 							/* translators: %1$d: current processed count, %2$d: total rows. */
-							__('Importing rows %1$d of %2$d…', 'mds-release-manager'),
+							__('Importing rows %1$d of %2$d…', 'mds-release-studio'),
 							Math.min(startIndex + slice.length, totalRows),
 							totalRows
 						)
@@ -1069,7 +1069,7 @@
 			chain
 				.then(function () {
 					setProgressPct(100);
-					setPhaseLabel(__('Import complete', 'mds-release-manager'));
+					setPhaseLabel(__('Import complete', 'mds-release-studio'));
 					setRunResult({
 						created: totalCreated,
 						updated: totalUpdated,
@@ -1085,7 +1085,7 @@
 					speak(
 						sprintf(
 							/* translators: %1$d: created count, %2$d: updated count, %3$d: unchanged/skipped count. */
-							__('CSV import complete: %1$d created, %2$d updated, %3$d unchanged or skipped.', 'mds-release-manager'),
+							__('CSV import complete: %1$d created, %2$d updated, %3$d unchanged or skipped.', 'mds-release-studio'),
 							totalCreated,
 							totalUpdated,
 							totalUnchanged + totalSkippedExisting + totalSkippedCsvDupes
@@ -1138,7 +1138,7 @@
 				{ status: 'info', isDismissible: false },
 				__(
 					'CSV import and catalog purge are managed on the Hub site. Catalog updates sync automatically to this Spoke site.',
-					'mds-release-manager'
+					'mds-release-studio'
 				)
 			);
 		}
@@ -1159,24 +1159,24 @@
 			// Step indicator bar
 			el(
 				'ol',
-				{ className: 'mds-csv-steps', 'aria-label': __('CSV Import Steps', 'mds-release-manager') },
+				{ className: 'mds-csv-steps', 'aria-label': __('CSV Import Steps', 'mds-release-studio') },
 				el(
 					'li',
 					{ className: 'mds-csv-step' + (step === 1 ? ' is-active' : step > 1 ? ' is-done' : '') },
 					el('span', { className: 'mds-csv-step__num' }, '1'),
-					el('span', { className: 'mds-csv-step__label' }, __('Upload & Mode', 'mds-release-manager'))
+					el('span', { className: 'mds-csv-step__label' }, __('Upload & Mode', 'mds-release-studio'))
 				),
 				el(
 					'li',
 					{ className: 'mds-csv-step' + (step === 2 ? ' is-active' : step > 2 ? ' is-done' : '') },
 					el('span', { className: 'mds-csv-step__num' }, '2'),
-					el('span', { className: 'mds-csv-step__label' }, __('Map Columns & Validate', 'mds-release-manager'))
+					el('span', { className: 'mds-csv-step__label' }, __('Map Columns & Validate', 'mds-release-studio'))
 				),
 				el(
 					'li',
 					{ className: 'mds-csv-step' + (step === 3 ? ' is-active' : '') },
 					el('span', { className: 'mds-csv-step__num' }, '3'),
-					el('span', { className: 'mds-csv-step__label' }, __('Run Import', 'mds-release-manager'))
+					el('span', { className: 'mds-csv-step__label' }, __('Run Import', 'mds-release-studio'))
 				)
 			),
 
@@ -1189,7 +1189,7 @@
 					{ className: 'mds-csv-count-pill' },
 					sprintf(
 						/* translators: %d: release count. */
-						__('Hub Releases: %d', 'mds-release-manager'),
+						__('Hub Releases: %d', 'mds-release-studio'),
 						counts.releases || 0
 					)
 				),
@@ -1198,7 +1198,7 @@
 					{ className: 'mds-csv-count-pill' },
 					sprintf(
 						/* translators: %d: artist count. */
-						__('Hub Artists: %d', 'mds-release-manager'),
+						__('Hub Artists: %d', 'mds-release-studio'),
 						counts.artists || 0
 					)
 				),
@@ -1208,7 +1208,7 @@
 						{ className: 'mds-csv-count-pill' },
 						sprintf(
 							/* translators: %d: spoke count. */
-							__('Configured Spokes: %d', 'mds-release-manager'),
+							__('Configured Spokes: %d', 'mds-release-studio'),
 							counts.spokes || 0
 						)
 					)
@@ -1247,7 +1247,7 @@
 					null,
 					el(
 						'table',
-						{ className: 'form-table mds-csv-form-table' },
+						{ className: 'fors-table mds-csv-fors-table' },
 						el(
 							'tbody',
 							null,
@@ -1257,7 +1257,7 @@
 								el(
 									'th',
 									{ scope: 'row' },
-									el('label', { htmlFor: 'mds_csv_file' }, __('CSV File (or JSON / XML)', 'mds-release-manager'))
+									el('label', { htmlFor: 'mds_csv_file' }, __('CSV File (or JSON / XML)', 'mds-release-studio'))
 								),
 								el(
 									'td',
@@ -1276,7 +1276,7 @@
 											backupArtists.length > 0
 												? sprintf(
 														/* translators: %1$s: filename, %2$s: format, %3$d: release count, %4$d: artist count. */
-														__('Loaded %1$s (%2$s) — %3$d releases and %4$d Artist profiles ready to import.', 'mds-release-manager'),
+														__('Loaded %1$s (%2$s) — %3$d releases and %4$d Artist profiles ready to import.', 'mds-release-studio'),
 														fileName,
 														sourceFormat.toUpperCase(),
 														rows.length,
@@ -1284,7 +1284,7 @@
 													)
 												: sprintf(
 														/* translators: %1$s: filename, %2$d: row count, %3$d: column count. */
-														__('Loaded %1$s — %2$d rows, %3$d columns detected.', 'mds-release-manager'),
+														__('Loaded %1$s — %2$d rows, %3$d columns detected.', 'mds-release-studio'),
 														fileName,
 														rows.length,
 														headers.length
@@ -1295,7 +1295,7 @@
 							el(
 								'tr',
 								null,
-								el('th', { scope: 'row' }, __('Import Mode', 'mds-release-manager')),
+								el('th', { scope: 'row' }, __('Import Mode', 'mds-release-studio')),
 								el(
 									'td',
 									null,
@@ -1315,13 +1315,13 @@
 													setPurgeConfirm('');
 												},
 											}),
-											el('strong', null, __('Upsert (Recommended)', 'mds-release-manager')),
+											el('strong', null, __('Upsert (Recommended)', 'mds-release-studio')),
 											el(
 												'span',
 												{ className: 'description' },
 												__(
 													'Create new releases and update existing ones matching UPC/EAN in place.',
-													'mds-release-manager'
+													'mds-release-studio'
 												)
 											)
 										),
@@ -1337,18 +1337,18 @@
 													setMode('purge_reload');
 												},
 											}),
-											el('strong', null, __('Purge & Reload', 'mds-release-manager')),
+											el('strong', null, __('Purge & Reload', 'mds-release-studio')),
 											el(
 												'span',
 												{ className: 'description' },
 												isMultisite
 													? __(
 															'Permanently delete ALL Release and Artist entries on the Hub and configured Spoke sites before importing this CSV. WooCommerce products are not deleted.',
-															'mds-release-manager'
+															'mds-release-studio'
 														)
 													: __(
 															'Permanently delete ALL Release and Artist entries before importing this CSV. WooCommerce products are not deleted.',
-															'mds-release-manager'
+															'mds-release-studio'
 														)
 											)
 										)
@@ -1358,7 +1358,7 @@
 							el(
 								'tr',
 								null,
-								el('th', { scope: 'row' }, el('label', { htmlFor: 'mds_csv_duplicate_mode' }, __('Duplicate Rules', 'mds-release-manager'))),
+								el('th', { scope: 'row' }, el('label', { htmlFor: 'mds_csv_duplicate_mode' }, __('Duplicate Rules', 'mds-release-studio'))),
 								el(
 									'td',
 									null,
@@ -1378,17 +1378,17 @@
 												el(
 													'option',
 													{ value: 'skip_identical' },
-													__('Update changed fields only — skip identical records (Recommended)', 'mds-release-manager')
+													__('Update changed fields only — skip identical records (Recommended)', 'mds-release-studio')
 												),
 												el(
 													'option',
 													{ value: 'skip_existing' },
-													__('Skip all existing UPC/EANs — create new releases only', 'mds-release-manager')
+													__('Skip all existing UPC/EANs — create new releases only', 'mds-release-studio')
 												),
 												el(
 													'option',
 													{ value: 'overwrite' },
-													__('Force overwrite all matching UPC/EANs', 'mds-release-manager')
+													__('Force overwrite all matching UPC/EANs', 'mds-release-studio')
 												)
 											)
 										),
@@ -1404,7 +1404,7 @@
 											},
 										}),
 										' ',
-										__('Skip duplicate UPC/EAN rows within this CSV file (keep first occurrence)', 'mds-release-manager')
+										__('Skip duplicate UPC/EAN rows within this CSV file (keep first occurrence)', 'mds-release-studio')
 									)
 								)
 							)
@@ -1414,13 +1414,13 @@
 					mode === 'purge_reload' &&
 						el(
 							'div',
-							{ className: 'mds-csv-danger-box', role: 'region', 'aria-label': __('Purge Confirmation', 'mds-release-manager') },
+							{ className: 'mds-csv-danger-box', role: 'region', 'aria-label': __('Purge Confirmation', 'mds-release-studio') },
 							el(
 								'p',
 								{ className: 'mds-csv-danger-box__title' },
 								sprintf(
 									/* translators: %1$d: release count, %2$d: artist count. */
-									__('Warning: This will permanently delete %1$d releases and %2$d artists before importing.', 'mds-release-manager'),
+									__('Warning: This will permanently delete %1$d releases and %2$d artists before importing.', 'mds-release-studio'),
 									counts.releases || 0,
 									counts.artists || 0
 								)
@@ -1428,12 +1428,12 @@
 							el(
 								'p',
 								null,
-								__('Export a CSV backup first if you may need to restore. Type PURGE below to unlock Purge & Reload.', 'mds-release-manager')
+								__('Export a CSV backup first if you may need to restore. Type PURGE below to unlock Purge & Reload.', 'mds-release-studio')
 							),
 							el(
 								'label',
 								{ htmlFor: 'mds_csv_purge_confirm', className: 'screen-reader-text' },
-								__('Type PURGE to confirm', 'mds-release-manager')
+								__('Type PURGE to confirm', 'mds-release-studio')
 							),
 							el('input', {
 								type: 'text',
@@ -1460,8 +1460,8 @@
 								},
 							},
 							isSuggesting
-								? __('Analyzing Columns…', 'mds-release-manager')
-								: __('Next: Review Field Mapping', 'mds-release-manager')
+								? __('Analyzing Columns…', 'mds-release-studio')
+								: __('Next: Review Field Mapping', 'mds-release-studio')
 						),
 						isSuggesting && el(Spinner, null)
 					),
@@ -1480,8 +1480,8 @@
 								},
 							},
 							showDangerZone
-								? __('Hide Danger Zone: Purge Catalog Only', 'mds-release-manager')
-								: __('Danger Zone: Purge All Artists & Releases Without Importing…', 'mds-release-manager')
+								? __('Hide Danger Zone: Purge Catalog Only', 'mds-release-studio')
+								: __('Danger Zone: Purge All Artists & Releases Without Importing…', 'mds-release-studio')
 						),
 						showDangerZone &&
 							el(
@@ -1490,7 +1490,7 @@
 								el(
 									'p',
 									{ className: 'mds-csv-danger-box__title' },
-									__('Purge All Artists & Releases', 'mds-release-manager')
+									__('Purge All Artists & Releases', 'mds-release-studio')
 								),
 								el(
 									'p',
@@ -1498,11 +1498,11 @@
 									isMultisite
 										? __(
 												'Permanently deletes every Release and Artist entry on the Hub and all configured Spoke sites. Linked WooCommerce products remain untouched.',
-												'mds-release-manager'
+												'mds-release-studio'
 											)
 										: __(
 												'Permanently deletes every Release and Artist entry on this site. Linked WooCommerce products remain untouched.',
-												'mds-release-manager'
+												'mds-release-studio'
 											)
 								),
 								el(
@@ -1511,7 +1511,7 @@
 									el(
 										'label',
 										{ htmlFor: 'mds_csv_standalone_purge_confirm', className: 'screen-reader-text' },
-										__('Type PURGE to confirm standalone purge', 'mds-release-manager')
+										__('Type PURGE to confirm standalone purge', 'mds-release-studio')
 									),
 									el('input', {
 										type: 'text',
@@ -1535,8 +1535,8 @@
 											onClick: handleStandalonePurge,
 										},
 										isPurgingOnly
-											? __('Purging…', 'mds-release-manager')
-											: __('Purge Catalog Now', 'mds-release-manager')
+											? __('Purging…', 'mds-release-studio')
+											: __('Purge Catalog Now', 'mds-release-studio')
 									),
 									isPurgingOnly && el(Spinner, null)
 								)
@@ -1558,16 +1558,16 @@
 							aiStatus.available &&
 								( window.MdsAdminUi && window.MdsAdminUi.AiActionCard
 									? el( window.MdsAdminUi.AiActionCard, {
-										title: __('AI CSV Column Auto-Mapper', 'mds-release-manager'),
-										creditLabel: aiStatus.label || __('1 Credit / BYO-LLM', 'mds-release-manager'),
-										infoText: __('Analyzes your CSV header row and sample values to automatically map columns to Release Studio catalog fields.', 'mds-release-manager'),
-										impactText: __('Preview-only column mapping — no posts or catalog records are imported until you review every mapped column and confirm the import.', 'mds-release-manager'),
+										title: __('AI CSV Column Auto-Mapper', 'mds-release-studio'),
+										creditLabel: aiStatus.label || __('1 Credit / BYO-LLM', 'mds-release-studio'),
+										infoText: __('Analyzes your CSV header row and sample values to automatically map columns to Release Studio catalog fields.', 'mds-release-studio'),
+										impactText: __('Preview-only column mapping — no posts or catalog records are imported until you review every mapped column and confirm the import.', 'mds-release-studio'),
 										actionLabel: sprintf(
 											/* translators: %s: AI provider label. */
-											__('Ask AI to Map Columns (%s)', 'mds-release-manager'),
+											__('Ask AI to Map Columns (%s)', 'mds-release-studio'),
 											aiStatus.label
 										),
-										busyLabel: __('Asking AI…', 'mds-release-manager'),
+										busyLabel: __('Asking AI…', 'mds-release-studio'),
 										busy: isAiMapping,
 										onAction: handleAiAssist,
 									} )
@@ -1581,10 +1581,10 @@
 										},
 										window.MdsAdminUi && window.MdsAdminUi.AiIcon ? el( window.MdsAdminUi.AiIcon, { size: 15 } ) : null,
 										isAiMapping
-											? __('Asking AI…', 'mds-release-manager')
+											? __('Asking AI…', 'mds-release-studio')
 											: sprintf(
 													/* translators: %s: AI provider label. */
-													__('Ask AI to Map Columns (%s)', 'mds-release-manager'),
+													__('Ask AI to Map Columns (%s)', 'mds-release-studio'),
 													aiStatus.label
 												)
 									) ),
@@ -1598,7 +1598,7 @@
 										requestHeuristicMapping(headers, rows);
 									},
 								},
-								__('Reset Auto-Mapping', 'mds-release-manager')
+								__('Reset Auto-Mapping', 'mds-release-studio')
 							)
 						),
 						el(
@@ -1607,7 +1607,7 @@
 							el(
 								'label',
 								{ htmlFor: 'mds_csv_default_type' },
-								__('Default Release Type Fallback:', 'mds-release-manager')
+								__('Default Release Type Fallback:', 'mds-release-studio')
 							),
 							el(
 								'select',
@@ -1618,7 +1618,7 @@
 										setDefaultReleaseType(e.target.value);
 									},
 								},
-								el('option', { value: '' }, __('— None (Require CSV Column) —', 'mds-release-manager')),
+								el('option', { value: '' }, __('— None (Require CSV Column) —', 'mds-release-studio')),
 								releaseTypes.map(function (typeName) {
 									return el('option', { key: typeName, value: typeName }, typeName);
 								})
@@ -1634,25 +1634,25 @@
 							'div',
 							{ className: 'mds-csv-dryrun__item is-ok' },
 							el('strong', null, String(dryRun.ready)),
-							el('span', null, __('Ready to Import', 'mds-release-manager'))
+							el('span', null, __('Ready to Import', 'mds-release-studio'))
 						),
 						el(
 							'div',
 							{ className: 'mds-csv-dryrun__item' + (dryRun.missingUpc ? ' is-warn' : '') },
 							el('strong', null, String(dryRun.missingUpc)),
-							el('span', null, __('Missing UPC/EAN', 'mds-release-manager'))
+							el('span', null, __('Missing UPC/EAN', 'mds-release-studio'))
 						),
 						el(
 							'div',
 							{ className: 'mds-csv-dryrun__item' + (dryRun.missingType ? ' is-warn' : '') },
 							el('strong', null, String(dryRun.missingType)),
-							el('span', null, __('Missing Release Type', 'mds-release-manager'))
+							el('span', null, __('Missing Release Type', 'mds-release-studio'))
 						),
 						el(
 							'div',
 							{ className: 'mds-csv-dryrun__item' + (dryRun.duplicateUpcs ? ' is-warn' : '') },
 							el('strong', null, String(dryRun.duplicateUpcs)),
-							el('span', null, __('Duplicate UPCs in CSV', 'mds-release-manager'))
+							el('span', null, __('Duplicate UPCs in CSV', 'mds-release-studio'))
 						)
 					),
 
@@ -1662,7 +1662,7 @@
 							{ status: 'warning', isDismissible: false },
 							__(
 								'Map a column to UPC/EAN and either map a Release Type column or choose a Default Release Type Fallback above to continue.',
-								'mds-release-manager'
+								'mds-release-studio'
 							)
 						),
 
@@ -1675,10 +1675,10 @@
 							el(
 								'tr',
 								null,
-								el('th', null, __('CSV Column', 'mds-release-manager')),
-								el('th', null, __('Sample Values', 'mds-release-manager')),
-								el('th', null, __('Target MDS Field', 'mds-release-manager')),
-								el('th', null, __('Match', 'mds-release-manager'))
+								el('th', null, __('CSV Column', 'mds-release-studio')),
+								el('th', null, __('Sample Values', 'mds-release-studio')),
+								el('th', null, __('Target MDS Field', 'mds-release-studio')),
+								el('th', null, __('Match', 'mds-release-studio'))
 							)
 						),
 						el(
@@ -1704,7 +1704,7 @@
 											? samples.map(function (s, sIdx) {
 													return el('code', { key: sIdx, className: 'mds-csv-sample-chip' }, s);
 												})
-											: el('em', null, __('(empty)', 'mds-release-manager'))
+											: el('em', null, __('(empty)', 'mds-release-studio'))
 									),
 									el(
 										'td',
@@ -1714,7 +1714,7 @@
 											{
 												'aria-label': sprintf(
 													/* translators: %s: CSV column header name. */
-													__('Target MDS field for %s', 'mds-release-manager'),
+													__('Target MDS field for %s', 'mds-release-studio'),
 													header
 												),
 												value: item.target || '',
@@ -1751,7 +1751,7 @@
 									setStep(1);
 								},
 							},
-							__('Back', 'mds-release-manager')
+							__('Back', 'mds-release-studio')
 						),
 						el(
 							Button,
@@ -1764,12 +1764,12 @@
 							mode === 'purge_reload'
 								? sprintf(
 										/* translators: %d: row count. */
-										__('Purge Catalog & Import %d Releases', 'mds-release-manager'),
+										__('Purge Catalog & Import %d Releases', 'mds-release-studio'),
 										dryRun.ready
 									)
 								: sprintf(
 										/* translators: %d: row count. */
-										__('Start Import (%d Releases)', 'mds-release-manager'),
+										__('Start Import (%d Releases)', 'mds-release-studio'),
 										dryRun.ready
 									)
 						)
@@ -1781,7 +1781,7 @@
 				el(
 					'div',
 					{ className: 'mds-csv-progress-panel' },
-					el('h3', null, phaseLabel || __('Running…', 'mds-release-manager')),
+					el('h3', null, phaseLabel || __('Running…', 'mds-release-studio')),
 					el(
 						'div',
 						{
@@ -1809,20 +1809,20 @@
 									'div',
 									{ className: 'mds-csv-dryrun__item is-ok' },
 									el('strong', null, String(runResult.created)),
-									el('span', null, __('Created', 'mds-release-manager'))
+									el('span', null, __('Created', 'mds-release-studio'))
 								),
 								el(
 									'div',
 									{ className: 'mds-csv-dryrun__item is-ok' },
 									el('strong', null, String(runResult.updated)),
-									el('span', null, __('Updated', 'mds-release-manager'))
+									el('span', null, __('Updated', 'mds-release-studio'))
 								),
 								runResult.artistsRestored > 0 &&
 									el(
 										'div',
 										{ className: 'mds-csv-dryrun__item is-ok' },
 										el('strong', null, String(runResult.artistsRestored)),
-										el('span', null, __('Artists Restored', 'mds-release-manager'))
+										el('span', null, __('Artists Restored', 'mds-release-studio'))
 									),
 								el(
 									'div',
@@ -1841,7 +1841,7 @@
 										null,
 										sprintf(
 											/* translators: %1$d: identical count, %2$d: existing-skipped count, %3$d: duplicate CSV row count. */
-											__('Skipped (%1$d identical, %2$d existing, %3$d CSV dupes)', 'mds-release-manager'),
+											__('Skipped (%1$d identical, %2$d existing, %3$d CSV dupes)', 'mds-release-studio'),
 											runResult.unchanged || 0,
 											runResult.skippedExisting || 0,
 											runResult.skippedCsvDupes || 0
@@ -1857,7 +1857,7 @@
 											null,
 											String(runResult.purgedHub + runResult.purgedSpokes)
 										),
-										el('span', null, __('Purged Before Import', 'mds-release-manager'))
+										el('span', null, __('Purged Before Import', 'mds-release-studio'))
 									),
 								el(
 									'div',
@@ -1867,7 +1867,7 @@
 											(runResult.errors.length ? ' is-warn' : ''),
 									},
 									el('strong', null, String(runResult.errors.length)),
-									el('span', null, __('Errors', 'mds-release-manager'))
+									el('span', null, __('Errors', 'mds-release-studio'))
 								)
 							),
 
@@ -1880,7 +1880,7 @@
 										null,
 										sprintf(
 											/* translators: %d: error count. */
-											__('Row Errors (%d)', 'mds-release-manager'),
+											__('Row Errors (%d)', 'mds-release-studio'),
 											runResult.errors.length
 										)
 									),
@@ -1903,7 +1903,7 @@
 										disabled: isRunning,
 										onClick: resetWizard,
 									},
-									__('Import Another File', 'mds-release-manager')
+									__('Import Another File', 'mds-release-studio')
 								)
 							)
 						)
@@ -1924,18 +1924,18 @@
 					node.style.display = isCsv ? '' : 'none';
 				});
 				if (fmt === 'json') {
-					exportSubmitBtn.textContent = __('Export to JSON', 'mds-release-manager');
+					exportSubmitBtn.textContent = __('Export to JSON', 'mds-release-studio');
 				} else if (fmt === 'xml') {
-					exportSubmitBtn.textContent = __('Export to XML', 'mds-release-manager');
+					exportSubmitBtn.textContent = __('Export to XML', 'mds-release-studio');
 				} else {
-					exportSubmitBtn.textContent = __('Export to CSV', 'mds-release-manager');
+					exportSubmitBtn.textContent = __('Export to CSV', 'mds-release-studio');
 				}
 			};
 			exportFormatSelect.addEventListener('change', syncExportFormatUi);
 			syncExportFormatUi();
 		}
 
-		var pageMount = document.getElementById('mds-rm-csv-page-root');
+		var pageMount = document.getElementById('mds-rs-csv-page-root');
 		if (pageMount && window.MdsAdminUi && window.MdsAdminUi.PageShell) {
 			if (typeof createRoot === 'function') {
 				createRoot(pageMount).render(el(CsvPageApp, null));

@@ -18,8 +18,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     env:
-      PLUGIN_SLUG: mds-release-manager
-      PLUGIN_NAME: MDS Release Manager
+      PLUGIN_SLUG: mds-release-studio
+      PLUGIN_NAME: Release Studio
 
     steps:
       - name: Resolve tag and version

@@ -2,12 +2,12 @@
 /**
  * Renders artist discographies.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Frontend;
+namespace MDS\ReleaseStudio\Frontend;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -15,138 +15,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Renders the paginated list of releases associated with an Artist. */
 final class Discography {
-	/**
-	 * Render discography from shortcode.
-	 *
-	 * @param array<string, mixed>|string $attributes Shortcode attributes.
-	 * @return string The rendered HTML.
-	 */
-	public static function shortcode( array|string $attributes = array() ): string {
-		$attributes     = is_array( $attributes ) ? $attributes : array();
-		$style_fields   = array(
-			'link-color',
-			'link-decoration',
-			'table-radius',
-			'table-background',
-			'table-color',
-			'table-font-family',
-			'table-font-size',
-			'table-font-style',
-			'table-font-weight',
-			'table-line-height',
-			'header-background',
-			'header-color',
-			'header-font-family',
-			'header-font-size',
-			'header-font-style',
-			'header-font-weight',
-			'header-line-height',
-			'header-text-align',
-			'body-background',
-			'body-color',
-			'body-font-family',
-			'body-font-size',
-			'body-font-style',
-			'body-font-weight',
-			'body-line-height',
-			'body-text-align',
-			'table-margin-top',
-			'table-margin-right',
-			'table-margin-bottom',
-			'table-margin-left',
-			'table-padding-top',
-			'table-padding-right',
-			'table-padding-bottom',
-			'table-padding-left',
-			'cell-padding-top',
-			'cell-padding-right',
-			'cell-padding-bottom',
-			'cell-padding-left',
-			'table-border-width',
-			'table-border-color',
-			'table-border-style',
-			'cell-border-width',
-			'cell-border-color',
-			'cell-border-style',
-			'stripe-background',
-		);
-		$wrapper_fields = array(
-			'wrapper_background',
-			'wrapper_text_color',
-			'wrapper_link_color',
-			'wrapper_font_size',
-			'wrapper_font_family',
-			'wrapper_font_weight',
-			'wrapper_font_style',
-			'wrapper_line_height',
-			'wrapper_letter_spacing',
-			'wrapper_margin',
-			'wrapper_padding',
-			'wrapper_border_color',
-			'wrapper_border_radius',
-			'wrapper_border_style',
-			'wrapper_border_width',
-		);
-		$defaults       = array(
-			'artist_id' => 0,
-			'striped'   => '',
-			'view'      => 'cards',
-			'per_page'  => 10,
-		);
-		foreach ( $style_fields as $field ) {
-			$defaults[ str_replace( '-', '_', $field ) ] = '';
-		}
-		foreach ( $wrapper_fields as $field ) {
-			$defaults[ $field ] = '';
-		}
-		$attributes  = shortcode_atts( $defaults, $attributes, 'artist-discography' );
-		$artist_id   = absint( $attributes['artist_id'] );
-		$table_style = array();
-		foreach ( $style_fields as $field ) {
-			$attribute = str_replace( '-', '_', $field );
-			if ( isset( $attributes[ $attribute ] ) ) {
-				$table_style[ $field ] = $attributes[ $attribute ];
-			}
-		}
-		if ( '1' === $attributes['striped'] ) {
-			$table_style['striped'] = true;
-		} elseif ( '0' === $attributes['striped'] || '' === $attributes['striped'] ) {
-			$table_style['striped'] = false;
-		} else {
-			\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Artist Discography shortcode option: striped' );
-		}
-
-		$content = self::render(
-			$artist_id ? $artist_id : get_the_ID(),
-			array(
-				'view'     => $attributes['view'],
-				'per_page' => $attributes['per_page'],
-			)
-		);
-		if ( '' === $content ) {
-			return '';
-		}
-		$style = self::shortcode_wrapper_style( $attributes ) . self::table_style_variables( $table_style );
-		if ( '' === $style ) {
-			return $content;
-		}
-
-		if ( ! wp_style_is( 'mds-rm-discography-block', 'registered' ) ) {
-			$style_file = 'blocks/artist-discography/style.css';
-			wp_register_style( 'mds-rm-discography-block', MDS_RM_URL . $style_file, array(), filemtime( MDS_RM_PATH . $style_file ) );
-		}
-		wp_enqueue_style( 'mds-rm-discography-block' );
-
-		$classes = array( 'wp-block-mds-rm-artist-discography' );
-		if ( '' !== \MDS\ReleaseManager\Blocks\ReleaseMeta::valid_style( $attributes['wrapper_text_color'] ?? '', 'color' ) ) {
-			$classes[] = 'has-text-color';
-		}
-		if ( '' !== \MDS\ReleaseManager\Blocks\ReleaseMeta::valid_style( $attributes['wrapper_font_size'] ?? '', 'font_size' ) ) {
-			$classes[] = 'has-custom-font-size';
-		}
-		return '<div class="' . esc_attr( implode( ' ', $classes ) ) . '" style="' . esc_attr( rtrim( $style, ';' ) ) . '">' . $content . '</div>';
-	}
-
 	/**
 	 * Render discography from block.
 	 *
@@ -226,49 +94,10 @@ final class Discography {
 			if ( is_string( $value ) && preg_match( $presets[ $type ], $value ) ) {
 				$css .= "--mds-discography-$field:$value;";
 			} elseif ( null !== $value && '' !== $value && false !== $value ) {
-				\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Artist Discography style: ' . $field );
+				\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid Artist Discography style: ' . $field );
 			}
 		}
 		return $css;
-	}
-
-	/**
-	 * Builds validated inline styles for the shortcode wrapper.
-	 *
-	 * @param array $attributes Shortcode attributes.
-	 * @return string CSS declarations.
-	 */
-	private static function shortcode_wrapper_style( array $attributes ): string {
-		$fields       = array(
-			'wrapper_background'     => array( 'background-color', 'color' ),
-			'wrapper_text_color'     => array( 'color', 'color' ),
-			'wrapper_link_color'     => array( '--wp--style--color--link', 'color' ),
-			'wrapper_font_size'      => array( 'font-size', 'font_size' ),
-			'wrapper_font_family'    => array( 'font-family', 'font' ),
-			'wrapper_font_weight'    => array( 'font-weight', 'weight' ),
-			'wrapper_font_style'     => array( 'font-style', 'font_style' ),
-			'wrapper_line_height'    => array( 'line-height', 'line_height' ),
-			'wrapper_letter_spacing' => array( 'letter-spacing', 'length' ),
-			'wrapper_margin'         => array( 'margin', 'spacing' ),
-			'wrapper_padding'        => array( 'padding', 'spacing' ),
-			'wrapper_border_color'   => array( 'border-color', 'color' ),
-			'wrapper_border_radius'  => array( 'border-radius', 'spacing' ),
-			'wrapper_border_style'   => array( 'border-style', 'border_style' ),
-			'wrapper_border_width'   => array( 'border-width', 'spacing' ),
-		);
-		$declarations = array();
-		foreach ( $fields as $attribute => $field ) {
-			if ( ! isset( $attributes[ $attribute ] ) ) {
-				continue;
-			}
-			$value = \MDS\ReleaseManager\Blocks\ReleaseMeta::valid_style( $attributes[ $attribute ], $field[1] );
-			if ( '' !== $value ) {
-				$declarations[] = $field[0] . ':' . $value;
-			} elseif ( ! is_scalar( $attributes[ $attribute ] ) || '' !== (string) $attributes[ $attribute ] ) {
-				\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Artist Discography shortcode style: ' . $attribute );
-			}
-		}
-		return $declarations ? implode( ';', $declarations ) . ';' : '';
 	}
 
 	/**
@@ -285,7 +114,7 @@ final class Discography {
 		}
 		$uuid = get_post_meta( $artist->ID, '_mds_artist_uuid', true );
 		if ( ! is_string( $uuid ) || '' === $uuid ) {
-			return '<p class="mds-discography__empty">' . esc_html__( 'No releases found.', 'mds-release-manager' ) . '</p>';
+			return '<p class="mds-discography__empty">' . esc_html__( 'No releases found.', 'mds-release-studio' ) . '</p>';
 		}
 
 		$page_key = 'mds_discography_page_' . $artist->ID;
@@ -319,18 +148,18 @@ final class Discography {
 			)
 		);
 		$columns  = apply_filters(
-			'mds_rm_discography_columns',
+			'mds_rs_discography_columns',
 			array(
-				'title'        => __( 'Title', 'mds-release-manager' ),
-				'upc_ean'      => __( 'UPC/EAN', 'mds-release-manager' ),
-				'record_label' => __( 'Label', 'mds-release-manager' ),
-				'distributor'  => __( 'Distributor', 'mds-release-manager' ),
-				'release_year' => __( 'Release Year', 'mds-release-manager' ),
+				'title'        => __( 'Title', 'mds-release-studio' ),
+				'upc_ean'      => __( 'UPC/EAN', 'mds-release-studio' ),
+				'record_label' => __( 'Label', 'mds-release-studio' ),
+				'distributor'  => __( 'Distributor', 'mds-release-studio' ),
+				'release_year' => __( 'Release Year', 'mds-release-studio' ),
 			),
 			$artist
 		);
 		if ( ! is_array( $columns ) || ! $columns ) {
-			\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid discography columns.' );
+			\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid discography columns.' );
 			return '';
 		}
 		$columns = array_filter(
@@ -341,7 +170,7 @@ final class Discography {
 			ARRAY_FILTER_USE_BOTH
 		);
 		if ( ! $columns ) {
-			\MDS\ReleaseManager\Core\Logger::diagnostic( 'Discography has no valid columns.' );
+			\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Discography has no valid columns.' );
 			return '';
 		}
 
@@ -354,17 +183,17 @@ final class Discography {
 			 * @param int[]    $release_ids Release post IDs on the current Discography page.
 			 * @param \WP_Post $artist      Artist post object.
 			 */
-			do_action( 'mds_rm_before_discography_render', $discography_release_ids, $artist );
+			do_action( 'mds_rs_before_discography_render', $discography_release_ids, $artist );
 		}
 
 		ob_start();
 		?>
-		<section class="mds-discography" data-mds-discography data-default-view="<?php echo esc_attr( $view ); ?>" aria-label="<?php esc_attr_e( 'Discography', 'mds-release-manager' ); ?>">
+		<section class="mds-discography" data-mds-discography data-default-view="<?php echo esc_attr( $view ); ?>" aria-label="<?php esc_attr_e( 'Discography', 'mds-release-studio' ); ?>">
 			<div class="mds-discography__header">
-				<h2><?php esc_html_e( 'Discography', 'mds-release-manager' ); ?></h2>
-				<div class="mds-discography__views" role="group" aria-label="<?php esc_attr_e( 'Discography view', 'mds-release-manager' ); ?>">
-					<button type="button" class="mds-discography__view" data-view="cards" aria-pressed="<?php echo 'cards' === $view ? 'true' : 'false'; ?>"><?php esc_html_e( 'Cards', 'mds-release-manager' ); ?></button>
-					<button type="button" class="mds-discography__view" data-view="list" aria-pressed="<?php echo 'list' === $view ? 'true' : 'false'; ?>"><?php esc_html_e( 'List', 'mds-release-manager' ); ?></button>
+				<h2><?php esc_html_e( 'Discography', 'mds-release-studio' ); ?></h2>
+				<div class="mds-discography__views" role="group" aria-label="<?php esc_attr_e( 'Discography view', 'mds-release-studio' ); ?>">
+					<button type="button" class="mds-discography__view" data-view="cards" aria-pressed="<?php echo 'cards' === $view ? 'true' : 'false'; ?>"><?php esc_html_e( 'Cards', 'mds-release-studio' ); ?></button>
+					<button type="button" class="mds-discography__view" data-view="list" aria-pressed="<?php echo 'list' === $view ? 'true' : 'false'; ?>"><?php esc_html_e( 'List', 'mds-release-studio' ); ?></button>
 				</div>
 			</div>
 			<?php if ( $query->posts ) : ?>
@@ -397,9 +226,9 @@ final class Discography {
 									} else {
 										$value = '';
 									}
-									$value = apply_filters( 'mds_rm_discography_cell', $value, $key, $release, $artist );
+									$value = apply_filters( 'mds_rs_discography_cell', $value, $key, $release, $artist );
 									if ( ! is_string( $value ) ) {
-										\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid discography cell value for ' . $key );
+										\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid discography cell value for ' . $key );
 										$value = '';
 									}
 									?>
@@ -411,10 +240,10 @@ final class Discography {
 					</table>
 				</div>
 			<?php else : ?>
-				<p class="mds-discography__empty"><?php esc_html_e( 'No releases found on this page.', 'mds-release-manager' ); ?></p>
+				<p class="mds-discography__empty"><?php esc_html_e( 'No releases found on this page.', 'mds-release-studio' ); ?></p>
 			<?php endif; ?>
 			<?php if ( $query->max_num_pages > 1 ) : ?>
-				<nav class="mds-discography__pagination" aria-label="<?php esc_attr_e( 'Discography pages', 'mds-release-manager' ); ?>">
+				<nav class="mds-discography__pagination" aria-label="<?php esc_attr_e( 'Discography pages', 'mds-release-studio' ); ?>">
 					<?php
 					echo wp_kses_post(
 						paginate_links(
@@ -423,8 +252,8 @@ final class Discography {
 								'format'    => '',
 								'current'   => $page,
 								'total'     => $query->max_num_pages,
-								'prev_text' => __( 'Previous', 'mds-release-manager' ),
-								'next_text' => __( 'Next', 'mds-release-manager' ),
+								'prev_text' => __( 'Previous', 'mds-release-studio' ),
+								'next_text' => __( 'Next', 'mds-release-studio' ),
 							)
 						)
 					);
@@ -449,12 +278,18 @@ final class Discography {
 		$permalink    = (string) get_permalink( $release );
 		$cover        = get_the_post_thumbnail_url( $release, 'medium' );
 		$year         = '0000-00-00 00:00:00' !== $release->post_date ? substr( $release->post_date, 0, 4 ) : '';
-		$buy_url      = \MDS\ReleaseManager\Core\ReleaseModel::get_primary_buy_now_url( $release->ID );
+		$buy_url      = \MDS\ReleaseStudio\Core\ReleaseModel::get_primary_buy_now_url( $release->ID );
 		$streaming    = get_post_meta( $release->ID, 'streaming_links', true );
 		$streaming    = is_string( $streaming ) ? json_decode( $streaming, true ) : array();
 		$listen_url   = is_array( $streaming ) ? (string) reset( $streaming ) : '';
 		$action_url   = '' !== esc_url( $buy_url ) ? $buy_url : ( '' !== esc_url( $listen_url ) ? $listen_url : $permalink );
-		$action_label = '' !== esc_url( $buy_url ) ? __( 'Buy', 'mds-release-manager' ) : ( '' !== esc_url( $listen_url ) ? __( 'Listen', 'mds-release-manager' ) : __( 'View Release', 'mds-release-manager' ) );
+		$action_label = '' !== esc_url( $buy_url ) ? __( 'Buy', 'mds-release-studio' ) : ( '' !== esc_url( $listen_url ) ? __( 'Listen', 'mds-release-studio' ) : __( 'View Release', 'mds-release-studio' ) );
+		$words        = preg_split( '/\s+/', trim( (string) $title ) );
+		$words        = is_array( $words ) ? $words : array();
+		$initials     = '';
+		foreach ( array_slice( array_values( array_filter( $words, 'strlen' ) ), 0, 2 ) as $word ) {
+			$initials .= strtoupper( substr( (string) $word, 0, 1 ) );
+		}
 
 		ob_start();
 		?>
@@ -463,7 +298,10 @@ final class Discography {
 				<?php if ( is_string( $cover ) && '' !== $cover ) : ?>
 					<img src="<?php echo esc_url( $cover ); ?>" alt="<?php echo esc_attr( $title ); ?>" loading="lazy" decoding="async" />
 				<?php else : ?>
-					<span class="mds-discography__placeholder" aria-hidden="true"></span>
+					<span class="mds-discography__placeholder" aria-hidden="true">
+						<span class="mds-discography__placeholder-mark"><?php echo esc_html( '' !== $initials ? $initials : '♪' ); ?></span>
+						<span class="mds-discography__placeholder-label"><?php echo esc_html( $title ); ?></span>
+					</span>
 				<?php endif; ?>
 			</a>
 			<div class="mds-discography__card-body">
@@ -483,8 +321,8 @@ final class Discography {
 	/** Enqueues the tiny progressive-enhancement view switcher. */
 	private static function enqueue_view_assets(): void {
 		$script = 'blocks/artist-discography/view.js';
-		if ( file_exists( MDS_RM_PATH . $script ) ) {
-			wp_enqueue_script( 'mds-rm-discography-view', MDS_RM_URL . $script, array(), (string) filemtime( MDS_RM_PATH . $script ), true );
+		if ( file_exists( MDS_RS_PATH . $script ) ) {
+			wp_enqueue_script( 'mds-rs-discography-view', MDS_RS_URL . $script, array(), (string) filemtime( MDS_RS_PATH . $script ), true );
 		}
 	}
 }

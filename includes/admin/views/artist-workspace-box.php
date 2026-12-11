@@ -2,7 +2,7 @@
 /**
  * Unified native WordPress React Artist Manager meta box mount point.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);

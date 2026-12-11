@@ -7,7 +7,7 @@
  * and the built-in WordPress Template Selector while allowing themes and site
  * owners to customize or override them cleanly.
  *
- * @package   MDS\ReleaseManager
+ * @package   MDS\ReleaseStudio
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
  * @license   GPL-3.0-or-later
  * @since     2.2.0
@@ -15,7 +15,7 @@
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Frontend;
+namespace MDS\ReleaseStudio\Frontend;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -48,30 +48,30 @@ final class BlockTemplates {
 		}
 
 		register_block_template(
-			'mds-release-manager//archive-release',
+			'mds-release-studio//archive-release',
 			array(
-				'title'       => __( 'Release Archive', 'mds-release-manager' ),
-				'description' => __( 'Displays the filterable, searchable Release Archive catalog grid.', 'mds-release-manager' ),
+				'title'       => __( 'Release Archive', 'mds-release-studio' ),
+				'description' => __( 'Displays the filterable, searchable Release Archive catalog grid.', 'mds-release-studio' ),
 				'content'     => self::archive_release_markup(),
 				'post_types'  => array( 'release' ),
 			)
 		);
 
 		register_block_template(
-			'mds-release-manager//single-release',
+			'mds-release-studio//single-release',
 			array(
-				'title'       => __( 'Single Release', 'mds-release-manager' ),
-				'description' => __( 'Default layout for an individual Release page.', 'mds-release-manager' ),
+				'title'       => __( 'Single Release', 'mds-release-studio' ),
+				'description' => __( 'Default layout for an individual Release page.', 'mds-release-studio' ),
 				'content'     => self::single_release_markup(),
 				'post_types'  => array( 'release' ),
 			)
 		);
 
 		register_block_template(
-			'mds-release-manager//single-artist',
+			'mds-release-studio//single-artist',
 			array(
-				'title'       => __( 'Single Artist', 'mds-release-manager' ),
-				'description' => __( 'Default layout for an individual Artist profile page.', 'mds-release-manager' ),
+				'title'       => __( 'Single Artist', 'mds-release-studio' ),
+				'description' => __( 'Default layout for an individual Artist profile page.', 'mds-release-studio' ),
 				'content'     => self::single_artist_markup(),
 				'post_types'  => array( 'artist' ),
 			)
@@ -79,7 +79,7 @@ final class BlockTemplates {
 	}
 
 	/**
-	 * Block markup for `mds-release-manager//archive-release`.
+	 * Block markup for `mds-release-studio//archive-release`.
 	 *
 	 * @return string Block template HTML.
 	 */
@@ -91,7 +91,12 @@ final class BlockTemplates {
 				'<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->',
 				'<main class="wp-block-group">',
 				'<!-- wp:query-title {"type":"archive","showPrefix":false} /-->',
-				'<!-- wp:mds-rm/catalog-explorer /-->',
+				'<!-- wp:query {"query":{"postType":"release","perPage":12,"order":"desc","orderBy":"date","inherit":true}} -->',
+				'<div class="wp-block-query"><!-- wp:post-template -->',
+				'<!-- wp:post-featured-image {"isLink":true} /-->',
+				'<!-- wp:post-title {"isLink":true,"level":3} /-->',
+				'<!-- /wp:post-template --></div>',
+				'<!-- /wp:query -->',
 				'</main>',
 				'<!-- /wp:group -->',
 				'<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->',
@@ -100,7 +105,7 @@ final class BlockTemplates {
 	}
 
 	/**
-	 * Block markup for `mds-release-manager//single-release`.
+	 * Block markup for `mds-release-studio//single-release`.
 	 *
 	 * @return string Block template HTML.
 	 */
@@ -121,7 +126,7 @@ final class BlockTemplates {
 	}
 
 	/**
-	 * Block markup for `mds-release-manager//single-artist`.
+	 * Block markup for `mds-release-studio//single-artist`.
 	 *
 	 * @return string Block template HTML.
 	 */

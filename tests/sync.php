@@ -41,8 +41,8 @@ class WP_Error {
 }
 
 $GLOBALS['site_options'] = array(
-	'mds_rm_master_blog_id' => 1,
-	'mds_rm_spoke_sites'    => array( 2, 3, 4 ), // 2=WC store A, 3=WC store B, 4=Non-WC editorial spoke.
+	'mds_rs_master_blog_id' => 1,
+	'mds_rs_spoke_sites'    => array( 2, 3, 4 ), // 2=WC store A, 3=WC store B, 4=Non-WC editorial spoke.
 );
 $GLOBALS['filters']      = array();
 $GLOBALS['posts']        = array(
@@ -122,7 +122,7 @@ function get_sites( array $args = array() ): array {
 function get_blog_option( int $blog_id, string $option, mixed $default = false ): mixed {
 	if ( 'active_plugins' === $option ) {
 		if ( in_array( $blog_id, array( 1, 2, 3, 4 ), true ) ) {
-			return array( 'mds-release-manager/mds-release-manager.php' );
+			return array( 'mds-release-studio/mds-release-studio.php' );
 		}
 		return array( 'mds-cloud-gateway/mds-cloud-gateway.php' );
 	}
@@ -131,9 +131,9 @@ function get_blog_option( int $blog_id, string $option, mixed $default = false )
 
 require __DIR__ . '/../vendor/autoload.php';
 
-use MDS\ReleaseManager\Core\Sync;
-use MDS\ReleaseManager\Core\Sync\SyncQueue;
-use MDS\ReleaseManager\Core\Sync\SyncTransportInterface;
+use MDS\ReleaseStudio\Core\Sync;
+use MDS\ReleaseStudio\Core\Sync\SyncQueue;
+use MDS\ReleaseStudio\Core\Sync\SyncTransportInterface;
 
 function assert_sync( bool $cond, string $msg ): void {
 	if ( ! $cond ) {
@@ -141,11 +141,22 @@ function assert_sync( bool $cond, string $msg ): void {
 	}
 }
 
-// 1. Base spoke resolution reads `mds_rm_spoke_sites` (excluding hub).
-assert_sync( array( 2, 3, 4 ) === Sync::base_spoke_sites(), 'Base spokes must load from mds_rm_spoke_sites.' );
+// Site-specific capabilities are extension-owned and enter core through a neutral hook.
+$GLOBALS['filters']['mds_rs_network_site_info'] = static function ( array $site_info ): array {
+	if ( in_array( (int) $site_info['blog_id'], array( 2, 3 ), true ) ) {
+		$site_info['is_store']             = true;
+		$site_info['capabilities']['store'] = true;
+	}
+	return $site_info;
+};
+$topology = Sync::discover_network_sites();
+assert_sync( true === $topology[2]['is_store'] && false === $topology[4]['is_store'], 'Network topology must accept extension-owned neutral site capabilities.' );
+
+// 1. Base spoke resolution reads `mds_rs_spoke_sites` (excluding hub).
+assert_sync( array( 2, 3, 4 ) === Sync::base_spoke_sites(), 'Base spokes must load from mds_rs_spoke_sites.' );
 
 // 2. Option B scoping: WooCommerce strips unassigned WC stores (2, 3) and adds only assigned store (2), preserving non-WC spoke (4).
-$GLOBALS['filters']['mds_rm_sync_target_sites'] = static function ( array $targets, int $post_id, string $post_type ): array {
+$GLOBALS['filters']['mds_rs_sync_target_sites'] = static function ( array $targets, int $post_id, string $post_type ): array {
 	$all_wc   = array( 2, 3 );
 	$non_wc   = array_values( array_diff( $targets, $all_wc ) );
 	$assigned = array( 2 );
@@ -183,7 +194,7 @@ $fake_transport = new class( $pushed, $tombstoned ) implements SyncTransportInte
 	}
 };
 
-$GLOBALS['filters']['mds_rm_register_sync_transports'] = static fn(): array => array( $fake_transport );
+$GLOBALS['filters']['mds_rs_register_sync_transports'] = static fn(): array => array( $fake_transport );
 
 $batch_res = Sync::broadcast_batch_to_spokes( array( array( 'id' => 10, 'post_type' => 'artist' ) ) );
 assert_sync( true === ( $batch_res['artist:10'] ?? false ), 'Batch broadcast must succeed through custom transport.' );

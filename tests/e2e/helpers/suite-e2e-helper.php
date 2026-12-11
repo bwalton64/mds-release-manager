@@ -180,17 +180,17 @@ if ( 'set-tier' === $cmd ) {
 
 	$result = null;
 	if ( 'free' === $tier ) {
-		if ( class_exists( \MDS\Backstage\Api\LicenseBroker::class ) && method_exists( \MDS\Backstage\Api\LicenseBroker::class, 'deactivate' ) ) {
-			\MDS\Backstage\Api\LicenseBroker::deactivate();
+		if ( class_exists( \MDS\SystemManager\Hub\Api\LicenseBroker::class ) && method_exists( \MDS\SystemManager\Hub\Api\LicenseBroker::class, 'deactivate' ) ) {
+			\MDS\SystemManager\Hub\Api\LicenseBroker::deactivate();
 		} else {
 			$free_state = array( 'active' => false, 'tier' => 'free', 'access_level' => 'free', 'tier_name' => 'Free', 'feature_matrix' => array() );
 			update_site_option( 'mds_bs_license_state', $free_state );
 			update_blog_option( $hub_blog_id, 'mds_bs_license_state', $free_state );
 		}
-		$result = \MDS\Backstage\Api\LicenseBroker::get_status();
+		$result = \MDS\SystemManager\Hub\Api\LicenseBroker::get_status();
 	} elseif ( ! empty( $state['licenses'][ $tier ]['key'] ) ) {
 		$key = (string) $state['licenses'][ $tier ]['key'];
-		$res = \MDS\Backstage\Api\LicenseBroker::activate( $key );
+		$res = \MDS\SystemManager\Hub\Api\LicenseBroker::activate( $key );
 		if ( is_wp_error( $res ) ) {
 			fwrite( STDERR, 'License activation failed for ' . $tier . ': ' . $res->get_error_message() . "\n" );
 			exit( 1 );
@@ -227,7 +227,7 @@ if ( 'onboarding-reset' === $cmd ) {
 	$state = $load_state();
 	$user  = get_user_by( 'login', (string) ( $state['username'] ?? 'mds_e2e_admin' ) );
 	if ( $user ) {
-		delete_user_meta( (int) $user->ID, 'mds_rm_release_studio_onboarding' );
+		delete_user_meta( (int) $user->ID, 'mds_rs_release_studio_onboarding' );
 	}
 	echo 'MDS_E2E_JSON:' . wp_json_encode( array( 'ok' => true, 'reset' => true ) ) . "\n";
 	exit( 0 );
@@ -277,8 +277,8 @@ if ( 'cleanup' === $cmd ) {
 	}
 	foreach ( array_values( array_unique( $e2e_uids ) ) as $uid ) {
 		if ( $uid > 1 ) {
-			delete_user_meta( $uid, 'mds_rm_release_studio_onboarding' );
-			delete_user_meta( $uid, 'mds_rm_release_pipeline_views' );
+			delete_user_meta( $uid, 'mds_rs_release_studio_onboarding' );
+			delete_user_meta( $uid, 'mds_rs_release_pipeline_views' );
 			if ( function_exists( 'revoke_super_admin' ) ) {
 				revoke_super_admin( $uid );
 			}

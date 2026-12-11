@@ -4,7 +4,7 @@
 	const { Button, ComboboxControl, Notice, PanelBody, RangeControl, SelectControl } = wp.components;
 	const { __, sprintf } = wp.i18n;
 	const ServerSideRender = wp.serverSideRender.ServerSideRender || wp.serverSideRender;
-	const name = 'mds-rm/artist-discography';
+	const name = 'mds-rs/artist-discography';
 	const requestTimeout = 30000;
 
 	function useArtists(path, delay, collection = false, enabled = true) {
@@ -63,7 +63,7 @@
 	}
 
 	function artistTitle(artist) {
-		return wp.htmlEntities.decodeEntities(artist.title.rendered) || __('Untitled Artist', 'mds-release-manager');
+		return wp.htmlEntities.decodeEntities(artist.title.rendered) || __('Untitled Artist', 'mds-release-studio');
 	}
 
 	function Edit({ attributes, setAttributes, context = {}, isSelected }) {
@@ -81,18 +81,18 @@
 		const available = selected.data?.status === 'publish';
 		const missing = artistId && (selected.data && !available || [401, 403, 404].includes(selected.error?.data?.status));
 		// translators: %s: Current Artist title.
-		const currentArtistMessage = __('Using the current Artist: %s.', 'mds-release-manager');
+		const currentArtistMessage = __('Using the current Artist: %s.', 'mds-release-studio');
 		const options = (results.data || []).map(option);
 		if (available && !options.some(({ value }) => value === String(artistId))) {
 			options.unshift(option(selected.data));
 		}
 		return el('div', blockProps,
-			el(InspectorControls, null, el(PanelBody, { title: __('Artist Discography', 'mds-release-manager') },
+			el(InspectorControls, null, el(PanelBody, { title: __('Artist Discography', 'mds-release-studio') },
 				el(ComboboxControl, {
-					label: __('Artist', 'mds-release-manager'),
+					label: __('Artist', 'mds-release-studio'),
 					help: !artistId && contextual.data
 						? sprintf(currentArtistMessage, artistTitle(contextual.data))
-						: __('Leave blank to use the current Artist.', 'mds-release-manager'),
+						: __('Leave blank to use the current Artist.', 'mds-release-studio'),
 					value: artistId ? String(artistId) : null,
 					options,
 					isLoading: results.loading || selected.loading,
@@ -100,36 +100,35 @@
 					onChange: (value) => setAttributes({ artistId: Number(value) || 0 }),
 				}),
 				el(SelectControl, {
-					label: __('Default View', 'mds-release-manager'),
+					label: __('Default View', 'mds-release-studio'),
 					value: attributes.view || 'cards',
 					options: [
-						{ label: __('Cards', 'mds-release-manager'), value: 'cards' },
-						{ label: __('Compact List', 'mds-release-manager'), value: 'list' },
+						{ label: __('Cards', 'mds-release-studio'), value: 'cards' },
+						{ label: __('Compact List', 'mds-release-studio'), value: 'list' },
 					],
 					onChange: (view) => setAttributes({ view }),
 				}),
 				el(RangeControl, {
-					label: __('Releases Per Page', 'mds-release-manager'),
+					label: __('Releases Per Page', 'mds-release-studio'),
 					value: attributes.perPage || 10,
 					min: 1,
 					max: 50,
 					onChange: (perPage) => setAttributes({ perPage }),
 				}),
-				!!artistId && el(Button, { variant: 'secondary', onClick: () => setAttributes({ artistId: 0 }) }, __('Use current Artist', 'mds-release-manager')),
-				page > 1 && el(Button, { variant: 'tertiary', onClick: () => setPage(page - 1) }, __('Previous results', 'mds-release-manager')),
-				page < results.pages && el(Button, { variant: 'tertiary', onClick: () => setPage(page + 1) }, __('Next results', 'mds-release-manager')),
+				!!artistId && el(Button, { variant: 'secondary', onClick: () => setAttributes({ artistId: 0 }) }, __('Use current Artist', 'mds-release-studio')),
+				page > 1 && el(Button, { variant: 'tertiary', onClick: () => setPage(page - 1) }, __('Previous results', 'mds-release-studio')),
+				page < results.pages && el(Button, { variant: 'tertiary', onClick: () => setPage(page + 1) }, __('Next results', 'mds-release-studio')),
 				results.error && el(Notice, { status: 'warning', isDismissible: false },
-					results.error.code === 'rest_post_invalid_page_number' ? __('No more Artists match this search.', 'mds-release-manager') : __('Artist search failed. Change the search to try again.', 'mds-release-manager'))
+					results.error.code === 'rest_post_invalid_page_number' ? __('No more Artists match this search.', 'mds-release-studio') : __('Artist search failed. Change the search to try again.', 'mds-release-studio'))
 			)),
-			el(window.mdsRmDiscographyTableControls, { value: attributes.tableStyles || {}, defaults: mdsDiscography.tableStyles || {}, onChange: (tableStyles) => setAttributes({ tableStyles }) }),
-			missing ? el(Notice, { status: 'warning', isDismissible: false }, __('The selected Artist is unavailable. Choose another Artist or clear the selection.', 'mds-release-manager'))
-				: selected.error ? el(Notice, { status: 'warning', isDismissible: false }, __('The selected Artist could not be checked. The saved selection has not changed.', 'mds-release-manager'))
+			missing ? el(Notice, { status: 'warning', isDismissible: false }, __('The selected Artist is unavailable. Choose another Artist or clear the selection.', 'mds-release-studio'))
+				: selected.error ? el(Notice, { status: 'warning', isDismissible: false }, __('The selected Artist could not be checked. The saved selection has not changed.', 'mds-release-studio'))
 					: artistId || contextId ? el(ServerSideRender, {
 						block: name,
 						attributes: { ...attributes, artistId: artistId || contextId },
 						skipBlockSupportAttributes: true,
 						httpMethod: 'POST',
-					}) : el(Fragment, null, __('Select an Artist to preview the discography.', 'mds-release-manager'))
+					}) : el(Fragment, null, __('Select an Artist to preview the discography.', 'mds-release-studio'))
 		);
 	}
 

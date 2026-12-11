@@ -5,7 +5,7 @@
  *
  * Run: php tests/theme-scheme-and-archive.php
  *
- * @package   MDS\ReleaseManager
+ * @package   MDS\ReleaseStudio
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
  * @license   GPL-3.0-or-later
  */
@@ -89,8 +89,8 @@ require_once dirname( __DIR__ ) . '/src/Blocks/ReleaseMeta.php';
 require_once dirname( __DIR__ ) . '/src/Frontend/TemplateDefaults.php';
 require_once dirname( __DIR__ ) . '/src/Frontend/ThemeScheme.php';
 
-use MDS\ReleaseManager\Frontend\TemplateDefaults;
-use MDS\ReleaseManager\Frontend\ThemeScheme;
+use MDS\ReleaseStudio\Frontend\TemplateDefaults;
+use MDS\ReleaseStudio\Frontend\ThemeScheme;
 
 $assertions = 0;
 function mds_assert_same( mixed $expected, mixed $actual, string $label ): void {
@@ -126,8 +126,11 @@ $GLOBALS['mds_test_options'][ TemplateDefaults::OPTION_NAME ] = array(
 	'artist'  => array( 'width' => 1100, 'body_color' => '#00ff00' ),
 	'archive' => array( 'columns' => 4, 'page_id' => 77, 'card_bg' => '#0000ff' ),
 );
-$GLOBALS['mds_test_options']['mds_rm_block_defaults'] = array(
-	'release-player' => array( 'backgroundColor' => '#111111', 'borderRadius' => 14 ),
+$GLOBALS['mds_test_options']['mds_rs_block_defaults'] = array(
+	'release-meta' => array(
+		'metaStyles' => array( 'color' => '#111111' ),
+		'items'      => array(),
+	),
 );
 
 mds_assert_same( false, ThemeScheme::maybe_sync_scheme_baseline(), 'first sync records fingerprint without resetting' );
@@ -144,8 +147,8 @@ mds_assert_same( 'stacked', $GLOBALS['mds_test_options'][ TemplateDefaults::OPTI
 mds_assert_same( '', $GLOBALS['mds_test_options'][ TemplateDefaults::OPTION_NAME ]['archive']['card_bg'], 'auto-reset clears archive card_bg' );
 mds_assert_same( 4, $GLOBALS['mds_test_options'][ TemplateDefaults::OPTION_NAME ]['archive']['columns'], 'auto-reset preserves archive columns' );
 mds_assert_same( 77, $GLOBALS['mds_test_options'][ TemplateDefaults::OPTION_NAME ]['archive']['page_id'], 'auto-reset preserves archive page_id' );
-mds_assert_same( false, isset( $GLOBALS['mds_test_options']['mds_rm_block_defaults']['release-player']['backgroundColor'] ), 'auto-reset clears block color override' );
-mds_assert_same( 14, $GLOBALS['mds_test_options']['mds_rm_block_defaults']['release-player']['borderRadius'], 'auto-reset preserves block structural setting' );
+mds_assert_same( false, isset( $GLOBALS['mds_test_options']['mds_rs_block_defaults']['release-meta']['metaStyles']['color'] ), 'auto-reset clears baseline block color override' );
+mds_assert_same( array(), $GLOBALS['mds_test_options']['mds_rs_block_defaults']['release-meta']['items'], 'auto-reset preserves baseline block configuration' );
 
 // 3. TemplateDefaults archive validation & CSS attribute output.
 $validated = TemplateDefaults::validate(

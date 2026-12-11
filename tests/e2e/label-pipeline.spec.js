@@ -23,7 +23,7 @@ test('Label Release pipeline is private, filterable, and saves a user view', asy
 		});
 		expect([401, 403]).toContain(anonymous.status());
 
-		await page.goto('http://bgw-dev.local/wp-admin/admin.php?page=mds-release-manager', { waitUntil: 'domcontentloaded' });
+		await page.goto('http://bgw-dev.local/wp-admin/admin.php?page=mds-release-studio', { waitUntil: 'domcontentloaded' });
 		await page.getByRole('radio', { name: 'Label', exact: true }).check();
 		await expect(page.getByRole('heading', { name: 'Release pipeline', exact: true })).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Screen Options', exact: true })).toBeVisible();

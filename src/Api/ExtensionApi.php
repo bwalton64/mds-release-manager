@@ -1,38 +1,34 @@
 <?php
 /**
- * Public, versioned Extension API facade for MDS Release Manager companion plugins.
+ * Public, versioned Extension API facade for Release Studio companion plugins.
  *
- * Companion plugins (such as `mds-bandcamp-integration` and `mds-woocommerce-integration`)
- * should interact with MDS Release Manager exclusively through this facade and documented
- * `mds_rm_*` hooks rather than coupling to internal classes.
+ * Extensions should use this facade and documented `mds_rs_*` hooks rather than coupling
+ * to internal classes. Infrastructure services remain owned by their system providers.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  * @since   2.0.0
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Api;
+namespace MDS\ReleaseStudio\Api;
 
-use MDS\ReleaseManager\Blocks\ReleaseLinks;
-use MDS\ReleaseManager\Blocks\ReleaseMeta;
-use MDS\ReleaseManager\Core\Audio\AudioApi;
-use MDS\ReleaseManager\Core\BrandIcon;
-use MDS\ReleaseManager\Core\Cache;
-use MDS\ReleaseManager\Core\GitHubUpdater;
-use MDS\ReleaseManager\Core\ReleaseModel;
-use MDS\ReleaseManager\Core\ReleaseSearch;
-use MDS\ReleaseManager\Core\Security\SecretVault;
-use MDS\ReleaseManager\Core\Sync;
-use MDS\ReleaseManager\Frontend\Assets;
-use MDS\ReleaseManager\Frontend\ThemeScheme;
+use MDS\ReleaseStudio\Blocks\ReleaseLinks;
+use MDS\ReleaseStudio\Blocks\ReleaseMeta;
+use MDS\ReleaseStudio\Core\BrandIcon;
+use MDS\ReleaseStudio\Core\Cache;
+use MDS\ReleaseStudio\Core\ReleaseModel;
+use MDS\ReleaseStudio\Core\ReleaseSearch;
+use MDS\ReleaseStudio\Core\Sync;
+use MDS\ReleaseStudio\Frontend\Assets;
+use MDS\ReleaseStudio\Frontend\ThemeScheme;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Strictly typed public contract for MDS Release Manager extensions.
+ * Strictly typed public contract for Release Studio extensions.
  *
  * @since 2.0.0
  */
@@ -59,7 +55,7 @@ final class ExtensionApi {
 	/**
 	 * Determines whether the current site is the catalog Hub (or a single-site install).
 	 *
-	 * Delegates to a network topology filter (`mds_rm_is_hub`) when a Multisite OS
+	 * Delegates to a network topology filter (`mds_rs_is_hub`) when a Multisite OS
 	 * extension is active, otherwise always returns true for standalone WordPress installs.
 	 *
 	 * @since 2.0.0
@@ -67,13 +63,13 @@ final class ExtensionApi {
 	 * @return bool True when catalog editing is allowed on this site.
 	 */
 	public static function is_hub(): bool {
-		return (bool) apply_filters( 'mds_rm_is_hub', true );
+		return (bool) apply_filters( 'mds_rs_is_hub', true );
 	}
 
 	/**
 	 * Returns the Hub (master) blog ID for the current network.
 	 *
-	 * Delegates to a network topology filter (`mds_rm_hub_id`) when a Multisite OS
+	 * Delegates to a network topology filter (`mds_rs_hub_id`) when a Multisite OS
 	 * extension is active, otherwise returns the current blog ID.
 	 *
 	 * @since 2.0.0
@@ -81,7 +77,7 @@ final class ExtensionApi {
 	 * @return int Hub blog ID.
 	 */
 	public static function hub_id(): int {
-		return (int) apply_filters( 'mds_rm_hub_id', (int) get_current_blog_id() );
+		return (int) apply_filters( 'mds_rs_hub_id', (int) get_current_blog_id() );
 	}
 
 	/**
@@ -120,101 +116,6 @@ final class ExtensionApi {
 	 */
 	public static function get_theme_css_variables(): string {
 		return ThemeScheme::css_variables();
-	}
-
-	/**
-	 * Registers a companion plugin for native WordPress `Update URI` updates from GitHub Releases.
-	 *
-	 * Supports private GitHub repositories via a `wp-config.php` Personal Access Token
-	 * (`MDS_RM_GITHUB_TOKEN` or a per-plugin constant) and public repositories with zero token.
-	 *
-	 * @since 2.0.0
-	 *
-	 * @param array<string, string> $config Updater config (`basename`, `slug`, `repo`, `version`, optional `name`, `token_constant`).
-	 * @return bool True when registered.
-	 */
-	public static function register_github_updater( array $config ): bool {
-		return GitHubUpdater::register( $config );
-	}
-
-	/**
-	 * Resolves a plaintext secret from the centralized Hub SecretVault cascade.
-	 *
-	 * @since 2.2.0
-	 *
-	 * @param string               $service Canonical service namespace (e.g. `spotify`, `github`).
-	 * @param string               $field   Field key (e.g. `client_id`, `client_secret`, `token`).
-	 * @param array<string, mixed> $options Optional `env` and `const` override name lists.
-	 * @return string Plaintext secret, or empty string if unset.
-	 */
-	public static function get_secret( string $service, string $field, array $options = array() ): string {
-		return SecretVault::get( $service, $field, $options );
-	}
-
-	/**
-	 * Resolves a secret along with source, cipher, and key metadata.
-	 *
-	 * @since 2.2.0
-	 *
-	 * @param string               $service Canonical service namespace.
-	 * @param string               $field   Field key.
-	 * @param array<string, mixed> $options Optional `env` and `const` override name lists.
-	 * @return array{value: string, source: string, cipher: string, key_id: string, needs_rotation: bool}
-	 */
-	public static function get_secret_with_meta( string $service, string $field, array $options = array() ): array {
-		return SecretVault::get_with_meta( $service, $field, $options );
-	}
-
-	/**
-	 * Encrypts and stores a secret in the centralized Hub SecretVault.
-	 *
-	 * @since 2.2.0
-	 *
-	 * @param string $service   Canonical service namespace.
-	 * @param string $field     Field key.
-	 * @param string $plaintext Secret value to store (empty string deletes the entry).
-	 * @return array{saved: bool, cipher: string, key_id: string, security_level: string}
-	 */
-	public static function set_secret( string $service, string $field, string $plaintext ): array {
-		return SecretVault::set( $service, $field, $plaintext );
-	}
-
-	/**
-	 * Deletes a secret from the centralized Hub SecretVault.
-	 *
-	 * @since 2.2.0
-	 *
-	 * @param string $service Canonical service namespace.
-	 * @param string $field   Field key.
-	 * @return bool True on success.
-	 */
-	public static function delete_secret( string $service, string $field ): bool {
-		return SecretVault::delete( $service, $field );
-	}
-
-	/**
-	 * Returns safe, masked status metadata for a secret (never exposes plaintext).
-	 *
-	 * @since 2.2.0
-	 *
-	 * @param string               $service Canonical service namespace.
-	 * @param string               $field   Field key.
-	 * @param array<string, mixed> $options Optional `env`, `const`, and `is_secret` flags.
-	 * @return array{configured: bool, source: string, masked: string, cipher: string, key_id: string, is_override: bool}
-	 */
-	public static function get_secret_status( string $service, string $field, array $options = array() ): array {
-		return SecretVault::get_status( $service, $field, $options );
-	}
-
-	/**
-	 * Returns the current cryptographic security posture of the centralized Hub SecretVault.
-	 *
-	 * @since 2.2.0
-	 *
-	 * @return array<string, mixed> Security posture descriptor.
-	 */
-	public static function get_secret_vault_posture(): array {
-		return SecretVault::get_security_posture();
 	}
 
 	/**
@@ -451,82 +352,9 @@ final class ExtensionApi {
 	}
 
 	/**
-	 * Renders the mobile-first Unified Release Player for a given context post ID.
-	 *
-	 * @since 1.2.0
-	 *
-	 * @param array<string, mixed> $attributes      Optional player attributes.
-	 * @param int                  $context_post_id Current post ID.
-	 * @return string Rendered HTML.
-	 */
-	public static function render_release_player( array $attributes = array(), int $context_post_id = 0 ): string {
-		return \MDS\ReleaseManager\Blocks\ReleasePlayer::render( $attributes, null, $context_post_id );
-	}
-
-	/**
-	 * Resolves a normalized audio preview manifest for a release via the unified Audio API.
-	 *
-	 * @since 1.2.0
-	 *
-	 * @param int                  $post_id Release post ID.
-	 * @param array<string, mixed> $args    Optional resolution args (`provider`, `fresh`, `allow_fallback`).
-	 * @return array<string, mixed>|null Normalized AudioManifest, or null if unavailable.
-	 */
-	public static function resolve_audio( int $post_id, array $args = array() ): ?array {
-		return AudioApi::resolve( $post_id, $args );
-	}
-
-	/**
-	 * Performs a fast local check (no HTTP calls) for whether a release has playable audio.
-	 *
-	 * @since 1.2.0
-	 *
-	 * @param int    $post_id  Release post ID.
-	 * @param string $provider Optional explicit provider slug.
-	 * @return bool True when at least one enabled provider supports the release.
-	 */
-	public static function has_audio( int $post_id, string $provider = '' ): bool {
-		return AudioApi::has_audio( $post_id, $provider );
-	}
-
-	/**
-	 * Returns serializable descriptors for all registered audio preview providers.
-	 *
-	 * @since 1.2.0
-	 *
-	 * @return array<int, array{slug: string, label: string, priority: int, enabled: bool}> Provider descriptors.
-	 */
-	public static function get_audio_providers(): array {
-		return AudioApi::get_provider_descriptors();
-	}
-
-	/**
-	 * Invalidates cached audio manifests for a release across all providers.
-	 *
-	 * @since 1.2.0
-	 *
-	 * @param int $post_id Release post ID.
-	 * @return void
-	 */
-	public static function invalidate_audio_cache( int $post_id ): void {
-		AudioApi::invalidate_release( $post_id );
-	}
-
-	/**
-	 * Resets in-memory audio provider caches after provider settings change.
-	 *
-	 * @since 2.1.0
-	 *
-	 * @return void
-	 */
-	public static function reset_audio_cache(): void {
-		AudioApi::reset_cache();
-	}
-
-	/**
 	 * Returns the dynamic block context attributes for a resolved Release post.
 	 *
-	 * Extensions filter `mds_rm_dynamic_block_context_attrs` so third-party hosts
+	 * Extensions filter `mds_rs_dynamic_block_context_attrs` so third-party hosts
 	 * (such as WooCommerce product pages) can inject any registered MDS block without
 	 * hardcoding another extension's post meta keys.
 	 *
@@ -551,7 +379,7 @@ final class ExtensionApi {
 		 * @param string               $block_name Registered block name (e.g. `mds-bandcamp/bandcamp-album`).
 		 * @param \WP_Post             $release    Resolved Release post.
 		 */
-		$filtered = apply_filters( 'mds_rm_dynamic_block_context_attrs', $attrs, $block_name, $release );
+		$filtered = apply_filters( 'mds_rs_dynamic_block_context_attrs', $attrs, $block_name, $release );
 		if ( ! is_array( $filtered ) ) {
 			return $attrs;
 		}
@@ -569,7 +397,7 @@ final class ExtensionApi {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function get_tracklist( int $post_id ): array {
-		return \MDS\ReleaseManager\Core\TracklistStore::get_tracklist( $post_id );
+		return \MDS\ReleaseStudio\Core\TracklistStore::get_tracklist( $post_id );
 	}
 
 	/**
@@ -582,7 +410,7 @@ final class ExtensionApi {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function save_tracklist( int $post_id, $raw ): array {
-		return \MDS\ReleaseManager\Core\TracklistStore::save_tracklist( $post_id, $raw );
+		return \MDS\ReleaseStudio\Core\TracklistStore::save_tracklist( $post_id, $raw );
 	}
 
 	/**
@@ -594,7 +422,7 @@ final class ExtensionApi {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function get_artwork_gallery( int $post_id ): array {
-		return \MDS\ReleaseManager\Core\ArtworkGallery::get_gallery( $post_id );
+		return \MDS\ReleaseStudio\Core\ArtworkGallery::get_gallery( $post_id );
 	}
 
 	/**
@@ -606,7 +434,7 @@ final class ExtensionApi {
 	 * @return int[]
 	 */
 	public static function get_artwork_gallery_ids( int $post_id ): array {
-		return \MDS\ReleaseManager\Core\ArtworkGallery::get_gallery_ids( $post_id );
+		return \MDS\ReleaseStudio\Core\ArtworkGallery::get_gallery_ids( $post_id );
 	}
 
 	/**
@@ -619,7 +447,7 @@ final class ExtensionApi {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function save_artwork_gallery( int $post_id, array $items ): array {
-		return \MDS\ReleaseManager\Core\ArtworkGallery::save_gallery( $post_id, $items );
+		return \MDS\ReleaseStudio\Core\ArtworkGallery::save_gallery( $post_id, $items );
 	}
 
 	/**
@@ -631,7 +459,7 @@ final class ExtensionApi {
 	 * @return array{schema_version:int,tracks:array<string,array<string,mixed>>}
 	 */
 	public static function get_lyrics( int $post_id ): array {
-		return \MDS\ReleaseManager\Core\LyricsStore::get( $post_id );
+		return \MDS\ReleaseStudio\Core\LyricsStore::get( $post_id );
 	}
 
 	/**
@@ -644,6 +472,6 @@ final class ExtensionApi {
 	 * @return array{schema_version:int,tracks:array<string,array<string,mixed>>}
 	 */
 	public static function save_lyrics( int $post_id, $raw ): array {
-		return \MDS\ReleaseManager\Core\LyricsStore::save( $post_id, $raw );
+		return \MDS\ReleaseStudio\Core\LyricsStore::save( $post_id, $raw );
 	}
 }

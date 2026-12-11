@@ -10,13 +10,13 @@ const test = base.extend({
 		try {
 			await use(fixture);
 		} finally {
-			runWpCli(['eval-file', smokeScript, 'cleanup'], { MDS_RM_FIXTURE_STATE: JSON.stringify(fixture.state) });
+			runWpCli(['eval-file', smokeScript, 'cleanup'], { MDS_RS_FIXTURE_STATE: JSON.stringify(fixture.state) });
 		}
 	}, { timeout: 30_000 }],
 });
 
 async function allowLocalRequests(page) {
-	const origin = new URL(process.env.MDS_RM_TEST_URL).origin;
+	const origin = new URL(process.env.MDS_RS_TEST_URL).origin;
 	await page.route('**/*', (route) => new URL(route.request().url()).origin === origin
 		? route.continue()
 		: route.abort());
@@ -97,7 +97,7 @@ test('manual network sync resumes bounded batches using the returned job ID', as
 
 		const currentJob = readWpJson([
 			'eval',
-			"echo 'MDS_RM_TEST_JSON:' . wp_json_encode(get_option('mds_rm_network_sync_job'));",
+			"echo 'MDS_RS_TEST_JSON:' . wp_json_encode(get_option('mds_rs_network_sync_job'));",
 		]);
 		jobId = currentJob.job_id;
 		expect(currentJob.status).toBe('complete');
@@ -106,12 +106,12 @@ test('manual network sync resumes bounded batches using the returned job ID', as
 	} finally {
 		const currentJob = readWpJson([
 			'eval',
-			"echo 'MDS_RM_TEST_JSON:' . wp_json_encode(get_option('mds_rm_network_sync_job'));",
+			"echo 'MDS_RS_TEST_JSON:' . wp_json_encode(get_option('mds_rs_network_sync_job'));",
 		]);
 		jobId = jobId || (currentJob && currentJob.job_id) || '';
 		runWpCli(['eval-file', phaseTwoScript, 'sync-cleanup'], {
-			MDS_RM_SYNC_TEST_STATE: JSON.stringify(state),
-			MDS_RM_SYNC_TEST_JOB_ID: jobId,
+			MDS_RS_SYNC_TEST_STATE: JSON.stringify(state),
+			MDS_RS_SYNC_TEST_JOB_ID: jobId,
 		});
 	}
 });
@@ -136,6 +136,6 @@ test('CSV export preserves the row format across page boundaries', async ({ page
 		expect(csv).toContain(`Phase Two Export ${state.marker} 100`);
 		expect(csv.split(/\r?\n/).length).toBeGreaterThan(101);
 	} finally {
-		runWpCli(['eval-file', phaseTwoScript, 'export-cleanup'], { MDS_RM_EXPORT_TEST_STATE: JSON.stringify(state) });
+		runWpCli(['eval-file', phaseTwoScript, 'export-cleanup'], { MDS_RS_EXPORT_TEST_STATE: JSON.stringify(state) });
 	}
 });

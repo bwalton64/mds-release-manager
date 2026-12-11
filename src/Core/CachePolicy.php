@@ -1,21 +1,21 @@
 <?php
 /**
- * 4-Layer Cache Policy & Environment Diagnostics for MDS Release Manager.
+ * 4-Layer Cache Policy & Environment Diagnostics for Release Studio.
  *
  * Precedence chain (lowest -> highest priority):
  *   1. Centralized schema defaults (`CachePolicy::defaults()`)
- *   2. Admin database settings (`wp_options`: `mds_rm_cache_settings`)
+ *   2. Admin database settings (`wp_options`: `mds_rs_cache_settings`)
  *   3. Ops / Environment overrides (`wp-config.php` constants or `getenv()`)
- *   4. WordPress filter hook (`apply_filters( 'mds_rm_cache_policy', $policy )`)
+ *   4. WordPress filter hook (`apply_filters( 'mds_rs_cache_policy', $policy )`)
  *
  * Never mutates third-party cache plugin settings (W3TC, LSCWP, WP Rocket, etc.).
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -110,12 +110,12 @@ final class CachePolicy {
 		// Layer 4: WordPress filter extensibility.
 		if ( function_exists( 'apply_filters' ) ) {
 			/**
-			 * Filters the resolved MDS Release Manager cache policy.
+			 * Filters the resolved Release Studio cache policy.
 			 *
 			 * @since 2.3.0
 			 * @param array<string, mixed> $policy Resolved 4-layer cache policy.
 			 */
-			$filtered = apply_filters( 'mds_rm_cache_policy', $policy );
+			$filtered = apply_filters( 'mds_rs_cache_policy', $policy );
 			if ( is_array( $filtered ) ) {
 				$policy = array_merge( $policy, $filtered );
 			}
@@ -236,16 +236,16 @@ final class CachePolicy {
 		}
 
 		if ( $has_w3tc && $has_litespeed ) {
-			$warnings[] = __( 'Both W3 Total Cache and LiteSpeed Cache are active. On OpenLiteSpeed / LiteSpeed hosts, disable W3TC Page Cache so LiteSpeed Cache handles full-page caching natively without double-caching.', 'mds-release-manager' );
+			$warnings[] = __( 'Both W3 Total Cache and LiteSpeed Cache are active. On OpenLiteSpeed / LiteSpeed hosts, disable W3TC Page Cache so LiteSpeed Cache handles full-page caching natively without double-caching.', 'mds-release-studio' );
 		}
 		if ( $w3tc_disk_db ) {
-			$warnings[] = __( 'W3 Total Cache Disk-based Database Cache is enabled. Disk DB caching is slower than MySQL and can cause lock contention — disable Database Cache and use Redis/Memcached Object Cache instead.', 'mds-release-manager' );
+			$warnings[] = __( 'W3 Total Cache Disk-based Database Cache is enabled. Disk DB caching is slower than MySQL and can cause lock contention — disable Database Cache and use Redis/Memcached Object Cache instead.', 'mds-release-studio' );
 		}
 		if ( $w3tc_disk_obj ) {
-			$warnings[] = __( 'W3 Total Cache Disk-based Object Cache is enabled. Only enable Object Cache when backed by Redis or Memcached in RAM.', 'mds-release-manager' );
+			$warnings[] = __( 'W3 Total Cache Disk-based Object Cache is enabled. Only enable Object Cache when backed by Redis or Memcached in RAM.', 'mds-release-studio' );
 		}
 		if ( $has_w3tc && false === $w3tc_pg_on ) {
-			$warnings[] = __( 'W3 Total Cache is active, but Page Cache is currently disabled. Enable Page Cache (Disk: Enhanced) with logged-in users and /wp-json/mds* excluded for full-page caching.', 'mds-release-manager' );
+			$warnings[] = __( 'W3 Total Cache is active, but Page Cache is currently disabled. Enable Page Cache (Disk: Enhanced) with logged-in users and /wp-json/mds* excluded for full-page caching.', 'mds-release-studio' );
 		}
 
 		$safe_source = 'off';

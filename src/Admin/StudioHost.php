@@ -1,12 +1,12 @@
 <?php
 /**
- * Neutral, WordPress.org-Pristine CPT Studio Modal Host (`mds-release-manager`).
+ * Neutral, WordPress.org-Pristine CPT Studio Modal Host (`mds-release-studio`).
  *
- * Enqueues `sdk/ui` on `release` and `artist` post edit screens and fires `mds_rm_cpt_enqueue`
+ * Enqueues `sdk/ui` on `release` and `artist` post edit screens and fires `mds_rs_cpt_enqueue`
  * so any active companion plugin can register its own sidebar section in `window.MdsStudioRegistry`.
  * Zero licensing, zero paid plugin references, zero phone-home code.
  *
- * @package   MDS\ReleaseManager
+ * @package   MDS\ReleaseStudio
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
  * @license   GPL-3.0-or-later
  * @since     3.3.0
@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Admin;
+namespace MDS\ReleaseStudio\Admin;
 
 use MDS\AdminUi\AdminUiLoader;
 
@@ -39,7 +39,7 @@ final class StudioHost {
 	}
 
 	/**
-	 * Enqueue `sdk/ui` and fire `mds_rm_cpt_enqueue` on `release` and `artist` edit screens.
+	 * Enqueue `sdk/ui` and fire `mds_rs_cpt_enqueue` on `release` and `artist` edit screens.
 	 *
 	 * @param string $hook Current WP Admin page hook.
 	 * @return void
@@ -54,26 +54,26 @@ final class StudioHost {
 			return;
 		}
 
-		$ui_loader = MDS_RM_PATH . 'sdk/ui/AdminUiLoader.php';
+		$ui_loader = MDS_RS_PATH . 'sdk/ui/AdminUiLoader.php';
 		if ( ! class_exists( AdminUiLoader::class ) && is_readable( $ui_loader ) ) {
 			require_once $ui_loader;
 		}
 		if ( class_exists( AdminUiLoader::class ) ) {
-			AdminUiLoader::register( AdminUiLoader::VERSION, MDS_RM_URL . 'sdk/ui/', MDS_RM_PATH . 'sdk/ui/' );
+			AdminUiLoader::register( AdminUiLoader::VERSION, MDS_RS_URL . 'sdk/ui/', MDS_RS_PATH . 'sdk/ui/' );
 			AdminUiLoader::enqueue();
 		}
 
 		$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only post ID inspection.
 
 		/**
-		 * Fires on `release` and `artist` edit screens after `sdk/ui` is enqueued so neutral
-		 * companion AddOns can register CPT Studio sections via `window.MdsStudioRegistry`.
+		 * Fires on `release` and `artist` edit screens after the shared UI is enqueued so
+		 * extensions can register neutral CPT editor surfaces.
 		 *
 		 * @since 3.3.0
 		 * @param string $post_type     Active CPT slug (`release` or `artist`).
 		 * @param int    $post_id       Current post ID (0 on post-new.php).
 		 * @param string $script_handle Shared UI script handle.
 		 */
-		do_action( 'mds_rm_cpt_enqueue', (string) $screen->post_type, $post_id, AdminUiLoader::SCRIPT_HANDLE );
+		do_action( 'mds_rs_cpt_enqueue', (string) $screen->post_type, $post_id, AdminUiLoader::SCRIPT_HANDLE );
 	}
 }

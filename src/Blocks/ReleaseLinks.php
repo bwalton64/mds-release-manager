@@ -2,12 +2,12 @@
 /**
  * Shared rendering and configuration for the Release Links Block.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Blocks;
+namespace MDS\ReleaseStudio\Blocks;
 
 use WP_Post;
 
@@ -86,6 +86,10 @@ final class ReleaseLinks {
 				'label' => 'Link Button Size',
 				'type'  => 'length',
 			),
+			'button_font_size'    => array(
+				'label' => 'Link Label Font Size',
+				'type'  => 'font_size',
+			),
 			'button_radius'       => array(
 				'label' => 'Link Button Radius',
 				'type'  => 'spacing',
@@ -127,13 +131,13 @@ final class ReleaseLinks {
 	 * @return array Default streaming providers.
 	 */
 	public static function providers(): array {
-		return \MDS\ReleaseManager\Core\Providers::defaults();
+		return \MDS\ReleaseStudio\Core\Providers::defaults();
 	}
 
 	/** Enqueues the frontend Release Links stylesheet. */
 	public static function enqueue_assets(): void {
-		wp_enqueue_style( 'mds-release-links-block', MDS_RM_URL . 'css/release-links.css', array( 'dashicons' ), filemtime( MDS_RM_PATH . 'css/release-links.css' ) );
-		\MDS\ReleaseManager\Frontend\Assets::enqueue_font_awesome();
+		wp_enqueue_style( 'mds-release-links-block', MDS_RS_URL . 'css/release-links.css', array( 'dashicons' ), filemtime( MDS_RS_PATH . 'css/release-links.css' ) );
+		\MDS\ReleaseStudio\Frontend\Assets::enqueue_font_awesome();
 	}
 
 	/**
@@ -153,7 +157,7 @@ final class ReleaseLinks {
 	public static function render( $attributes = array(), $context_post_id = 0 ): string {
 		$release_id = isset( $attributes['release_id'] ) ? $attributes['release_id'] : ( isset( $attributes['releaseId'] ) ? $attributes['releaseId'] : 0 );
 		$upc        = isset( $attributes['upc'] ) ? $attributes['upc'] : '';
-		$post       = ReleaseMeta::resolve_shortcode_source( $release_id, $upc, $context_post_id );
+		$post       = ReleaseMeta::resolve_source( $release_id, $upc, $context_post_id );
 		return $post ? self::render_post( $post, $attributes ) : '';
 	}
 
@@ -169,7 +173,7 @@ final class ReleaseLinks {
 		$links  = json_decode( is_string( $stored ) ? $stored : '', true );
 		if ( ! is_array( $links ) ) {
 			if ( ! empty( $stored ) ) {
-				\MDS\ReleaseManager\Core\Logger::report_failure( 'Invalid streaming links for release ' . $post->ID );
+				\MDS\ReleaseStudio\Core\Logger::report_failure( 'Invalid streaming links for release ' . $post->ID );
 			}
 			$links = array();
 		}
@@ -182,7 +186,7 @@ final class ReleaseLinks {
 					'color' => '',
 				);
 			} elseif ( ! empty( $url ) ) {
-				\MDS\ReleaseManager\Core\Logger::report_failure( 'Invalid streaming link for release ' . $post->ID );
+				\MDS\ReleaseStudio\Core\Logger::report_failure( 'Invalid streaming link for release ' . $post->ID );
 			}
 		}
 		foreach ( self::providers() as $provider ) {
@@ -193,9 +197,12 @@ final class ReleaseLinks {
 				$provider_key = strtolower( preg_replace( '/[^a-z0-9]+/i', '', (string) $provider['name'] ) ?? '' );
 				$link_key     = strtolower( preg_replace( '/[^a-z0-9]+/i', '', (string) $name ) ?? '' );
 				if ( '' !== $provider_key && $provider_key === $link_key ) {
-					$link['icon']  = ! empty( $provider['icon'] ) ? $provider['icon'] : 'fas fa-link';
-					$link['color'] = isset( $provider['color'] ) ? $provider['color'] : '';
-					$link['title'] = self::provider_label( (string) $provider['name'] );
+					$link['icon']    = ! empty( $provider['icon'] ) ? $provider['icon'] : 'fas fa-link';
+					$link['color']   = isset( $provider['color'] ) ? $provider['color'] : '';
+					$link['title']   = ! empty( $provider['label'] ) ? (string) $provider['label'] : self::provider_label( (string) $provider['name'] );
+					$link['text']    = isset( $provider['text'] ) ? (string) $provider['text'] : '';
+					$link['show_text'] = ! isset( $provider['show_text'] ) || ! empty( $provider['show_text'] );
+					$link['visible'] = ! isset( $provider['visible'] ) || ! empty( $provider['visible'] );
 				}
 			}
 			unset( $link );
@@ -224,8 +231,8 @@ final class ReleaseLinks {
 			}
 		}
 		unset( $link );
-		$buy_now_links = class_exists( 'MDS\ReleaseManager\Core\ReleaseModel' ) ? \MDS\ReleaseManager\Core\ReleaseModel::get_buy_now_links( $post->ID ) : array();
-		$buy_url       = class_exists( 'MDS\ReleaseManager\Core\ReleaseModel' ) ? \MDS\ReleaseManager\Core\ReleaseModel::get_primary_buy_now_url( $post->ID ) : (string) get_post_meta( $post->ID, 'buy_now_link', true );
+		$buy_now_links = class_exists( 'MDS\ReleaseStudio\Core\ReleaseModel' ) ? \MDS\ReleaseStudio\Core\ReleaseModel::get_buy_now_links( $post->ID ) : array();
+		$buy_url       = class_exists( 'MDS\ReleaseStudio\Core\ReleaseModel' ) ? \MDS\ReleaseStudio\Core\ReleaseModel::get_primary_buy_now_url( $post->ID ) : (string) get_post_meta( $post->ID, 'buy_now_link', true );
 		$release_mode  = get_post_meta( $post->ID, 'buy_now_mode', true );
 		if ( is_string( $release_mode ) && in_array( $release_mode, array( 'picker', 'direct' ), true ) ) {
 			$buy_mode = $release_mode;
@@ -245,7 +252,7 @@ final class ReleaseLinks {
 		 * @param int    $post_id       Release post ID.
 		 * @param array  $buy_now_links Normalized Buy Now offers for the release.
 		 */
-		$buy_mode      = (string) apply_filters( 'mds_rm_buy_now_display_mode', $buy_mode, $post->ID, $buy_now_links );
+		$buy_mode      = (string) apply_filters( 'mds_rs_buy_now_display_mode', $buy_mode, $post->ID, $buy_now_links );
 		$use_buy_modal = 'picker' === $buy_mode && count( $buy_now_links ) >= 2;
 		$buy_dialog_id = $use_buy_modal ? 'mds-buy-now-dialog-' . $post->ID : '';
 
@@ -253,14 +260,32 @@ final class ReleaseLinks {
 			$available['__buy_now'] = array(
 				'url'   => $buy_url,
 				'icon'  => 'fas fa-cart-shopping',
-				'color' => '#000000',
+				'color' => '',
+				'text'  => '',
 			);
 		}
+		$provider_ordered = array();
+		foreach ( self::providers() as $provider ) {
+			$provider_name = (string) ( $provider['name'] ?? '' );
+			$provider_key  = strtolower( preg_replace( '/[^a-z0-9]+/i', '', $provider_name ) ?? '' );
+			foreach ( $available as $name => $link ) {
+				$link_key = strtolower( preg_replace( '/[^a-z0-9]+/i', '', (string) $name ) ?? '' );
+				if ( '' !== $provider_key && $provider_key === $link_key && ! array_key_exists( $name, $provider_ordered ) ) {
+					$provider_ordered[ $name ] = $link;
+				}
+			}
+		}
+		foreach ( $available as $name => $link ) {
+			if ( ! array_key_exists( $name, $provider_ordered ) ) {
+				$provider_ordered[ $name ] = $link;
+			}
+		}
+		$available = $provider_ordered;
 		$ordered   = array();
 		$overrides = isset( $attributes['items'] ) && is_array( $attributes['items'] ) ? $attributes['items'] : array();
 		foreach ( $overrides as $item ) {
 			if ( ! is_array( $item ) || empty( $item['name'] ) || ! is_string( $item['name'] ) ) {
-				\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Release Links provider override.' );
+				\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid Release Links provider override.' );
 				continue;
 			}
 			foreach ( $available as $name => $link ) {
@@ -288,19 +313,22 @@ final class ReleaseLinks {
 		$new_tab = ! isset( $attributes['newTab'] ) || $attributes['newTab'];
 		$output  = '';
 		foreach ( $ordered as $name => $link ) {
-			if ( ! $link ) {
+			if ( ! $link || ( isset( $link['visible'] ) && ! $link['visible'] ) ) {
 				continue;
 			}
-			$label = '__buy_now' === $name ? __( 'Buy Now', 'mds-release-manager' ) : self::provider_label( $name );
+			$label = '__buy_now' === $name ? __( 'Buy Now', 'mds-release-studio' ) : self::provider_label( $name );
 			$title = isset( $link['title'] ) && is_string( $link['title'] ) && '' !== $link['title'] ? $link['title'] : $label;
 			$icon  = isset( $link['icon'] ) && is_string( $link['icon'] ) ? trim( $link['icon'] ) : '';
 			if ( ! preg_match( '/^(?:dashicons dashicons-[a-z0-9-]+|(?:fa[srbl]|fa-(?:solid|regular|brands|light)) fa-[a-z0-9-]+)$/D', $icon ) ) {
-				\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Release Links icon for ' . $label );
+				\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid Release Links icon for ' . $label );
 				$icon = 'fas fa-link';
 			}
-			$color = isset( $link['color'] ) ? ReleaseMeta::valid_style( $link['color'], 'color' ) : '';
+			$color      = isset( $link['color'] ) ? ReleaseMeta::valid_style( $link['color'], 'color' ) : '';
+			$text_color = isset( $link['text'] ) ? ReleaseMeta::valid_style( $link['text'], 'color' ) : '';
+			$text_color = '' === $text_color && '' !== $color ? self::contrast_text_color( $color ) : $text_color;
+			$label_class = 'mds-release-links__label' . ( isset( $link['show_text'] ) && ! $link['show_text'] ? ' screen-reader-text' : '' );
 			if ( '' === $color && ! empty( $link['color'] ) ) {
-				\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Release Links provider color for ' . $label );
+				\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid Release Links provider color for ' . $label );
 			}
 			$modal_attrs = ( '__buy_now' === $name && $use_buy_modal )
 				? ' data-mds-buy-now-modal="' . esc_attr( $buy_dialog_id ) . '" aria-haspopup="dialog" aria-controls="' . esc_attr( $buy_dialog_id ) . '"'
@@ -308,14 +336,14 @@ final class ReleaseLinks {
 			$classes     = 'mds-release-links__link' . ( '__buy_now' === $name ? ' mds-release-links__link--buy' : '' );
 			$output     .= '<a class="' . esc_attr( $classes ) . '" href="' . esc_url( $link['url'] ) . '" aria-label="' . esc_attr( $title ) . '" title="' . esc_attr( $title ) . '"' .
 				( $new_tab ? ' target="_blank" rel="noopener noreferrer"' : '' ) .
-				( $color ? ' style="--mds-links-provider-background:' . esc_attr( $color ) . '"' : '' ) .
+				( $color || $text_color ? ' style="' . ( $color ? '--mds-links-provider-background:' . esc_attr( $color ) . ';' : '' ) . ( $text_color ? '--mds-links-provider-text:' . esc_attr( $text_color ) . ';' : '' ) . '"' : '' ) .
 				$modal_attrs .
-				'><i class="' . esc_attr( $icon ) . '" aria-hidden="true"></i><span class="mds-release-links__label">' . esc_html( $title ) . '</span></a>';
+				'><i class="' . esc_attr( $icon ) . '" aria-hidden="true"></i><span class="' . esc_attr( $label_class ) . '">' . esc_html( $title ) . '</span></a>';
 		}
 		$modal_html = '';
 		if ( $use_buy_modal && ! empty( $ordered['__buy_now'] ) ) {
-			if ( function_exists( 'wp_enqueue_script' ) && defined( 'MDS_RM_URL' ) && defined( 'MDS_RM_PATH' ) && is_readable( MDS_RM_PATH . 'js/buy-now-modal.js' ) ) {
-				wp_enqueue_script( 'mds-buy-now-modal', MDS_RM_URL . 'js/buy-now-modal.js', array(), filemtime( MDS_RM_PATH . 'js/buy-now-modal.js' ), true );
+			if ( function_exists( 'wp_enqueue_script' ) && defined( 'MDS_RS_URL' ) && defined( 'MDS_RS_PATH' ) && is_readable( MDS_RS_PATH . 'js/buy-now-modal.js' ) ) {
+				wp_enqueue_script( 'mds-buy-now-modal', MDS_RS_URL . 'js/buy-now-modal.js', array(), filemtime( MDS_RS_PATH . 'js/buy-now-modal.js' ), true );
 			}
 			$items_html = '';
 			foreach ( $buy_now_links as $offer ) {
@@ -330,13 +358,13 @@ final class ReleaseLinks {
 					( $new_tab ? ' target="_blank" rel="noopener noreferrer"' : '' ) . '>' .
 					'<span class="mds-buy-now-dialog__icon"><i class="' . esc_attr( $offer_icon ) . '" aria-hidden="true"></i></span>' .
 					'<span class="mds-buy-now-dialog__text"><span class="mds-buy-now-dialog__format">' . esc_html( (string) $offer['label'] ) . '</span>' . $store_html . '</span>' .
-					'<span class="mds-buy-now-dialog__cta">' . esc_html__( 'Buy', 'mds-release-manager' ) . ' →</span>' .
+					'<span class="mds-buy-now-dialog__cta">' . esc_html__( 'Buy', 'mds-release-studio' ) . ' →</span>' .
 					'</a></li>';
 			}
 			$modal_html = '<dialog id="' . esc_attr( $buy_dialog_id ) . '" class="mds-buy-now-dialog" aria-labelledby="' . esc_attr( $buy_dialog_id . '-title' ) . '">' .
 				'<div class="mds-buy-now-dialog__header">' .
-				'<h3 id="' . esc_attr( $buy_dialog_id . '-title' ) . '" class="mds-buy-now-dialog__title">' . esc_html__( 'Choose a Format', 'mds-release-manager' ) . '</h3>' .
-				'<button type="button" class="mds-buy-now-dialog__close" aria-label="' . esc_attr__( 'Close', 'mds-release-manager' ) . '">&times;</button>' .
+				'<h3 id="' . esc_attr( $buy_dialog_id . '-title' ) . '" class="mds-buy-now-dialog__title">' . esc_html__( 'Choose a Format', 'mds-release-studio' ) . '</h3>' .
+				'<button type="button" class="mds-buy-now-dialog__close" aria-label="' . esc_attr__( 'Close', 'mds-release-studio' ) . '">&times;</button>' .
 				'</div>' .
 				'<ul class="mds-buy-now-dialog__list">' . $items_html . '</ul>' .
 				'</dialog>';
@@ -346,100 +374,34 @@ final class ReleaseLinks {
 		}
 		self::enqueue_assets();
 		$style = ReleaseMeta::style_attribute( isset( $attributes['styles'] ) ? $attributes['styles'] : array(), self::style_fields(), 'links' );
-		return '<section class="mds-release-links" aria-label="' . esc_attr__( 'Listen and buy this release', 'mds-release-manager' ) . '"' . ( $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>' .
+		return '<section class="mds-release-links" aria-label="' . esc_attr__( 'Listen and buy this release', 'mds-release-studio' ) . '"' . ( $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>' .
 			'<div class="mds-release-links__buttons">' . $output . '</div>' .
 			$modal_html . '</section>';
 	}
 
 	/**
-	 * Converts Release Links shortcode attributes to renderer options.
+	 * Choose readable text for a provider color.
 	 *
-	 * @param array|string $atts Shortcode attributes.
-	 * @return string The rendered release links and audio markup.
+	 * @param string $color Hex provider color.
+	 * @return string
 	 */
-	public static function shortcode( $atts ): string {
-		$atts   = (array) $atts;
-		$items  = array();
-		$order  = isset( $atts['order'] ) ? array_map( 'trim', explode( ',', $atts['order'] ) ) : array();
-		$hidden = isset( $atts['hide'] ) ? array_map( 'trim', explode( ',', $atts['hide'] ) ) : array();
-		$names  = array_merge( $order, $hidden );
-		foreach ( self::providers() as $provider ) {
-			$key = isset( $provider['name'] ) ? sanitize_key( str_replace( ' ', '_', $provider['name'] ) ) : '';
-			if ( $key && ( isset( $atts[ 'icon_' . $key ] ) || isset( $atts[ 'title_' . $key ] ) ) ) {
-				$names[] = $provider['name'];
-			}
+	private static function contrast_text_color( string $color ): string {
+		$hex = ltrim( $color, '#' );
+		if ( ! preg_match( '/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/iD', $hex ) ) {
+			return '';
 		}
-		if ( isset( $atts['icon_buy_now'] ) || isset( $atts['title_buy_now'] ) ) {
-			$names[] = '__buy_now';
-		}
-		foreach ( array_unique( $names ) as $name ) {
-			if ( '' === $name ) {
-				continue;
-			}
-			$key       = '__buy_now' === $name ? 'buy_now' : sanitize_key( str_replace( ' ', '_', $name ) );
-			$is_hidden = false;
-			foreach ( $hidden as $hidden_name ) {
-				if ( 0 === strcasecmp( $name, $hidden_name ) ) {
-					$is_hidden = true;
-					break;
-				}
-			}
-			$item = array(
-				'name'    => $name,
-				'enabled' => ! $is_hidden,
-			);
-			if ( isset( $atts[ 'icon_' . $key ] ) ) {
-				$item['icon'] = $atts[ 'icon_' . $key ];
-			}
-			if ( isset( $atts[ 'title_' . $key ] ) ) {
-				$item['title'] = $atts[ 'title_' . $key ];
-			}
-			$items[] = $item;
-		}
-		$styles = array();
-		foreach ( self::style_fields() as $key => $_field ) {
-			foreach ( array(
-				'desktop' => '',
-				'tablet'  => '_tablet',
-				'mobile'  => '_mobile',
-			) as $device => $suffix ) {
-				if ( isset( $atts[ $key . $suffix ] ) ) {
-					$styles[ $device ][ $key ] = $atts[ $key . $suffix ];
-				}
-			}
-		}
-		$buy_now_mode = isset( $atts['buy_now_mode'] ) && in_array( $atts['buy_now_mode'], array( 'picker', 'direct' ), true )
-			? $atts['buy_now_mode']
-			: 'picker';
-		return self::render(
-			array(
-				'upc'        => isset( $atts['upc'] ) ? $atts['upc'] : '',
-				'release_id' => isset( $atts['release_id'] ) ? $atts['release_id'] : '',
-				'items'      => $items,
-				'newTab'     => self::shortcode_toggle( $atts, 'new_tab' ),
-				'buyNowMode' => $buy_now_mode,
-				'styles'     => $styles,
-			),
-			get_the_ID()
+		$rgb       = 3 === strlen( $hex )
+			? array_map( static fn( string $part ): int => hexdec( str_repeat( $part, 2 ) ), str_split( $hex ) )
+			: array_map( 'hexdec', str_split( $hex, 2 ) );
+		$linear    = array_map(
+			static function ( int $channel ): float {
+				$value = $channel / 255;
+				return $value <= 0.03928 ? $value / 12.92 : ( ( $value + 0.055 ) / 1.055 ) ** 2.4;
+			},
+			$rgb
 		);
-	}
-
-	/**
-	 * Reads an optional shortcode flag, which defaults to enabled.
-	 *
-	 * @param array  $atts Shortcode attributes.
-	 * @param string $name Flag name.
-	 * @return bool Whether the flag is enabled.
-	 */
-	private static function shortcode_toggle( array $atts, string $name ): bool {
-		if ( ! isset( $atts[ $name ] ) || '1' === $atts[ $name ] ) {
-			return true;
-		}
-		if ( '0' === $atts[ $name ] ) {
-			return false;
-		}
-		\MDS\ReleaseManager\Core\Logger::diagnostic( 'Invalid Release Links shortcode option: ' . $name );
-		return true;
+		$luminance = ( 0.2126 * $linear[0] ) + ( 0.7152 * $linear[1] ) + ( 0.0722 * $linear[2] );
+		return ( $luminance + 0.05 ) / 0.05 >= 4.5 ? '#111827' : '#ffffff';
 	}
 
 	/**

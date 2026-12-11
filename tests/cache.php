@@ -2,9 +2,9 @@
 /**
  * Standalone unit tests for CachePolicy (4-layer precedence, Safe Mode kill-switch,
  * environment diagnostics & footgun warnings) and Cache (targeted Post/URL/Tag
- * coalescing, escalation to global purge, object-cache remember/flush, and mds_rm_purge_urls).
+ * coalescing, escalation to global purge, object-cache remember/flush, and mds_rs_purge_urls).
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
@@ -102,8 +102,8 @@ function get_current_blog_id(): int {
 require_once __DIR__ . '/../src/Core/CachePolicy.php';
 require_once __DIR__ . '/../src/Core/Cache.php';
 
-use MDS\ReleaseManager\Core\Cache;
-use MDS\ReleaseManager\Core\CachePolicy;
+use MDS\ReleaseStudio\Core\Cache;
+use MDS\ReleaseStudio\Core\CachePolicy;
 
 $passed = 0;
 $failed = 0;
@@ -144,7 +144,7 @@ putenv( 'MDS_CACHE_SAFE_MODE' );
 
 // 5. Layer 4 (WP filter) overrides everything.
 add_filter(
-	'mds_rm_cache_policy',
+	'mds_rs_cache_policy',
 	static function ( array $p ): array {
 		$p['public_api_ttl'] = 45;
 		return $p;
@@ -165,10 +165,10 @@ $diag = CachePolicy::diagnostics(
 );
 mds_assert( count( $diag['warnings'] ) === 4, 'Diagnostics flags all 4 W3TC/OpenLiteSpeed misconfiguration warnings' );
 
-// 7. Targeted purge coalescing & mds_rm_purge_urls hook.
+// 7. Targeted purge coalescing & mds_rs_purge_urls hook.
 $captured = array();
 add_action(
-	'mds_rm_purge_urls',
+	'mds_rs_purge_urls',
 	static function ( array $urls, array $post_ids, array $tags, int $blog_id, string $scope ) use ( &$captured ): void {
 		$captured = compact( 'urls', 'post_ids', 'tags', 'blog_id', 'scope' );
 	}

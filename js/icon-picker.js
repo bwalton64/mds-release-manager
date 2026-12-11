@@ -116,12 +116,12 @@
 	];
 
 	const CATEGORIES = [
-		{ name: 'all', title: __('All', 'mds-release-manager') },
-		{ name: 'music', title: __('Music & Audio', 'mds-release-manager') },
-		{ name: 'brands', title: __('Streaming & Brands', 'mds-release-manager') },
-		{ name: 'commerce', title: __('Commerce', 'mds-release-manager') },
-		{ name: 'meta', title: __('Metadata & UI', 'mds-release-manager') },
-		{ name: 'dashicons', title: __('Dashicons', 'mds-release-manager') },
+		{ name: 'all', title: __('All', 'mds-release-studio') },
+		{ name: 'music', title: __('Music & Audio', 'mds-release-studio') },
+		{ name: 'brands', title: __('Streaming & Brands', 'mds-release-studio') },
+		{ name: 'commerce', title: __('Commerce', 'mds-release-studio') },
+		{ name: 'meta', title: __('Metadata & UI', 'mds-release-studio') },
+		{ name: 'dashicons', title: __('Dashicons', 'mds-release-studio') },
 	];
 
 	function IconPickerControl({
@@ -163,8 +163,8 @@
 			setIsOpen(false);
 			speak(
 				nextCls
-					? sprintf(__('Selected icon: %s', 'mds-release-manager'), labelText || nextCls)
-					: __('Icon cleared.', 'mds-release-manager'),
+					? sprintf(__('Selected icon: %s', 'mds-release-studio'), labelText || nextCls)
+					: __('Icon cleared.', 'mds-release-studio'),
 				'polite'
 			);
 		}
@@ -182,7 +182,7 @@
 						? el('i', { className: current })
 						: el('span', { className: 'mds-icon-picker-control__none' }, '—')
 				),
-				el('code', { className: 'mds-icon-picker-control__code' }, current || __('No icon', 'mds-release-manager')),
+				el('code', { className: 'mds-icon-picker-control__code' }, current || __('No icon', 'mds-release-studio')),
 				el(Button, {
 					variant: 'secondary',
 					size: 'compact',
@@ -191,25 +191,25 @@
 						setActiveCat(defaultCategory);
 						setIsOpen(true);
 					},
-				}, __('Choose Icon', 'mds-release-manager')),
+				}, __('Choose Icon', 'mds-release-studio')),
 				allowEmpty && current && el(Button, {
 					variant: 'tertiary',
 					size: 'compact',
 					isDestructive: true,
 					onClick: () => choose('', ''),
-				}, __('Clear', 'mds-release-manager'))
+				}, __('Clear', 'mds-release-studio'))
 			),
 			help && el('p', { className: 'mds-icon-picker-control__help description' }, help),
 
 			isOpen && el(Modal, {
-				title: label ? sprintf(__('Choose Icon — %s', 'mds-release-manager'), label) : __('Choose Icon', 'mds-release-manager'),
+				title: label ? sprintf(__('Choose Icon — %s', 'mds-release-studio'), label) : __('Choose Icon', 'mds-release-studio'),
 				className: 'mds-icon-picker-modal',
 				onRequestClose: () => setIsOpen(false),
 			},
 				el('div', { className: 'mds-icon-picker-modal__top' },
 					el(SearchControl, {
-						label: __('Search icons', 'mds-release-manager'),
-						placeholder: __('Search by name or keyword (e.g. vinyl, spotify, cart)…', 'mds-release-manager'),
+						label: __('Search icons', 'mds-release-studio'),
+						placeholder: __('Search by name or keyword (e.g. vinyl, spotify, cart)…', 'mds-release-studio'),
 						value: search,
 						onChange: setSearch,
 						__nextHasNoMarginBottom: true,
@@ -222,9 +222,9 @@
 					onSelect: setActiveCat,
 					tabs: CATEGORIES,
 				}, () =>
-					el('div', { className: 'mds-icon-picker-modal__grid', role: 'listbox', 'aria-label': __('Available icons', 'mds-release-manager') },
+					el('div', { className: 'mds-icon-picker-modal__grid', role: 'listbox', 'aria-label': __('Available icons', 'mds-release-studio') },
 						filteredIcons.length === 0
-							? el('p', { className: 'mds-icon-picker-modal__empty' }, __('No matching icons in this category. Try another search or enter a custom Font Awesome class below.', 'mds-release-manager'))
+							? el('p', { className: 'mds-icon-picker-modal__empty' }, __('No matching icons in this category. Try another search or enter a custom Font Awesome class below.', 'mds-release-studio'))
 							: filteredIcons.map((item) => {
 								const isSelected = current === item.cls;
 								return el('button', {
@@ -245,8 +245,8 @@
 				el('div', { className: 'mds-icon-picker-modal__custom' },
 					el('div', { style: { flex: '1 1 auto' } },
 						el(TextControl, {
-							label: __('Custom Icon CSS Classes', 'mds-release-manager'),
-							help: __('Paste any Font Awesome 6 Free/Pro or Dashicons class string.', 'mds-release-manager'),
+							label: __('Custom Icon CSS Classes', 'mds-release-studio'),
+							help: __('Paste any Font Awesome 6 Free/Pro or Dashicons class string.', 'mds-release-studio'),
 							placeholder: 'fas fa-compact-disc',
 							value: customClass,
 							onChange: setCustomClass,
@@ -257,7 +257,7 @@
 					el(Button, {
 						variant: 'primary',
 						onClick: () => choose(customClass.trim(), customClass.trim()),
-					}, __('Use Custom Class', 'mds-release-manager'))
+					}, __('Use Custom Class', 'mds-release-studio'))
 				)
 			)
 		);
@@ -319,7 +319,7 @@
 		mountTaxonomyPickers();
 	}
 
-	window.mdsRmIconPicker = {
+	window.mdsRsIconPicker = {
 		IconPickerControl,
 		ICON_CATALOG,
 	};

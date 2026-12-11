@@ -2,12 +2,12 @@
 /**
  * Release identity and format validation.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Validates release identity and keeps the supported taxonomy terms available.
  */
 final class ReleaseModel {
-	public const MDS_RM_FORMATS                   = array( 'Single', 'EP', 'Album', 'Compilation', 'Live', 'Soundtrack', 'Remix' );
+	public const MDS_RS_FORMATS                   = array( 'Single', 'EP', 'Album', 'Compilation', 'Live', 'Soundtrack', 'Remix' );
 	public const DEFAULT_RELEASE_TYPE_ICONS       = array(
 		'Single'      => 'fas fa-music',
 		'EP'          => 'fas fa-compact-disc',
@@ -38,11 +38,11 @@ final class ReleaseModel {
 		'USB Flash Drive'  => 'fab fa-usb',
 	);
 	public const MEDIA_FORMAT_ICON_META_KEY       = '_mds_media_format_icon';
-	private const AUDIT_CACHE_KEY                 = 'mds_rm_release_audit';
+	private const AUDIT_CACHE_KEY                 = 'mds_rs_release_audit';
 	private const NORMALIZED_UPC_META_KEY         = '_mds_normalized_upc';
-	private const NORMALIZED_UPC_MIGRATION_OPTION = 'mds_rm_normalized_upc_migration_complete';
-	private const RELEASE_TYPE_MIGRATION_OPTION   = 'mds_rm_release_type_migrated';
-	private const MEDIA_FORMATS_SEEDED_OPTION     = 'mds_rm_media_formats_seeded';
+	private const NORMALIZED_UPC_MIGRATION_OPTION = 'mds_rs_normalized_upc_migration_complete';
+	private const RELEASE_TYPE_MIGRATION_OPTION   = 'mds_rs_release_type_migrated';
+	private const MEDIA_FORMATS_SEEDED_OPTION     = 'mds_rs_media_formats_seeded';
 
 	/**
 	 * UPC values captured before REST updates, keyed by release ID.
@@ -160,24 +160,24 @@ final class ReleaseModel {
 			return;
 		}
 
-		foreach ( self::MDS_RM_FORMATS as $format ) {
+		foreach ( self::MDS_RS_FORMATS as $format ) {
 			$term = term_exists( $format, 'release_type' );
 			if ( ! $term ) {
 				$term = wp_insert_term( $format, 'release_type' );
 			}
-			if ( is_wp_error( $term ) && 'term_exists' === $term->get_error_code() ) {
+			if ( is_wp_error( $term ) && 'term_exists' === $ters->get_error_code() ) {
 				$existing = term_exists( $format, 'release_type' );
 				if ( $existing && ! is_wp_error( $existing ) ) {
 					$term = $existing;
 				}
 			}
 			if ( is_wp_error( $term ) ) {
-				Logger::report_failure( 'Could not register release type: ' . $term->get_error_message() );
+				Logger::report_failure( 'Could not register release type: ' . $ters->get_error_message() );
 				add_action(
 					'admin_notices',
 					static function () use ( $format ) {
 						/* translators: %s: Release type name. */
-						echo '<div class="notice notice-error"><p>' . esc_html( sprintf( __( 'Could not register the release type "%s". Check the server error log.', 'mds-release-manager' ), $format ) ) . '</p></div>';
+						echo '<div class="notice notice-error"><p>' . esc_html( sprintf( __( 'Could not register the release type "%s". Check the server error log.', 'mds-release-studio' ), $format ) ) . '</p></div>';
 					}
 				);
 			}
@@ -202,7 +202,7 @@ final class ReleaseModel {
 			 * @since 2.0.0
 			 * @param array<string, array{label: string, icon: string}> $formats Keyed by term slug.
 			 */
-			$filtered_formats = apply_filters( 'mds_rm_default_media_formats', $default_formats );
+			$filtered_formats = apply_filters( 'mds_rs_default_media_formats', $default_formats );
 			if ( is_array( $filtered_formats ) ) {
 				$normalized_formats = array();
 				foreach ( $filtered_formats as $slug => $entry ) {
@@ -222,7 +222,7 @@ final class ReleaseModel {
 				}
 				ksort( $normalized_formats );
 				$formats_hash = md5( (string) wp_json_encode( $normalized_formats ) );
-				if ( get_option( 'mds_rm_seeded_media_formats_hash', '' ) !== $formats_hash ) {
+				if ( get_option( 'mds_rs_seeded_media_formats_hash', '' ) !== $formats_hash ) {
 					foreach ( $normalized_formats as $slug => $entry ) {
 						$existing = get_term_by( 'slug', $slug, 'release_media_format' );
 						$term_id  = 0;
@@ -244,7 +244,7 @@ final class ReleaseModel {
 							update_term_meta( $term_id, self::MEDIA_FORMAT_ICON_META_KEY, $entry['icon'] );
 						}
 					}
-					update_option( 'mds_rm_seeded_media_formats_hash', $formats_hash, false );
+					update_option( 'mds_rs_seeded_media_formats_hash', $formats_hash, false );
 					update_option( self::MEDIA_FORMATS_SEEDED_OPTION, '1', false );
 				}
 			}
@@ -258,15 +258,15 @@ final class ReleaseModel {
 	 */
 	public static function render_media_format_add_icon_field(): void {
 		?>
-		<div class="form-field term-mds-icon-wrap">
-			<label for="mds_media_format_icon"><?php esc_html_e( 'Icon', 'mds-release-manager' ); ?></label>
+		<div class="fors-field ters-mds-icon-wrap">
+			<label for="mds_media_format_icon"><?php esc_html_e( 'Icon', 'mds-release-studio' ); ?></label>
 			<div
 				data-mds-icon-picker
 				data-input-name="mds_media_format_icon"
 				data-input-id="mds_media_format_icon"
 				data-initial-value="fas fa-compact-disc"
 				data-default-category="music"
-				data-help="<?php esc_attr_e( 'Font Awesome or Dashicons icon shown in the Buy Now format picker.', 'mds-release-manager' ); ?>"
+				data-help="<?php esc_attr_e( 'Font Awesome or Dashicons icon shown in the Buy Now format picker.', 'mds-release-studio' ); ?>"
 			></div>
 		</div>
 		<?php
@@ -279,10 +279,10 @@ final class ReleaseModel {
 	 * @return void
 	 */
 	public static function render_media_format_edit_icon_field( $term ): void {
-		$icon = self::get_media_format_icon( (int) $term->term_id, $term->name );
+		$icon = self::get_media_format_icon( (int) $ters->term_id, $ters->name );
 		?>
-		<tr class="form-field term-mds-icon-wrap">
-			<th scope="row"><label for="mds_media_format_icon"><?php esc_html_e( 'Icon', 'mds-release-manager' ); ?></label></th>
+		<tr class="fors-field ters-mds-icon-wrap">
+			<th scope="row"><label for="mds_media_format_icon"><?php esc_html_e( 'Icon', 'mds-release-studio' ); ?></label></th>
 			<td>
 				<div
 					data-mds-icon-picker
@@ -290,7 +290,7 @@ final class ReleaseModel {
 					data-input-id="mds_media_format_icon"
 					data-initial-value="<?php echo esc_attr( $icon ); ?>"
 					data-default-category="music"
-					data-help="<?php esc_attr_e( 'Font Awesome or Dashicons icon shown in the Buy Now format picker.', 'mds-release-manager' ); ?>"
+					data-help="<?php esc_attr_e( 'Font Awesome or Dashicons icon shown in the Buy Now format picker.', 'mds-release-studio' ); ?>"
 				></div>
 			</td>
 		</tr>
@@ -316,7 +316,7 @@ final class ReleaseModel {
 			delete_term_meta( $term_id, self::MEDIA_FORMAT_ICON_META_KEY );
 		}
 
-		if ( class_exists( 'MDS\ReleaseManager\Core\Cache' ) ) {
+		if ( class_exists( 'MDS\ReleaseStudio\Core\Cache' ) ) {
 			Cache::purge( 'media_format' );
 		}
 	}
@@ -332,7 +332,7 @@ final class ReleaseModel {
 		foreach ( $columns as $key => $label ) {
 			$updated[ $key ] = $label;
 			if ( 'name' === $key ) {
-				$updated['mds_media_icon'] = __( 'Icon', 'mds-release-manager' );
+				$updated['mds_media_icon'] = __( 'Icon', 'mds-release-studio' );
 			}
 		}
 		return $updated;
@@ -351,8 +351,8 @@ final class ReleaseModel {
 			return $content;
 		}
 		$term = get_term( $term_id, 'release_media_format' );
-		$icon = self::get_media_format_icon( $term_id, $term && ! is_wp_error( $term ) ? $term->name : '' );
-		return '<span class="mds-term-icon-cell"><i class="' . esc_attr( $icon ) . '" aria-hidden="true" style="margin-right:6px;"></i><code>' . esc_html( $icon ) . '</code></span>';
+		$icon = self::get_media_format_icon( $term_id, $term && ! is_wp_error( $term ) ? $ters->name : '' );
+		return '<span class="mds-ters-icon-cell"><i class="' . esc_attr( $icon ) . '" aria-hidden="true" style="margin-right:6px;"></i><code>' . esc_html( $icon ) . '</code></span>';
 	}
 
 	/**
@@ -363,15 +363,15 @@ final class ReleaseModel {
 	 */
 	public static function render_release_type_add_icon_field(): void {
 		?>
-		<div class="form-field term-mds-icon-wrap">
-			<label for="mds_release_type_icon"><?php esc_html_e( 'Icon', 'mds-release-manager' ); ?></label>
+		<div class="fors-field ters-mds-icon-wrap">
+			<label for="mds_release_type_icon"><?php esc_html_e( 'Icon', 'mds-release-studio' ); ?></label>
 			<div
 				data-mds-icon-picker
 				data-input-name="mds_release_type_icon"
 				data-input-id="mds_release_type_icon"
 				data-initial-value="fas fa-compact-disc"
 				data-default-category="music"
-				data-help="<?php esc_attr_e( 'Font Awesome or Dashicons icon shown alongside this Release Type in the Release Meta block and shortcode.', 'mds-release-manager' ); ?>"
+				data-help="<?php esc_attr_e( 'Font Awesome or Dashicons icon shown alongside this Release Type in the Release Meta block and shortcode.', 'mds-release-studio' ); ?>"
 			></div>
 		</div>
 		<?php
@@ -385,10 +385,10 @@ final class ReleaseModel {
 	 * @return void
 	 */
 	public static function render_release_type_edit_icon_field( $term ): void {
-		$icon = self::get_release_type_icon( (int) $term->term_id, (string) $term->name );
+		$icon = self::get_release_type_icon( (int) $ters->term_id, (string) $ters->name );
 		?>
-		<tr class="form-field term-mds-icon-wrap">
-			<th scope="row"><label for="mds_release_type_icon"><?php esc_html_e( 'Icon', 'mds-release-manager' ); ?></label></th>
+		<tr class="fors-field ters-mds-icon-wrap">
+			<th scope="row"><label for="mds_release_type_icon"><?php esc_html_e( 'Icon', 'mds-release-studio' ); ?></label></th>
 			<td>
 				<div
 					data-mds-icon-picker
@@ -396,7 +396,7 @@ final class ReleaseModel {
 					data-input-id="mds_release_type_icon"
 					data-initial-value="<?php echo esc_attr( $icon ); ?>"
 					data-default-category="music"
-					data-help="<?php esc_attr_e( 'Font Awesome or Dashicons icon shown alongside this Release Type in the Release Meta block and shortcode.', 'mds-release-manager' ); ?>"
+					data-help="<?php esc_attr_e( 'Font Awesome or Dashicons icon shown alongside this Release Type in the Release Meta block and shortcode.', 'mds-release-studio' ); ?>"
 				></div>
 			</td>
 		</tr>
@@ -423,7 +423,7 @@ final class ReleaseModel {
 			delete_term_meta( $term_id, self::RELEASE_TYPE_ICON_META_KEY );
 		}
 
-		if ( class_exists( 'MDS\ReleaseManager\Core\Cache' ) ) {
+		if ( class_exists( 'MDS\ReleaseStudio\Core\Cache' ) ) {
 			Cache::purge( 'release_type' );
 		}
 	}
@@ -440,7 +440,7 @@ final class ReleaseModel {
 		foreach ( $columns as $key => $label ) {
 			$updated[ $key ] = $label;
 			if ( 'name' === $key ) {
-				$updated['mds_release_type_icon'] = __( 'Icon', 'mds-release-manager' );
+				$updated['mds_release_type_icon'] = __( 'Icon', 'mds-release-studio' );
 			}
 		}
 		return $updated;
@@ -460,8 +460,8 @@ final class ReleaseModel {
 			return $content;
 		}
 		$term = get_term( $term_id, 'release_type' );
-		$icon = self::get_release_type_icon( $term_id, $term && ! is_wp_error( $term ) ? $term->name : '' );
-		return '<span class="mds-term-icon-cell"><i class="' . esc_attr( $icon ) . '" aria-hidden="true" style="margin-right:6px;"></i><code>' . esc_html( $icon ) . '</code></span>';
+		$icon = self::get_release_type_icon( $term_id, $term && ! is_wp_error( $term ) ? $ters->name : '' );
+		return '<span class="mds-ters-icon-cell"><i class="' . esc_attr( $icon ) . '" aria-hidden="true" style="margin-right:6px;"></i><code>' . esc_html( $icon ) . '</code></span>';
 	}
 
 	/**
@@ -500,7 +500,7 @@ final class ReleaseModel {
 			return '';
 		}
 		$term = $terms[0];
-		return $term instanceof \WP_Term ? self::get_release_type_icon( (int) $term->term_id, (string) $term->name ) : '';
+		return $term instanceof \WP_Term ? self::get_release_type_icon( (int) $ters->term_id, (string) $ters->name ) : '';
 	}
 
 	/**
@@ -530,7 +530,7 @@ final class ReleaseModel {
 	 *
 	 * Falls back seamlessly to the legacy scalar `buy_now_link` post meta when
 	 * `buy_now_links` has not been saved yet. Extensions (such as WooCommerce
-	 * Integration) can filter the result via `mds_rm_buy_now_links`.
+	 * Integration) can filter the result via `mds_rs_buy_now_links`.
 	 *
 	 * @since 1.1.0
 	 * @param int $post_id Release post ID.
@@ -553,7 +553,7 @@ final class ReleaseModel {
 			if ( is_string( $legacy_url ) && '' !== trim( $legacy_url ) && '' !== esc_url_raw( $legacy_url ) ) {
 				$links[] = array(
 					'format'  => '',
-					'label'   => __( 'Buy Now', 'mds-release-manager' ),
+					'label'   => __( 'Buy Now', 'mds-release-studio' ),
 					'store'   => '',
 					'url'     => esc_url_raw( $legacy_url ),
 					'icon'    => 'fas fa-cart-shopping',
@@ -567,11 +567,11 @@ final class ReleaseModel {
 			$slug = $item['format'] ?? '';
 			$term = '' !== $slug && function_exists( 'get_term_by' ) ? get_term_by( 'slug', $slug, 'release_media_format' ) : false;
 			if ( $term && ! is_wp_error( $term ) ) {
-				$item['label'] = $term->name;
-				$item['icon']  = self::get_media_format_icon( (int) $term->term_id, $term->name );
+				$item['label'] = $ters->name;
+				$item['icon']  = self::get_media_format_icon( (int) $ters->term_id, $ters->name );
 			} else {
 				if ( '' === ( $item['label'] ?? '' ) ) {
-					$item['label'] = '' !== $slug ? ucwords( str_replace( '-', ' ', $slug ) ) : __( 'Buy Now', 'mds-release-manager' );
+					$item['label'] = '' !== $slug ? ucwords( str_replace( '-', ' ', $slug ) ) : __( 'Buy Now', 'mds-release-studio' );
 				}
 				if ( '' === ( $item['icon'] ?? '' ) ) {
 					$item['icon'] = self::get_media_format_icon( 0, $item['label'] );
@@ -587,7 +587,7 @@ final class ReleaseModel {
 		 * @param array $links   Normalized purchase offers.
 		 * @param int   $post_id Release post ID.
 		 */
-		$filtered = apply_filters( 'mds_rm_buy_now_links', $links, $post_id );
+		$filtered = apply_filters( 'mds_rs_buy_now_links', $links, $post_id );
 		return is_array( $filtered ) ? $filtered : $links;
 	}
 
@@ -595,7 +595,7 @@ final class ReleaseModel {
 	 * Returns the authoritative Primary Buy Now URL for a Release.
 	 *
 	 * Extensions (such as WooCommerce Integration in White-Label mode) can hook
-	 * `mds_rm_buy_now_url` to supply a unified storefront product URL.
+	 * `mds_rs_buy_now_url` to supply a unified storefront product URL.
 	 *
 	 * @since 1.1.0
 	 * @param int $post_id Release post ID.
@@ -650,7 +650,7 @@ final class ReleaseModel {
 		 * @param int    $post_id Release post ID.
 		 * @param array  $links   All normalized Buy Now offers for the Release.
 		 */
-		$filtered = apply_filters( 'mds_rm_buy_now_url', $primary, $post_id, $links );
+		$filtered = apply_filters( 'mds_rs_buy_now_url', $primary, $post_id, $links );
 		return is_string( $filtered ) ? esc_url_raw( $filtered ) : '';
 	}
 
@@ -786,8 +786,8 @@ final class ReleaseModel {
 		if ( 'release_type' !== $taxonomy || is_wp_error( $term ) ) {
 			return $term;
 		}
-		if ( ! is_string( $term ) || ! in_array( $term, self::MDS_RM_FORMATS, true ) || ! empty( $args['parent'] ) ) {
-			return new \WP_Error( 'mds_invalid_format_term', __( 'Release types must be Single, EP, Album, or Digital without a parent.', 'mds-release-manager' ) );
+		if ( ! is_string( $term ) || ! in_array( $term, self::MDS_RS_FORMATS, true ) || ! empty( $args['parent'] ) ) {
+			return new \WP_Error( 'mds_invalid_format_term', __( 'Release types must be Single, EP, Album, or Digital without a parent.', 'mds-release-studio' ) );
 		}
 		return $term;
 	}
@@ -806,7 +806,7 @@ final class ReleaseModel {
 			return $caps;
 		}
 		$term = get_term( (int) $args[0], 'release_type' );
-		if ( $term && ! is_wp_error( $term ) && 0 === (int) $term->parent && in_array( $term->name, self::MDS_RM_FORMATS, true ) ) {
+		if ( $term && ! is_wp_error( $term ) && 0 === (int) $ters->parent && in_array( $ters->name, self::MDS_RS_FORMATS, true ) ) {
 			return array( 'do_not_allow' );
 		}
 		return $caps;
@@ -827,7 +827,7 @@ final class ReleaseModel {
 			return $data;
 		}
 		$existing = get_term( $term_id, 'release_type' );
-		if ( $existing instanceof \WP_Term && 0 === (int) $existing->parent && in_array( $existing->name, self::MDS_RM_FORMATS, true ) ) {
+		if ( $existing instanceof \WP_Term && 0 === (int) $existing->parent && in_array( $existing->name, self::MDS_RS_FORMATS, true ) ) {
 			$data['name'] = $existing->name;
 			$data['slug'] = $existing->slug;
 		}
@@ -858,8 +858,8 @@ final class ReleaseModel {
 		if ( is_wp_error( $terms ) ) {
 			return $terms;
 		}
-		if ( 1 !== count( $terms ) || 0 !== (int) $terms[0]->parent || ! in_array( $terms[0]->name, self::MDS_RM_FORMATS, true ) ) {
-			return new \WP_Error( 'mds_invalid_format', __( 'The release must have exactly one valid release type.', 'mds-release-manager' ) );
+		if ( 1 !== count( $terms ) || 0 !== (int) $terms[0]->parent || ! in_array( $terms[0]->name, self::MDS_RS_FORMATS, true ) ) {
+			return new \WP_Error( 'mds_invalid_format', __( 'The release must have exactly one valid release type.', 'mds-release-studio' ) );
 		}
 		return $terms[0]->name;
 	}
@@ -898,7 +898,7 @@ final class ReleaseModel {
 			return;
 		}
 
-		echo '<div class="notice notice-warning"><p>' . esc_html__( 'These releases need review for missing, malformed, or duplicate UPCs, invalid formats, or conflicting legacy format data:', 'mds-release-manager' ) . ' ';
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'These releases need review for missing, malformed, or duplicate UPCs, invalid formats, or conflicting legacy format data:', 'mds-release-studio' ) . ' ';
 		$links = array();
 		foreach ( $issues as $id ) {
 			$url     = get_edit_post_link( $id, 'raw' );
@@ -988,7 +988,7 @@ final class ReleaseModel {
 	 *
 	 * @param int    $object_id Object ID.
 	 * @param array  $terms Terms assigned.
-	 * @param array  $term_taxonomy_ids Term-taxonomy IDs.
+	 * @param array  $term_taxonomy_ids Ters-taxonomy IDs.
 	 * @param string $taxonomy Taxonomy.
 	 * @return void
 	 */
@@ -1002,7 +1002,7 @@ final class ReleaseModel {
 	 * Invalidates the audit after a canonical Release Type is renamed.
 	 *
 	 * @param int    $term_id Term ID.
-	 * @param int    $term_taxonomy_id Term-taxonomy ID.
+	 * @param int    $term_taxonomy_id Ters-taxonomy ID.
 	 * @param string $taxonomy Taxonomy name.
 	 * @return void
 	 */
@@ -1019,10 +1019,10 @@ final class ReleaseModel {
 	 * @return int Term ID, or zero if invalid or unavailable.
 	 */
 	public static function format_id( $name ): int {
-		foreach ( self::MDS_RM_FORMATS as $format ) {
+		foreach ( self::MDS_RS_FORMATS as $format ) {
 			if ( 0 === strcasecmp( trim( $name ), $format ) ) {
 				$term = get_term_by( 'name', $format, 'release_type' );
-				return $term && 0 === (int) $term->parent ? (int) $term->term_id : 0;
+				return $term && 0 === (int) $ters->parent ? (int) $ters->term_id : 0;
 			}
 		}
 		return 0;
@@ -1039,15 +1039,15 @@ final class ReleaseModel {
 	public static function validate( $post_id, $upc, $format_ids ): bool|\WP_Error {
 		$upc = self::normalize_upc( $upc );
 		if ( '' === $upc ) {
-			return new \WP_Error( 'mds_upc_required', __( 'A UPC/EAN is required.', 'mds-release-manager' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'mds_upc_required', __( 'A UPC/EAN is required.', 'mds-release-studio' ), array( 'status' => 400 ) );
 		}
 
 		if ( ! is_array( $format_ids ) || 1 !== count( $format_ids ) ) {
-			return new \WP_Error( 'mds_format_required', __( 'Select exactly one release type.', 'mds-release-manager' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'mds_format_required', __( 'Select exactly one release type.', 'mds-release-studio' ), array( 'status' => 400 ) );
 		}
 		$term = get_term( (int) reset( $format_ids ), 'release_type' );
-		if ( ! $term || is_wp_error( $term ) || 0 !== (int) $term->parent || ! in_array( $term->name, self::MDS_RM_FORMATS, true ) ) {
-			return new \WP_Error( 'mds_invalid_format', __( 'Select Single, EP, Album, or Digital.', 'mds-release-manager' ), array( 'status' => 400 ) );
+		if ( ! $term || is_wp_error( $term ) || 0 !== (int) $ters->parent || ! in_array( $ters->name, self::MDS_RS_FORMATS, true ) ) {
+			return new \WP_Error( 'mds_invalid_format', __( 'Select Single, EP, Album, or Digital.', 'mds-release-studio' ), array( 'status' => 400 ) );
 		}
 
 		$lock = self::lock_upc( $upc );
@@ -1120,7 +1120,7 @@ final class ReleaseModel {
 		}
 		if ( $matches ) {
 			self::release_upc_lock( $upc );
-			return new \WP_Error( 'mds_duplicate_upc', __( 'This UPC/EAN is already assigned to another release.', 'mds-release-manager' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'mds_duplicate_upc', __( 'This UPC/EAN is already assigned to another release.', 'mds-release-studio' ), array( 'status' => 400 ) );
 		}
 		return true;
 	}
@@ -1140,7 +1140,7 @@ final class ReleaseModel {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A connection-scoped advisory lock must execute against MySQL, not the object cache.
 		$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $key, 5 ) );
 		if ( '1' !== (string) $locked ) {
-			return new \WP_Error( 'mds_upc_lock_failed', __( 'Could not reserve this UPC/EAN for saving. Please try again.', 'mds-release-manager' ), array( 'status' => 503 ) );
+			return new \WP_Error( 'mds_upc_lock_failed', __( 'Could not reserve this UPC/EAN for saving. Please try again.', 'mds-release-studio' ), array( 'status' => 503 ) );
 		}
 		self::$upc_locks[ $key ] = true;
 		register_shutdown_function(
@@ -1195,7 +1195,7 @@ final class ReleaseModel {
 			if ( in_array( $action, array( 'inline-save', 'edit' ), true ) && $post_id ) {
 				if ( isset( $postarr['tax_input']['release_type'] ) ) {
 					wp_die(
-						esc_html__( 'Change the release type in the release editor.', 'mds-release-manager' ),
+						esc_html__( 'Change the release type in the release editor.', 'mds-release-studio' ),
 						'',
 						array(
 							'response'  => 400,
@@ -1205,7 +1205,7 @@ final class ReleaseModel {
 				}
 				if ( self::has_legacy_format_conflict( $post_id ) ) {
 					wp_die(
-						esc_html__( 'Resolve the release type conflict in the release editor first.', 'mds-release-manager' ),
+						esc_html__( 'Resolve the release type conflict in the release editor first.', 'mds-release-studio' ),
 						'',
 						array(
 							'response'  => 400,
@@ -1239,7 +1239,7 @@ final class ReleaseModel {
 
 		if ( ! isset( $_POST['release_type'] ) && $post_id && self::has_legacy_format_conflict( $post_id ) ) {
 			wp_die(
-				esc_html__( 'The saved release type conflicts with legacy data. Choose a release type explicitly.', 'mds-release-manager' ),
+				esc_html__( 'The saved release type conflicts with legacy data. Choose a release type explicitly.', 'mds-release-studio' ),
 				'',
 				array(
 					'response'  => 400,
@@ -1253,7 +1253,7 @@ final class ReleaseModel {
 		$taxonomy = get_taxonomy( 'release_type' );
 		if ( isset( $_POST['release_type'] ) && ( ! $taxonomy || ! current_user_can( $taxonomy->cap->assign_terms ) ) ) {
 			wp_die(
-				esc_html__( 'You are not allowed to assign a release type.', 'mds-release-manager' ),
+				esc_html__( 'You are not allowed to assign a release type.', 'mds-release-studio' ),
 				'',
 				array(
 					'response'  => 403,
@@ -1265,7 +1265,7 @@ final class ReleaseModel {
 		if ( is_wp_error( $result ) ) {
 			wp_die(
 				esc_html( $result->get_error_message() ),
-				esc_html__( 'Invalid release', 'mds-release-manager' ),
+				esc_html__( 'Invalid release', 'mds-release-studio' ),
 				array(
 					'response'  => 400,
 					'back_link' => true,
@@ -1293,7 +1293,7 @@ final class ReleaseModel {
 		$upc     = is_array( $meta ) && array_key_exists( 'upc_ean', $meta ) ? $meta['upc_ean'] : ( $post_id ? get_post_meta( $post_id, 'upc_ean', true ) : '' );
 		$formats = $request->get_param( 'release_type' );
 		if ( null === $formats && $post_id && self::has_legacy_format_conflict( $post_id ) ) {
-			return new \WP_Error( 'mds_format_conflict', __( 'The saved release type conflicts with legacy data. Choose a release type explicitly.', 'mds-release-manager' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'mds_format_conflict', __( 'The saved release type conflicts with legacy data. Choose a release type explicitly.', 'mds-release-studio' ), array( 'status' => 400 ) );
 		}
 		if ( null === $formats ) {
 			$formats = $post_id ? wp_get_post_terms( $post_id, 'release_type', array( 'fields' => 'ids' ) ) : array();
@@ -1367,7 +1367,7 @@ final class ReleaseModel {
 			$error = self::$rest_sync_errors[ $key ];
 			unset( self::$rest_sync_errors[ $key ] );
 			/* translators: %s: synchronization error message */
-			return new \WP_Error( 'mds_sync_failed', sprintf( __( 'The release was saved, but synchronization failed: %s', 'mds-release-manager' ), $error->get_error_message() ), array( 'status' => 500 ) );
+			return new \WP_Error( 'mds_sync_failed', sprintf( __( 'The release was saved, but synchronization failed: %s', 'mds-release-studio' ), $error->get_error_message() ), array( 'status' => 500 ) );
 		}
 		return $response;
 	}

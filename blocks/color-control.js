@@ -22,14 +22,24 @@
 		return Array.from(seen.values());
 	}
 
-	window.mdsRmColorControl = function ({ label, value, onChange, palette, fallbackHint }) {
+	window.mdsRsColorControl = function ({ label, value, onChange, palette, fallbackHint }) {
+		if ( window.MdsAdminUi && window.MdsAdminUi.ColorField ) {
+			return el( window.MdsAdminUi.ColorField, {
+				label,
+				value: value || '',
+				onChange,
+				palette,
+				allowAlpha: true,
+				placeholder: fallbackHint || __( 'Theme default', 'mds-release-studio' ),
+			} );
+		}
 		const swatches = normalizePalette(palette);
 		const isVar = typeof value === 'string' && value.startsWith('var(');
 		const matchedSwatch = isVar ? swatches.find((s) => s.varValue === value) : null;
 		const swatchBg = matchedSwatch ? matchedSwatch.color : (typeof value === 'string' && value ? value : '');
 		const buttonText = matchedSwatch
 			? matchedSwatch.name
-			: (typeof value === 'string' && value ? value : (fallbackHint || __('Theme default', 'mds-release-manager')));
+			: (typeof value === 'string' && value ? value : (fallbackHint || __('Theme default', 'mds-release-studio')));
 		const pickerHex = matchedSwatch ? matchedSwatch.color : (!isVar && typeof value === 'string' && value ? value : '#000000');
 
 		return el(Dropdown, {
@@ -39,7 +49,7 @@
 				__next40pxDefaultSize: true,
 				onClick: onToggle,
 				'aria-expanded': isOpen,
-				'aria-label': sprintf(__('Choose color for %s', 'mds-release-manager'), label),
+				'aria-label': sprintf(__('Choose color for %s', 'mds-release-studio'), label),
 			},
 				el('span', {
 					'aria-hidden': true,
@@ -50,7 +60,7 @@
 			),
 			renderContent: () => el('div', { className: 'mds-color-popover' },
 				!!swatches.length && el('div', { className: 'mds-color-popover__palette' },
-					el('span', { className: 'mds-color-popover__heading' }, __('Theme Palette', 'mds-release-manager')),
+					el('span', { className: 'mds-color-popover__heading' }, __('Theme Palette', 'mds-release-studio')),
 					el('div', { className: 'mds-color-popover__swatches' },
 						swatches.map((swatch) => el('button', {
 							key: swatch.slug,
@@ -66,7 +76,7 @@
 				),
 				el(ColorPicker, { 'aria-label': label, color: pickerHex, enableAlpha: true, onChange }),
 				el('div', { className: 'mds-color-popover__footer' },
-					el(Button, { variant: 'tertiary', isDestructive: Boolean(value), disabled: !value, onClick: () => onChange(undefined) }, __('Reset to theme default', 'mds-release-manager'))
+					el(Button, { variant: 'tertiary', isDestructive: Boolean(value), disabled: !value, onClick: () => onChange(undefined) }, __('Reset to theme default', 'mds-release-studio'))
 				)
 			),
 		});

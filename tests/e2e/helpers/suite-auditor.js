@@ -143,7 +143,7 @@ async function runAdminUiAndWcagCheck(page, scopeSelector = '#wpbody-content', o
 		inputs.forEach((inp) => {
 			if (inp.offsetParent === null) return;
 			// Limit strict audit to MDS-owned components & studio modals (skip third-party WP core meta fields if outside MDS containers).
-			const inMds = !!inp.closest('[class*="mds-"], #mds-backstage-root, #mds-release-settings-root, #mds-release-manager-root, #mds-cloud-gateway-root, .mds-ui-app-modal-frame');
+			const inMds = !!inp.closest('[class*="mds-"], #mds-backstage-root, #mds-release-settings-root, #mds-release-studio-root, #mds-cloud-gateway-root, .mds-ui-app-modal-frame');
 			if (!inMds) return;
 			const id = inp.id;
 			const hasForLabel = id ? !!document.querySelector(`label[for="${CSS.escape(id)}"]`) : false;
@@ -178,7 +178,7 @@ async function runAdminUiAndWcagCheck(page, scopeSelector = '#wpbody-content', o
 
 		// Check CPT studio header .page-title-action alignment when on edit screen.
 		let alignmentSpread = 0;
-		const cptBtns = Array.from(document.querySelectorAll('body.post-type-release .wrap > a.page-title-action, body.post-type-artist .wrap > a.page-title-action, #mds-rm-cpt-host-mount .page-title-action'));
+		const cptBtns = Array.from(document.querySelectorAll('body.post-type-release .wrap > a.page-title-action, body.post-type-artist .wrap > a.page-title-action, #mds-rs-cpt-host-mount .page-title-action'));
 		if (cptBtns.length > 1) {
 			const tops = cptBtns.map((b) => Math.round(b.getBoundingClientRect().top));
 			alignmentSpread = Math.max(...tops) - Math.min(...tops);

@@ -35,7 +35,7 @@ function __( $message, $domain ) {
 
 require __DIR__ . '/../src/Admin/ArtistOnboarding.php';
 
-use MDS\ReleaseManager\Admin\ArtistOnboarding;
+use MDS\ReleaseStudio\Admin\ArtistOnboarding;
 
 $state = ArtistOnboarding::normalize_state(
 	array(

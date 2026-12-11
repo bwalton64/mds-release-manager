@@ -6,7 +6,7 @@
  * WordPress admin menus, Gutenberg blocks, React panels, page builders, and
  * plugin updater modals without duplicating raw SVG markup across plugins.
  *
- * @package   MDS\ReleaseManager
+ * @package   MDS\ReleaseStudio
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
  * @license   GPL-3.0-or-later
  * @since     2.2.0
@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -42,7 +42,7 @@ final class BrandIcon {
 	 * @return string Absolute path to `assets/icon.svg`.
 	 */
 	public static function svg_path(): string {
-		$root = defined( 'MDS_RM_PATH' ) ? MDS_RM_PATH : dirname( __DIR__, 2 ) . '/';
+		$root = defined( 'MDS_RS_PATH' ) ? MDS_RS_PATH : dirname( __DIR__, 2 ) . '/';
 		return $root . 'assets/icon.svg';
 	}
 
@@ -54,7 +54,7 @@ final class BrandIcon {
 	 * @return string Public URL to `assets/icon.svg`.
 	 */
 	public static function url(): string {
-		$base = defined( 'MDS_RM_URL' ) ? MDS_RM_URL : '';
+		$base = defined( 'MDS_RS_URL' ) ? MDS_RS_URL : '';
 		return '' !== $base ? $base . 'assets/icon.svg' : '';
 	}
 
@@ -157,8 +157,8 @@ final class BrandIcon {
 	 */
 	public static function updater_icons( string $slug = '' ): array {
 		$slug     = sanitize_key( $slug );
-		$root     = defined( 'MDS_RM_PATH' ) ? MDS_RM_PATH : dirname( __DIR__, 2 ) . '/';
-		$url_root = defined( 'MDS_RM_URL' ) ? MDS_RM_URL : '';
+		$root     = defined( 'MDS_RS_PATH' ) ? MDS_RS_PATH : dirname( __DIR__, 2 ) . '/';
+		$url_root = defined( 'MDS_RS_URL' ) ? MDS_RS_URL : '';
 		$base_dir = $root . 'assets/';
 		$base_url = '' !== $url_root ? $url_root . 'assets/' : '';
 

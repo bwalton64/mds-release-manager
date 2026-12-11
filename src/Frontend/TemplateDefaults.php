@@ -3,15 +3,15 @@
  * Site-wide Default Templates settings for Release and Artist fallback pages.
  *
  * Replaces the legacy Customizer panel with a theme-independent option
- * (`mds_rm_template_defaults`) while preserving automatic read-fallback to
+ * (`mds_rs_template_defaults`) while preserving automatic read-fallback to
  * previously saved `theme_mod` values.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Frontend;
+namespace MDS\ReleaseStudio\Frontend;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,7 +30,7 @@ final class TemplateDefaults {
 	 *
 	 * @var string
 	 */
-	public const OPTION_NAME = 'mds_rm_template_defaults';
+	public const OPTION_NAME = 'mds_rs_template_defaults';
 
 	/**
 	 * Returns the canonical default values for both templates.
@@ -264,30 +264,30 @@ final class TemplateDefaults {
 		}
 
 		$release_map = array(
-			'layout'              => array( 'mds_rm_layout_style', 'enum', array( 'split', 'stacked' ) ),
-			'max_width'           => array( 'mds_rm_release_fallback_max_width', 'int', 480, 2000 ),
-			'column_gap'          => array( 'mds_rm_release_fallback_column_gap', 'int', 0, 120 ),
-			'component_gap'       => array( 'mds_rm_release_fallback_component_gap', 'int', 0, 100 ),
-			'image_radius'        => array( 'mds_rm_release_fallback_image_radius', 'int', 0, 100 ),
-			'image_shadow'        => array( 'mds_rm_release_fallback_image_shadow', 'enum', array( 'none', 'subtle', 'default', 'elevated' ) ),
-			'content_font_size'   => array( 'mds_rm_release_fallback_content_font_size', 'int', 12, 32 ),
-			'content_line_height' => array( 'mds_rm_release_fallback_content_line_height', 'int', 80, 300 ),
-			'content_color'       => array( 'mds_rm_release_fallback_content_color', 'color' ),
+			'layout'              => array( 'mds_rs_layout_style', 'enum', array( 'split', 'stacked' ) ),
+			'max_width'           => array( 'mds_rs_release_fallback_max_width', 'int', 480, 2000 ),
+			'column_gap'          => array( 'mds_rs_release_fallback_column_gap', 'int', 0, 120 ),
+			'component_gap'       => array( 'mds_rs_release_fallback_component_gap', 'int', 0, 100 ),
+			'image_radius'        => array( 'mds_rs_release_fallback_image_radius', 'int', 0, 100 ),
+			'image_shadow'        => array( 'mds_rs_release_fallback_image_shadow', 'enum', array( 'none', 'subtle', 'default', 'elevated' ) ),
+			'content_font_size'   => array( 'mds_rs_release_fallback_content_font_size', 'int', 12, 32 ),
+			'content_line_height' => array( 'mds_rs_release_fallback_content_line_height', 'int', 80, 300 ),
+			'content_color'       => array( 'mds_rs_release_fallback_content_color', 'color' ),
 		);
 
 		$artist_map = array(
-			'width'              => array( 'mds_rm_artist_fallback_width', 'int', 320, 2000 ),
-			'image_size'         => array( 'mds_rm_artist_fallback_image_size', 'int', 80, 800 ),
-			'gap'                => array( 'mds_rm_artist_fallback_gap', 'int', 0, 100 ),
-			'padding_vertical'   => array( 'mds_rm_artist_fallback_padding_vertical', 'int', 0, 120 ),
-			'padding_horizontal' => array( 'mds_rm_artist_fallback_padding_horizontal', 'int', 0, 120 ),
-			'image_radius'       => array( 'mds_rm_artist_fallback_image_radius', 'int', 0, 50 ),
-			'image_shadow'       => array( 'mds_rm_artist_fallback_image_shadow', 'enum', array( 'none', 'subtle', 'default', 'elevated' ) ),
-			'body_line_height'   => array( 'mds_rm_artist_fallback_body_line_height', 'int', 80, 300 ),
-			'contact_padding'    => array( 'mds_rm_artist_fallback_contact_padding', 'int', 0, 100 ),
-			'contact_radius'     => array( 'mds_rm_artist_fallback_contact_radius', 'int', 0, 100 ),
-			'contact_background' => array( 'mds_rm_artist_fallback_contact_background', 'color' ),
-			'contact_color'      => array( 'mds_rm_artist_fallback_contact_color', 'color' ),
+			'width'              => array( 'mds_rs_artist_fallback_width', 'int', 320, 2000 ),
+			'image_size'         => array( 'mds_rs_artist_fallback_image_size', 'int', 80, 800 ),
+			'gap'                => array( 'mds_rs_artist_fallback_gap', 'int', 0, 100 ),
+			'padding_vertical'   => array( 'mds_rs_artist_fallback_padding_vertical', 'int', 0, 120 ),
+			'padding_horizontal' => array( 'mds_rs_artist_fallback_padding_horizontal', 'int', 0, 120 ),
+			'image_radius'       => array( 'mds_rs_artist_fallback_image_radius', 'int', 0, 50 ),
+			'image_shadow'       => array( 'mds_rs_artist_fallback_image_shadow', 'enum', array( 'none', 'subtle', 'default', 'elevated' ) ),
+			'body_line_height'   => array( 'mds_rs_artist_fallback_body_line_height', 'int', 80, 300 ),
+			'contact_padding'    => array( 'mds_rs_artist_fallback_contact_padding', 'int', 0, 100 ),
+			'contact_radius'     => array( 'mds_rs_artist_fallback_contact_radius', 'int', 0, 100 ),
+			'contact_background' => array( 'mds_rs_artist_fallback_contact_background', 'color' ),
+			'contact_color'      => array( 'mds_rs_artist_fallback_contact_color', 'color' ),
 		);
 
 		$read_section = static function ( array $map ): array {
@@ -326,8 +326,8 @@ final class TemplateDefaults {
 	public static function validate( mixed $raw ): array|\WP_Error {
 		if ( ! is_array( $raw ) ) {
 			return new \WP_Error(
-				'mds_rm_invalid_template_defaults',
-				__( 'The default template settings are invalid.', 'mds-release-manager' ),
+				'mds_rs_invalid_template_defaults',
+				__( 'The default template settings are invalid.', 'mds-release-studio' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -466,8 +466,8 @@ final class TemplateDefaults {
 	private static function validate_section( mixed $input, array $defaults, array $schema ): array|\WP_Error {
 		if ( ! is_array( $input ) ) {
 			return new \WP_Error(
-				'mds_rm_invalid_template_defaults',
-				__( 'The default template settings are invalid.', 'mds-release-manager' ),
+				'mds_rs_invalid_template_defaults',
+				__( 'The default template settings are invalid.', 'mds-release-studio' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -573,8 +573,8 @@ final class TemplateDefaults {
 	 */
 	private static function invalid_error(): \WP_Error {
 		return new \WP_Error(
-			'mds_rm_invalid_template_defaults',
-			__( 'One or more default template settings are invalid.', 'mds-release-manager' ),
+			'mds_rs_invalid_template_defaults',
+			__( 'One or more default template settings are invalid.', 'mds-release-studio' ),
 			array( 'status' => 400 )
 		);
 	}
@@ -592,7 +592,7 @@ final class TemplateDefaults {
 		if ( ! is_string( $value ) ) {
 			return null;
 		}
-		$color = \MDS\ReleaseManager\Blocks\ReleaseMeta::valid_style( $value, 'color' );
+		$color = \MDS\ReleaseStudio\Blocks\ReleaseMeta::valid_style( $value, 'color' );
 		return '' !== $color ? $color : null;
 	}
 

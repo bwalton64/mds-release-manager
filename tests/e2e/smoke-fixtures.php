@@ -42,7 +42,7 @@ $cleanup = static function ( array $state ) use ( $check ): void {
 };
 
 if ( 'cleanup' === ( $args[0] ?? '' ) ) {
-	$cleanup( json_decode( getenv( 'MDS_RM_FIXTURE_STATE' ), true, 512, JSON_THROW_ON_ERROR ) );
+	$cleanup( json_decode( getenv( 'MDS_RS_FIXTURE_STATE' ), true, 512, JSON_THROW_ON_ERROR ) );
 	return;
 }
 if ( 'seed' !== ( $args[0] ?? '' ) ) {
@@ -51,7 +51,7 @@ if ( 'seed' !== ( $args[0] ?? '' ) ) {
 
 $state = array( 'options' => array() );
 $missing = new stdClass();
-foreach ( array( 'mds_rm_providers', 'mds_rm_audio_players', 'mds_rm_audio_player_settings', 'mds_rm_bandcamp_template', 'mds_rm_global_redirect', 'mds_rm_fa_support', 'mds_rm_block_defaults', 'mds_rm_artist_image_cleanup_complete', 'mds_rm_normalized_upc_migration_complete', 'mds_rm_network_sync_job' ) as $name ) {
+foreach ( array( 'mds_rs_providers', 'mds_rs_audio_players', 'mds_rs_audio_player_settings', 'mds_rs_bandcamp_template', 'mds_rs_global_redirect', 'mds_rs_fa_support', 'mds_rs_block_defaults', 'mds_rs_artist_image_cleanup_complete', 'mds_rs_normalized_upc_migration_complete', 'mds_rs_network_sync_job' ) as $name ) {
 	$value = get_option( $name, $missing );
 	$state['options'][ $name ] = array( 'exists' => $missing !== $value, 'value' => $missing !== $value ? $value : null );
 }
@@ -78,16 +78,16 @@ try {
 	update_post_meta( $state['release'], 'record_label', $label );
 	update_post_meta( $state['release'], 'upc_ean', '0' . random_int( 99000000000, 99999999999 ) );
 	update_post_meta( $state['release'], 'streaming_links', wp_slash( wp_json_encode( array( 'Spotify' => $spotify ) ) ) );
-	$check( wp_set_post_terms( $state['release'], array( (int) $term->term_id ), 'release_type' ) );
+	$check( wp_set_post_terms( $state['release'], array( (int) $ters->term_id ), 'release_type' ) );
 	$state['host'] = $check(
 		wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Smoke Host ' . $token, 'post_content' => '' ), true )
 	);
-	update_option( 'mds_rm_global_redirect', '0' );
-	update_option( 'mds_rm_fa_support', 'cdn' );
-	update_option( 'mds_rm_block_defaults', array() );
-	update_option( 'mds_rm_artist_image_cleanup_complete', '1' );
+	update_option( 'mds_rs_global_redirect', '0' );
+	update_option( 'mds_rs_fa_support', 'cdn' );
+	update_option( 'mds_rs_block_defaults', array() );
+	update_option( 'mds_rs_artist_image_cleanup_complete', '1' );
 
-	echo 'MDS_RM_TEST_JSON:' . wp_json_encode( array(
+	echo 'MDS_RS_TEST_JSON:' . wp_json_encode( array(
 		'state' => $state,
 		'username' => $username,
 		'password' => $password,

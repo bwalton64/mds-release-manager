@@ -4,12 +4,12 @@
  * OpenLiteSpeed / LiteSpeed tag emission, wp_cache_* object-cache helpers,
  * request coalescing, and Multisite Hub-and-Spoke support.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,28 +29,28 @@ final class Cache {
 	 *
 	 * @var string
 	 */
-	public const OPTION_NAME = 'mds_rm_cache_settings';
+	public const OPTION_NAME = 'mds_rs_cache_settings';
 
 	/**
 	 * Non-autoloaded option recording last purge telemetry for Admin UI diagnostics.
 	 *
 	 * @var string
 	 */
-	public const LAST_PURGE_OPTION = 'mds_rm_cache_last_purge';
+	public const LAST_PURGE_OPTION = 'mds_rs_cache_last_purge';
 
 	/**
 	 * Non-autoloaded option storing the object-cache salt for O(1) MDS group invalidation.
 	 *
 	 * @var string
 	 */
-	public const OBJECT_SALT_OPTION = 'mds_rm_obj_cache_salt';
+	public const OBJECT_SALT_OPTION = 'mds_rs_obj_cache_salt';
 
 	/**
-	 * Object cache group name for MDS Release Manager.
+	 * Object cache group name for Release Studio.
 	 *
 	 * @var string
 	 */
-	public const OBJECT_GROUP = 'mds_rm';
+	public const OBJECT_GROUP = 'mds_rs';
 
 	/**
 	 * Queued purge payloads keyed by blog ID.
@@ -77,7 +77,7 @@ final class Cache {
 	 * Registers hooks for companion plugin purge actions and OpenLiteSpeed/LiteSpeed tag emission.
 	 */
 	public static function register_hooks(): void {
-		add_action( 'mds_rm_purge_cache', array( self::class, 'handle_purge_action' ), 10, 2 );
+		add_action( 'mds_rs_purge_cache', array( self::class, 'handle_purge_action' ), 10, 2 );
 		add_action( 'template_redirect', array( self::class, 'emit_frontend_tags' ), 20 );
 	}
 
@@ -122,8 +122,8 @@ final class Cache {
 	public static function validate_settings( mixed $raw ): array|\WP_Error {
 		if ( ! is_array( $raw ) ) {
 			return new \WP_Error(
-				'mds_rm_invalid_cache_settings',
-				__( 'The cache settings are invalid.', 'mds-release-manager' ),
+				'mds_rs_invalid_cache_settings',
+				__( 'The cache settings are invalid.', 'mds-release-studio' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -148,8 +148,8 @@ final class Cache {
 		$submitted_plugins = $raw['plugins'] ?? array();
 		if ( ! is_array( $submitted_plugins ) ) {
 			return new \WP_Error(
-				'mds_rm_invalid_cache_settings',
-				__( 'The cache plugin mode settings are invalid.', 'mds-release-manager' ),
+				'mds_rs_invalid_cache_settings',
+				__( 'The cache plugin mode settings are invalid.', 'mds-release-studio' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -163,8 +163,8 @@ final class Cache {
 			$allowed  = array_keys( $adapters[ $slug_key ]['modes'] );
 			if ( ! in_array( $mode_str, $allowed, true ) ) {
 				return new \WP_Error(
-					'mds_rm_invalid_cache_settings',
-					__( 'An invalid cache purge mode was selected.', 'mds-release-manager' ),
+					'mds_rs_invalid_cache_settings',
+					__( 'An invalid cache purge mode was selected.', 'mds-release-studio' ),
 					array( 'status' => 400 )
 				);
 			}
@@ -264,15 +264,15 @@ final class Cache {
 		$adapters = array(
 			'litespeed'        => array(
 				'slug'         => 'litespeed',
-				'label'        => __( 'LiteSpeed / OpenLiteSpeed Cache', 'mds-release-manager' ),
-				'tier'         => __( 'Free', 'mds-release-manager' ),
+				'label'        => __( 'LiteSpeed / OpenLiteSpeed Cache', 'mds-release-studio' ),
+				'tier'         => __( 'Free', 'mds-release-studio' ),
 				'detect'       => static fn(): bool => defined( 'LSCWP_V' ) || ( function_exists( 'has_action' ) && (bool) has_action( 'litespeed_purge_all' ) ),
 				'default_mode' => 'targeted',
 				'modes'        => array(
-					'targeted' => __( 'Smart Targeted (Posts / Tags — Recommended)', 'mds-release-manager' ),
-					'all'      => __( 'Purge All (Pages + CSS/JS)', 'mds-release-manager' ),
-					'assets'   => __( 'Purge CSS & JS Only', 'mds-release-manager' ),
-					'disabled' => __( 'Disabled (let LiteSpeed auto-purge)', 'mds-release-manager' ),
+					'targeted' => __( 'Smart Targeted (Posts / Tags — Recommended)', 'mds-release-studio' ),
+					'all'      => __( 'Purge All (Pages + CSS/JS)', 'mds-release-studio' ),
+					'assets'   => __( 'Purge CSS & JS Only', 'mds-release-studio' ),
+					'disabled' => __( 'Disabled (let LiteSpeed auto-purge)', 'mds-release-studio' ),
 				),
 				'purge'        => static function ( string $mode, int $blog_id, array $target = array() ): bool {
 					unset( $blog_id );
@@ -304,15 +304,15 @@ final class Cache {
 			),
 			'wp_rocket'        => array(
 				'slug'         => 'wp_rocket',
-				'label'        => __( 'WP Rocket', 'mds-release-manager' ),
-				'tier'         => __( 'Paid', 'mds-release-manager' ),
+				'label'        => __( 'WP Rocket', 'mds-release-studio' ),
+				'tier'         => __( 'Paid', 'mds-release-studio' ),
 				'detect'       => static fn(): bool => defined( 'WP_ROCKET_VERSION' ) || function_exists( 'rocket_clean_domain' ),
 				'default_mode' => 'targeted',
 				'modes'        => array(
-					'targeted' => __( 'Smart Targeted (Posts / URLs — Recommended)', 'mds-release-manager' ),
-					'all'      => __( 'Purge All (Pages + Minified CSS/JS)', 'mds-release-manager' ),
-					'assets'   => __( 'Purge Minified CSS & JS Only', 'mds-release-manager' ),
-					'disabled' => __( 'Disabled (let WP Rocket auto-purge)', 'mds-release-manager' ),
+					'targeted' => __( 'Smart Targeted (Posts / URLs — Recommended)', 'mds-release-studio' ),
+					'all'      => __( 'Purge All (Pages + Minified CSS/JS)', 'mds-release-studio' ),
+					'assets'   => __( 'Purge Minified CSS & JS Only', 'mds-release-studio' ),
+					'disabled' => __( 'Disabled (let WP Rocket auto-purge)', 'mds-release-studio' ),
 				),
 				'purge'        => static function ( string $mode, int $blog_id, array $target = array() ): bool {
 					unset( $blog_id );
@@ -355,15 +355,15 @@ final class Cache {
 			),
 			'w3tc'             => array(
 				'slug'         => 'w3tc',
-				'label'        => __( 'W3 Total Cache', 'mds-release-manager' ),
-				'tier'         => __( 'Free / Pro', 'mds-release-manager' ),
+				'label'        => __( 'W3 Total Cache', 'mds-release-studio' ),
+				'tier'         => __( 'Free / Pro', 'mds-release-studio' ),
 				'detect'       => static fn(): bool => defined( 'W3TC' ) || function_exists( 'w3tc_flush_all' ) || function_exists( 'w3tc_minify_flush' ),
 				'default_mode' => 'targeted',
 				'modes'        => array(
-					'targeted' => __( 'Smart Targeted (Posts / URLs — Recommended)', 'mds-release-manager' ),
-					'all'      => __( 'Purge All Caches (Pages + Minify)', 'mds-release-manager' ),
-					'assets'   => __( 'Purge Minified CSS & JS Only', 'mds-release-manager' ),
-					'disabled' => __( 'Disabled (let W3 Total Cache auto-purge)', 'mds-release-manager' ),
+					'targeted' => __( 'Smart Targeted (Posts / URLs — Recommended)', 'mds-release-studio' ),
+					'all'      => __( 'Purge All Caches (Pages + Minify)', 'mds-release-studio' ),
+					'assets'   => __( 'Purge Minified CSS & JS Only', 'mds-release-studio' ),
+					'disabled' => __( 'Disabled (let W3 Total Cache auto-purge)', 'mds-release-studio' ),
 				),
 				'purge'        => static function ( string $mode, int $blog_id, array $target = array() ): bool {
 					unset( $blog_id );
@@ -415,21 +415,21 @@ final class Cache {
 			),
 			'wp_fastest_cache' => array(
 				'slug'         => 'wp_fastest_cache',
-				'label'        => $wpfc_premium ? __( 'WP Fastest Cache (Premium)', 'mds-release-manager' ) : __( 'WP Fastest Cache', 'mds-release-manager' ),
-				'tier'         => $wpfc_premium ? __( 'Premium', 'mds-release-manager' ) : __( 'Free', 'mds-release-manager' ),
+				'label'        => $wpfc_premium ? __( 'WP Fastest Cache (Premium)', 'mds-release-studio' ) : __( 'WP Fastest Cache', 'mds-release-studio' ),
+				'tier'         => $wpfc_premium ? __( 'Premium', 'mds-release-studio' ) : __( 'Free', 'mds-release-studio' ),
 				'detect'       => static fn(): bool => class_exists( 'WpFastestCache' ),
 				'default_mode' => 'targeted',
 				'modes'        => $wpfc_premium
 					? array(
-						'targeted' => __( 'Smart Targeted (Posts — Recommended)', 'mds-release-manager' ),
-						'all'      => __( 'Purge All (HTML + Minified CSS/JS)', 'mds-release-manager' ),
-						'html'     => __( 'Purge HTML Cache Only', 'mds-release-manager' ),
-						'disabled' => __( 'Disabled (let WP Fastest Cache auto-purge)', 'mds-release-manager' ),
+						'targeted' => __( 'Smart Targeted (Posts — Recommended)', 'mds-release-studio' ),
+						'all'      => __( 'Purge All (HTML + Minified CSS/JS)', 'mds-release-studio' ),
+						'html'     => __( 'Purge HTML Cache Only', 'mds-release-studio' ),
+						'disabled' => __( 'Disabled (let WP Fastest Cache auto-purge)', 'mds-release-studio' ),
 					)
 					: array(
-						'targeted' => __( 'Smart Targeted (Posts — Recommended)', 'mds-release-manager' ),
-						'all'      => __( 'Purge All Cache', 'mds-release-manager' ),
-						'disabled' => __( 'Disabled (let WP Fastest Cache auto-purge)', 'mds-release-manager' ),
+						'targeted' => __( 'Smart Targeted (Posts — Recommended)', 'mds-release-studio' ),
+						'all'      => __( 'Purge All Cache', 'mds-release-studio' ),
+						'disabled' => __( 'Disabled (let WP Fastest Cache auto-purge)', 'mds-release-studio' ),
 					),
 				'purge'        => static function ( string $mode, int $blog_id, array $target = array() ): bool {
 					unset( $blog_id );
@@ -461,14 +461,14 @@ final class Cache {
 			),
 			'sg_optimizer'     => array(
 				'slug'         => 'sg_optimizer',
-				'label'        => __( 'SiteGround Speed Optimizer', 'mds-release-manager' ),
-				'tier'         => __( 'Free', 'mds-release-manager' ),
+				'label'        => __( 'SiteGround Speed Optimizer', 'mds-release-studio' ),
+				'tier'         => __( 'Free', 'mds-release-studio' ),
 				'detect'       => static fn(): bool => function_exists( 'sg_cachepress_purge_cache' ) || function_exists( 'sg_cachepress_purge_everything' ),
 				'default_mode' => 'targeted',
 				'modes'        => array(
-					'targeted' => __( 'Smart Targeted (URLs — Recommended)', 'mds-release-manager' ),
-					'all'      => __( 'Purge All (Dynamic + Assets)', 'mds-release-manager' ),
-					'disabled' => __( 'Disabled (let SG Optimizer auto-purge)', 'mds-release-manager' ),
+					'targeted' => __( 'Smart Targeted (URLs — Recommended)', 'mds-release-studio' ),
+					'all'      => __( 'Purge All (Dynamic + Assets)', 'mds-release-studio' ),
+					'disabled' => __( 'Disabled (let SG Optimizer auto-purge)', 'mds-release-studio' ),
 				),
 				'purge'        => static function ( string $mode, int $blog_id, array $target = array() ): bool {
 					unset( $blog_id );
@@ -498,14 +498,14 @@ final class Cache {
 			),
 			'wp_super_cache'   => array(
 				'slug'         => 'wp_super_cache',
-				'label'        => __( 'WP Super Cache', 'mds-release-manager' ),
-				'tier'         => __( 'Free', 'mds-release-manager' ),
+				'label'        => __( 'WP Super Cache', 'mds-release-studio' ),
+				'tier'         => __( 'Free', 'mds-release-studio' ),
 				'detect'       => static fn(): bool => function_exists( 'wp_cache_clear_cache' ),
 				'default_mode' => 'targeted',
 				'modes'        => array(
-					'targeted' => __( 'Smart Targeted (Posts — Recommended)', 'mds-release-manager' ),
-					'all'      => __( 'Purge All Cache', 'mds-release-manager' ),
-					'disabled' => __( 'Disabled (let WP Super Cache auto-purge)', 'mds-release-manager' ),
+					'targeted' => __( 'Smart Targeted (Posts — Recommended)', 'mds-release-studio' ),
+					'all'      => __( 'Purge All Cache', 'mds-release-studio' ),
+					'disabled' => __( 'Disabled (let WP Super Cache auto-purge)', 'mds-release-studio' ),
 				),
 				'purge'        => static function ( string $mode, int $blog_id, array $target = array() ): bool {
 					$scope = (string) ( $target['scope'] ?? 'all' );
@@ -528,13 +528,13 @@ final class Cache {
 			),
 			'autoptimize'      => array(
 				'slug'         => 'autoptimize',
-				'label'        => __( 'Autoptimize', 'mds-release-manager' ),
-				'tier'         => __( 'Free', 'mds-release-manager' ),
+				'label'        => __( 'Autoptimize', 'mds-release-studio' ),
+				'tier'         => __( 'Free', 'mds-release-studio' ),
 				'detect'       => static fn(): bool => class_exists( 'autoptimizeCache' ),
 				'default_mode' => 'assets',
 				'modes'        => array(
-					'assets'   => __( 'Purge Aggregated CSS & JS Cache', 'mds-release-manager' ),
-					'disabled' => __( 'Disabled', 'mds-release-manager' ),
+					'assets'   => __( 'Purge Aggregated CSS & JS Cache', 'mds-release-studio' ),
+					'disabled' => __( 'Disabled', 'mds-release-studio' ),
 				),
 				'purge'        => static function ( string $mode, int $blog_id, array $target = array() ): bool {
 					unset( $blog_id );
@@ -551,14 +551,14 @@ final class Cache {
 			),
 			'flying_press'     => array(
 				'slug'         => 'flying_press',
-				'label'        => __( 'FlyingPress', 'mds-release-manager' ),
-				'tier'         => __( 'Paid', 'mds-release-manager' ),
+				'label'        => __( 'FlyingPress', 'mds-release-studio' ),
+				'tier'         => __( 'Paid', 'mds-release-studio' ),
 				'detect'       => static fn(): bool => class_exists( '\\FlyingPress\\Purge' ),
 				'default_mode' => 'targeted',
 				'modes'        => array(
-					'targeted' => __( 'Smart Targeted (URLs — Recommended)', 'mds-release-manager' ),
-					'all'      => __( 'Purge Everything', 'mds-release-manager' ),
-					'disabled' => __( 'Disabled (let FlyingPress auto-purge)', 'mds-release-manager' ),
+					'targeted' => __( 'Smart Targeted (URLs — Recommended)', 'mds-release-studio' ),
+					'all'      => __( 'Purge Everything', 'mds-release-studio' ),
+					'disabled' => __( 'Disabled (let FlyingPress auto-purge)', 'mds-release-studio' ),
 				),
 				'purge'        => static function ( string $mode, int $blog_id, array $target = array() ): bool {
 					unset( $blog_id );
@@ -580,14 +580,14 @@ final class Cache {
 			),
 			'breeze'           => array(
 				'slug'         => 'breeze',
-				'label'        => __( 'Breeze (Cloudways)', 'mds-release-manager' ),
-				'tier'         => __( 'Free', 'mds-release-manager' ),
+				'label'        => __( 'Breeze (Cloudways)', 'mds-release-studio' ),
+				'tier'         => __( 'Free', 'mds-release-studio' ),
 				'detect'       => static fn(): bool => defined( 'BREEZE_VERSION' ) || ( function_exists( 'has_action' ) && (bool) has_action( 'breeze_clear_all_cache' ) ),
 				'default_mode' => 'targeted',
 				'modes'        => array(
-					'targeted' => __( 'Smart Targeted (Varnish / URLs — Recommended)', 'mds-release-manager' ),
-					'all'      => __( 'Purge All Cache', 'mds-release-manager' ),
-					'disabled' => __( 'Disabled (let Breeze auto-purge)', 'mds-release-manager' ),
+					'targeted' => __( 'Smart Targeted (Varnish / URLs — Recommended)', 'mds-release-studio' ),
+					'all'      => __( 'Purge All Cache', 'mds-release-studio' ),
+					'disabled' => __( 'Disabled (let Breeze auto-purge)', 'mds-release-studio' ),
 				),
 				'purge'        => static function ( string $mode, int $blog_id, array $target = array() ): bool {
 					unset( $blog_id );
@@ -612,7 +612,7 @@ final class Cache {
 		 * @since 1.1.0
 		 * @param array<string, array<string, mixed>> $adapters Keyed cache adapter definitions.
 		 */
-		$filtered = apply_filters( 'mds_rm_cache_adapters', $adapters );
+		$filtered = apply_filters( 'mds_rs_cache_adapters', $adapters );
 		return is_array( $filtered ) ? $filtered : $adapters;
 	}
 
@@ -653,7 +653,7 @@ final class Cache {
 	 * @param string   $key      Cache key.
 	 * @param callable $callback Value producer on cache miss.
 	 * @param int      $ttl      Expiration in seconds.
-	 * @param string   $group    Cache group (defaults to `mds_rm`).
+	 * @param string   $group    Cache group (defaults to `mds_rs`).
 	 * @return mixed
 	 */
 	public static function remember( string $key, callable $callback, int $ttl = 300, string $group = self::OBJECT_GROUP ): mixed {
@@ -790,7 +790,7 @@ final class Cache {
 	}
 
 	/**
-	 * Action callback for `do_action( 'mds_rm_purge_cache', $context, $args )`.
+	 * Action callback for `do_action( 'mds_rs_purge_cache', $context, $args )`.
 	 *
 	 * @param string               $context Context label (e.g. 'bandcamp_settings', 'woocommerce_sync').
 	 * @param array<string, mixed> $args    Optional arguments (`immediate`, `force`, `blog_id`, `scope`, `post_ids`, `urls`, `tags`).
@@ -990,7 +990,7 @@ final class Cache {
 				}
 			} catch ( \Throwable $e ) {
 				$skipped[] = $slug;
-				if ( class_exists( 'MDS\ReleaseManager\Core\Logger' ) ) {
+				if ( class_exists( 'MDS\ReleaseStudio\Core\Logger' ) ) {
 					Logger::report_failure( sprintf( 'Cache purge failed for %s: %s', $slug, $e->getMessage() ) );
 				}
 			}
@@ -1007,10 +1007,10 @@ final class Cache {
 			 * @param int      $blog_id  Site ID.
 			 * @param string   $scope    Purge scope (`targeted` or `all`).
 			 */
-			do_action( 'mds_rm_purge_urls', $urls, $post_ids, $tags, $blog_id, $scope );
+			do_action( 'mds_rs_purge_urls', $urls, $post_ids, $tags, $blog_id, $scope );
 
 			/**
-			 * Fires after MDS Release Manager executes a cache purge for a site.
+			 * Fires after Release Studio executes a cache purge for a site.
 			 *
 			 * @since 1.1.0
 			 * @param string[] $purged  Labels of cache plugins purged.
@@ -1018,7 +1018,7 @@ final class Cache {
 			 * @param int      $blog_id Site ID.
 			 * @param string   $context Trigger context.
 			 */
-			do_action( 'mds_rm_after_cache_purge', $purged, $skipped, $blog_id, $context );
+			do_action( 'mds_rs_after_cache_purge', $purged, $skipped, $blog_id, $context );
 		}
 
 		if ( function_exists( 'update_option' ) ) {

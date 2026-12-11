@@ -8,7 +8,7 @@
 declare(strict_types=1);
 define( 'ABSPATH', __DIR__ );
 
-class MDS_RM_Logger {
+class MDS_RS_Logger {
 	public static $failures = array();
 	public static function report_failure( $message ) {
 		self::$failures[] = $message;
@@ -22,20 +22,20 @@ function sanitize_key( $value ) {
 }
 
 require __DIR__ . '/../vendor/autoload.php';
-use MDS\ReleaseManager\Admin\AdminInterface;
-class_alias( 'MDS_RM_Logger', 'MDS\\ReleaseManager\\Core\\Logger' );
+use MDS\ReleaseStudio\Admin\AdminInterface;
+class_alias( 'MDS_RS_Logger', 'MDS\\ReleaseStudio\\Core\\Logger' );
 
 $render = static function () {};
 $GLOBALS['tabs'] = array(
-	'mds_rm_site_settings_tabs' => array(
+	'mds_rs_site_settings_tabs' => array(
 		'example' => array( 'label' => 'Example', 'render' => $render ),
 		'release-meta' => array( 'label' => 'Collision', 'render' => $render ),
 		'bad slug' => array( 'label' => 'Invalid', 'render' => $render ),
 		'missing' => array( 'label' => 'No callback' ),
 	),
 );
-$site = AdminInterface::extension_tabs( 'mds_rm_site_settings_tabs', array( 'release-meta' ) );
-if ( array( 'example' ) !== array_keys( $site ) || 3 !== count( MDS_RM_Logger::$failures ) ) {
+$site = AdminInterface::extension_tabs( 'mds_rs_site_settings_tabs', array( 'release-meta' ) );
+if ( array( 'example' ) !== array_keys( $site ) || 3 !== count( MDS_RS_Logger::$failures ) ) {
 	throw new RuntimeException( 'Invalid or reserved extension tabs were not rejected.' );
 }
 echo "Extension tab checks passed.\n";

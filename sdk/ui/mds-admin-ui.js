@@ -12,7 +12,7 @@
 	}
 
 	const { createElement: el, Fragment, useState, useEffect, useMemo, useRef, createPortal } = wp.element;
-	const { Button, ToggleControl, CheckboxControl } = wp.components || {};
+	const { Button, ToggleControl, CheckboxControl, ColorPicker, Dropdown } = wp.components || {};
 	const { __ } = wp.i18n || { __: ( s ) => s };
 
 	function hexLuminance( hex ) {
@@ -47,10 +47,108 @@
 		);
 	}
 
+	function ColorField( {
+		label,
+		value = '',
+		onChange,
+		disabled = false,
+		allowAlpha = true,
+		palette = null,
+		allowReset = true,
+		placeholder = __( 'Theme default', 'mds-admin-ui' ),
+		className = '',
+	} ) {
+		const Picker = ColorPicker;
+		const DropdownControl = Dropdown;
+		const ButtonControl = Button || 'button';
+		if ( ! Picker || ! DropdownControl ) {
+			return el( 'input', {
+				type: 'color',
+				'aria-label': label,
+				value: /^#[0-9a-f]{6}$/i.test( value || '' ) ? value : '#000000',
+				disabled,
+				onChange: ( event ) => onChange && onChange( event.target.value ),
+			} );
+		}
+		const displayValue = value || placeholder;
+		const paletteItems = ( Array.isArray( palette )
+			? palette
+			: ( palette ? [ 'theme', 'custom', 'default' ].flatMap( ( origin ) => Array.isArray( palette[ origin ] ) ? palette[ origin ] : [] ) : [] )
+		).filter( ( item ) => item && item.color && item.slug );
+		const matchedPaletteItem = paletteItems.find( ( item ) => value === 'var(--wp--preset--color--' + item.slug + ')' );
+		return el(
+			DropdownControl,
+			{
+				className: 'mds-ui-color-field' + ( className ? ' ' + className : '' ),
+				renderToggle: ( { isOpen, onToggle } ) => el(
+					ButtonControl,
+					Button ? {
+						variant: 'secondary',
+						className: 'mds-ui-color-trigger',
+						disabled,
+						'aria-expanded': isOpen ? 'true' : 'false',
+						'aria-label': label ? __( 'Choose color for', 'mds-admin-ui' ) + ' ' + label : __( 'Choose color', 'mds-admin-ui' ),
+						onClick: onToggle,
+					} : {
+						type: 'button',
+						className: 'button mds-ui-color-trigger',
+						disabled,
+						'aria-expanded': isOpen ? 'true' : 'false',
+						'aria-label': label || __( 'Choose color', 'mds-admin-ui' ),
+						onClick: onToggle,
+					},
+					el( 'span', {
+						className: 'mds-ui-color-trigger-swatch' + ( value ? '' : ' is-empty' ),
+						style: value ? { backgroundColor: value } : undefined,
+						'aria-hidden': 'true',
+					} ),
+					el( 'span', { className: 'mds-ui-color-trigger-value' }, displayValue )
+				),
+				renderContent: () => el(
+					'div',
+					{ className: 'mds-ui-color-popover' },
+					label && el( 'strong', { className: 'mds-ui-color-popover-label' }, label ),
+					paletteItems.length > 0 && el(
+						'div',
+						{ className: 'mds-ui-color-palette' },
+						paletteItems.map( ( item ) => el(
+							'button',
+							{
+								key: item.slug,
+								type: 'button',
+								className: 'mds-ui-color-palette-swatch',
+								style: { backgroundColor: item.color },
+								title: item.name || item.slug,
+								'aria-label': item.name || item.slug,
+								'aria-pressed': value === 'var(--wp--preset--color--' + item.slug + ')' ? 'true' : 'false',
+								onClick: () => onChange && onChange( 'var(--wp--preset--color--' + item.slug + ')' ),
+							}
+						) )
+					),
+					el( Picker, {
+						color: matchedPaletteItem ? matchedPaletteItem.color : ( /^#(?:[0-9a-f]{3,8})$/i.test( value || '' ) || /^rgba?\(/i.test( value || '' ) ? value : '#000000' ),
+						enableAlpha: !! allowAlpha,
+						onChange: ( next ) => onChange && onChange( next ),
+					} ),
+					allowReset && value && el(
+						'div',
+						{ className: 'mds-ui-color-popover-actions' },
+						el(
+							ButtonControl,
+							Button ? { variant: 'tertiary', isDestructive: true, onClick: () => onChange && onChange( '' ) }
+								: { type: 'button', className: 'button button-link-delete', onClick: () => onChange && onChange( '' ) },
+							__( 'Reset to default', 'mds-admin-ui' )
+						)
+					)
+				),
+			}
+		);
+	}
+
 	// 25 Mathematically Verified WCAG AA/AAA Theme Presets (Header & Accent pairs >= 4.5:1).
 	const THEME_PRESETS = [
 		// Dark Studio (7)
-		{ id: 'mds-classic', group: 'Dark Studio', label: 'MDS Classic Dark', header_bg: '#1d2327', header_text: '#ffffff', accent_color: '#2271b1', accent_hover: '#135e96', surface_bg: '#ffffff', border_color: '#dcdcde', border_radius: '6px' },
+		{ id: 'mds-classic', group: 'Dark Studio', label: 'MDS Default Scheme', header_bg: '#1d2327', header_text: '#ffffff', accent_color: '#2271b1', accent_hover: '#135e96', surface_bg: '#ffffff', border_color: '#dcdcde', border_radius: '6px' },
 		{ id: 'obsidian-cyan', group: 'Dark Studio', label: 'Obsidian Cyan', header_bg: '#0f172a', header_text: '#f8fafc', accent_color: '#0369a1', accent_hover: '#075985', surface_bg: '#ffffff', border_color: '#cbd5e1', border_radius: '6px' },
 		{ id: 'midnight-indigo', group: 'Dark Studio', label: 'Midnight Indigo', header_bg: '#18183a', header_text: '#ffffff', accent_color: '#5b21b6', accent_hover: '#4c1d95', surface_bg: '#ffffff', border_color: '#dcd7f0', border_radius: '12px' },
 		{ id: 'carbon-emerald', group: 'Dark Studio', label: 'Carbon Emerald', header_bg: '#111827', header_text: '#f9fafb', accent_color: '#047857', accent_hover: '#065f46', surface_bg: '#ffffff', border_color: '#d1d5db', border_radius: '6px' },
@@ -77,13 +175,13 @@
 		// Clean Light (6)
 		{ id: 'clean-light', group: 'Clean Light', label: 'Clean Light', header_bg: '#f8fafc', header_text: '#0f172a', accent_color: '#1d4ed8', accent_hover: '#1e40af', surface_bg: '#ffffff', border_color: '#cbd5e1', border_radius: '12px' },
 		{ id: 'paper-ink', group: 'Clean Light', label: 'Paper & Ink', header_bg: '#f5f5f4', header_text: '#1c1917', accent_color: '#292524', accent_hover: '#0c0a09', surface_bg: '#ffffff', border_color: '#d6d3d1', border_radius: '4px' },
-		{ id: 'warm-parchment', group: 'Clean Light', label: 'Warm Parchment', header_bg: '#fef9c3', header_text: '#422006', accent_color: '#854d0e', accent_hover: '#713f12', surface_bg: '#fffdf7', border_color: '#e7dcc6', border_radius: '6px' },
+		{ id: 'wars-parchment', group: 'Clean Light', label: 'Warm Parchment', header_bg: '#fef9c3', header_text: '#422006', accent_color: '#854d0e', accent_hover: '#713f12', surface_bg: '#fffdf7', border_color: '#e7dcc6', border_radius: '6px' },
 		{ id: 'studio-frost', group: 'Clean Light', label: 'Studio Frost', header_bg: '#e0f2fe', header_text: '#0c4a6e', accent_color: '#0369a1', accent_hover: '#075985', surface_bg: '#ffffff', border_color: '#bae6fd', border_radius: '12px' },
 		{ id: 'mint-editorial', group: 'Clean Light', label: 'Mint Editorial', header_bg: '#ecfdf5', header_text: '#064e3b', accent_color: '#047857', accent_hover: '#065f46', surface_bg: '#ffffff', border_color: '#a7f3d0', border_radius: '6px' },
 		{ id: 'rose-quartz', group: 'Clean Light', label: 'Rose Quartz', header_bg: '#fff1f2', header_text: '#4c0519', accent_color: '#9f1239', accent_hover: '#881337', surface_bg: '#ffffff', border_color: '#fecdd3', border_radius: '12px' },
 	];
 
-	function PresetPicker( { value, presets, customPresets, disabled, onSelect, onDeleteCustom } ) {
+	function PresetPicker( { value, fallbackId = '', presets, customPresets, disabled, onSelect, onDeleteCustom } ) {
 		const [ open, setOpen ] = useState( false );
 		const wrapRef = useRef( null );
 		const builtIn = Array.isArray( presets ) && presets.length ? presets : THEME_PRESETS;
@@ -101,7 +199,7 @@
 			return () => document.removeEventListener( 'mousedown', onDocClick );
 		}, [ open ] );
 
-		const active = all.find( ( p ) => p.id === value ) || null;
+		const active = all.find( ( p ) => p.id === value ) || all.find( ( p ) => p.id === fallbackId ) || null;
 		const groups = [];
 		const byGroup = {};
 		if ( custom.length > 0 ) {
@@ -184,8 +282,8 @@
 								key: p.id,
 								role: 'option',
 								tabIndex: 0,
-								'aria-selected': value === p.id ? 'true' : 'false',
-								className: 'mds-ui-preset-row' + ( value === p.id ? ' is-selected' : '' ),
+								'aria-selected': ( value || fallbackId ) === p.id ? 'true' : 'false',
+								className: 'mds-ui-preset-row' + ( ( value || fallbackId ) === p.id ? ' is-selected' : '' ),
 								onClick: () => {
 									if ( onSelect ) onSelect( p );
 									setOpen( false );
@@ -528,6 +626,94 @@
 		);
 	}
 
+	let aiDiagnosticCardSeq = 0;
+	function AiDiagnosticCard( {
+		title = __( 'AI Diagnostics', 'mds-admin-ui' ),
+		summary = '',
+		metaLabel = '',
+		contextPanels = [],
+		actions = [],
+		status = null,
+		result = null,
+		children = null,
+		embedded = false,
+		defaultExpanded = false,
+	} ) {
+		const collapsible = ! embedded;
+		const idRef = useRef( '' );
+		if ( ! idRef.current ) {
+			aiDiagnosticCardSeq += 1;
+			idRef.current = 'mds_ai_diagnostic_' + aiDiagnosticCardSeq;
+		}
+		const [ expanded, setExpanded ] = useState( collapsible && Boolean( defaultExpanded ) );
+		const bodyId = idRef.current + '_body';
+		const panels = ( Array.isArray( contextPanels ) ? contextPanels : [] ).filter( Boolean );
+		const actionNodes = ( Array.isArray( actions ) ? actions : [] ).filter( Boolean );
+
+		useEffect( () => {
+			if ( result && collapsible ) {
+				setExpanded( true );
+			}
+		}, [ result, collapsible ] );
+
+		return el(
+			'section',
+			{ className: 'mds-ui-ai-diagnostic' + ( embedded ? ' is-embedded' : '' ) + ( ( ! collapsible || expanded ) ? ' is-open' : '' ) },
+			el(
+				collapsible ? 'button' : 'div',
+				{
+					type: collapsible ? 'button' : undefined,
+					className: 'mds-ui-ai-diagnostic-toggle',
+					'aria-expanded': collapsible ? ( expanded ? 'true' : 'false' ) : undefined,
+					'aria-controls': collapsible ? bodyId : undefined,
+					onClick: collapsible ? () => setExpanded( ( value ) => ! value ) : undefined,
+				},
+				el(
+					'span',
+					{ className: 'mds-ui-ai-diagnostic-heading' },
+					el( AiIcon, { size: 17 } ),
+					el( 'span', { className: 'mds-ui-ai-diagnostic-title' }, title ),
+					summary && el( 'span', { className: 'mds-ui-ai-diagnostic-summary' }, summary )
+				),
+				el(
+					'span',
+					{ className: 'mds-ui-ai-diagnostic-meta' },
+					metaLabel && el( 'span', { className: 'mds-ui-ai-credit-pill' }, metaLabel ),
+					collapsible && el( 'span', { className: 'mds-ui-ai-card-chevron', 'aria-hidden': 'true' }, expanded ? '▴' : '▾' )
+				)
+			),
+			( ! collapsible || expanded ) && el(
+				'div',
+				{ id: bodyId, className: 'mds-ui-ai-diagnostic-body' },
+				panels.length > 0 && el(
+					'div',
+					{ className: 'mds-ui-ai-diagnostic-context' },
+					panels.map( ( panel, index ) => el(
+						'section',
+						{ key: panel.id || index, className: 'mds-ui-ai-diagnostic-panel is-' + ( panel.tone || 'info' ) },
+						panel.title && el( 'h3', null, panel.title ),
+						panel.text && el( 'p', null, panel.text )
+					) )
+				),
+				children && el( 'div', { className: 'mds-ui-ai-diagnostic-controls' }, children ),
+				( actionNodes.length > 0 || status ) && el(
+					'div',
+					{ className: 'mds-ui-ai-diagnostic-actions' },
+					actionNodes.map( ( action, index ) => el( Fragment, { key: index }, action ) ),
+					status && el(
+						'span',
+						{
+							className: 'mds-ui-ai-diagnostic-status is-' + ( status.ok ? 'success' : 'error' ),
+							role: status.ok ? 'status' : 'alert',
+						},
+						( status.ok ? '✓ ' : '✕ ' ) + ( status.label || '' )
+					)
+				),
+				result && el( 'div', { className: 'mds-ui-ai-diagnostic-result', role: 'status', 'aria-live': 'polite' }, result )
+			)
+		);
+	}
+
 	function FieldLabel( textOrProps, tipArg ) {
 		let text = textOrProps;
 		let tip = tipArg;
@@ -644,6 +830,38 @@
 		);
 	}
 
+	function WorkspaceShell( {
+		toolbar = null,
+		inspector = null,
+		children,
+		secondaryTabs = null,
+		activeSecondaryTab = '',
+		onSecondaryTabChange = null,
+		status = '',
+		className = '',
+	} ) {
+		return el(
+			'section',
+			{ className: 'mds-ui-workspace' + ( inspector ? '' : ' has-no-inspector' ) + ( className ? ' ' + className : '' ) },
+			toolbar && el( 'div', { className: 'mds-ui-workspace-toolbar' }, toolbar ),
+			Array.isArray( secondaryTabs ) && secondaryTabs.length > 0 && el(
+				SubTabs,
+				{
+					tabs: secondaryTabs,
+					activeTab: activeSecondaryTab,
+					onChange: onSecondaryTabChange,
+				}
+			),
+			el(
+				'div',
+				{ className: 'mds-ui-workspace-grid' },
+				inspector && el( 'aside', { className: 'mds-ui-workspace-inspector' }, inspector ),
+				el( 'main', { className: 'mds-ui-workspace-canvas' }, children )
+			),
+			status && el( 'div', { className: 'mds-ui-workspace-status', role: 'status' }, status )
+		);
+	}
+
 	function SettingsSection( { title, description, children, columns = 1, className = '' } ) {
 		return el(
 			'section',
@@ -684,6 +902,39 @@
 				{ type: 'button', className: 'button button-link', onClick: onRemove, 'aria-label': __( 'Dismiss notice', 'mds-admin-ui' ) },
 				'×'
 			)
+		);
+	}
+
+	function AccordionCard( { id, title, subtitle = '', meta = null, children, defaultOpen = false, className = '', tone = 'default' } ) {
+		const [ open, setOpen ] = useState( !! defaultOpen );
+		const bodyId = 'mds-ui-accordion-body-' + id;
+		const normalizedTone = [ 'success', 'warn', 'error' ].includes( tone ) ? tone : 'default';
+		return el(
+			'section',
+			{ className: 'mds-ui-accordion-card is-' + normalizedTone + ( open ? ' is-open' : '' ) + ( className ? ' ' + className : '' ) },
+			el(
+				'header',
+				{ className: 'mds-ui-accordion-card-head' },
+				el(
+					'button',
+					{
+						type: 'button',
+						className: 'mds-ui-accordion-card-toggle',
+						'aria-expanded': open ? 'true' : 'false',
+						'aria-controls': bodyId,
+						onClick: () => setOpen( ( current ) => ! current ),
+					},
+					el(
+						'span',
+						{ className: 'mds-ui-accordion-card-copy' },
+						el( 'span', { className: 'mds-ui-accordion-card-title', role: 'heading', 'aria-level': '2' }, title ),
+						subtitle && el( 'span', { className: 'mds-ui-accordion-card-subtitle' }, subtitle )
+					),
+					el( 'span', { className: 'mds-ui-accordion-card-meta' }, meta ),
+					el( 'span', { className: 'mds-ui-accordion-card-chevron', 'aria-hidden': 'true' }, open ? '▴' : '▾' )
+				)
+			),
+			open && el( 'div', { id: bodyId, className: 'mds-ui-accordion-card-body' }, children )
 		);
 	}
 
@@ -812,6 +1063,7 @@
 		children,
 	} ) {
 		const normalizedTone = normalizeKpiTone( tone );
+		const bodyId = 'mds-ui-deck-section-body-' + id;
 		const reorderLabel = position && total
 			? __( 'Reorder', 'mds-admin-ui' ) + ' ' + title + '. ' + __( 'Position', 'mds-admin-ui' ) + ' ' + position + ' ' + __( 'of', 'mds-admin-ui' ) + ' ' + total + '. ' + __( 'Use the up and down arrow keys.', 'mds-admin-ui' )
 			: __( 'Reorder', 'mds-admin-ui' ) + ' ' + title;
@@ -852,24 +1104,25 @@
 					'⋮⋮'
 				),
 				el(
-					'div',
-					{ className: 'mds-ui-settings-section-card-title' },
-					el( 'h2', null, title ),
-					subtitle && el( 'p', null, subtitle )
-				),
-				el(
-					'div',
-					{ className: 'mds-ui-settings-section-controls' },
-					el( 'button', {
+					'button',
+					{
 						type: 'button',
-						className: 'mds-ui-settings-section-collapse',
+						className: 'mds-ui-settings-section-toggle',
 						'aria-expanded': collapsed ? 'false' : 'true',
+						'aria-controls': bodyId,
 						'aria-label': ( collapsed ? __( 'Expand', 'mds-admin-ui' ) : __( 'Collapse', 'mds-admin-ui' ) ) + ' ' + title,
 						onClick: onToggle,
-					}, collapsed ? '▾' : '▴' )
+					},
+					el(
+						'span',
+						{ className: 'mds-ui-settings-section-card-title' },
+						el( 'span', { className: 'mds-ui-settings-section-card-title-text', role: 'heading', 'aria-level': '2' }, title ),
+						subtitle && el( 'span', { className: 'mds-ui-settings-section-card-subtitle' }, subtitle )
+					),
+					el( 'span', { className: 'mds-ui-settings-section-collapse', 'aria-hidden': 'true' }, collapsed ? '▾' : '▴' )
 				)
 			),
-			! collapsed && el( 'div', { className: 'mds-ui-settings-section-card-body' }, children )
+			! collapsed && el( 'div', { id: bodyId, className: 'mds-ui-settings-section-card-body' }, children )
 		);
 	}
 
@@ -1970,6 +2223,7 @@
 		footerRight,
 		style,
 		density = 'comfortable',
+		connectedContent = false,
 		contentClassName = '',
 		aiContext,
 		aiContextLabel,
@@ -2004,7 +2258,7 @@
 		return el(
 			'div',
 			{
-				className: 'mds-ui-wrap',
+				className: 'mds-ui-wrap' + ( connectedContent ? ' has-connected-content' : '' ),
 				style: style || undefined,
 				'data-mds-density': 'compact' === density ? 'compact' : 'comfortable',
 			},
@@ -2247,7 +2501,7 @@
 
 	/**
 	 * Unified Cross-Plugin Extension Registry (`window.MdsExtensionRegistry`) for all 3 Core plugins
-	 * (`release-manager`, `backstage`, `cloud-gateway`).
+	 * (`release-studio`, `backstage`, `cloud-gateway`).
 	 *
 	 * Canonical methods:
 	 * - `registerDashboardWidget( core, { id, title, icon, order, render } )`
@@ -3539,7 +3793,7 @@
 	 * Reusable Release/Artist record Toolkit host.
 	 */
 	function RecordToolkit( {
-		hostNamespaces = [ 'release-manager' ],
+		hostNamespaces = [ 'release-studio' ],
 		postId,
 		postType,
 		postTitle,
@@ -5018,6 +5272,7 @@
 		AI_ICON_SVG,
 		AiIcon,
 		AiActionCard,
+		AiDiagnosticCard,
 		AiDiffModal,
 		AiRecipeDiffModal,
 		AiGhostAssist,
@@ -5047,9 +5302,11 @@
 		FieldLabel,
 		SaveBar,
 		SettingsShell,
+		WorkspaceShell,
 		SettingsSection,
 		FieldGroup,
 		SettingsNotice,
+		AccordionCard,
 		DeckSectionCard,
 		SettingsSectionCard,
 		SettingsDeck,
@@ -5062,6 +5319,7 @@
 		LockedBanner,
 		contrastRatio,
 		ContrastBadge,
+		ColorField,
 		THEME_PRESETS,
 		PresetPicker,
 		initRestEnvelopeInspector,

@@ -2,22 +2,22 @@
 /**
  * Backward-compatibility shim for legacy Customizer helpers.
  *
- * The MDS Release Manager Customizer panel has been retired and replaced by
- * Releases -> Settings -> Default Templates (`MDS_RM_Template_Defaults`).
+ * The Release Studio Customizer panel has been retired and replaced by
+ * Releases -> Settings -> Default Templates (`MDS_RS_Template_Defaults`).
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Frontend;
+namespace MDS\ReleaseStudio\Frontend;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Delegates legacy fallback style helpers to MDS_RM_Template_Defaults.
+ * Delegates legacy fallback style helpers to MDS_RS_Template_Defaults.
  *
  * @since 0.9.0
  */

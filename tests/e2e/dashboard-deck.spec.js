@@ -4,7 +4,7 @@ const { runSuiteHelper } = require('./helpers/localwp-env');
 test('Release Studio dashboard uses the MDS Dashboard Deck', async ({ browser }) => {
 	test.setTimeout(120000);
 	const creds = JSON.parse(runSuiteHelper(['seed']));
-	const baseUrl = process.env.MDS_RM_TEST_URL.replace(/\/$/, '');
+	const baseUrl = process.env.MDS_RS_TEST_URL.replace(/\/$/, '');
 	const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } });
 	const page = await context.newPage();
 
@@ -17,7 +17,7 @@ test('Release Studio dashboard uses the MDS Dashboard Deck', async ({ browser })
 			page.click('#wp-submit'),
 		]);
 
-		await page.goto(`${baseUrl}/wp-admin/admin.php?page=mds-release-manager`, { waitUntil: 'domcontentloaded' });
+		await page.goto(`${baseUrl}/wp-admin/admin.php?page=mds-release-studio`, { waitUntil: 'domcontentloaded' });
 		await expect(page.locator('.mds-ui-dashboard-deck')).toBeVisible({ timeout: 15000 });
 		await expect(page.locator('.mds-ui-studio-catalog-summary .mds-ui-kpi')).toHaveCount(3);
 		await expect(page.getByRole('heading', { name: 'Upcoming' })).toBeVisible();

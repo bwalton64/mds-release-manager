@@ -1,6 +1,6 @@
-# Contributing to MDS Release Manager
+# Contributing to Release Studio
 
-Thank you for contributing to **MDS Release Manager**, maintained by **Musty Dungeon Studios**, a wholly owned subsidiary of **Walton International Business Group LLC** (https://mustydungeon.com).
+Thank you for contributing to **Release Studio**, maintained by **Musty Dungeon Studios**, a wholly owned subsidiary of **Walton International Business Group LLC** (https://mustydungeon.com).
 
 ## Contributor License Agreement (CLA)
 

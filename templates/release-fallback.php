@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	$image_position = (string) ( $args['image_position'] ?? 'left' );
 	$sticky_image   = ! empty( $args['sticky_image'] );
 	$mobile_order   = (string) ( $args['mobile_order'] ?? 'image_first' );
-	$slots          = \MDS\ReleaseManager\Frontend\TemplateDefaults::normalize_release_component_order( $args['component_order'] ?? null );
+	$slots          = \MDS\ReleaseStudio\Frontend\TemplateDefaults::normalize_release_component_order( $args['component_order'] ?? null );
 
 	$classes = array(
 		'mds-release-fallback',

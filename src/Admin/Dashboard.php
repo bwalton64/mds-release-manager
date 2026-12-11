@@ -1,13 +1,13 @@
 <?php
 /**
- * Release Manager top-level admin menu and Dashboard landing page.
+ * Release Studio top-level admin menu and Dashboard landing page.
  *
- * Registers "Release Manager" as the top-level menu with Dashboard as the
+ * Registers "Release Studio" as the top-level menu with Dashboard as the
  * default landing page at the top of the submenu, attaches Releases, Artists,
  * and Release taxonomies underneath, preserves active menu highlighting via
  * `parent_file` / `submenu_file`, and redirects legacy submenu URLs cleanly.
  *
- * @package   MDS\ReleaseManager
+ * @package   MDS\ReleaseStudio
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
  * @license   GPL-3.0-or-later
  * @since     2.2.0
@@ -15,17 +15,17 @@
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Admin;
+namespace MDS\ReleaseStudio\Admin;
 
-use MDS\ReleaseManager\Core\BrandIcon;
-use MDS\ReleaseManager\Frontend\TemplateDefaults;
+use MDS\ReleaseStudio\Core\BrandIcon;
+use MDS\ReleaseStudio\Frontend\TemplateDefaults;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Top-level Release Manager admin menu & Dashboard screen controller.
+ * Top-level Release Studio admin menu & Dashboard screen controller.
  *
  * @since 2.2.0
  */
@@ -36,7 +36,7 @@ final class Dashboard {
 	 *
 	 * @var string
 	 */
-	public const MENU_SLUG = 'mds-release-manager';
+	public const MENU_SLUG = 'mds-release-studio';
 
 	/**
 	 * Registers admin menu, highlighting, and legacy redirect hooks.
@@ -57,8 +57,8 @@ final class Dashboard {
 	 */
 	public static function register_menu(): void {
 		add_menu_page(
-			__( 'Release Studio', 'mds-release-manager' ),
-			__( 'Release Studio', 'mds-release-manager' ),
+			__( 'Release Studio', 'mds-release-studio' ),
+			__( 'Release Studio', 'mds-release-studio' ),
 			'edit_posts',
 			self::MENU_SLUG,
 			array( self::class, 'render_page' ),
@@ -68,8 +68,8 @@ final class Dashboard {
 
 		add_submenu_page(
 			self::MENU_SLUG,
-			__( 'Release Studio Dashboard', 'mds-release-manager' ),
-			__( 'Dashboard', 'mds-release-manager' ),
+			__( 'Release Studio Dashboard', 'mds-release-studio' ),
+			__( 'Dashboard', 'mds-release-studio' ),
 			'edit_posts',
 			self::MENU_SLUG,
 			array( self::class, 'render_page' )
@@ -77,40 +77,40 @@ final class Dashboard {
 
 		add_submenu_page(
 			self::MENU_SLUG,
-			__( 'Releases', 'mds-release-manager' ),
-			__( 'Releases', 'mds-release-manager' ),
+			__( 'Releases', 'mds-release-studio' ),
+			__( 'Releases', 'mds-release-studio' ),
 			'edit_posts',
 			'edit.php?post_type=release'
 		);
 
 		add_submenu_page(
 			self::MENU_SLUG,
-			__( 'Artists', 'mds-release-manager' ),
-			__( 'Artists', 'mds-release-manager' ),
+			__( 'Artists', 'mds-release-studio' ),
+			__( 'Artists', 'mds-release-studio' ),
 			'edit_posts',
 			'edit.php?post_type=artist'
 		);
 
 		add_submenu_page(
 			self::MENU_SLUG,
-			__( 'Types', 'mds-release-manager' ),
-			__( 'Types', 'mds-release-manager' ),
+			__( 'Types', 'mds-release-studio' ),
+			__( 'Types', 'mds-release-studio' ),
 			'manage_categories',
 			'edit-tags.php?taxonomy=release_type&post_type=release'
 		);
 
 		add_submenu_page(
 			self::MENU_SLUG,
-			__( 'Formats', 'mds-release-manager' ),
-			__( 'Formats', 'mds-release-manager' ),
+			__( 'Formats', 'mds-release-studio' ),
+			__( 'Formats', 'mds-release-studio' ),
 			'manage_categories',
 			'edit-tags.php?taxonomy=release_media_format&post_type=release'
 		);
 
 		add_submenu_page(
 			self::MENU_SLUG,
-			__( 'Tags', 'mds-release-manager' ),
-			__( 'Tags', 'mds-release-manager' ),
+			__( 'Tags', 'mds-release-studio' ),
+			__( 'Tags', 'mds-release-studio' ),
 			'manage_categories',
 			'edit-tags.php?taxonomy=release_tag&post_type=release'
 		);
@@ -138,7 +138,7 @@ final class Dashboard {
 	}
 
 	/**
-	 * Keeps the "Release Manager" top-level menu expanded on Release, Artist, and taxonomy screens.
+	 * Keeps the "Release Studio" top-level menu expanded on Release, Artist, and taxonomy screens.
 	 *
 	 * @since 2.2.0
 	 *
@@ -151,7 +151,7 @@ final class Dashboard {
 			return $parent_file;
 		}
 
-		$post_types = apply_filters( 'mds_rm_parent_menu_post_types', array( 'release', 'artist' ) );
+		$post_types = apply_filters( 'mds_rs_parent_menu_post_types', array( 'release', 'artist' ) );
 		if ( is_array( $post_types ) && in_array( $screen->post_type, $post_types, true ) ) {
 			return self::MENU_SLUG;
 		}
@@ -163,7 +163,7 @@ final class Dashboard {
 	}
 
 	/**
-	 * Highlights the exact active submenu item under "Release Manager".
+	 * Highlights the exact active submenu item under "Release Studio".
 	 *
 	 * @since 2.2.0
 	 *
@@ -246,7 +246,7 @@ final class Dashboard {
 		$upcoming          = array();
 
 		foreach ( $all_releases as $post ) {
-			$upc           = \MDS\ReleaseManager\Core\ReleaseModel::normalize_upc( get_post_meta( $post->ID, 'upc_ean', true ) );
+			$upc           = \MDS\ReleaseStudio\Core\ReleaseModel::normalize_upc( get_post_meta( $post->ID, 'upc_ean', true ) );
 			$release_date  = (string) get_post_meta( $post->ID, 'release_date', true );
 			$release_date  = '' !== $release_date ? $release_date : substr( (string) $post->post_date, 0, 10 );
 			$release_state = class_exists( '\MDS\SuiteSdk\Catalog\ReleaseState' )
@@ -271,26 +271,26 @@ final class Dashboard {
 					'title'          => (string) $post->post_title,
 					'dueLabel'       => $release_date,
 					'primary_action' => array(
-						'label' => __( 'Open Release', 'mds-release-manager' ),
+						'label' => __( 'Open Release', 'mds-release-studio' ),
 						'url'   => (string) get_edit_post_link( $post->ID, 'raw' ),
 					),
 				);
 			}
 			if ( ! $has_cover ) {
 				++$missing_cover;
-				$attention[] = self::build_attention_item( $post, 'cover', __( 'Add release artwork', 'mds-release-manager' ), __( 'Artwork is needed for presentation and downstream catalog services.', 'mds-release-manager' ), 'attention' );
+				$attention[] = self::build_attention_item( $post, 'cover', __( 'Add release artwork', 'mds-release-studio' ), __( 'Artwork is needed for presentation and downstream catalog services.', 'mds-release-studio' ), 'attention' );
 			}
 			if ( ! $has_artist ) {
 				++$missing_artist;
-				$attention[] = self::build_attention_item( $post, 'artist', __( 'Connect an artist', 'mds-release-manager' ), __( 'Link this release to the correct artist profile.', 'mds-release-manager' ), 'attention' );
+				$attention[] = self::build_attention_item( $post, 'artist', __( 'Connect an artist', 'mds-release-studio' ), __( 'Link this release to the correct artist profile.', 'mds-release-studio' ), 'attention' );
 			}
 			if ( '' === $upc ) {
-				$attention[] = self::build_attention_item( $post, 'upc', __( 'Add the UPC / EAN', 'mds-release-manager' ), __( 'A UPC changes this catalog record from in preparation to released.', 'mds-release-manager' ), 'warning' );
+				$attention[] = self::build_attention_item( $post, 'upc', __( 'Add the UPC / EAN', 'mds-release-studio' ), __( 'A UPC changes this catalog record from in preparation to released.', 'mds-release-studio' ), 'warning' );
 			}
 			if ( '' !== $upc && $has_cover && $has_artist ) {
 				$healthy[] = array(
 					'id'         => 'release-ready-' . $post->ID,
-					'title'      => sprintf( '%s %s', (string) $post->post_title, __( 'is ready', 'mds-release-manager' ) ),
+					'title'      => sprintf( '%s %s', (string) $post->post_title, __( 'is ready', 'mds-release-studio' ) ),
 					'artist_id'  => $artist_id,
 					'is_healthy' => true,
 				);
@@ -331,14 +331,14 @@ final class Dashboard {
 		$archive_page_id = TemplateDefaults::get_archive_page_id();
 		$archive_title   = ( $archive_page_id > 0 && 'publish' === get_post_status( $archive_page_id ) )
 			? (string) get_the_title( $archive_page_id )
-			: __( 'Default (/release/)', 'mds-release-manager' );
+			: __( 'Default (/release/)', 'mds-release-studio' );
 
 		$is_multisite = is_multisite();
-		$is_hub       = \MDS\ReleaseManager\Api\ExtensionApi::is_hub();
-		$hub_id       = \MDS\ReleaseManager\Api\ExtensionApi::hub_id();
+		$is_hub       = \MDS\ReleaseStudio\Api\ExtensionApi::is_hub();
+		$hub_id       = \MDS\ReleaseStudio\Api\ExtensionApi::hub_id();
 
 		return array(
-			'version'        => MDS_RM_VERSION,
+			'version'        => MDS_RS_VERSION,
 			'canManage'      => current_user_can( 'manage_options' ),
 			'counts'         => array(
 				'releasesPublished' => $published_releases,
@@ -409,7 +409,7 @@ final class Dashboard {
 			'artist_id'      => absint( get_post_meta( $post->ID, 'artist_id', true ) ),
 			'is_healthy'     => false,
 			'primary_action' => array(
-				'label'     => __( 'Open Release', 'mds-release-manager' ),
+				'label'     => __( 'Open Release', 'mds-release-studio' ),
 				'url'       => (string) get_edit_post_link( $post->ID, 'raw' ),
 				'placement' => 'page',
 			),
@@ -427,17 +427,17 @@ final class Dashboard {
 	 */
 	public static function render_page(): void {
 		echo '<div class="wrap mds-dashboard-wrap">';
-		echo '<div id="mds-rm-dashboard-root"></div>';
+		echo '<div id="mds-rs-dashboard-root"></div>';
 
 		/**
-		 * Neutral extension hook rendered below the Release Manager Dashboard root.
+		 * Neutral extension hook rendered below the Release Studio Dashboard root.
 		 *
 		 * Companion plugins may mount additional status cards here without Core
 		 * referencing or coupling to any paid extension.
 		 *
 		 * @since 2.2.0
 		 */
-		do_action( 'mds_rm_dashboard_after_root' );
+		do_action( 'mds_rs_dashboard_after_root' );
 
 		echo '</div>';
 	}

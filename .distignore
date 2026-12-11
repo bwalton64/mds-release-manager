@@ -26,9 +26,7 @@ phpstan.neon.dist
 phpunit.xml
 phpunit.xml.dist
 LICENSE.txt
-src/Core/GitHubUpdater.php
 js/dashboard.js
-js/admin-credentials.js
 includes/admin/views/settings-page.php
 *.log
 *.zip

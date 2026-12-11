@@ -2,12 +2,12 @@
 /**
  * Private Release Studio pipeline API.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Admin;
+namespace MDS\ReleaseStudio\Admin;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -21,7 +21,7 @@ final class ReleasePipelineApi {
 	/**
 	 * User-meta key for private Label pipeline views.
 	 */
-	public const VIEW_META_KEY = 'mds_rm_release_pipeline_views';
+	public const VIEW_META_KEY = 'mds_rs_release_pipeline_views';
 
 	/**
 	 * Registers pipeline hooks.
@@ -159,15 +159,15 @@ final class ReleasePipelineApi {
 					'stages'   => array(
 						array(
 							'value' => 'preparation',
-							'label' => __( 'In preparation', 'mds-release-manager' ),
+							'label' => __( 'In preparation', 'mds-release-studio' ),
 						),
 						array(
 							'value' => 'upcoming',
-							'label' => __( 'Upcoming', 'mds-release-manager' ),
+							'label' => __( 'Upcoming', 'mds-release-studio' ),
 						),
 						array(
 							'value' => 'released',
-							'label' => __( 'Released', 'mds-release-manager' ),
+							'label' => __( 'Released', 'mds-release-studio' ),
 						),
 					),
 					'artists'  => array_values( $artist_index ),
@@ -216,8 +216,8 @@ final class ReleasePipelineApi {
 			$stored = get_user_meta( get_current_user_id(), self::VIEW_META_KEY, true );
 			if ( $stored !== $state ) {
 				return new \WP_Error(
-					'mds_rm_pipeline_views_save_failed',
-					__( 'Could not save the private pipeline view.', 'mds-release-manager' ),
+					'mds_rs_pipeline_views_save_failed',
+					__( 'Could not save the private pipeline view.', 'mds-release-studio' ),
 					array( 'status' => 500 )
 				);
 			}
@@ -355,7 +355,7 @@ final class ReleasePipelineApi {
 	 * @return array<string, mixed> Pipeline item.
 	 */
 	private static function describe_release( \WP_Post $post, array $artist_index ): array {
-		$upc          = \MDS\ReleaseManager\Core\ReleaseModel::normalize_upc( get_post_meta( $post->ID, 'upc_ean', true ) );
+		$upc          = \MDS\ReleaseStudio\Core\ReleaseModel::normalize_upc( get_post_meta( $post->ID, 'upc_ean', true ) );
 		$artist_uuid  = trim( (string) get_post_meta( $post->ID, 'artist_id', true ) );
 		$artist       = $artist_index[ $artist_uuid ] ?? array();
 		$release_date = trim( (string) get_post_meta( $post->ID, 'release_date', true ) );

@@ -207,11 +207,8 @@ final class AiClient {
 		// Metered Cloud Gateway `ai-generate` proxy.
 		$bridge_class = class_exists( \MDS\SystemManagerBridge\SystemManagerBridge::class )
 			? \MDS\SystemManagerBridge\SystemManagerBridge::class
-			: ( class_exists( \MDS\BackstageBridge\BackstageBridge::class ) ? \MDS\BackstageBridge\BackstageBridge::class : null );
-		if (
-			null !== $bridge_class
-			&& method_exists( $bridge_class, 'call_proxy' )
-		) {
+			: null;
+		if ( null !== $bridge_class ) {
 			$res = $bridge_class::call_proxy(
 				'ai-generate',
 				array(
@@ -277,7 +274,6 @@ final class AiClient {
 	public static function get_route_config(): array {
 		if (
 			class_exists( \MDS\SystemManager\Plugin::class )
-			&& method_exists( \MDS\SystemManager\Plugin::class, 'get_booted_mode' )
 			&& 'spoke' === \MDS\SystemManager\Plugin::get_booted_mode()
 		) {
 			return array(
@@ -291,9 +287,7 @@ final class AiClient {
 		if ( null === $ai_router_class ) {
 			return array( 'provider' => self::ROUTE_GATEWAY, 'byo_unlocked' => false );
 		}
-		$config = method_exists( $ai_router_class, 'get_config' )
-			? $ai_router_class::get_config()
-			: ( method_exists( $ai_router_class, 'get_settings' ) ? $ai_router_class::get_settings() : array() );
+		$config = $ai_router_class::get_config();
 		return is_array( $config ) ? $config : array( 'provider' => self::ROUTE_GATEWAY, 'byo_unlocked' => false );
 	}
 
@@ -356,12 +350,6 @@ final class AiClient {
 
 		try {
 			$builder = wp_ai_client_prompt( $prompt );
-			if ( ! is_object( $builder ) ) {
-				return array(
-					'ok'    => false,
-					'error' => 'Invalid WP AI Client builder.',
-				);
-			}
 
 			$sys = trim( (string) ( $options['system_instruction'] ?? '' ) );
 			if ( '' !== $sys && method_exists( $builder, 'using_system_instruction' ) ) {
@@ -461,11 +449,8 @@ final class AiClient {
 		// Route through Metered Cloud Gateway `ai-vision-qa` (2 credits).
 		$vision_bridge = class_exists( \MDS\SystemManagerBridge\SystemManagerBridge::class )
 			? \MDS\SystemManagerBridge\SystemManagerBridge::class
-			: ( class_exists( \MDS\BackstageBridge\BackstageBridge::class ) ? \MDS\BackstageBridge\BackstageBridge::class : null );
-		if (
-			null !== $vision_bridge
-			&& method_exists( $vision_bridge, 'call_proxy' )
-		) {
+			: null;
+		if ( null !== $vision_bridge ) {
 			$res = $vision_bridge::call_proxy(
 				'ai-vision-qa',
 				$safe_context,
@@ -534,11 +519,8 @@ final class AiClient {
 		if ( self::ROUTE_GATEWAY === $route ) {
 			$mod_bridge = class_exists( \MDS\SystemManagerBridge\SystemManagerBridge::class )
 				? \MDS\SystemManagerBridge\SystemManagerBridge::class
-				: ( class_exists( \MDS\BackstageBridge\BackstageBridge::class ) ? \MDS\BackstageBridge\BackstageBridge::class : null );
-			if (
-				null !== $mod_bridge
-				&& method_exists( $mod_bridge, 'call_proxy' )
-			) {
+				: null;
+			if ( null !== $mod_bridge ) {
 				$res = $mod_bridge::call_proxy( 'ai-moderate', $payload, $plugin_slug );
 				if ( is_array( $res ) && ! empty( $res['ok'] ) ) {
 					return ( isset( $res['data'] ) && is_array( $res['data'] ) && ! empty( $res['data']['ok'] ) )
@@ -583,10 +565,7 @@ final class AiClient {
 		$cap_router = class_exists( \MDS\SystemManager\Hub\AiHub\CapabilityRouter::class )
 			? \MDS\SystemManager\Hub\AiHub\CapabilityRouter::class
 			: null;
-		if (
-			null !== $cap_router
-			&& method_exists( $cap_router, 'run_task' )
-		) {
+		if ( null !== $cap_router ) {
 			return $cap_router::run_task( $task_slug, $context, $tone );
 		}
 

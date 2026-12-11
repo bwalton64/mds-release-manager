@@ -52,7 +52,7 @@ function get_post_status_object( $status ) {
 
 require __DIR__ . '/../src/Admin/ReleasePipelineApi.php';
 
-use MDS\ReleaseManager\Admin\ReleasePipelineApi;
+use MDS\ReleaseStudio\Admin\ReleasePipelineApi;
 
 ReleasePipelineApi::register_rest_routes();
 

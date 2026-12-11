@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 define( 'ABSPATH', __DIR__ );
-define( 'MDS_RM_PATH', dirname( __DIR__ ) . DIRECTORY_SEPARATOR );
+define( 'MDS_RS_PATH', dirname( __DIR__ ) . DIRECTORY_SEPARATOR );
 
 class WP_Error {
 	public $code;
@@ -37,9 +37,9 @@ function get_theme_mod( $name, $default = false ) {
 	return array_key_exists( $name, $GLOBALS['theme_mods'] ) ? $GLOBALS['theme_mods'][ $name ] : $default;
 }
 
-require MDS_RM_PATH . 'vendor/autoload.php';
-use MDS\ReleaseManager\Frontend\Customizer;
-use MDS\ReleaseManager\Frontend\TemplateDefaults;
+require MDS_RS_PATH . 'vendor/autoload.php';
+use MDS\ReleaseStudio\Frontend\Customizer;
+use MDS\ReleaseStudio\Frontend\TemplateDefaults;
 
 function check_tpl( bool $condition, string $message ): void {
 	if ( ! $condition ) {
@@ -52,11 +52,11 @@ $GLOBALS['theme_mods'] = array();
 
 // 1. Legacy theme_mod read-fallback works when option is unset.
 $GLOBALS['theme_mods'] = array(
-	'mds_rm_layout_style'                         => 'stacked',
-	'mds_rm_release_fallback_content_color'       => 'rgba(12,34,56,0.5)',
-	'mds_rm_release_fallback_content_line_height' => 180,
-	'mds_rm_release_fallback_image_shadow'        => 'none',
-	'mds_rm_artist_fallback_image_radius'         => 10,
+	'mds_rs_layout_style'                         => 'stacked',
+	'mds_rs_release_fallback_content_color'       => 'rgba(12,34,56,0.5)',
+	'mds_rs_release_fallback_content_line_height' => 180,
+	'mds_rs_release_fallback_image_shadow'        => 'none',
+	'mds_rs_artist_fallback_image_radius'         => 10,
 );
 $release_css = TemplateDefaults::get_release_style_attribute();
 $artist_css  = TemplateDefaults::get_artist_style_attribute();

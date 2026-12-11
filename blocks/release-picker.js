@@ -2,22 +2,22 @@
     const { createElement: el, Fragment } = wp.element;
     const { Button, ComboboxControl, Notice, TextControl } = wp.components;
     const { __, sprintf } = wp.i18n;
-    const requestTimeout = () => (typeof window.mdsRmLookupTimeoutMs === 'number' && window.mdsRmLookupTimeoutMs > 0 ? window.mdsRmLookupTimeoutMs : 30000);
+    const requestTimeout = () => (typeof window.mdsRsLookupTimeoutMs === 'number' && window.mdsRsLookupTimeoutMs > 0 ? window.mdsRsLookupTimeoutMs : 30000);
     const cacheTtl = 60000;
     const lookups = {};
     const defaultPerPage = 20;
 
     function canUsePreloadedCatalog() {
         return Boolean(
-            window.mdsRmCatalog
-            && Array.isArray(window.mdsRmCatalog.items)
-            && !window.mdsRmCatalog.truncated
+            window.mdsRsCatalog
+            && Array.isArray(window.mdsRsCatalog.items)
+            && !window.mdsRsCatalog.truncated
             && !window.__phaseOneLookupCalls
         );
     }
 
     function queryPreloadedCatalog(term = '', filter = null) {
-        const all = Array.isArray(window.mdsRmCatalog?.items) ? window.mdsRmCatalog.items : [];
+        const all = Array.isArray(window.mdsRsCatalog?.items) ? window.mdsRsCatalog.items : [];
         const base = typeof filter === 'function' ? all.filter(filter) : all;
         const clean = String(term || '').trim();
         if (!clean) {
@@ -46,7 +46,7 @@
     }
 
     function findPreloadedRelease({ releaseId = 0, upc = '' } = {}) {
-        const all = Array.isArray(window.mdsRmCatalog?.items) ? window.mdsRmCatalog.items : [];
+        const all = Array.isArray(window.mdsRsCatalog?.items) ? window.mdsRsCatalog.items : [];
         const numId = Number(releaseId) || 0;
         if (numId > 0) {
             return all.find((item) => Number(item.id) === numId) || null;
@@ -59,7 +59,7 @@
     }
 
     function queryPreloadedArtists(term = '', filter = null) {
-        const all = Array.isArray(window.mdsRmCatalog?.artists) ? window.mdsRmCatalog.artists : [];
+        const all = Array.isArray(window.mdsRsCatalog?.artists) ? window.mdsRsCatalog.artists : [];
         const base = typeof filter === 'function' ? all.filter(filter) : all;
         const clean = String(term || '').trim().toLowerCase();
         if (!clean) {
@@ -69,7 +69,7 @@
     }
 
     function findPreloadedArtist({ artistId = 0, uuid = '' } = {}) {
-        const all = Array.isArray(window.mdsRmCatalog?.artists) ? window.mdsRmCatalog.artists : [];
+        const all = Array.isArray(window.mdsRsCatalog?.artists) ? window.mdsRsCatalog.artists : [];
         const numId = Number(artistId) || 0;
         if (numId > 0) {
             return all.find((item) => Number(item.id) === numId) || null;
@@ -81,14 +81,14 @@
         return null;
     }
 
-    window.mdsRmToolkit = {
+    window.mdsRsToolkit = {
         getReleases({ search = '', page = 1, perPage = defaultPerPage, filter = null } = {}) {
             const matches = queryPreloadedCatalog(search, filter);
             return paginatePreloadedCatalog(matches, page, perPage);
         },
         findRelease: findPreloadedRelease,
         getCatalog() {
-            return Array.isArray(window.mdsRmCatalog?.items) ? window.mdsRmCatalog.items.slice() : [];
+            return Array.isArray(window.mdsRsCatalog?.items) ? window.mdsRsCatalog.items.slice() : [];
         },
         getArtists({ search = '', page = 1, perPage = defaultPerPage, filter = null } = {}) {
             const matches = queryPreloadedArtists(search, filter);
@@ -96,7 +96,7 @@
         },
         findArtist: findPreloadedArtist,
         getArtistCatalog() {
-            return Array.isArray(window.mdsRmCatalog?.artists) ? window.mdsRmCatalog.artists.slice() : [];
+            return Array.isArray(window.mdsRsCatalog?.artists) ? window.mdsRsCatalog.artists.slice() : [];
         },
     };
 
@@ -198,7 +198,7 @@
     }
 
     function title(item) {
-        return wp.htmlEntities.decodeEntities(item.title) || __('Untitled Release', 'mds-release-manager');
+        return wp.htmlEntities.decodeEntities(item.title) || __('Untitled Release', 'mds-release-studio');
     }
 
     function option(item) {
@@ -206,7 +206,7 @@
         return { value: String(item.id), label: [title(item), artist].filter(Boolean).join(' — ') };
     }
 
-    window.mdsRmUseReleasePicker = function ({
+    window.mdsRsUseReleasePicker = function ({
         attributes,
         setAttributes,
         contextId,
@@ -239,7 +239,7 @@
         );
 
         const preloadedData = wp.element.useMemo(
-            () => (usePreloaded ? window.mdsRmToolkit.getReleases({ search, page, filter }) : null),
+            () => (usePreloaded ? window.mdsRsToolkit.getReleases({ search, page, filter }) : null),
             [usePreloaded, search, page, filter]
         );
         const results = usePreloaded
@@ -306,10 +306,10 @@
             if (typeof onSelect === 'function') onSelect(item, setAttributes);
         };
         // translators: %s: The Release title.
-        const contextMessage = __('Using the current context: %s.', 'mds-release-manager');
+        const contextMessage = __('Using the current context: %s.', 'mds-release-studio');
         const fallbackMessage = resolved
             ? sprintf(contextMessage, title(resolved))
-            : __('No Release is available in this context.', 'mds-release-manager');
+            : __('No Release is available in this context.', 'mds-release-studio');
         const extraDebugFields = typeof debugFields === 'function'
             ? debugFields(selected || resolved, attributes)
             : Array.isArray(debugFields) ? debugFields : [];
@@ -320,36 +320,36 @@
             selected,
             picker: el(Fragment, null,
                 el(ComboboxControl, {
-                    label: __('Release', 'mds-release-manager'),
-                    help: __('Search by Release title or Artist name. Leave blank to use the current context.', 'mds-release-manager'),
+                    label: __('Release', 'mds-release-studio'),
+                    help: __('Search by Release title or Artist name. Leave blank to use the current context.', 'mds-release-studio'),
                     value: selected ? String(selected.id) : null,
                     options,
                     isLoading: Boolean(results.loading || source.loading),
                     onFilterValueChange: (value) => { setSearch(value.trim().slice(0, 160)); setPage(1); },
                     onChange: changeRelease,
                 }),
-                window.mdsRmDebug && el(TextControl, {
-                    label: __('Primary ID (UPC/EAN)', 'mds-release-manager'),
-                    help: __('Shown because WP_DEBUG is enabled. The block resolves its Release through this ID.', 'mds-release-manager'),
+                window.mdsRsDebug && el(TextControl, {
+                    label: __('Primary ID (UPC/EAN)', 'mds-release-studio'),
+                    help: __('Shown because WP_DEBUG is enabled. The block resolves its Release through this ID.', 'mds-release-studio'),
                     value: attributes.upcOverride || (attributes.releaseId ? '#' + attributes.releaseId : ''),
                     readOnly: true,
                     onChange: () => {},
                 }),
-                window.mdsRmDebug && extraDebugFields.map((field, index) => field && el(TextControl, {
+                window.mdsRsDebug && extraDebugFields.map((field, index) => field && el(TextControl, {
                     key: field.key || field.label || index,
                     label: field.label,
-                    help: field.help || __('Shown because WP_DEBUG is enabled.', 'mds-release-manager'),
+                    help: field.help || __('Shown because WP_DEBUG is enabled.', 'mds-release-studio'),
                     value: field.value != null ? String(field.value) : '',
                     readOnly: true,
                     onChange: () => {},
                 })),
-                !!saved && el(Button, { variant: 'secondary', onClick: () => changeRelease(null) }, __('Use current context', 'mds-release-manager')),
-                page > 1 && el(Button, { variant: 'tertiary', onClick: () => setPage(page - 1) }, __('Previous results', 'mds-release-manager')),
-                page < results.data?.pages && el(Button, { variant: 'tertiary', onClick: () => setPage(page + 1) }, __('Next results', 'mds-release-manager')),
-                results.error && el(Notice, { status: 'warning', isDismissible: false }, __('Release search failed. Change the search to try again.', 'mds-release-manager')),
-                source.error && el(Notice, { status: 'warning', isDismissible: false }, __('The Release selection could not be checked. The saved selection has not changed.', 'mds-release-manager')),
+                !!saved && el(Button, { variant: 'secondary', onClick: () => changeRelease(null) }, __('Use current context', 'mds-release-studio')),
+                page > 1 && el(Button, { variant: 'tertiary', onClick: () => setPage(page - 1) }, __('Previous results', 'mds-release-studio')),
+                page < results.data?.pages && el(Button, { variant: 'tertiary', onClick: () => setPage(page + 1) }, __('Next results', 'mds-release-studio')),
+                results.error && el(Notice, { status: 'warning', isDismissible: false }, __('Release search failed. Change the search to try again.', 'mds-release-studio')),
+                source.error && el(Notice, { status: 'warning', isDismissible: false }, __('The Release selection could not be checked. The saved selection has not changed.', 'mds-release-studio')),
                 source.data?.missing && el(Notice, { status: 'warning', isDismissible: false },
-                    __('The selected Release is unavailable. The saved selection has not changed.', 'mds-release-manager'), ' ', fallbackMessage),
+                    __('The selected Release is unavailable. The saved selection has not changed.', 'mds-release-studio'), ' ', fallbackMessage),
                 !saved && resolved && el('p', null, fallbackMessage)
             ),
         };

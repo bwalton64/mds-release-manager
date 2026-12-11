@@ -7,9 +7,6 @@
 	background: var(--mds-meta-background-desktop, var(--mds-theme-meta-bg, #f4f4f0));
 	color: var(--mds-meta-color-desktop, var(--mds-theme-meta-text, #1d2327));
 	font-family: var(--mds-meta-font-family-desktop, inherit);
-	font-size: var(--mds-meta-font-size-desktop, .95em);
-	font-weight: var(--mds-meta-font-weight-desktop, 500);
-	line-height: var(--mds-meta-line-height-desktop, 1.4);
 	gap: var(--mds-meta-gap-desktop, 15px);
 	justify-content: var(--mds-meta-align-desktop, flex-start);
 	padding: var(--mds-meta-padding-desktop, 12px 18px);
@@ -33,7 +30,7 @@
 	opacity: var(--mds-meta-icon-opacity-desktop, .8);
 }
 .mds-release-meta__icon.dashicons { width: 1em; height: 1em; }
-.wp-block-mds-rm-release-meta .mds-release-meta__item > span:not(.screen-reader-text) {
+.wp-block-mds-rs-release-meta .mds-release-meta__item > span:not(.screen-reader-text) {
 	font-style: var(--mds-meta-font-style-desktop, inherit);
 	letter-spacing: var(--mds-meta-letter-spacing-desktop, inherit);
 	text-align: var(--mds-meta-text-align-desktop, inherit);
@@ -58,9 +55,6 @@
 		background: var(--mds-meta-background-tablet, var(--mds-meta-background-desktop, var(--mds-theme-meta-bg, #f4f4f0)));
 		color: var(--mds-meta-color-tablet, var(--mds-meta-color-desktop, var(--mds-theme-meta-text, #1d2327)));
 		font-family: var(--mds-meta-font-family-tablet, var(--mds-meta-font-family-desktop, inherit));
-		font-size: var(--mds-meta-font-size-tablet, var(--mds-meta-font-size-desktop, .95em));
-		font-weight: var(--mds-meta-font-weight-tablet, var(--mds-meta-font-weight-desktop, 500));
-		line-height: var(--mds-meta-line-height-tablet, var(--mds-meta-line-height-desktop, 1.4));
 		gap: var(--mds-meta-gap-tablet, var(--mds-meta-gap-desktop, 15px));
 		justify-content: var(--mds-meta-align-tablet, var(--mds-meta-align-desktop, flex-start));
 		padding: var(--mds-meta-padding-tablet, var(--mds-meta-padding-desktop, 12px 18px));
@@ -70,7 +64,7 @@
 		border-color: var(--mds-meta-border-color-tablet, var(--mds-meta-border-color-desktop, transparent));
 		border-radius: var(--mds-meta-radius-tablet, var(--mds-meta-radius-desktop, 0));
 	}
-	.wp-block-mds-rm-release-meta .mds-release-meta__item > span:not(.screen-reader-text) {
+	.wp-block-mds-rs-release-meta .mds-release-meta__item > span:not(.screen-reader-text) {
 		font-style: var(--mds-meta-font-style-tablet, var(--mds-meta-font-style-desktop, inherit));
 		letter-spacing: var(--mds-meta-letter-spacing-tablet, var(--mds-meta-letter-spacing-desktop, inherit));
 		text-align: var(--mds-meta-text-align-tablet, var(--mds-meta-text-align-desktop, inherit));
@@ -91,9 +85,6 @@
 		background: var(--mds-meta-background-mobile, var(--mds-meta-background-tablet, var(--mds-meta-background-desktop, var(--mds-theme-meta-bg, #f4f4f0))));
 		color: var(--mds-meta-color-mobile, var(--mds-meta-color-tablet, var(--mds-meta-color-desktop, var(--mds-theme-meta-text, #1d2327))));
 		font-family: var(--mds-meta-font-family-mobile, var(--mds-meta-font-family-tablet, var(--mds-meta-font-family-desktop, inherit)));
-		font-size: var(--mds-meta-font-size-mobile, var(--mds-meta-font-size-tablet, var(--mds-meta-font-size-desktop, .95em)));
-		font-weight: var(--mds-meta-font-weight-mobile, var(--mds-meta-font-weight-tablet, var(--mds-meta-font-weight-desktop, 500)));
-		line-height: var(--mds-meta-line-height-mobile, var(--mds-meta-line-height-tablet, var(--mds-meta-line-height-desktop, 1.4)));
 		gap: var(--mds-meta-gap-mobile, var(--mds-meta-gap-tablet, var(--mds-meta-gap-desktop, 10px 14px)));
 		justify-content: var(--mds-meta-align-mobile, var(--mds-meta-align-tablet, var(--mds-meta-align-desktop, flex-start)));
 		padding: var(--mds-meta-padding-mobile, var(--mds-meta-padding-tablet, var(--mds-meta-padding-desktop, 10px 14px)));
@@ -103,7 +94,7 @@
 		border-color: var(--mds-meta-border-color-mobile, var(--mds-meta-border-color-tablet, var(--mds-meta-border-color-desktop, transparent)));
 		border-radius: var(--mds-meta-radius-mobile, var(--mds-meta-radius-tablet, var(--mds-meta-radius-desktop, 0)));
 	}
-	.wp-block-mds-rm-release-meta .mds-release-meta__item > span:not(.screen-reader-text) {
+	.wp-block-mds-rs-release-meta .mds-release-meta__item > span:not(.screen-reader-text) {
 		font-style: var(--mds-meta-font-style-mobile, var(--mds-meta-font-style-tablet, var(--mds-meta-font-style-desktop, inherit)));
 		letter-spacing: var(--mds-meta-letter-spacing-mobile, var(--mds-meta-letter-spacing-tablet, var(--mds-meta-letter-spacing-desktop, inherit)));
 		text-align: var(--mds-meta-text-align-mobile, var(--mds-meta-text-align-tablet, var(--mds-meta-text-align-desktop, inherit)));

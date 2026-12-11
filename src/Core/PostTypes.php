@@ -2,12 +2,12 @@
 /**
  * Registers the plugin's post types and taxonomies.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,7 +27,7 @@ final class PostTypes {
 	 */
 	public static function register_hooks(): void {
 		add_action( 'init', array( self::class, 'register_cpts' ) );
-		add_action( 'update_option_' . \MDS\ReleaseManager\Frontend\TemplateDefaults::OPTION_NAME, array( self::class, 'maybe_flush_on_archive_page_change' ), 10, 2 );
+		add_action( 'update_option_' . \MDS\ReleaseStudio\Frontend\TemplateDefaults::OPTION_NAME, array( self::class, 'maybe_flush_on_archive_page_change' ), 10, 2 );
 		add_action( 'post_updated', array( self::class, 'maybe_flush_on_archive_page_slug_change' ), 10, 3 );
 		add_filter( 'display_post_states', array( self::class, 'filter_archive_page_post_state' ), 10, 2 );
 	}
@@ -59,7 +59,7 @@ final class PostTypes {
 	 * @param \WP_Post $post_before Post object before update.
 	 */
 	public static function maybe_flush_on_archive_page_slug_change( int $post_id, \WP_Post $post_after, \WP_Post $post_before ): void {
-		$archive_page_id = \MDS\ReleaseManager\Frontend\TemplateDefaults::get_archive_page_id();
+		$archive_page_id = \MDS\ReleaseStudio\Frontend\TemplateDefaults::get_archive_page_id();
 		if ( $archive_page_id <= 0 || $post_id !== $archive_page_id ) {
 			return;
 		}
@@ -82,9 +82,9 @@ final class PostTypes {
 		if ( 'page' !== $post->post_type ) {
 			return $post_states;
 		}
-		$archive_page_id = \MDS\ReleaseManager\Frontend\TemplateDefaults::get_archive_page_id();
+		$archive_page_id = \MDS\ReleaseStudio\Frontend\TemplateDefaults::get_archive_page_id();
 		if ( $archive_page_id > 0 && (int) $post->ID === $archive_page_id ) {
-			$post_states['mds_rm_release_archive'] = __( 'Release Archive Page', 'mds-release-manager' );
+			$post_states['mds_rs_release_archive'] = __( 'Release Archive Page', 'mds-release-studio' );
 		}
 		return $post_states;
 	}
@@ -165,7 +165,7 @@ final class PostTypes {
 			);
 
 		$archive_slug    = true;
-		$archive_page_id = \MDS\ReleaseManager\Frontend\TemplateDefaults::get_archive_page_id();
+		$archive_page_id = \MDS\ReleaseStudio\Frontend\TemplateDefaults::get_archive_page_id();
 		if ( $archive_page_id > 0 && 'publish' === get_post_status( $archive_page_id ) ) {
 			$page_uri = trim( (string) get_page_uri( $archive_page_id ), '/' );
 			if ( '' !== $page_uri ) {
@@ -177,22 +177,22 @@ final class PostTypes {
 			'release',
 			array(
 				'labels'            => array(
-					'name'                  => __( 'Releases', 'mds-release-manager' ),
-					'singular_name'         => __( 'Release', 'mds-release-manager' ),
-					'add_new'               => __( 'Add Release', 'mds-release-manager' ),
-					'add_new_item'          => __( 'Add New Release', 'mds-release-manager' ),
-					'edit_item'             => __( 'Edit Release', 'mds-release-manager' ),
-					'new_item'              => __( 'New Release', 'mds-release-manager' ),
-					'view_item'             => __( 'View Release', 'mds-release-manager' ),
-					'search_items'          => __( 'Search Releases', 'mds-release-manager' ),
-					'not_found'             => __( 'No releases found.', 'mds-release-manager' ),
-					'not_found_in_trash'    => __( 'No releases found in Trash.', 'mds-release-manager' ),
-					'all_items'             => __( 'All Releases', 'mds-release-manager' ),
-					'menu_name'             => __( 'Releases', 'mds-release-manager' ),
-					'featured_image'        => __( 'Cover Art', 'mds-release-manager' ),
-					'set_featured_image'    => __( 'Set cover art', 'mds-release-manager' ),
-					'remove_featured_image' => __( 'Remove cover art', 'mds-release-manager' ),
-					'use_featured_image'    => __( 'Use as cover art', 'mds-release-manager' ),
+					'name'                  => __( 'Releases', 'mds-release-studio' ),
+					'singular_name'         => __( 'Release', 'mds-release-studio' ),
+					'add_new'               => __( 'Add Release', 'mds-release-studio' ),
+					'add_new_item'          => __( 'Add New Release', 'mds-release-studio' ),
+					'edit_item'             => __( 'Edit Release', 'mds-release-studio' ),
+					'new_item'              => __( 'New Release', 'mds-release-studio' ),
+					'view_item'             => __( 'View Release', 'mds-release-studio' ),
+					'search_items'          => __( 'Search Releases', 'mds-release-studio' ),
+					'not_found'             => __( 'No releases found.', 'mds-release-studio' ),
+					'not_found_in_trash'    => __( 'No releases found in Trash.', 'mds-release-studio' ),
+					'all_items'             => __( 'All Releases', 'mds-release-studio' ),
+					'menu_name'             => __( 'Releases', 'mds-release-studio' ),
+					'featured_image'        => __( 'Cover Art', 'mds-release-studio' ),
+					'set_featured_image'    => __( 'Set cover art', 'mds-release-studio' ),
+					'remove_featured_image' => __( 'Remove cover art', 'mds-release-studio' ),
+					'use_featured_image'    => __( 'Use as cover art', 'mds-release-studio' ),
 				),
 				'public'            => true,
 				'randomable'        => false,
@@ -210,22 +210,22 @@ final class PostTypes {
 			'artist',
 			array(
 				'labels'       => array(
-					'name'                  => __( 'Artists', 'mds-release-manager' ),
-					'singular_name'         => __( 'Artist', 'mds-release-manager' ),
-					'add_new'               => __( 'Add Artist', 'mds-release-manager' ),
-					'add_new_item'          => __( 'Add New Artist', 'mds-release-manager' ),
-					'edit_item'             => __( 'Edit Artist', 'mds-release-manager' ),
-					'new_item'              => __( 'New Artist', 'mds-release-manager' ),
-					'view_item'             => __( 'View Artist', 'mds-release-manager' ),
-					'search_items'          => __( 'Search Artists', 'mds-release-manager' ),
-					'not_found'             => __( 'No artists found.', 'mds-release-manager' ),
-					'not_found_in_trash'    => __( 'No artists found in Trash.', 'mds-release-manager' ),
-					'all_items'             => __( 'All Artists', 'mds-release-manager' ),
-					'menu_name'             => __( 'Artists', 'mds-release-manager' ),
-					'featured_image'        => __( 'Artist Photo', 'mds-release-manager' ),
-					'set_featured_image'    => __( 'Set artist photo', 'mds-release-manager' ),
-					'remove_featured_image' => __( 'Remove artist photo', 'mds-release-manager' ),
-					'use_featured_image'    => __( 'Use as artist photo', 'mds-release-manager' ),
+					'name'                  => __( 'Artists', 'mds-release-studio' ),
+					'singular_name'         => __( 'Artist', 'mds-release-studio' ),
+					'add_new'               => __( 'Add Artist', 'mds-release-studio' ),
+					'add_new_item'          => __( 'Add New Artist', 'mds-release-studio' ),
+					'edit_item'             => __( 'Edit Artist', 'mds-release-studio' ),
+					'new_item'              => __( 'New Artist', 'mds-release-studio' ),
+					'view_item'             => __( 'View Artist', 'mds-release-studio' ),
+					'search_items'          => __( 'Search Artists', 'mds-release-studio' ),
+					'not_found'             => __( 'No artists found.', 'mds-release-studio' ),
+					'not_found_in_trash'    => __( 'No artists found in Trash.', 'mds-release-studio' ),
+					'all_items'             => __( 'All Artists', 'mds-release-studio' ),
+					'menu_name'             => __( 'Artists', 'mds-release-studio' ),
+					'featured_image'        => __( 'Artist Photo', 'mds-release-studio' ),
+					'set_featured_image'    => __( 'Set artist photo', 'mds-release-studio' ),
+					'remove_featured_image' => __( 'Remove artist photo', 'mds-release-studio' ),
+					'use_featured_image'    => __( 'Use as artist photo', 'mds-release-studio' ),
 				),
 				'public'       => true,
 				'randomable'   => false,
@@ -256,9 +256,9 @@ final class PostTypes {
 			'release',
 			array(
 				'labels'             => array(
-					'name'          => __( 'Release Types', 'mds-release-manager' ),
-					'singular_name' => __( 'Release Type', 'mds-release-manager' ),
-					'menu_name'     => __( 'Release Types', 'mds-release-manager' ),
+					'name'          => __( 'Release Types', 'mds-release-studio' ),
+					'singular_name' => __( 'Release Type', 'mds-release-studio' ),
+					'menu_name'     => __( 'Release Types', 'mds-release-studio' ),
 				),
 				'hierarchical'       => true,
 				'show_admin_column'  => true,
@@ -275,11 +275,11 @@ final class PostTypes {
 			'release',
 			array(
 				'labels'             => array(
-					'name'          => __( 'Media Formats', 'mds-release-manager' ),
-					'singular_name' => __( 'Media Format', 'mds-release-manager' ),
-					'menu_name'     => __( 'Media Formats', 'mds-release-manager' ),
-					'add_new_item'  => __( 'Add New Media Format', 'mds-release-manager' ),
-					'edit_item'     => __( 'Edit Media Format', 'mds-release-manager' ),
+					'name'          => __( 'Media Formats', 'mds-release-studio' ),
+					'singular_name' => __( 'Media Format', 'mds-release-studio' ),
+					'menu_name'     => __( 'Media Formats', 'mds-release-studio' ),
+					'add_new_item'  => __( 'Add New Media Format', 'mds-release-studio' ),
+					'edit_item'     => __( 'Edit Media Format', 'mds-release-studio' ),
 				),
 				'hierarchical'       => false,
 				'show_admin_column'  => true,

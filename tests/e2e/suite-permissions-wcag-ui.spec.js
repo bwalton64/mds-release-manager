@@ -102,7 +102,7 @@ test.describe('Multi-Role Permissions, Console Hygiene & WCAG 2.2 AA / UI Rules 
 		}
 
 		// 1. Release Studio Dashboard + Settings (all tabs)
-		await page.goto('http://bgw-dev.local/wp-admin/admin.php?page=mds-release-manager', { waitUntil: 'domcontentloaded' });
+		await page.goto('http://bgw-dev.local/wp-admin/admin.php?page=mds-release-studio', { waitUntil: 'domcontentloaded' });
 		await page.locator('.mds-ui-header').first().waitFor({ state: 'visible' });
 		await auditSurface('RM Dashboard');
 
@@ -136,7 +136,7 @@ test.describe('Multi-Role Permissions, Console Hygiene & WCAG 2.2 AA / UI Rules 
 
 		// 4. Release 92 CPT Header Alignment & Unified Modals (Catalog, Commerce, Promotion)
 		await page.goto('http://bgw-dev.local/wp-admin/post.php?post=92&action=edit', { waitUntil: 'domcontentloaded' });
-		await page.locator('#mds-rm-cpt-host-mount .page-title-action').first().waitFor({ state: 'visible' });
+		await page.locator('#mds-rs-cpt-host-mount .page-title-action').first().waitFor({ state: 'visible' });
 		await page.evaluate(() => { const d = document.getElementById('post-lock-dialog'); if (d) d.remove(); });
 		const relHeaderCheck = await runAdminUiAndWcagCheck(page, '.wrap');
 		expect(relHeaderCheck.domAudit.alignmentSpread, 'Release 92 header buttons inline (<=4px spread)').toBeLessThanOrEqual(4);
@@ -170,7 +170,7 @@ test.describe('Multi-Role Permissions, Console Hygiene & WCAG 2.2 AA / UI Rules 
 
 		// 5. Artist 70 Frontstage Studio Modal
 		await page.goto('http://bgw-dev.local/wp-admin/post.php?post=70&action=edit', { waitUntil: 'domcontentloaded' });
-		await page.locator('#mds-rm-cpt-host-mount .page-title-action').first().waitFor({ state: 'visible' });
+		await page.locator('#mds-rs-cpt-host-mount .page-title-action').first().waitFor({ state: 'visible' });
 		await page.evaluate(() => { const d = document.getElementById('post-lock-dialog'); if (d) d.remove(); });
 		const artHeaderCheck = await runAdminUiAndWcagCheck(page, '.wrap');
 		expect(artHeaderCheck.domAudit.alignmentSpread, 'Artist 70 header buttons inline (<=4px spread)').toBeLessThanOrEqual(4);

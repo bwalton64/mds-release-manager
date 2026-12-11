@@ -131,7 +131,7 @@ test('Read-Only Deep Visual & Console Audit of Every MDS Admin UI', async ({ bro
 		results.push(await auditAdminScreen(
 			page,
 			'Release Studio — Dashboard',
-			'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-manager'
+			'http://bgw-dev.local/wp-admin/admin.php?page=mds-release-studio'
 		));
 
 		// 4. MDS Release Studio Settings (Core + Frontstage + Audiohead + Commerce + Promote AddOn tabs)

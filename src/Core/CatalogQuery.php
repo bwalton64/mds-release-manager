@@ -2,16 +2,16 @@
 /**
  * Public Catalog / Discography query engine and cached facet provider.
  *
- * Powers the `mds-rm/catalog-explorer` block, `[catalog-explorer]` shortcode,
+ * Powers the `mds-rs/catalog-explorer` block, `[catalog-explorer]` shortcode,
  * and `GET /mds/v1/catalog` REST endpoint with indexed taxonomy/date filters,
  * Artist/UPC search, sorting, pagination, and cache-friendly transient facets.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,7 +29,7 @@ final class CatalogQuery {
 	 *
 	 * @var string
 	 */
-	public const FACET_TRANSIENT_PREFIX = 'mds_rm_catalog_facets_';
+	public const FACET_TRANSIENT_PREFIX = 'mds_rs_catalog_facets_';
 
 	/**
 	 * Allowed sort keys.
@@ -47,7 +47,7 @@ final class CatalogQuery {
 		add_action( 'save_post_release', array( self::class, 'clear_facet_cache' ) );
 		add_action( 'save_post_artist', array( self::class, 'clear_facet_cache' ) );
 		add_action( 'deleted_post', array( self::class, 'clear_facet_cache' ) );
-		add_action( 'mds_rm_after_cache_purge', array( self::class, 'clear_facet_cache' ) );
+		add_action( 'mds_rs_after_cache_purge', array( self::class, 'clear_facet_cache' ) );
 	}
 
 	/**
@@ -358,7 +358,7 @@ final class CatalogQuery {
 				$cover_url = (string) get_post_meta( $post_id, 'featured_image_url', true );
 			}
 
-			$routed_url  = \MDS\ReleaseManager\Frontend\ArtistRouting::resolve_release_redirect( $post_id );
+			$routed_url  = \MDS\ReleaseStudio\Frontend\ArtistRouting::resolve_release_redirect( $post_id );
 			$release_url = '' !== $routed_url ? $routed_url : (string) get_permalink( $post_id );
 			$is_external = '' !== $routed_url;
 
@@ -375,7 +375,7 @@ final class CatalogQuery {
 			}
 
 			$buy_now_url = ReleaseModel::get_primary_buy_now_url( $post_id );
-			$has_audio   = \MDS\ReleaseManager\Core\Audio\AudioApi::has_audio( $post_id );
+			$has_audio   = '' !== trim( (string) get_post_meta( $post_id, 'audio_preview_url', true ) );
 
 			$cards[] = array(
 				'id'             => $post_id,
@@ -409,7 +409,7 @@ final class CatalogQuery {
 	public static function get_facets( string $scoped_artist_uuid = '' ): array {
 		global $wpdb;
 
-		$ver       = (string) get_option( 'mds_rm_catalog_facets_ver', '1' );
+		$ver       = (string) get_option( 'mds_rs_catalog_facets_ver', '1' );
 		$cache_key = self::FACET_TRANSIENT_PREFIX . md5( $ver . '|' . $scoped_artist_uuid );
 		$cached    = get_transient( $cache_key );
 		if ( is_array( $cached ) ) {
@@ -454,8 +454,8 @@ final class CatalogQuery {
 			$out = array();
 			foreach ( $terms as $term ) {
 				$out[] = array(
-					'value' => (string) $term->slug,
-					'label' => (string) $term->name,
+					'value' => (string) $ters->slug,
+					'label' => (string) $ters->name,
 				);
 			}
 			return $out;
@@ -529,7 +529,7 @@ final class CatalogQuery {
 	 * @since 2.1.0
 	 */
 	public static function clear_facet_cache(): void {
-		update_option( 'mds_rm_catalog_facets_ver', (string) time() . '_' . wp_rand( 1000, 9999 ), false );
+		update_option( 'mds_rs_catalog_facets_ver', (string) time() . '_' . wp_rand( 1000, 9999 ), false );
 		global $wpdb;
 		if ( ! ( $wpdb instanceof \wpdb ) ) {
 			return;

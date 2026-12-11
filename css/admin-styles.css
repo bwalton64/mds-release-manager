@@ -22,7 +22,7 @@
 .mds-spoke-url { color: #777; }
 .mds-admin-save-actions { display: flex; align-items: center; margin-top: 20px; }
 #mds-network-settings-form .mds-save-status { display: none; margin-left: 15px; font-weight: bold; color: #46b450; }
-#mds-settings-form select[name="mds_rm_fa_support"] { min-width: 250px; }
+#mds-settings-form select[name="mds_rs_fa_support"] { min-width: 250px; }
 #mds-manual-sync-status { display: none; margin-left: 10px; font-weight: bold; color: #46b450; }
 #mds_add_streaming_row { margin-top: 10px; margin-bottom: 20px; }
 .mds-buy-now-field { display: flex; gap: 10px; }
@@ -1696,10 +1696,10 @@ dialog.mds-preview-dialog::backdrop {
 .mds-csv-import-surface {
 	margin-top: 20px;
 }
-.mds-csv-form-table {
+.mds-csv-fors-table {
 	margin-top: 0;
 }
-.mds-csv-form-table th {
+.mds-csv-fors-table th {
 	width: 210px;
 }
 
@@ -1839,7 +1839,7 @@ dialog.mds-preview-dialog::backdrop {
 }
 
 /* ==========================================================================
-   Release Manager Dashboard (toplevel_page_mds-release-manager)
+   Release Studio Dashboard (toplevel_page_mds-release-studio)
    ========================================================================== */
 .mds-dash {
 	max-width: 1280px;
@@ -2403,24 +2403,24 @@ dialog.mds-preview-dialog::backdrop {
 }
 
 /* Subtle, non-destructive token accents on framed CPT list & taxonomy screens */
-body.mds-rm-catalog-screen .wrap .page-title-action {
+body.mds-rs-catalog-screen .wrap .page-title-action {
 	border-color: var(--mds-admin-accent, #2271b1);
 	color: var(--mds-admin-accent, #2271b1);
 	border-radius: var(--mds-admin-radius, 6px);
 }
-body.mds-rm-catalog-screen .wrap .page-title-action:hover,
-body.mds-rm-catalog-screen .wrap .page-title-action:focus-visible {
+body.mds-rs-catalog-screen .wrap .page-title-action:hover,
+body.mds-rs-catalog-screen .wrap .page-title-action:focus-visible {
 	background: var(--mds-admin-accent, #2271b1);
 	border-color: var(--mds-admin-accent, #2271b1);
 	color: #ffffff;
 }
-body.mds-rm-catalog-screen .wp-list-table {
+body.mds-rs-catalog-screen .wp-list-table {
 	background: var(--mds-admin-surface, #ffffff);
 	border-color: var(--mds-admin-border, #dcdcde);
 	border-radius: var(--mds-admin-radius, 6px);
 	overflow: hidden;
 }
-body.mds-rm-catalog-screen #col-left .form-wrap {
+body.mds-rs-catalog-screen #col-left .fors-wrap {
 	background: var(--mds-admin-surface, #ffffff);
 	border: 1px solid var(--mds-admin-border, #dcdcde);
 	border-radius: var(--mds-admin-radius, 6px);
@@ -2428,24 +2428,24 @@ body.mds-rm-catalog-screen #col-left .form-wrap {
 }
 
 /* Scoped token accents for Release & Artist metaboxes (never touches Block Editor chrome) */
-body.mds-rm-editor-screen .postbox[id^="mds_"] {
+body.mds-rs-editor-screen .postbox[id^="mds_"] {
 	border-color: var(--mds-admin-border, #dcdcde);
 	border-radius: var(--mds-admin-radius, 6px);
 	background: var(--mds-admin-surface, #ffffff);
 }
-body.mds-rm-editor-screen .postbox[id^="mds_"] .postbox-header {
+body.mds-rs-editor-screen .postbox[id^="mds_"] .postbox-header {
 	border-bottom-color: var(--mds-admin-border, #dcdcde);
 }
-body.mds-rm-editor-screen .postbox[id^="mds_"] .button-primary {
+body.mds-rs-editor-screen .postbox[id^="mds_"] .button-primary {
 	background: var(--mds-admin-accent, #2271b1);
 	border-color: var(--mds-admin-accent, #2271b1);
 }
-body.mds-rm-editor-screen .postbox[id^="mds_"] .button-primary:hover {
+body.mds-rs-editor-screen .postbox[id^="mds_"] .button-primary:hover {
 	background: var(--mds-admin-accent-hover, #135e96);
 	border-color: var(--mds-admin-accent-hover, #135e96);
 }
 
-/* Tokenize Release Manager Dashboard header */
+/* Tokenize Release Studio Dashboard header */
 .mds-dash-header {
 	background: var(--mds-admin-header-bg, #1d2327);
 	color: var(--mds-admin-header-text, #ffffff);
@@ -2465,7 +2465,7 @@ body.mds-rm-editor-screen .postbox[id^="mds_"] .button-primary:hover {
 /* ==========================================================================
    Release & Artist Overview / Editor Layman-First UX & WCAG 2.2 AA Styles
    ========================================================================== */
-body.mds-rm-catalog-screen .mds-core-header {
+body.mds-rs-catalog-screen .mds-core-header {
 	margin: 8px 20px 12px 0;
 	border-radius: 6px;
 	clear: both;

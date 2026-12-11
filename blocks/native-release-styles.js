@@ -6,28 +6,28 @@
 	const sides = ['top', 'right', 'bottom', 'left'];
 
 	const ICON_PRESETS = [
-		{ label: __('Choose a common icon…', 'mds-release-manager'), value: '' },
-		{ label: __('No icon', 'mds-release-manager'), value: '__none' },
-		{ label: __('MDS Official Logo', 'mds-release-manager'), value: 'mds-brand-icon' },
-		{ label: __('Calendar (Dashicons)', 'mds-release-manager'), value: 'dashicons dashicons-calendar-alt' },
-		{ label: __('Artist (Dashicons)', 'mds-release-manager'), value: 'dashicons dashicons-groups' },
-		{ label: __('Tag (Dashicons)', 'mds-release-manager'), value: 'dashicons dashicons-tag' },
-		{ label: __('Star (Dashicons)', 'mds-release-manager'), value: 'dashicons dashicons-star-filled' },
-		{ label: __('External Link (Dashicons)', 'mds-release-manager'), value: 'dashicons dashicons-external' },
-		{ label: __('Cart (Dashicons)', 'mds-release-manager'), value: 'dashicons dashicons-cart' },
-		{ label: __('Calendar (Font Awesome)', 'mds-release-manager'), value: 'fas fa-calendar' },
-		{ label: __('Disc (Font Awesome)', 'mds-release-manager'), value: 'fas fa-compact-disc' },
-		{ label: __('Distributor (Font Awesome)', 'mds-release-manager'), value: 'fas fa-tower-broadcast' },
-		{ label: __('Barcode (Font Awesome)', 'mds-release-manager'), value: 'fas fa-barcode' },
-		{ label: __('Music (Font Awesome)', 'mds-release-manager'), value: 'fas fa-music' },
-		{ label: __('Link (Font Awesome)', 'mds-release-manager'), value: 'fas fa-link' },
-		{ label: __('Shopping Bag (Font Awesome)', 'mds-release-manager'), value: 'fas fa-shopping-bag' },
-		{ label: __('Spotify (Font Awesome)', 'mds-release-manager'), value: 'fab fa-spotify' },
-		{ label: __('Apple (Font Awesome)', 'mds-release-manager'), value: 'fab fa-apple' },
-		{ label: __('Bandcamp (Font Awesome)', 'mds-release-manager'), value: 'fab fa-bandcamp' },
-		{ label: __('YouTube (Font Awesome)', 'mds-release-manager'), value: 'fab fa-youtube' },
-		{ label: __('Amazon (Font Awesome)', 'mds-release-manager'), value: 'fab fa-amazon' },
-		{ label: __('SoundCloud (Font Awesome)', 'mds-release-manager'), value: 'fab fa-soundcloud' },
+		{ label: __('Choose a common icon…', 'mds-release-studio'), value: '' },
+		{ label: __('No icon', 'mds-release-studio'), value: '__none' },
+		{ label: __('MDS Official Logo', 'mds-release-studio'), value: 'mds-brand-icon' },
+		{ label: __('Calendar (Dashicons)', 'mds-release-studio'), value: 'dashicons dashicons-calendar-alt' },
+		{ label: __('Artist (Dashicons)', 'mds-release-studio'), value: 'dashicons dashicons-groups' },
+		{ label: __('Tag (Dashicons)', 'mds-release-studio'), value: 'dashicons dashicons-tag' },
+		{ label: __('Star (Dashicons)', 'mds-release-studio'), value: 'dashicons dashicons-star-filled' },
+		{ label: __('External Link (Dashicons)', 'mds-release-studio'), value: 'dashicons dashicons-external' },
+		{ label: __('Cart (Dashicons)', 'mds-release-studio'), value: 'dashicons dashicons-cart' },
+		{ label: __('Calendar (Font Awesome)', 'mds-release-studio'), value: 'fas fa-calendar' },
+		{ label: __('Disc (Font Awesome)', 'mds-release-studio'), value: 'fas fa-compact-disc' },
+		{ label: __('Distributor (Font Awesome)', 'mds-release-studio'), value: 'fas fa-tower-broadcast' },
+		{ label: __('Barcode (Font Awesome)', 'mds-release-studio'), value: 'fas fa-barcode' },
+		{ label: __('Music (Font Awesome)', 'mds-release-studio'), value: 'fas fa-music' },
+		{ label: __('Link (Font Awesome)', 'mds-release-studio'), value: 'fas fa-link' },
+		{ label: __('Shopping Bag (Font Awesome)', 'mds-release-studio'), value: 'fas fa-shopping-bag' },
+		{ label: __('Spotify (Font Awesome)', 'mds-release-studio'), value: 'fab fa-spotify' },
+		{ label: __('Apple (Font Awesome)', 'mds-release-studio'), value: 'fab fa-apple' },
+		{ label: __('Bandcamp (Font Awesome)', 'mds-release-studio'), value: 'fab fa-bandcamp' },
+		{ label: __('YouTube (Font Awesome)', 'mds-release-studio'), value: 'fab fa-youtube' },
+		{ label: __('Amazon (Font Awesome)', 'mds-release-studio'), value: 'fab fa-amazon' },
+		{ label: __('SoundCloud (Font Awesome)', 'mds-release-studio'), value: 'fab fa-soundcloud' },
 	];
 
 	function SectionInfo({ title, summary, inheritance }) {
@@ -53,11 +53,11 @@
 		return el('div', { className: 'mds-accordion-toolbar' },
 			el('span', { className: 'mds-accordion-toolbar__status' },
 				// translators: %1$d: Number of open sections. %2$d: Total number of sections.
-				sprintf(__('%1$d of %2$d sections open', 'mds-release-manager'), openCount, totalCount)
+				sprintf(__('%1$d of %2$d sections open', 'mds-release-studio'), openCount, totalCount)
 			),
 			el('div', { className: 'mds-accordion-toolbar__actions' },
-				el(Button, { variant: 'secondary', size: 'small', disabled: openCount === totalCount, onClick: onExpandAll }, __('Expand all', 'mds-release-manager')),
-				el(Button, { variant: 'secondary', size: 'small', disabled: openCount === 0, onClick: onCollapseAll }, __('Collapse all', 'mds-release-manager'))
+				el(Button, { variant: 'secondary', size: 'small', disabled: openCount === totalCount, onClick: onExpandAll }, __('Expand all', 'mds-release-studio')),
+				el(Button, { variant: 'secondary', size: 'small', disabled: openCount === 0, onClick: onCollapseAll }, __('Collapse all', 'mds-release-studio'))
 			)
 		);
 	}
@@ -93,9 +93,9 @@
 				el('div', { className: 'mds-repeater-card__actions' },
 					onToggleEnabled && el('div', { className: 'mds-repeater-card__toggle' },
 						el(ToggleControl, {
-							label: __('Show', 'mds-release-manager'),
+							label: __('Show', 'mds-release-studio'),
 							// translators: %s: Item name.
-							'aria-label': sprintf(__('Show %s', 'mds-release-manager'), title),
+							'aria-label': sprintf(__('Show %s', 'mds-release-studio'), title),
 							checked: Boolean(enabled),
 							onChange: onToggleEnabled,
 							__nextHasNoMarginBottom: true,
@@ -107,8 +107,8 @@
 						disabled: !canMoveUp,
 						onClick: onMoveUp,
 						// translators: %s: Item name.
-						'aria-label': sprintf(__('Move %s up', 'mds-release-manager'), title),
-						title: __('Move up', 'mds-release-manager'),
+						'aria-label': sprintf(__('Move %s up', 'mds-release-studio'), title),
+						title: __('Move up', 'mds-release-studio'),
 					}, '↑'),
 					onMoveDown && el(Button, {
 						variant: 'tertiary',
@@ -116,15 +116,15 @@
 						disabled: !canMoveDown,
 						onClick: onMoveDown,
 						// translators: %s: Item name.
-						'aria-label': sprintf(__('Move %s down', 'mds-release-manager'), title),
-						title: __('Move down', 'mds-release-manager'),
+						'aria-label': sprintf(__('Move %s down', 'mds-release-studio'), title),
+						title: __('Move down', 'mds-release-studio'),
 					}, '↓'),
 					el(Button, {
 						variant: 'secondary',
 						size: 'small',
 						onClick: () => setIsOpen((prev) => !prev),
 						'aria-expanded': isOpen,
-					}, isOpen ? __('Done', 'mds-release-manager') : __('Customize', 'mds-release-manager'))
+					}, isOpen ? __('Done', 'mds-release-studio') : __('Customize', 'mds-release-studio'))
 				)
 			),
 			isOpen && el('div', { className: 'mds-repeater-card__body' }, children)
@@ -133,25 +133,25 @@
 
 	function ThemeSchemeBar({ scheme, onResetColors }) {
 		if (!scheme || typeof scheme !== 'object') return null;
-		const modeLabel = scheme.isDark ? __('Dark', 'mds-release-manager') : __('Light', 'mds-release-manager');
-		const sourceLabel = scheme.sourceLabel || __('Active Theme', 'mds-release-manager');
-		const themeLabel = scheme.themeName || __('Active Theme', 'mds-release-manager');
+		const modeLabel = scheme.isDark ? __('Dark', 'mds-release-studio') : __('Light', 'mds-release-studio');
+		const sourceLabel = scheme.sourceLabel || __('Active Theme', 'mds-release-studio');
+		const themeLabel = scheme.themeName || __('Active Theme', 'mds-release-studio');
 		return el('div', { className: 'mds-theme-preset-bar' },
 			el('div', { className: 'mds-theme-preset-bar__status' },
 				el('span', { className: 'mds-theme-preset-bar__swatches', 'aria-hidden': true },
-					scheme.background && el('span', { className: 'mds-theme-preset-bar__dot', style: { backgroundColor: scheme.background }, title: __('Background', 'mds-release-manager') }),
-					scheme.surface && el('span', { className: 'mds-theme-preset-bar__dot', style: { backgroundColor: scheme.surface }, title: __('Surface', 'mds-release-manager') }),
-					scheme.text && el('span', { className: 'mds-theme-preset-bar__dot', style: { backgroundColor: scheme.text }, title: __('Text', 'mds-release-manager') }),
-					scheme.border && el('span', { className: 'mds-theme-preset-bar__dot', style: { backgroundColor: scheme.border }, title: __('Border', 'mds-release-manager') }),
-					scheme.accent && el('span', { className: 'mds-theme-preset-bar__dot', style: { backgroundColor: scheme.accent }, title: __('Accent', 'mds-release-manager') })
+					scheme.background && el('span', { className: 'mds-theme-preset-bar__dot', style: { backgroundColor: scheme.background }, title: __('Background', 'mds-release-studio') }),
+					scheme.surface && el('span', { className: 'mds-theme-preset-bar__dot', style: { backgroundColor: scheme.surface }, title: __('Surface', 'mds-release-studio') }),
+					scheme.text && el('span', { className: 'mds-theme-preset-bar__dot', style: { backgroundColor: scheme.text }, title: __('Text', 'mds-release-studio') }),
+					scheme.border && el('span', { className: 'mds-theme-preset-bar__dot', style: { backgroundColor: scheme.border }, title: __('Border', 'mds-release-studio') }),
+					scheme.accent && el('span', { className: 'mds-theme-preset-bar__dot', style: { backgroundColor: scheme.accent }, title: __('Accent', 'mds-release-studio') })
 				),
 				el('div', null,
 					el('span', { className: 'mds-theme-preset-bar__title' },
 						// translators: 1: Active theme name. 2: Detection source (e.g. Elementor Kit or WordPress Global Styles). 3: Light or Dark.
-						sprintf(__('Detected Theme Scheme: %1$s · %2$s (%3$s)', 'mds-release-manager'), themeLabel, sourceLabel, modeLabel)
+						sprintf(__('Detected Theme Scheme: %1$s · %2$s (%3$s)', 'mds-release-studio'), themeLabel, sourceLabel, modeLabel)
 					),
 					el('span', { className: 'mds-theme-preset-bar__sub' },
-						__('Auto-applied as your baseline across Default Templates and Block Defaults. Switching themes or color schemes automatically resets color overrides to match.', 'mds-release-manager')
+						__('Auto-applied as your baseline across Default Templates and Block Defaults. Switching themes or color schemes automatically resets color overrides to match.', 'mds-release-studio')
 					)
 				)
 			),
@@ -160,12 +160,12 @@
 					variant: 'secondary',
 					size: 'compact',
 					onClick: onResetColors,
-				}, __('Reset Color Overrides to Baseline', 'mds-release-manager'))
+				}, __('Reset Color Overrides to Baseline', 'mds-release-studio'))
 			)
 		);
 	}
 
-	window.mdsRmStylePrimitives = {
+	window.mdsRsStylePrimitives = {
 		ICON_PRESETS,
 		SectionInfo,
 		ControlGroup,
@@ -181,7 +181,7 @@
 		}])).values());
 	}
 
-	window.mdsRmUseNativeReleaseStyles = function ({ attributes, setAttributes, styleKey, defaults = {}, stylePanelProps }) {
+	window.mdsRsUseNativeReleaseStyles = function ({ attributes, setAttributes, styleKey, defaults = {}, stylePanelProps }) {
 		const [palette, customColor, spacing, customSpacing] = useSettings('color.palette', 'color.custom', 'spacing.spacingSizes', 'spacing.customSpacingSize');
 		const own = attributes[styleKey] || {};
 		const legacy = attributes.styles || {};
@@ -197,7 +197,7 @@
 				value[key] = { ...inherited, ...own[key] };
 			}
 		});
-		const inherited = __('Theme / default', 'mds-release-manager');
+		const inherited = __('Theme / default', 'mds-release-studio');
 		const spacePresets = presets(spacing, 'spacing');
 		function update(key, setting) {
 			const next = { ...own };
@@ -224,7 +224,7 @@
 				variant: 'link',
 				className: 'mds-site-default-btn',
 				onClick: () => update(key, own[key] === null ? undefined : null),
-			}, own[key] === null ? __('Use site default', 'mds-release-manager') : __('Ignore site default', 'mds-release-manager'));
+			}, own[key] === null ? __('Use site default', 'mds-release-studio') : __('Ignore site default', 'mds-release-studio'));
 		}
 		function select(key, label, options, showSiteDefault = true, help = undefined) {
 			return el('div', { className: 'mds-style-field' },
@@ -261,9 +261,9 @@
 		}
 		function size(key, label, max, extra = [], help = undefined) {
 			// translators: %s: Name of the spacing or width setting.
-			const presetLabel = sprintf(__('%s (Theme Preset)', 'mds-release-manager'), label);
+			const presetLabel = sprintf(__('%s (Theme Preset)', 'mds-release-studio'), label);
 			// translators: %s: Name of the spacing or width setting.
-			const customLabel = sprintf(__('%s (Custom px)', 'mds-release-manager'), label);
+			const customLabel = sprintf(__('%s (Custom px)', 'mds-release-studio'), label);
 			return el('div', { className: 'mds-style-field mds-style-field--paired' },
 				!!(spacePresets.length || extra.length) && select(key, presetLabel, [...extra, ...spacePresets], false),
 				customSpacing !== false && range(key, customLabel, max, 'px', 1, 0, false, help),
@@ -275,7 +275,7 @@
 			const values = current && typeof current === 'object' ? current : Object.fromEntries(sides.map((side) => [side, current || '']));
 			return el('div', { className: 'mds-style-field mds-style-field--paired' },
 				// translators: %s: Name of the spacing setting.
-				!!spacePresets.length && select(key, sprintf(__('%s (Theme Preset)', 'mds-release-manager'), label), spacePresets, false),
+				!!spacePresets.length && select(key, sprintf(__('%s (Theme Preset)', 'mds-release-studio'), label), spacePresets, false),
 				customSpacing !== false && el(BoxControl, {
 					label,
 					values,
@@ -298,7 +298,7 @@
 		function color(key, label, help = undefined) {
 			return el('div', { className: 'mds-style-field mds-style-field--color' },
 				el('span', { className: 'mds-style-field__label' }, label),
-				customColor !== false && el(window.mdsRmColorControl, {
+				customColor !== false && el(window.mdsRsColorControl, {
 					label,
 					value: value[key],
 					palette,
@@ -310,46 +310,46 @@
 		}
 		function border(prefix) {
 			return el(ControlGroup, {
-				title: __('Border & Corners', 'mds-release-manager'),
+				title: __('Border & Corners', 'mds-release-studio'),
 				description: prefix
-					? __('Customize the outline and rounded corners of each individual link button.', 'mds-release-manager')
-					: __('Customize the outer frame border and rounded corners of the container box.', 'mds-release-manager'),
+					? __('Customize the outline and rounded corners of each individual link button.', 'mds-release-studio')
+					: __('Customize the outer frame border and rounded corners of the container box.', 'mds-release-studio'),
 			},
 				el('div', { className: 'mds-style-grid-2col' },
-					select(`${prefix}border_style`, __('Border Style', 'mds-release-manager'), [
-						{ value: 'none', label: __('None', 'mds-release-manager') },
-						{ value: 'solid', label: __('Solid', 'mds-release-manager') },
-						{ value: 'dashed', label: __('Dashed', 'mds-release-manager') },
-						{ value: 'dotted', label: __('Dotted', 'mds-release-manager') },
-						{ value: 'double', label: __('Double', 'mds-release-manager') },
+					select(`${prefix}border_style`, __('Border Style', 'mds-release-studio'), [
+						{ value: 'none', label: __('None', 'mds-release-studio') },
+						{ value: 'solid', label: __('Solid', 'mds-release-studio') },
+						{ value: 'dashed', label: __('Dashed', 'mds-release-studio') },
+						{ value: 'dotted', label: __('Dotted', 'mds-release-studio') },
+						{ value: 'double', label: __('Double', 'mds-release-studio') },
 					]),
-					color(`${prefix}border_color`, __('Border Color', 'mds-release-manager'))
+					color(`${prefix}border_color`, __('Border Color', 'mds-release-studio'))
 				),
 				el('div', { className: 'mds-style-grid-2col' },
-					box(`${prefix}border_width`, __('Border Width', 'mds-release-manager')),
-					box(prefix ? 'button_radius' : 'radius', __('Corner Radius', 'mds-release-manager'))
+					box(`${prefix}border_width`, __('Border Width', 'mds-release-studio')),
+					box(prefix ? 'button_radius' : 'radius', __('Corner Radius', 'mds-release-studio'))
 				)
 			);
 		}
 		const widthChoices = [
-			{ value: 'auto', label: __('Auto (Fit Content)', 'mds-release-manager') },
-			{ value: '100%', label: __('Full Width (100%)', 'mds-release-manager') },
+			{ value: 'auto', label: __('Auto (Fit Content)', 'mds-release-studio') },
+			{ value: '100%', label: __('Full Width (100%)', 'mds-release-studio') },
 		];
 		const axis = [
-			{ value: 'flex-start', label: __('Start', 'mds-release-manager') },
-			{ value: 'center', label: __('Center', 'mds-release-manager') },
-			{ value: 'flex-end', label: __('End', 'mds-release-manager') },
+			{ value: 'flex-start', label: __('Start', 'mds-release-studio') },
+			{ value: 'center', label: __('Center', 'mds-release-studio') },
+			{ value: 'flex-end', label: __('End', 'mds-release-studio') },
 		];
 		const hasResponsive = ['tablet', 'mobile'].some((device) => Object.keys(legacy[device] || {}).length);
-		const responsive = hasResponsive && el(PanelBody, { title: __('Legacy Responsive Styles', 'mds-release-manager'), initialOpen: false, ...stylePanelProps?.('legacy-responsive') },
-			el(Notice, { status: 'info', isDismissible: false }, __('Saved tablet and mobile overrides still apply at their original widths. Use Gutenberg’s device preview to check them.', 'mds-release-manager')),
+		const responsive = hasResponsive && el(PanelBody, { title: __('Legacy Responsive Styles', 'mds-release-studio'), initialOpen: false, ...stylePanelProps?.('legacy-responsive') },
+			el(Notice, { status: 'info', isDismissible: false }, __('Saved tablet and mobile overrides still apply at their original widths. Use Gutenberg’s device preview to check them.', 'mds-release-studio')),
 			el(Button, {
 				variant: 'secondary',
 				onClick: () => {
 					const { tablet, mobile, ...rest } = legacy;
 					setAttributes({ styles: rest });
 				},
-			}, __('Remove legacy tablet/mobile overrides', 'mds-release-manager'))
+			}, __('Remove legacy tablet/mobile overrides', 'mds-release-studio'))
 		);
 		return { value, update, select, range, size, box, color, border, widthChoices, axis, responsive, presets, siteDefault };
 	};

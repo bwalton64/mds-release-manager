@@ -47,8 +47,8 @@ function wp_get_global_styles( $path = array() ) {
 }
 
 require __DIR__ . '/../vendor/autoload.php';
-use MDS\ReleaseManager\Blocks\BlockDefaults;
-use MDS\ReleaseManager\Frontend\ThemeScheme;
+use MDS\ReleaseStudio\Blocks\BlockDefaults;
+use MDS\ReleaseStudio\Frontend\ThemeScheme;
 
 function check_scheme( $condition, $message ) {
 	if ( ! $condition ) {
@@ -92,11 +92,11 @@ foreach ( ThemeScheme::presets() as $preset ) {
 	check_scheme( true === $valid, 'Block preset ' . $preset['id'] . ' must pass BlockDefaults::validate().' );
 }
 foreach ( ThemeScheme::template_presets() as $preset ) {
-	$valid = \MDS\ReleaseManager\Frontend\TemplateDefaults::validate( $preset['templates'] );
+	$valid = \MDS\ReleaseStudio\Frontend\TemplateDefaults::validate( $preset['templates'] );
 	check_scheme( is_array( $valid ), 'Template preset ' . $preset['id'] . ' must pass TemplateDefaults::validate().' );
 }
-check_scheme( true === \MDS\ReleaseManager\Api\ExtensionApi::is_dark_theme(), 'ExtensionApi::is_dark_theme() must reflect detected dark scheme.' );
-check_scheme( '#14151a' === \MDS\ReleaseManager\Api\ExtensionApi::get_theme_scheme()['background'], 'ExtensionApi::get_theme_scheme() must return resolved tokens.' );
-check_scheme( str_contains( \MDS\ReleaseManager\Api\ExtensionApi::get_theme_css_variables(), '--mds-theme-bg:#14151a;' ), 'ExtensionApi::get_theme_css_variables() must return CSS custom properties.' );
+check_scheme( true === \MDS\ReleaseStudio\Api\ExtensionApi::is_dark_theme(), 'ExtensionApi::is_dark_theme() must reflect detected dark scheme.' );
+check_scheme( '#14151a' === \MDS\ReleaseStudio\Api\ExtensionApi::get_theme_scheme()['background'], 'ExtensionApi::get_theme_scheme() must return resolved tokens.' );
+check_scheme( str_contains( \MDS\ReleaseStudio\Api\ExtensionApi::get_theme_css_variables(), '--mds-theme-bg:#14151a;' ), 'ExtensionApi::get_theme_css_variables() must return CSS custom properties.' );
 
 echo "ThemeScheme checks passed.\n";

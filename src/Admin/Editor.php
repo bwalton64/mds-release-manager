@@ -2,12 +2,12 @@
 /**
  * Owns the classic edit-screen experience for Releases and Artists.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Admin;
+namespace MDS\ReleaseStudio\Admin;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -58,7 +58,7 @@ final class Editor {
 
 	/**
 	 * Removes the standalone Classic Editor box above the metabox on Release/Artist edit screens
-	 * so `the_content` renders cleanly inside the Release Manager / Artist Manager metabox tab.
+	 * so `the_content` renders cleanly inside the Release Studio / Artist Manager metabox tab.
 	 *
 	 * Keeps `'editor'` support intact for REST API, frontend, and WP-CLI.
 	 *
@@ -90,7 +90,7 @@ final class Editor {
 		remove_meta_box( 'postexcerpt', $post_type, 'normal' );
 		add_meta_box(
 			'postexcerpt',
-			__( 'Short Summary (Excerpt)', 'mds-release-manager' ),
+			__( 'Short Summary (Excerpt)', 'mds-release-studio' ),
 			'post_excerpt_meta_box',
 			$post_type,
 			'side',
@@ -148,7 +148,7 @@ final class Editor {
 	 * @return string[] The filtered primitive capabilities.
 	 */
 	public static function deny_editing_on_spokes( $caps, $cap, $user_id, $args ) {
-		if ( \MDS\ReleaseManager\Core\Sync::is_hub() ) {
+		if ( \MDS\ReleaseStudio\Core\Sync::is_hub() ) {
 			return $caps;
 		}
 
@@ -161,7 +161,7 @@ final class Editor {
 
 		if ( in_array( $cap, array( 'edit_term', 'delete_term', 'assign_term' ), true ) && isset( $args[0] ) ) {
 			$term = get_term( (int) $args[0] );
-			if ( $term && ! is_wp_error( $term ) && in_array( $term->taxonomy, self::SPOKE_READONLY_TAXONOMIES, true ) ) {
+			if ( $term && ! is_wp_error( $term ) && in_array( $ters->taxonomy, self::SPOKE_READONLY_TAXONOMIES, true ) ) {
 				return array( 'do_not_allow' );
 			}
 		}
@@ -180,7 +180,7 @@ final class Editor {
 	 * @return array The filtered bulk actions.
 	 */
 	public static function remove_bulk_actions_on_spokes( $actions ) {
-		return \MDS\ReleaseManager\Core\Sync::is_hub() ? $actions : array();
+		return \MDS\ReleaseStudio\Core\Sync::is_hub() ? $actions : array();
 	}
 
 	/**
@@ -189,7 +189,7 @@ final class Editor {
 	 * @since 1.0.0
 	 */
 	public static function render_spoke_notice(): void {
-		if ( \MDS\ReleaseManager\Core\Sync::is_hub() ) {
+		if ( \MDS\ReleaseStudio\Core\Sync::is_hub() ) {
 			return;
 		}
 
@@ -198,12 +198,12 @@ final class Editor {
 			return;
 		}
 
-		$hub_url = get_admin_url( \MDS\ReleaseManager\Core\Sync::hub_id(), 'edit.php?post_type=' . $screen->post_type );
+		$hub_url = get_admin_url( \MDS\ReleaseStudio\Core\Sync::hub_id(), 'edit.php?post_type=' . $screen->post_type );
 		printf(
 			'<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
-			esc_html__( 'Releases and Artists are managed on the hub site and are read-only here.', 'mds-release-manager' ),
+			esc_html__( 'Releases and Artists are managed on the hub site and are read-only here.', 'mds-release-studio' ),
 			esc_url( $hub_url ),
-			esc_html__( 'Edit them on the hub site.', 'mds-release-manager' )
+			esc_html__( 'Edit them on the hub site.', 'mds-release-studio' )
 		);
 	}
 
@@ -217,11 +217,11 @@ final class Editor {
 	 */
 	public static function title_placeholder( $placeholder, $post ) {
 		if ( 'release' === $post->post_type ) {
-			return __( 'Release title', 'mds-release-manager' );
+			return __( 'Release title', 'mds-release-studio' );
 		}
 
 		if ( 'artist' === $post->post_type ) {
-			return __( 'Artist name', 'mds-release-manager' );
+			return __( 'Artist name', 'mds-release-studio' );
 		}
 
 		return $placeholder;
@@ -243,7 +243,7 @@ final class Editor {
 	 *
 	 * Centralizes meta-box column placement, visibility defaults, and default workspace tab
 	 * so every site and new install renders an identical layout while remaining filterable
-	 * via `mds_rm_editor_layout_config` for future customization.
+	 * via `mds_rs_editor_layout_config` for future customization.
 	 *
 	 * @since 3.2.2
 	 * @param string $post_type Post type slug (`release` or `artist`).
@@ -277,7 +277,7 @@ final class Editor {
 		 * @param array<string, mixed> $config    Layout configuration array.
 		 * @param string               $post_type Post type slug (`release` or `artist`).
 		 */
-		$filtered = apply_filters( 'mds_rm_editor_layout_config', $config, $post_type );
+		$filtered = apply_filters( 'mds_rs_editor_layout_config', $config, $post_type );
 		return is_array( $filtered ) ? array_merge( $config, $filtered ) : $config;
 	}
 
@@ -474,19 +474,19 @@ final class Editor {
 
 			$checks = array(
 				array(
-					'label' => __( 'Cover Art', 'mds-release-manager' ),
+					'label' => __( 'Cover Art', 'mds-release-studio' ),
 					'done'  => $has_art,
 				),
 				array(
-					'label' => __( 'UPC', 'mds-release-manager' ),
+					'label' => __( 'UPC', 'mds-release-studio' ),
 					'done'  => $has_upc,
 				),
 				array(
-					'label' => __( 'Artist', 'mds-release-manager' ),
+					'label' => __( 'Artist', 'mds-release-studio' ),
 					'done'  => $has_artist,
 				),
 				array(
-					'label' => __( 'Links', 'mds-release-manager' ),
+					'label' => __( 'Links', 'mds-release-studio' ),
 					'done'  => $has_links,
 				),
 			);
@@ -497,21 +497,21 @@ final class Editor {
 
 			$checks = array(
 				array(
-					'label' => __( 'Photo', 'mds-release-manager' ),
+					'label' => __( 'Photo', 'mds-release-studio' ),
 					'done'  => $has_photo,
 				),
 				array(
-					'label' => __( 'Bio', 'mds-release-manager' ),
+					'label' => __( 'Bio', 'mds-release-studio' ),
 					'done'  => $has_bio,
 				),
 				array(
-					'label' => __( 'Website', 'mds-release-manager' ),
+					'label' => __( 'Website', 'mds-release-studio' ),
 					'done'  => $has_website,
 				),
 			);
 		}
 
-		echo '<span id="mds-editor-readiness-strip" class="mds-editor-readiness-inline" role="region" aria-label="' . esc_attr__( 'Readiness Checklist', 'mds-release-manager' ) . '">';
+		echo '<span id="mds-editor-readiness-strip" class="mds-editor-readiness-inline" role="region" aria-label="' . esc_attr__( 'Readiness Checklist', 'mds-release-studio' ) . '">';
 		foreach ( $checks as $c ) {
 			$cls  = $c['done'] ? 'is-done' : 'is-todo';
 			$icon = $c['done'] ? '&#10003;' : '&#9675;';
@@ -541,8 +541,8 @@ final class Editor {
 		}
 
 		$hint = 'release' === $post_type
-			? __( 'Square cover art recommended (3000×3000 px JPG or PNG).', 'mds-release-manager' )
-			: __( 'Square artist portrait recommended (JPG or PNG).', 'mds-release-manager' );
+			? __( 'Square cover art recommended (3000×3000 px JPG or PNG).', 'mds-release-studio' )
+			: __( 'Square artist portrait recommended (JPG or PNG).', 'mds-release-studio' );
 
 		return '<div class="mds-art-dropzone">'
 			. '<span class="dashicons ' . ( 'release' === $post_type ? 'dashicons-format-audio' : 'dashicons-admin-users' ) . ' mds-art-dropzone__icon" aria-hidden="true"></span>'

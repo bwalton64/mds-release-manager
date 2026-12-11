@@ -2,12 +2,12 @@
 /**
  * REST API Endpoints
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Api;
+namespace MDS\ReleaseStudio\Api;
 
 use WP_Error;
 use WP_Post;
@@ -47,7 +47,7 @@ final class RestApi {
 			'per_page' => $request->get_param( 'per_page' ) ?? 12,
 		);
 
-		$result   = \MDS\ReleaseManager\Core\CatalogQuery::query( $params );
+		$result   = \MDS\ReleaseStudio\Core\CatalogQuery::query( $params );
 		$response = new WP_REST_Response( $result, 200 );
 		return $response;
 	}
@@ -87,13 +87,13 @@ final class RestApi {
 			&& in_array( $route, $public_routes, true )
 			&& ! ( function_exists( 'is_user_logged_in' ) && is_user_logged_in() );
 
-		if ( $is_public_get && class_exists( \MDS\ReleaseManager\Core\CachePolicy::class ) ) {
-			$ttl = \MDS\ReleaseManager\Core\CachePolicy::public_api_ttl();
+		if ( $is_public_get && class_exists( \MDS\ReleaseStudio\Core\CachePolicy::class ) ) {
+			$ttl = \MDS\ReleaseStudio\Core\CachePolicy::public_api_ttl();
 			if ( $ttl > 0 ) {
-				$swr = \MDS\ReleaseManager\Core\CachePolicy::public_api_swr();
+				$swr = \MDS\ReleaseStudio\Core\CachePolicy::public_api_swr();
 				$cc  = 'public, max-age=' . $ttl . ( $swr > 0 ? ', stale-while-revalidate=' . $swr : '' );
 				$result->header( 'Cache-Control', $cc );
-				if ( \MDS\ReleaseManager\Core\CachePolicy::is_litespeed_tags_enabled() ) {
+				if ( \MDS\ReleaseStudio\Core\CachePolicy::is_litespeed_tags_enabled() ) {
 					$result->header( 'X-LiteSpeed-Tag', 'mds_catalog' );
 				}
 				return $result;
@@ -249,7 +249,7 @@ final class RestApi {
 					'job_id' => array(
 						'sanitize_callback' => static function ( $value ) {
 							if ( ! is_string( $value ) ) {
-								return new WP_Error( 'mds_invalid_sync_job_id', __( 'The synchronization job ID must be text.', 'mds-release-manager' ), array( 'status' => 400 ) );
+								return new WP_Error( 'mds_invalid_sync_job_id', __( 'The synchronization job ID must be text.', 'mds-release-studio' ), array( 'status' => 400 ) );
 							}
 							return sanitize_text_field( $value );
 						},
@@ -295,48 +295,7 @@ final class RestApi {
 				'callback'            => array( self::class, 'save_artist_release_routing_api' ),
 				'permission_callback' => static function ( WP_REST_Request $request ): bool {
 					$artist_id = absint( $request->get_param( 'id' ) );
-					return $artist_id > 0 && \MDS\ReleaseManager\Core\Sync::is_hub() && current_user_can( 'edit_post', $artist_id );
-				},
-			)
-		);
-
-		register_rest_route(
-			'mds/v1',
-			'/releases/(?P<id>\d+)/audio',
-			array(
-				'methods'             => 'GET',
-				'callback'            => array( self::class, 'get_release_audio_api' ),
-				'permission_callback' => static function ( WP_REST_Request $request ): bool {
-					$release_id = absint( $request->get_param( 'id' ) );
-					if ( $release_id <= 0 || 'release' !== get_post_type( $release_id ) ) {
-						return false;
-					}
-					if ( 'publish' === get_post_status( $release_id ) && ! post_password_required( $release_id ) ) {
-						return true;
-					}
-					return current_user_can( 'edit_post', $release_id );
-				},
-				'args'                => array(
-					'provider' => array(
-						'default'           => '',
-						'sanitize_callback' => 'sanitize_key',
-					),
-					'fresh'    => array(
-						'default'           => false,
-						'sanitize_callback' => 'rest_sanitize_boolean',
-					),
-				),
-			)
-		);
-
-		register_rest_route(
-			'mds/v1',
-			'/audio-providers',
-			array(
-				'methods'             => 'GET',
-				'callback'            => array( self::class, 'get_audio_providers_api' ),
-				'permission_callback' => static function (): bool {
-					return current_user_can( 'edit_posts' );
+					return $artist_id > 0 && \MDS\ReleaseStudio\Core\Sync::is_hub() && current_user_can( 'edit_post', $artist_id );
 				},
 			)
 		);
@@ -435,51 +394,51 @@ final class RestApi {
 		$params = $request->get_body_params();
 
 		$block_defaults = null;
-		if ( isset( $params['mds_rm_block_defaults'] ) ) {
-			if ( ! is_string( $params['mds_rm_block_defaults'] ) || strlen( $params['mds_rm_block_defaults'] ) > 65536 ) {
-				return new WP_Error( 'mds_rm_invalid_block_defaults', __( 'The block defaults are invalid.', 'mds-release-manager' ), array( 'status' => 400 ) );
+		if ( isset( $params['mds_rs_block_defaults'] ) ) {
+			if ( ! is_string( $params['mds_rs_block_defaults'] ) || strlen( $params['mds_rs_block_defaults'] ) > 65536 ) {
+				return new WP_Error( 'mds_rs_invalid_block_defaults', __( 'The block defaults are invalid.', 'mds-release-studio' ), array( 'status' => 400 ) );
 			}
-			$block_defaults = json_decode( $params['mds_rm_block_defaults'], true );
-			$valid          = \MDS\ReleaseManager\Blocks\BlockDefaults::validate( $block_defaults );
+			$block_defaults = json_decode( $params['mds_rs_block_defaults'], true );
+			$valid          = \MDS\ReleaseStudio\Blocks\BlockDefaults::validate( $block_defaults );
 			if ( is_wp_error( $valid ) ) {
 				return $valid;
 			}
 		}
 
 		$template_defaults = null;
-		if ( isset( $params['mds_rm_template_defaults'] ) ) {
-			$raw_tpl = $params['mds_rm_template_defaults'];
+		if ( isset( $params['mds_rs_template_defaults'] ) ) {
+			$raw_tpl = $params['mds_rs_template_defaults'];
 			if ( is_string( $raw_tpl ) ) {
 				if ( strlen( $raw_tpl ) > 65536 ) {
-					return new WP_Error( 'mds_rm_invalid_template_defaults', __( 'The default template settings are invalid.', 'mds-release-manager' ), array( 'status' => 400 ) );
+					return new WP_Error( 'mds_rs_invalid_template_defaults', __( 'The default template settings are invalid.', 'mds-release-studio' ), array( 'status' => 400 ) );
 				}
 				$raw_tpl = json_decode( wp_unslash( $raw_tpl ), true );
 			}
-			$valid_tpl = \MDS\ReleaseManager\Frontend\TemplateDefaults::validate( $raw_tpl );
+			$valid_tpl = \MDS\ReleaseStudio\Frontend\TemplateDefaults::validate( $raw_tpl );
 			if ( is_wp_error( $valid_tpl ) ) {
 				return $valid_tpl;
 			}
 			$template_defaults = $valid_tpl;
 		}
 
-		if ( array_key_exists( 'mds_rm_providers', $params ) && ! is_array( $params['mds_rm_providers'] ) ) {
-			return new WP_Error( 'mds_rm_invalid_providers', __( 'The streaming providers are invalid.', 'mds-release-manager' ), array( 'status' => 400 ) );
+		if ( array_key_exists( 'mds_rs_providers', $params ) && ! is_array( $params['mds_rs_providers'] ) ) {
+			return new WP_Error( 'mds_rs_invalid_providers', __( 'The streaming providers are invalid.', 'mds-release-studio' ), array( 'status' => 400 ) );
 		}
 
 		$cache_settings = null;
-		if ( isset( $params['mds_rm_cache_present'] ) || isset( $params['mds_rm_cache_plugins'] ) || isset( $params['mds_rm_cache_purge_on_post_save'] ) ) {
-			$existing_cache  = class_exists( 'MDS\ReleaseManager\Core\Cache' ) ? \MDS\ReleaseManager\Core\Cache::get_settings() : array( 'plugins' => array() );
-			$raw_plugins     = isset( $params['mds_rm_cache_plugins'] ) && is_array( $params['mds_rm_cache_plugins'] )
-				? array_merge( $existing_cache['plugins'] ?? array(), wp_unslash( $params['mds_rm_cache_plugins'] ) )
+		if ( isset( $params['mds_rs_cache_present'] ) || isset( $params['mds_rs_cache_plugins'] ) || isset( $params['mds_rs_cache_purge_on_post_save'] ) ) {
+			$existing_cache  = class_exists( 'MDS\ReleaseStudio\Core\Cache' ) ? \MDS\ReleaseStudio\Core\Cache::get_settings() : array( 'plugins' => array() );
+			$raw_plugins     = isset( $params['mds_rs_cache_plugins'] ) && is_array( $params['mds_rs_cache_plugins'] )
+				? array_merge( $existing_cache['plugins'] ?? array(), wp_unslash( $params['mds_rs_cache_plugins'] ) )
 				: ( $existing_cache['plugins'] ?? array() );
-			$validated_cache = \MDS\ReleaseManager\Core\Cache::validate_settings(
+			$validated_cache = \MDS\ReleaseStudio\Core\Cache::validate_settings(
 				array(
-					'safe_mode'                => ! empty( $params['mds_rm_cache_safe_mode'] ),
-					'purge_on_post_save'       => ! empty( $params['mds_rm_cache_purge_on_post_save'] ),
-					'object_cache_enabled'     => ! empty( $params['mds_rm_cache_object_enabled'] ),
-					'public_api_cache_enabled' => ! empty( $params['mds_rm_cache_public_api_enabled'] ),
-					'public_api_ttl'           => isset( $params['mds_rm_cache_public_api_ttl'] ) ? (int) $params['mds_rm_cache_public_api_ttl'] : 300,
-					'litespeed_tags_enabled'   => ! empty( $params['mds_rm_cache_litespeed_tags'] ),
+					'safe_mode'                => ! empty( $params['mds_rs_cache_safe_mode'] ),
+					'purge_on_post_save'       => ! empty( $params['mds_rs_cache_purge_on_post_save'] ),
+					'object_cache_enabled'     => ! empty( $params['mds_rs_cache_object_enabled'] ),
+					'public_api_cache_enabled' => ! empty( $params['mds_rs_cache_public_api_enabled'] ),
+					'public_api_ttl'           => isset( $params['mds_rs_cache_public_api_ttl'] ) ? (int) $params['mds_rs_cache_public_api_ttl'] : 300,
+					'litespeed_tags_enabled'   => ! empty( $params['mds_rs_cache_litespeed_tags'] ),
 					'plugins'                  => $raw_plugins,
 				)
 			);
@@ -489,11 +448,11 @@ final class RestApi {
 			$cache_settings = $validated_cache;
 		}
 
-		if ( isset( $params['mds_rm_providers'] ) ) {
+		if ( isset( $params['mds_rs_providers'] ) ) {
 			$providers = array();
-			$names     = isset( $params['mds_rm_providers']['name'] ) ? (array) $params['mds_rm_providers']['name'] : array();
-			$icons     = isset( $params['mds_rm_providers']['icon'] ) ? (array) $params['mds_rm_providers']['icon'] : array();
-			$colors    = isset( $params['mds_rm_providers']['color'] ) ? (array) $params['mds_rm_providers']['color'] : array();
+			$names     = isset( $params['mds_rs_providers']['name'] ) ? (array) $params['mds_rs_providers']['name'] : array();
+			$icons     = isset( $params['mds_rs_providers']['icon'] ) ? (array) $params['mds_rs_providers']['icon'] : array();
+			$colors    = isset( $params['mds_rs_providers']['color'] ) ? (array) $params['mds_rs_providers']['color'] : array();
 
 			$count = count( $names );
 			for ( $i = 0; $i < $count; $i++ ) {
@@ -507,47 +466,47 @@ final class RestApi {
 					'color' => sanitize_text_field( wp_unslash( $colors[ $i ] ?? '' ) ),
 				);
 			}
-			update_option( 'mds_rm_providers', $providers );
+			update_option( 'mds_rs_providers', $providers );
 		}
 
-		if ( isset( $params['mds_rm_fa_support'] ) ) {
-			update_option( 'mds_rm_fa_support', \MDS\ReleaseManager\Frontend\Assets::sanitize_font_awesome_source( wp_unslash( $params['mds_rm_fa_support'] ) ) );
+		if ( isset( $params['mds_rs_fa_support'] ) ) {
+			update_option( 'mds_rs_fa_support', \MDS\ReleaseStudio\Frontend\Assets::sanitize_font_awesome_source( wp_unslash( $params['mds_rs_fa_support'] ) ) );
 		}
 
-		if ( isset( $params['mds_rm_topology_present'] ) && is_multisite() && \MDS\ReleaseManager\Core\Sync::is_hub() && current_user_can( 'manage_network_options' ) ) {
-			if ( isset( $params['mds_rm_master_blog_id'] ) ) {
-				$master_id = absint( $params['mds_rm_master_blog_id'] );
+		if ( isset( $params['mds_rs_topology_present'] ) && is_multisite() && \MDS\ReleaseStudio\Core\Sync::is_hub() && current_user_can( 'manage_network_options' ) ) {
+			if ( isset( $params['mds_rs_master_blog_id'] ) ) {
+				$master_id = absint( $params['mds_rs_master_blog_id'] );
 				if ( $master_id > 0 ) {
-					update_site_option( 'mds_rm_master_blog_id', $master_id );
+					update_site_option( 'mds_rs_master_blog_id', $master_id );
 				}
 			}
-			$raw_excluded = isset( $params['mds_rm_excluded_spokes'] ) && is_array( $params['mds_rm_excluded_spokes'] )
-				? array_values( array_unique( array_filter( array_map( 'absint', $params['mds_rm_excluded_spokes'] ) ) ) )
+			$raw_excluded = isset( $params['mds_rs_excluded_spokes'] ) && is_array( $params['mds_rs_excluded_spokes'] )
+				? array_values( array_unique( array_filter( array_map( 'absint', $params['mds_rs_excluded_spokes'] ) ) ) )
 				: array();
-			update_site_option( 'mds_rm_excluded_spokes', $raw_excluded );
-			\MDS\ReleaseManager\Core\Sync::flush_topology_cache();
+			update_site_option( 'mds_rs_excluded_spokes', $raw_excluded );
+			\MDS\ReleaseStudio\Core\Sync::flush_topology_cache();
 		}
 
-		if ( isset( $params['mds_rm_wipe_on_uninstall_present'] ) && \MDS\ReleaseManager\Core\Sync::is_hub() && ( ! is_multisite() || current_user_can( 'manage_network_options' ) ) ) {
+		if ( isset( $params['mds_rs_wipe_on_uninstall_present'] ) && \MDS\ReleaseStudio\Core\Sync::is_hub() && ( ! is_multisite() || current_user_can( 'manage_network_options' ) ) ) {
 			update_site_option(
-				'mds_rm_wipe_on_uninstall',
-				! empty( $params['mds_rm_wipe_on_uninstall'] ) ? '1' : '0'
+				'mds_rs_wipe_on_uninstall',
+				! empty( $params['mds_rs_wipe_on_uninstall'] ) ? '1' : '0'
 			);
 		}
 
 		if ( null !== $block_defaults ) {
-			update_option( 'mds_rm_block_defaults', $block_defaults, true );
+			update_option( 'mds_rs_block_defaults', $block_defaults, true );
 		}
 
 		if ( null !== $template_defaults ) {
-			update_option( \MDS\ReleaseManager\Frontend\TemplateDefaults::OPTION_NAME, $template_defaults, true );
+			update_option( \MDS\ReleaseStudio\Frontend\TemplateDefaults::OPTION_NAME, $template_defaults, true );
 		}
 
 		if ( null !== $cache_settings ) {
-			update_option( \MDS\ReleaseManager\Core\Cache::OPTION_NAME, $cache_settings );
+			update_option( \MDS\ReleaseStudio\Core\Cache::OPTION_NAME, $cache_settings );
 		}
 
-		\MDS\ReleaseManager\Core\Sync::purge_cache( 'settings' );
+		\MDS\ReleaseStudio\Core\Sync::purge_cache( 'settings' );
 
 		return rest_ensure_response( array( 'success' => true ) );
 	}
@@ -563,7 +522,7 @@ final class RestApi {
 		$post_id = absint( $request->get_param( 'id' ) );
 		$post    = get_post( $post_id );
 		if ( ! $post instanceof \WP_Post || 'release' !== $post->post_type ) {
-			return new \WP_Error( 'mds_rm_invalid_release', __( 'Release not found.', 'mds-release-manager' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'mds_rs_invalid_release', __( 'Release not found.', 'mds-release-studio' ), array( 'status' => 404 ) );
 		}
 
 		$data = $request->get_json_params();
@@ -597,7 +556,7 @@ final class RestApi {
 			$meta_overrides['buy_now_mode'] = in_array( $mode, array( 'direct', 'picker' ), true ) ? $mode : '';
 		}
 		if ( array_key_exists( 'release_routing_mode', $data ) ) {
-			$meta_overrides['release_routing_mode'] = \MDS\ReleaseManager\Frontend\ArtistRouting::sanitize_release_mode( $data['release_routing_mode'] );
+			$meta_overrides['release_routing_mode'] = \MDS\ReleaseStudio\Frontend\ArtistRouting::sanitize_release_mode( $data['release_routing_mode'] );
 		}
 		if ( array_key_exists( 'release_routing_url', $data ) ) {
 			$meta_overrides['release_routing_url'] = esc_url_raw( (string) $data['release_routing_url'] );
@@ -669,8 +628,8 @@ final class RestApi {
 		add_filter( 'get_the_terms', $terms_filter, 99, 3 );
 
 		try {
-			$tpl          = \MDS\ReleaseManager\Frontend\TemplateDefaults::get( 'release' );
-			$redirect_url = \MDS\ReleaseManager\Frontend\ArtistRouting::resolve_release_redirect( $post_id );
+			$tpl          = \MDS\ReleaseStudio\Frontend\TemplateDefaults::get( 'release' );
+			$redirect_url = \MDS\ReleaseStudio\Frontend\ArtistRouting::resolve_release_redirect( $post_id );
 			$image_html   = '';
 			if ( ! empty( $tpl['show_image'] ) && $thumbnail_id > 0 ) {
 				$image_html = (string) wp_get_attachment_image(
@@ -683,7 +642,7 @@ final class RestApi {
 
 			$meta_html = ! empty( $tpl['show_meta'] ) ? render_block(
 				array(
-					'blockName'    => 'mds-rm/release-meta',
+					'blockName'    => 'mds-rs/release-meta',
 					'attrs'        => array( 'releaseId' => $post_id ),
 					'innerBlocks'  => array(),
 					'innerHTML'    => '',
@@ -691,19 +650,14 @@ final class RestApi {
 				)
 			) : '';
 
-			$player_html = ! empty( $tpl['show_player'] ) ? render_block(
-				array(
-					'blockName'    => 'mds-rm/release-player',
-					'attrs'        => array( 'releaseId' => $post_id ),
-					'innerBlocks'  => array(),
-					'innerHTML'    => '',
-					'innerContent' => array(),
-				)
-			) : '';
+			$audio_url   = esc_url( (string) get_post_meta( $post_id, 'audio_preview_url', true ) );
+			$player_html = ! empty( $tpl['show_player'] ) && '' !== $audio_url
+				? sprintf( '<audio class="mds-release-audio" controls preload="metadata" src="%s"></audio>', $audio_url )
+				: '';
 
 			$links_html = ! empty( $tpl['show_links'] ) ? render_block(
 				array(
-					'blockName'    => 'mds-rm/release-links',
+					'blockName'    => 'mds-rs/release-links',
 					'attrs'        => array( 'releaseId' => $post_id ),
 					'innerBlocks'  => array(),
 					'innerHTML'    => '',
@@ -711,7 +665,7 @@ final class RestApi {
 				)
 			) : '';
 
-			$rendered = \MDS\ReleaseManager\Core\TemplateLoader::render(
+			$rendered = \MDS\ReleaseStudio\Core\TemplateLoader::render(
 				'templates/release-fallback.php',
 				array(
 					'content'         => wpautop( $raw_content ),
@@ -720,8 +674,8 @@ final class RestApi {
 					'image_position'  => (string) ( $tpl['image_position'] ?? 'left' ),
 					'sticky_image'    => ! empty( $tpl['sticky_image'] ),
 					'mobile_order'    => (string) ( $tpl['mobile_order'] ?? 'image_first' ),
-					'component_order' => \MDS\ReleaseManager\Frontend\TemplateDefaults::normalize_release_component_order( $tpl['component_order'] ?? null ),
-					'style'           => \MDS\ReleaseManager\Frontend\TemplateDefaults::get_release_style_attribute(),
+					'component_order' => \MDS\ReleaseStudio\Frontend\TemplateDefaults::normalize_release_component_order( $tpl['component_order'] ?? null ),
+					'style'           => \MDS\ReleaseStudio\Frontend\TemplateDefaults::get_release_style_attribute(),
 					'meta_html'       => $meta_html,
 					'player_html'     => $player_html,
 					'links_html'      => $links_html,
@@ -733,24 +687,24 @@ final class RestApi {
 		}
 
 		$asset_ver = static function ( string $rel ): string {
-			$path = MDS_RM_PATH . $rel;
-			return file_exists( $path ) ? (string) filemtime( $path ) : MDS_RM_VERSION;
+			$path = MDS_RS_PATH . $rel;
+			return file_exists( $path ) ? (string) filemtime( $path ) : MDS_RS_VERSION;
 		};
 		$css_urls  = array(
 			includes_url( 'css/dashicons.min.css' ),
-			MDS_RM_URL . 'css/release-fallback.css?ver=' . $asset_ver( 'css/release-fallback.css' ),
-			MDS_RM_URL . 'css/release-meta.css?ver=' . $asset_ver( 'css/release-meta.css' ),
-			MDS_RM_URL . 'css/release-links.css?ver=' . $asset_ver( 'css/release-links.css' ),
+			MDS_RS_URL . 'css/release-fallback.css?ver=' . $asset_ver( 'css/release-fallback.css' ),
+			MDS_RS_URL . 'css/release-meta.css?ver=' . $asset_ver( 'css/release-meta.css' ),
+			MDS_RS_URL . 'css/release-links.css?ver=' . $asset_ver( 'css/release-links.css' ),
 		);
-		if ( 'cdn' === \MDS\ReleaseManager\Frontend\Assets::resolve_font_awesome_source() ) {
-			$css_urls[] = (string) apply_filters( 'mds_rm_font_awesome_cdn_url', \MDS\ReleaseManager\Frontend\Assets::FA_CDN_URL );
+		if ( 'cdn' === \MDS\ReleaseStudio\Frontend\Assets::resolve_font_awesome_source() ) {
+			$css_urls[] = (string) apply_filters( 'mds_rs_font_awesome_cdn_url', \MDS\ReleaseStudio\Frontend\Assets::FA_CDN_URL );
 		}
 
 		$routing_notice = '';
 		if ( '' !== $redirect_url ) {
 			$routing_notice = sprintf(
 				/* translators: %s: Active redirect URL. */
-				__( 'Page Routing active: visitors will be redirected (302) to %s instead of seeing this default layout.', 'mds-release-manager' ),
+				__( 'Page Routing active: visitors will be redirected (302) to %s instead of seeing this default layout.', 'mds-release-studio' ),
 				$redirect_url
 			);
 		}
@@ -760,7 +714,7 @@ final class RestApi {
 				'title'            => $title,
 				'html'             => $rendered,
 				'css_urls'         => $css_urls,
-				'buy_now_modal_js' => MDS_RM_URL . 'js/buy-now-modal.js?ver=' . $asset_ver( 'js/buy-now-modal.js' ),
+				'buy_now_modal_js' => MDS_RS_URL . 'js/buy-now-modal.js?ver=' . $asset_ver( 'js/buy-now-modal.js' ),
 				'routing_notice'   => $routing_notice,
 			)
 		);
@@ -777,7 +731,7 @@ final class RestApi {
 		$post_id = absint( $request->get_param( 'id' ) );
 		$post    = get_post( $post_id );
 		if ( ! $post instanceof \WP_Post || 'artist' !== $post->post_type ) {
-			return new \WP_Error( 'mds_rm_invalid_artist', __( 'Artist not found.', 'mds-release-manager' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'mds_rs_invalid_artist', __( 'Artist not found.', 'mds-release-studio' ), array( 'status' => 404 ) );
 		}
 
 		$data = $request->get_json_params();
@@ -798,7 +752,7 @@ final class RestApi {
 			? ! empty( $data['artist_homepage_routing'] )
 			: '1' === (string) get_post_meta( $post_id, 'artist_homepage_routing', true );
 
-		$tpl          = \MDS\ReleaseManager\Frontend\TemplateDefaults::get( 'artist' );
+		$tpl          = \MDS\ReleaseStudio\Frontend\TemplateDefaults::get( 'artist' );
 		$show_image   = ! empty( $tpl['show_portrait'] );
 		$show_discog  = ! empty( $tpl['show_discography'] );
 		$show_contact = ! empty( $tpl['show_contact'] );
@@ -809,7 +763,7 @@ final class RestApi {
 
 		$discography_html = $show_discog ? render_block(
 			array(
-				'blockName'    => 'mds-rm/artist-discography',
+				'blockName'    => 'mds-rs/artist-discography',
 				'attrs'        => array( 'artistId' => $post_id ),
 				'innerBlocks'  => array(),
 				'innerHTML'    => '',
@@ -817,7 +771,7 @@ final class RestApi {
 			)
 		) : '';
 
-		$rendered = \MDS\ReleaseManager\Core\TemplateLoader::render(
+		$rendered = \MDS\ReleaseStudio\Core\TemplateLoader::render(
 			'templates/artist-fallback.php',
 			array(
 				'content'             => wpautop( $raw_content ),
@@ -825,24 +779,24 @@ final class RestApi {
 				'discography'         => $discography_html,
 				'discography_heading' => (string) ( $tpl['discography_heading'] ?? '' ),
 				'contact'             => $show_contact ? $contact_html : '',
-				'contact_heading'     => (string) ( $tpl['contact_heading'] ?? __( 'Contact Information', 'mds-release-manager' ) ),
+				'contact_heading'     => (string) ( $tpl['contact_heading'] ?? __( 'Contact Information', 'mds-release-studio' ) ),
 				'layout'              => (string) ( $tpl['layout'] ?? 'stacked' ),
 				'section_order'       => (string) ( $tpl['section_order'] ?? 'discography_first' ),
-				'style'               => \MDS\ReleaseManager\Frontend\TemplateDefaults::get_artist_style_attribute(),
+				'style'               => \MDS\ReleaseStudio\Frontend\TemplateDefaults::get_artist_style_attribute(),
 			)
 		);
 
 		$css_urls = array(
 			includes_url( 'css/dashicons.min.css' ),
-			MDS_RM_URL . 'css/artist-fallback.css?ver=' . filemtime( MDS_RM_PATH . 'css/artist-fallback.css' ),
-			MDS_RM_URL . 'blocks/artist-discography/style.css?ver=' . filemtime( MDS_RM_PATH . 'blocks/artist-discography/style.css' ),
+			MDS_RS_URL . 'css/artist-fallback.css?ver=' . filemtime( MDS_RS_PATH . 'css/artist-fallback.css' ),
+			MDS_RS_URL . 'blocks/artist-discography/style.css?ver=' . filemtime( MDS_RS_PATH . 'blocks/artist-discography/style.css' ),
 		);
 
 		$routing_notice = '';
-		if ( $homepage_routing && \MDS\ReleaseManager\Frontend\ArtistRouting::valid_url( $homepage_url, $post_id ) ) {
+		if ( $homepage_routing && \MDS\ReleaseStudio\Frontend\ArtistRouting::valid_url( $homepage_url, $post_id ) ) {
 			$routing_notice = sprintf(
 				/* translators: %s: Active artist homepage redirect URL. */
-				__( 'Homepage Redirect active: visitors will be redirected (302) to %s instead of seeing this default profile.', 'mds-release-manager' ),
+				__( 'Homepage Redirect active: visitors will be redirected (302) to %s instead of seeing this default profile.', 'mds-release-studio' ),
 				$homepage_url
 			);
 		}
@@ -869,30 +823,30 @@ final class RestApi {
 		$mode = $request ? sanitize_key( (string) $request->get_param( 'mode' ) ) : 'all';
 
 		if ( 'object' === $mode ) {
-			\MDS\ReleaseManager\Core\Cache::flush_object_cache();
+			\MDS\ReleaseStudio\Core\Cache::flush_object_cache();
 			return rest_ensure_response(
 				array(
 					'success' => true,
 					'purged'  => array( 'MDS Object Cache' ),
 					'skipped' => array(),
-					'message' => __( 'MDS Object Cache salt rotated — all MDS object-cache entries invalidated.', 'mds-release-manager' ),
+					'message' => __( 'MDS Object Cache salt rotated — all MDS object-cache entries invalidated.', 'mds-release-studio' ),
 				)
 			);
 		}
 
 		if ( 'reset' === $mode ) {
-			\MDS\ReleaseManager\Core\Cache::reset_settings();
+			\MDS\ReleaseStudio\Core\Cache::reset_settings();
 			return rest_ensure_response(
 				array(
 					'success' => true,
 					'purged'  => array(),
 					'skipped' => array(),
-					'message' => __( 'MDS cache settings reset to defaults. Reloading…', 'mds-release-manager' ),
+					'message' => __( 'MDS cache settings reset to defaults. Reloading…', 'mds-release-studio' ),
 				)
 			);
 		}
 
-		$result = \MDS\ReleaseManager\Core\Cache::purge(
+		$result = \MDS\ReleaseStudio\Core\Cache::purge(
 			'manual',
 			array(
 				'immediate' => true,
@@ -904,11 +858,11 @@ final class RestApi {
 		if ( ! empty( $result['purged'] ) ) {
 			$message = sprintf(
 				/* translators: %s: Comma-separated list of purged cache plugins. */
-				__( 'Cache purged: %s.', 'mds-release-manager' ),
+				__( 'Cache purged: %s.', 'mds-release-studio' ),
 				implode( ', ', $result['purged'] )
 			);
 		} else {
-			$message = __( 'No active cache plugin was purged (none detected or all set to Disabled).', 'mds-release-manager' );
+			$message = __( 'No active cache plugin was purged (none detected or all set to Disabled).', 'mds-release-studio' );
 		}
 
 		return rest_ensure_response(
@@ -930,15 +884,15 @@ final class RestApi {
 	 */
 	public static function save_network_settings_api( $request ): WP_REST_Response {
 		$params        = $request->get_body_params();
-		$master_hub_id = isset( $params['mds_rm_master_blog_id'] )
-			? absint( $params['mds_rm_master_blog_id'] )
-			: (int) get_site_option( 'mds_rm_master_blog_id', get_main_site_id() );
+		$master_hub_id = isset( $params['mds_rs_master_blog_id'] )
+			? absint( $params['mds_rs_master_blog_id'] )
+			: (int) get_site_option( 'mds_rs_master_blog_id', get_main_site_id() );
 
-		if ( isset( $params['mds_rm_master_blog_id'] ) ) {
-			update_site_option( 'mds_rm_master_blog_id', $master_hub_id );
+		if ( isset( $params['mds_rs_master_blog_id'] ) ) {
+			update_site_option( 'mds_rs_master_blog_id', $master_hub_id );
 		}
 
-		$raw_spokes = $params['mds_rm_spoke_sites'] ?? ( $params['spoke_sites'] ?? null );
+		$raw_spokes = $params['mds_rs_spoke_sites'] ?? ( $params['spoke_sites'] ?? null );
 		if ( is_array( $raw_spokes ) ) {
 			$spoke_ids = array_values(
 				array_diff(
@@ -946,14 +900,14 @@ final class RestApi {
 					array( $master_hub_id )
 				)
 			);
-			update_site_option( 'mds_rm_spoke_sites', $spoke_ids );
+			update_site_option( 'mds_rs_spoke_sites', $spoke_ids );
 			delete_site_option( 'spoke_sites' );
 		}
 
-		if ( isset( $params['mds_rm_wipe_on_uninstall'] ) ) {
-			update_site_option( 'mds_rm_wipe_on_uninstall', '1' );
+		if ( isset( $params['mds_rs_wipe_on_uninstall'] ) ) {
+			update_site_option( 'mds_rs_wipe_on_uninstall', '1' );
 		} else {
-			update_site_option( 'mds_rm_wipe_on_uninstall', '0' );
+			update_site_option( 'mds_rs_wipe_on_uninstall', '0' );
 		}
 
 		return rest_ensure_response( array( 'success' => true ) );
@@ -972,16 +926,16 @@ final class RestApi {
 		$mode   = sanitize_key( (string) ( $request->get_param( 'mode' ) ?? 'step' ) );
 
 		if ( 'async' === $mode ) {
-			$queued = \MDS\ReleaseManager\Core\Sync\SyncQueue::enqueue( $clean );
+			$queued = \MDS\ReleaseStudio\Core\Sync\SyncQueue::enqueue( $clean );
 			return rest_ensure_response(
 				array_merge(
-					\MDS\ReleaseManager\Core\Sync::get_network_sync_status(),
+					\MDS\ReleaseStudio\Core\Sync::get_network_sync_status(),
 					$queued
 				)
 			);
 		}
 
-		$result = \MDS\ReleaseManager\Core\Sync::run_network_sync_batch( $clean );
+		$result = \MDS\ReleaseStudio\Core\Sync::run_network_sync_batch( $clean );
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
@@ -996,7 +950,7 @@ final class RestApi {
 	 * @return WP_REST_Response Current sync status.
 	 */
 	public static function sync_network_status_api(): WP_REST_Response {
-		return rest_ensure_response( \MDS\ReleaseManager\Core\Sync::get_network_sync_status() );
+		return rest_ensure_response( \MDS\ReleaseStudio\Core\Sync::get_network_sync_status() );
 	}
 
 	/**
@@ -1011,7 +965,7 @@ final class RestApi {
 		$artist_id = absint( $request->get_param( 'id' ) );
 		$artist    = get_post( $artist_id );
 		if ( ! $artist instanceof WP_Post || 'artist' !== $artist->post_type ) {
-			return new WP_Error( 'mds_artist_not_found', __( 'Artist not found.', 'mds-release-manager' ), array( 'status' => 404 ) );
+			return new WP_Error( 'mds_artist_not_found', __( 'Artist not found.', 'mds-release-studio' ), array( 'status' => 404 ) );
 		}
 
 		$artist_uuid = (string) get_post_meta( $artist_id, '_mds_artist_uuid', true );
@@ -1021,7 +975,7 @@ final class RestApi {
 		$sync_items = array();
 
 		if ( isset( $payload['artist_releases_routing_mode'] ) ) {
-			$artist_mode = \MDS\ReleaseManager\Frontend\ArtistRouting::sanitize_artist_release_mode( $payload['artist_releases_routing_mode'] );
+			$artist_mode = \MDS\ReleaseStudio\Frontend\ArtistRouting::sanitize_artist_release_mode( $payload['artist_releases_routing_mode'] );
 			update_post_meta( $artist_id, 'artist_releases_routing_mode', $artist_mode );
 			$sync_items[] = array(
 				'id'        => $artist_id,
@@ -1051,7 +1005,7 @@ final class RestApi {
 				continue;
 			}
 
-			$mode       = \MDS\ReleaseManager\Frontend\ArtistRouting::sanitize_release_mode( $row['mode'] ?? 'inherit' );
+			$mode       = \MDS\ReleaseStudio\Frontend\ArtistRouting::sanitize_release_mode( $row['mode'] ?? 'inherit' );
 			$custom_url = isset( $row['custom_url'] ) && is_string( $row['custom_url'] ) ? esc_url_raw( trim( $row['custom_url'] ) ) : '';
 
 			if ( 'inherit' === $mode ) {
@@ -1071,12 +1025,12 @@ final class RestApi {
 				'post_type' => 'release',
 			);
 			++$updated_releases;
-			$previews[ (string) $release_id ] = \MDS\ReleaseManager\Frontend\ArtistRouting::describe_release_destination( $release_id, $artist_id );
+			$previews[ (string) $release_id ] = \MDS\ReleaseStudio\Frontend\ArtistRouting::describe_release_destination( $release_id, $artist_id );
 		}
 
 		$sync_errors = array();
 		if ( $sync_items ) {
-			$sync_results = \MDS\ReleaseManager\Core\Sync::broadcast_batch_to_spokes( $sync_items );
+			$sync_results = \MDS\ReleaseStudio\Core\Sync::broadcast_batch_to_spokes( $sync_items );
 			foreach ( $sync_results as $item_key => $item_result ) {
 				if ( is_wp_error( $item_result ) ) {
 					$sync_errors[] = $item_key . ': ' . $item_result->get_error_message();
@@ -1084,7 +1038,7 @@ final class RestApi {
 			}
 		}
 
-		\MDS\ReleaseManager\Core\Sync::purge_cache();
+		\MDS\ReleaseStudio\Core\Sync::purge_cache();
 
 		return rest_ensure_response(
 			array(
@@ -1095,72 +1049,11 @@ final class RestApi {
 				'message'          => empty( $sync_errors )
 					? sprintf(
 						/* translators: %d: Number of updated releases. */
-						__( 'Routing saved and synchronized (%d releases).', 'mds-release-manager' ),
+						__( 'Routing saved and synchronized (%d releases).', 'mds-release-studio' ),
 						$updated_releases
 					)
-					: __( 'Routing saved, but some spoke synchronizations reported errors.', 'mds-release-manager' ),
+					: __( 'Routing saved, but some spoke synchronizations reported errors.', 'mds-release-studio' ),
 			)
-		);
-	}
-
-	/**
-	 * Resolves a normalized audio preview manifest for a release (Just-in-Time endpoint).
-	 *
-	 * @since 1.2.0
-	 *
-	 * @param WP_REST_Request $request The REST request.
-	 * @return WP_REST_Response|WP_Error Normalized manifest response or 404 error.
-	 */
-	public static function get_release_audio_api( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		$release_id = absint( $request->get_param( 'id' ) );
-		$provider   = sanitize_key( (string) $request->get_param( 'provider' ) );
-		$fresh      = (bool) $request->get_param( 'fresh' ) && current_user_can( 'edit_post', $release_id );
-
-		$manifest = \MDS\ReleaseManager\Core\Audio\AudioApi::resolve(
-			$release_id,
-			array(
-				'provider' => $provider,
-				'fresh'    => $fresh,
-			)
-		);
-
-		if ( null === $manifest ) {
-			return new WP_Error(
-				'mds_rm_audio_unavailable',
-				__( 'No audio preview is available for this release.', 'mds-release-manager' ),
-				array( 'status' => 404 )
-			);
-		}
-
-		$response = new WP_REST_Response( $manifest, 200 );
-		if ( 'publish' === get_post_status( $release_id ) && ! $fresh ) {
-			$remaining = max( 0, (int) ( $manifest['expiresAt'] ?? 0 ) - time() );
-			$max_age   = min( 300, $remaining );
-			if ( $max_age > 0 ) {
-				$response->header( 'Cache-Control', 'public, max-age=' . $max_age );
-			} else {
-				$response->header( 'Cache-Control', 'no-store' );
-			}
-		} else {
-			$response->header( 'Cache-Control', 'no-store' );
-		}
-
-		return $response;
-	}
-
-	/**
-	 * Returns serializable metadata for all registered audio preview providers.
-	 *
-	 * @since 1.2.0
-	 *
-	 * @return WP_REST_Response Provider list response.
-	 */
-	public static function get_audio_providers_api(): WP_REST_Response {
-		return new WP_REST_Response(
-			array(
-				'providers' => \MDS\ReleaseManager\Core\Audio\AudioApi::get_provider_descriptors(),
-			),
-			200
 		);
 	}
 }

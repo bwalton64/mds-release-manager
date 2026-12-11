@@ -1,13 +1,13 @@
 <?php
 /**
- * Debug logging for the MDS Release Manager plugin.
+ * Debug logging for the Release Studio plugin.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,12 +28,12 @@ final class Logger {
 			return;
 		}
 
-		$prefix  = '[MDS Release Manager] ';
+		$prefix  = '[Release Studio] ';
 		$message = is_array( $message ) || is_object( $message ) ? wp_json_encode( $message ) : $message;
 		if ( false === $message ) {
 			$message = '[Unable to encode log message]';
 		}
-		do_action( 'mds_rm_log_message', $prefix . $message );
+		do_action( 'mds_rs_log_message', $prefix . $message );
 	}
 
 	/**
@@ -73,6 +73,6 @@ final class Logger {
 	 */
 	private static function write( string $message ): void {
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Central sink for operational failures and explicitly enabled debug diagnostics.
-		error_log( '[MDS Release Manager] ' . $message );
+		error_log( '[Release Studio] ' . $message );
 	}
 }

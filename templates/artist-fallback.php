@@ -18,23 +18,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 	$discography_html    = (string) ( $args['discography'] ?? '' );
 	$discography_heading = trim( (string) ( $args['discography_heading'] ?? '' ) );
 	$contact_html        = (string) ( $args['contact'] ?? '' );
-	$contact_heading     = trim( (string) ( $args['contact_heading'] ?? __( 'Contact Information', 'mds-release-manager' ) ) );
+	$contact_heading     = trim( (string) ( $args['contact_heading'] ?? __( 'Contact Information', 'mds-release-studio' ) ) );
 	$website_url         = esc_url( (string) ( $args['website_url'] ?? '' ) );
 	$store_url           = esc_url( (string) ( $args['store_url'] ?? '' ) );
 	$booking_email       = sanitize_email( (string) ( $args['booking_email'] ?? '' ) );
 
 	$render_actions = static function () use ( $website_url, $store_url, $booking_email ): void {
-		echo '<div class="mds-artist-fallback__actions" aria-label="' . esc_attr__( 'Artist links', 'mds-release-manager' ) . '">';
+		echo '<div class="mds-artist-fallback__actions" aria-label="' . esc_attr__( 'Artist links', 'mds-release-studio' ) . '">';
 		if ( '' !== $website_url ) {
-			echo '<a class="mds-artist-fallback__action" href="' . esc_url( $website_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Official Website', 'mds-release-manager' ) . '</a>';
+			echo '<a class="mds-artist-fallback__action" href="' . esc_url( $website_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Official Website', 'mds-release-studio' ) . '</a>';
 		}
 		if ( '' !== $store_url ) {
-			echo '<a class="mds-artist-fallback__action is-primary" href="' . esc_url( $store_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Store / Buy', 'mds-release-manager' ) . '</a>';
+			echo '<a class="mds-artist-fallback__action is-primary" href="' . esc_url( $store_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Store / Buy', 'mds-release-studio' ) . '</a>';
 		}
 		if ( '' !== $booking_email ) {
-			echo '<a class="mds-artist-fallback__action" href="' . esc_url( 'mailto:' . $booking_email ) . '">' . esc_html__( 'Booking / Press', 'mds-release-manager' ) . '</a>';
+			echo '<a class="mds-artist-fallback__action" href="' . esc_url( 'mailto:' . $booking_email ) . '">' . esc_html__( 'Booking / Press', 'mds-release-studio' ) . '</a>';
 		}
-		echo '<button type="button" class="mds-artist-fallback__action" data-mds-artist-share data-label="' . esc_attr__( 'Share', 'mds-release-manager' ) . '" data-copied="' . esc_attr__( 'Link copied', 'mds-release-manager' ) . '">' . esc_html__( 'Share', 'mds-release-manager' ) . '</button>';
+		echo '<button type="button" class="mds-artist-fallback__action" data-mds-artist-share data-label="' . esc_attr__( 'Share', 'mds-release-studio' ) . '" data-copied="' . esc_attr__( 'Link copied', 'mds-release-studio' ) . '">' . esc_html__( 'Share', 'mds-release-studio' ) . '</button>';
 		echo '</div>';
 	};
 
@@ -77,7 +77,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<div class="mds-artist-fallback__intro">
 				<?php $render_actions(); ?>
 				<div class="mds-artist-fallback__body" data-mds-artist-bio><?php echo $args['content']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Already filtered post content. ?></div>
-				<button type="button" class="mds-artist-fallback__read-more" data-mds-artist-bio-toggle data-more="<?php esc_attr_e( 'Read more', 'mds-release-manager' ); ?>" data-less="<?php esc_attr_e( 'Read less', 'mds-release-manager' ); ?>" aria-expanded="false" hidden><?php esc_html_e( 'Read more', 'mds-release-manager' ); ?></button>
+				<button type="button" class="mds-artist-fallback__read-more" data-mds-artist-bio-toggle data-more="<?php esc_attr_e( 'Read more', 'mds-release-studio' ); ?>" data-less="<?php esc_attr_e( 'Read less', 'mds-release-studio' ); ?>" aria-expanded="false" hidden><?php esc_html_e( 'Read more', 'mds-release-studio' ); ?></button>
 			</div>
 		</div>
 	<?php else : ?>
@@ -87,7 +87,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="mds-artist-fallback__intro">
 			<?php $render_actions(); ?>
 			<div class="mds-artist-fallback__body" data-mds-artist-bio><?php echo $args['content']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Already filtered post content. ?></div>
-			<button type="button" class="mds-artist-fallback__read-more" data-mds-artist-bio-toggle data-more="<?php esc_attr_e( 'Read more', 'mds-release-manager' ); ?>" data-less="<?php esc_attr_e( 'Read less', 'mds-release-manager' ); ?>" aria-expanded="false" hidden><?php esc_html_e( 'Read more', 'mds-release-manager' ); ?></button>
+			<button type="button" class="mds-artist-fallback__read-more" data-mds-artist-bio-toggle data-more="<?php esc_attr_e( 'Read more', 'mds-release-studio' ); ?>" data-less="<?php esc_attr_e( 'Read less', 'mds-release-studio' ); ?>" aria-expanded="false" hidden><?php esc_html_e( 'Read more', 'mds-release-studio' ); ?></button>
 		</div>
 	<?php endif; ?>
 

@@ -1,18 +1,18 @@
 <?php
 /**
- * Free Core Release Artwork Gallery (`_mds_rm_artwork_gallery`) with WooCommerce-style
+ * Free Core Release Artwork Gallery (`_mds_rs_artwork_gallery`) with WooCommerce-style
  * sidebar meta box and Multisite Spoke VirtualMedia replication.
  *
- * @package   MDS\ReleaseManager
+ * @package   MDS\ReleaseStudio
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
  * @license   GPL-3.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
-use MDS\ReleaseManager\Api\VirtualMedia;
+use MDS\ReleaseStudio\Api\VirtualMedia;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -30,7 +30,7 @@ final class ArtworkGallery {
 	 *
 	 * @var string
 	 */
-	public const META_GALLERY = '_mds_rm_artwork_gallery';
+	public const META_GALLERY = '_mds_rs_artwork_gallery';
 
 	/**
 	 * Legacy companion meta key checked on read for seamless migration.
@@ -52,11 +52,11 @@ final class ArtworkGallery {
 	 * @return void
 	 */
 	public static function register_hooks(): void {
-		add_action( 'mds_rm_after_shadow_sync', array( self::class, 'replicate_on_shadow_sync' ), 20, 5 );
+		add_action( 'mds_rs_after_shadow_sync', array( self::class, 'replicate_on_shadow_sync' ), 20, 5 );
 	}
 
 	/**
-	 * Adapter for `mds_rm_after_shadow_sync` to replicate Hub release artwork galleries to Spokes.
+	 * Adapter for `mds_rs_after_shadow_sync` to replicate Hub release artwork galleries to Spokes.
 	 *
 	 * @param int                  $shadow_post_id Spoke Release post ID.
 	 * @param int                  $spoke_id       Spoke blog ID.
@@ -115,7 +115,7 @@ final class ArtworkGallery {
 	}
 
 	/**
-	 * Saves the ordered Artwork Gallery and fires `mds_rm_artwork_gallery_saved`.
+	 * Saves the ordered Artwork Gallery and fires `mds_rs_artwork_gallery_saved`.
 	 *
 	 * @param int                              $post_id Release post ID.
 	 * @param array<int, array<string, mixed>> $items   Gallery items.
@@ -148,7 +148,7 @@ final class ArtworkGallery {
 		if ( $post_id > 0 && function_exists( 'update_post_meta' ) ) {
 			update_post_meta( $post_id, self::META_GALLERY, wp_slash( (string) wp_json_encode( $clean, JSON_INVALID_UTF8_SUBSTITUTE ) ) );
 			$ids = array_map( static fn( array $r ): int => (int) $r['attachment_id'], $clean );
-			do_action( 'mds_rm_artwork_gallery_saved', $post_id, $ids, $clean );
+			do_action( 'mds_rs_artwork_gallery_saved', $post_id, $ids, $clean );
 		}
 
 		return $clean;

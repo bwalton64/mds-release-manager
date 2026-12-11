@@ -2,17 +2,17 @@
 /**
  * Transport contract for Hub-to-Spoke synchronization.
  *
- * Allows MDS Release Manager to broadcast JSON-serializable catalog payloads
+ * Allows Release Studio to broadcast JSON-serializable catalog payloads
  * and lifecycle tombstones to local WordPress Multisite spokes today and to
  * remote WordPress installs over signed REST/webhooks in the future.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  * @since   2.1.0
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core\Sync;
+namespace MDS\ReleaseStudio\Core\Sync;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

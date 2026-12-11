@@ -7,12 +7,12 @@
 ( function ( wp ) {
 	'use strict';
 
-	if ( ! wp || ! wp.element || ! window.MdsAdminUi || ! window.mdsRmCptHost ) {
+	if ( ! wp || ! wp.element || ! window.MdsAdminUi || ! window.mdsRsCptHost ) {
 		return;
 	}
 
 	const { createElement: el } = wp.element;
-	const cfg = window.mdsRmCptHost;
+	const cfg = window.mdsRsCptHost;
 	const RecordToolkit = window.MdsAdminUi.RecordToolkit;
 
 	function mount() {
@@ -20,14 +20,14 @@
 			return;
 		}
 		const anchor = document.querySelector( '.wrap .page-title-action' ) || document.querySelector( '.wrap h1' );
-		if ( anchor && ! document.getElementById( 'mds-rm-cpt-host-mount' ) ) {
+		if ( anchor && ! document.getElementById( 'mds-rs-cpt-host-mount' ) ) {
 			const host = document.createElement( 'span' );
-			host.id = 'mds-rm-cpt-host-mount';
+			host.id = 'mds-rs-cpt-host-mount';
 			anchor.insertAdjacentElement( 'afterend', host );
 			const app = el( RecordToolkit, {
 				hostNamespaces: Array.isArray( cfg.modalHosts ) && cfg.modalHosts.length
 					? cfg.modalHosts
-					: [ 'release-manager' ],
+					: [ 'release-studio' ],
 				postId: cfg.postId,
 				postType: cfg.postType,
 				postTitle: cfg.postTitle,
@@ -52,17 +52,17 @@
 		const pluginsApi = wp.plugins;
 		const editorApi = wp.editor || wp.editPost;
 		const Panel = editorApi && editorApi.PluginDocumentSettingPanel;
-		if ( pluginsApi && pluginsApi.registerPlugin && Panel && ! pluginsApi.getPlugin( 'mds-rm-studio-panel' ) ) {
-			pluginsApi.registerPlugin( 'mds-rm-studio-panel', {
+		if ( pluginsApi && pluginsApi.registerPlugin && Panel && ! pluginsApi.getPlugin( 'mds-rs-studio-panel' ) ) {
+			pluginsApi.registerPlugin( 'mds-rs-studio-panel', {
 				render: () => el(
 					Panel,
 					{
-						name: 'mds-rm-studio-panel',
+						name: 'mds-rs-studio-panel',
 						title: 'MDS Toolkit',
-						className: 'mds-rm-studio-doc-panel',
+						className: 'mds-rs-studio-doc-panel',
 					},
 					el( RecordToolkit, {
-						hostNamespaces: Array.isArray( cfg.modalHosts ) && cfg.modalHosts.length ? cfg.modalHosts : [ 'release-manager' ],
+						hostNamespaces: Array.isArray( cfg.modalHosts ) && cfg.modalHosts.length ? cfg.modalHosts : [ 'release-studio' ],
 						postId: cfg.postId,
 						postType: cfg.postType,
 						postTitle: cfg.postTitle,

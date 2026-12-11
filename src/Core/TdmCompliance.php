@@ -2,16 +2,16 @@
 /**
  * Free Core W3C TDM Reservation Protocol (`/.well-known/tdmrep.json`) & `TDM-Reservation: 1` header.
  *
- * Zero external API calls; zero web-root file writes; filterable via `mds_rm_tdmrep_rules`.
+ * Zero external API calls; zero web-root file writes; filterable via `mds_rs_tdmrep_rules`.
  *
- * @package   MDS\ReleaseManager
+ * @package   MDS\ReleaseStudio
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
  * @license   GPL-3.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Core;
+namespace MDS\ReleaseStudio\Core;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,7 +29,7 @@ final class TdmCompliance {
 	 *
 	 * @var string
 	 */
-	public const OPTION_TDM = 'mds_rm_tdm_settings';
+	public const OPTION_TDM = 'mds_rs_tdm_settings';
 
 	/**
 	 * Legacy companion option key checked on read.
@@ -85,7 +85,7 @@ final class TdmCompliance {
 		if ( '' !== $settings['policy_url'] ) {
 			$rule['tdm-policy'] = $settings['policy_url'];
 		}
-		$rules = apply_filters( 'mds_rm_tdmrep_rules', array( $rule ) );
+		$rules = apply_filters( 'mds_rs_tdmrep_rules', array( $rule ) );
 		return is_array( $rules ) ? $rules : array( $rule );
 	}
 

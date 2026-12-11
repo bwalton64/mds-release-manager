@@ -2,12 +2,12 @@
 /**
  * Registers Gutenberg blocks and renders release metadata in core blocks.
  *
- * @package MDS\ReleaseManager
+ * @package MDS\ReleaseStudio
  */
 
 declare(strict_types=1);
 
-namespace MDS\ReleaseManager\Blocks;
+namespace MDS\ReleaseStudio\Blocks;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -19,20 +19,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 0.9.0
  */
 final class GutenbergBlocks {
-
-	/**
-	 * Whether Frontstage permits the shared music blocks and shortcodes.
-	 *
-	 * @return bool
-	 */
-	private static function are_blocks_enabled(): bool {
-		$frontstage = '\MDS\Audiohead\Admin\ReleaseManagerAddon';
-		if ( ! is_callable( array( $frontstage, 'get_settings' ) ) ) {
-			return true;
-		}
-		$settings = call_user_func( array( $frontstage, 'get_settings' ) );
-		return ! empty( $settings['enable_blocks'] );
-	}
 
 	/**
 	 * Registers the block editor, block type, and render hooks.
@@ -59,20 +45,18 @@ final class GutenbergBlocks {
 		}
 
 		$blocks = array(
-			'mds-rm/release-meta',
-			'mds-rm/release-links',
-			'mds-rm/release-player',
-			'mds-rm/artist-discography',
-			'mds-rm/catalog-explorer',
+			'mds-rs/release-meta',
+			'mds-rs/release-links',
+			'mds-rs/artist-discography',
 		);
 
 		/**
-		 * Filters block names that receive MDS Release Manager native block style variations.
+		 * Filters block names that receive Release Studio native block style variations.
 		 *
 		 * @since 3.1.2
 		 * @param string[] $blocks Block names.
 		 */
-		$filtered_blocks = apply_filters( 'mds_rm_native_style_blocks', $blocks );
+		$filtered_blocks = apply_filters( 'mds_rs_native_style_blocks', $blocks );
 		if ( is_array( $filtered_blocks ) ) {
 			$blocks = array_values( array_filter( $filtered_blocks, 'is_string' ) );
 		}
@@ -80,19 +64,19 @@ final class GutenbergBlocks {
 		$styles = array(
 			array(
 				'name'  => 'minimal',
-				'label' => __( 'Minimal', 'mds-release-manager' ),
+				'label' => __( 'Minimal', 'mds-release-studio' ),
 			),
 			array(
 				'name'  => 'glass',
-				'label' => __( 'Glass', 'mds-release-manager' ),
+				'label' => __( 'Glass', 'mds-release-studio' ),
 			),
 			array(
 				'name'  => 'compact',
-				'label' => __( 'Compact', 'mds-release-manager' ),
+				'label' => __( 'Compact', 'mds-release-studio' ),
 			),
 			array(
 				'name'  => 'vinyl-card',
-				'label' => __( 'Vinyl Card', 'mds-release-manager' ),
+				'label' => __( 'Vinyl Card', 'mds-release-studio' ),
 			),
 		);
 
@@ -104,27 +88,27 @@ final class GutenbergBlocks {
 	}
 
 	/**
-	 * Adds the shared MDS Release Manager block category to the inserter.
+	 * Adds the shared Release Studio block category to the inserter.
 	 *
 	 * Extension plugins place blocks in this section by setting the
-	 * `mds-release-manager` category in their block.json and registering the
+	 * `mds-release-studio` category in their block.json and registering the
 	 * category the same way: append it on `block_categories_all` only when no
 	 * category with this slug exists yet, so any number of MDS plugins can be
 	 * active in any combination without duplicating the section.
 	 *
 	 * @param array $categories Existing block categories.
-	 * @return array Categories including the MDS Release Manager category.
+	 * @return array Categories including the Release Studio category.
 	 */
 	public static function register_block_category( array $categories ): array {
 		foreach ( $categories as $category ) {
-			if ( isset( $category['slug'] ) && 'mds-release-manager' === $category['slug'] ) {
+			if ( isset( $category['slug'] ) && 'mds-release-studio' === $category['slug'] ) {
 				return $categories;
 			}
 		}
 
 		$categories[] = array(
-			'slug'  => 'mds-release-manager',
-			'title' => __( 'Musty Dungeon Studios', 'mds-release-manager' ),
+			'slug'  => 'mds-release-studio',
+			'title' => __( 'Musty Dungeon Studios', 'mds-release-studio' ),
 			'icon'  => null,
 		);
 
@@ -137,29 +121,26 @@ final class GutenbergBlocks {
 	 * @since 0.9.0
 	 */
 	public static function enqueue_block_editor_assets(): void {
-		if ( ! self::are_blocks_enabled() ) {
-			return;
-		}
-		$script_path = MDS_RM_PATH . 'blocks/core-block-extensions.js';
+		$script_path = MDS_RS_PATH . 'blocks/core-block-extensions.js';
 
 		wp_register_script(
-			'mds-rm-blocks-js',
-			MDS_RM_URL . 'blocks/core-block-extensions.js',
+			'mds-rs-blocks-js',
+			MDS_RS_URL . 'blocks/core-block-extensions.js',
 			array( 'wp-blocks', 'wp-element', 'wp-editor', 'wp-components', 'wp-compose', 'wp-hooks', 'wp-server-side-render', 'wp-block-editor', 'wp-i18n', 'wp-data' ),
 			filemtime( $script_path ),
 			true
 		);
-		wp_enqueue_script( 'mds-rm-blocks-js' );
+		wp_enqueue_script( 'mds-rs-blocks-js' );
 		wp_add_inline_script(
-			'mds-rm-blocks-js',
-			'window.mdsRmThemeScheme = ' . wp_json_encode( \MDS\ReleaseManager\Frontend\ThemeScheme::detect() ) . ';',
+			'mds-rs-blocks-js',
+			'window.mdsRsThemeScheme = ' . wp_json_encode( \MDS\ReleaseStudio\Frontend\ThemeScheme::detect() ) . ';',
 			'before'
 		);
 		$admin_css = 'css/admin-styles.css';
-		wp_enqueue_style( 'mds-admin-view-styles', MDS_RM_URL . $admin_css, array(), filemtime( MDS_RM_PATH . $admin_css ) );
-		\MDS\ReleaseManager\Frontend\Assets::enqueue_font_awesome();
+		wp_enqueue_style( 'mds-admin-view-styles', MDS_RS_URL . $admin_css, array(), filemtime( MDS_RS_PATH . $admin_css ) );
+		\MDS\ReleaseStudio\Frontend\Assets::enqueue_font_awesome();
 		wp_add_inline_script(
-			'mds-rm-release-meta-editor',
+			'mds-rs-release-meta-editor',
 			'var mdsReleaseMeta = ' . wp_json_encode(
 				array(
 					'items'    => ReleaseMeta::default_items(),
@@ -170,7 +151,7 @@ final class GutenbergBlocks {
 			'before'
 		);
 		wp_add_inline_script(
-			'mds-rm-release-links-editor',
+			'mds-rs-release-links-editor',
 			'var mdsReleaseLinks = ' . wp_json_encode(
 				array(
 					'providers' => ReleaseLinks::providers(),
@@ -180,25 +161,13 @@ final class GutenbergBlocks {
 			'before'
 		);
 		wp_add_inline_script(
-			'mds-rm-artist-discography-editor',
+			'mds-rs-artist-discography-editor',
 			'var mdsDiscography = ' . wp_json_encode( BlockDefaults::get( 'artist-discography' ) ) . ';',
 			'before'
 		);
-		wp_add_inline_script(
-			'mds-rm-release-player-editor',
-			'window.mdsReleasePlayer = ' . wp_json_encode(
-				array(
-					'providers'   => \MDS\ReleaseManager\Core\Audio\AudioApi::get_provider_descriptors(),
-					'defaults'    => BlockDefaults::get( 'release-player' ),
-					'themeScheme' => \MDS\ReleaseManager\Frontend\ThemeScheme::detect(),
-				)
-			) . ';',
-			'before'
-		);
-
 		wp_add_inline_style(
 			'wp-block-editor',
-			\MDS\ReleaseManager\Frontend\ThemeScheme::css_variables() . '
+			\MDS\ReleaseStudio\Frontend\ThemeScheme::css_variables() . '
         .mds-dynamic-block-active { position: relative; border: 1px dashed #2271b1; padding: 2px; }
         .mds-dynamic-block-active::after { 
             content: "Dynamic: MDS"; position: absolute; top: -10px; right: 0; 
@@ -231,128 +200,60 @@ final class GutenbergBlocks {
 	 * @since 0.9.0
 	 */
 	public static function register_gutenberg_widget_blocks(): void {
-		if ( ! self::are_blocks_enabled() ) {
-			return;
-		}
 		$color_control = 'blocks/color-control.js';
 		wp_register_script(
-			'mds-rm-color-control',
-			MDS_RM_URL . $color_control,
+			'mds-rs-color-control',
+			MDS_RS_URL . $color_control,
 			array( 'wp-element', 'wp-components', 'wp-i18n' ),
-			filemtime( MDS_RM_PATH . $color_control ),
+			filemtime( MDS_RS_PATH . $color_control ),
 			true
 		);
-		wp_set_script_translations( 'mds-rm-color-control', 'mds-release-manager', MDS_RM_PATH . 'languages' );
+		wp_set_script_translations( 'mds-rs-color-control', 'mds-release-studio', MDS_RS_PATH . 'languages' );
 		foreach (
 			array(
 				'release-picker'        => array( 'wp-element', 'wp-components', 'wp-api-fetch', 'wp-url', 'wp-html-entities', 'wp-i18n' ),
 				'release-items'         => array(),
-				'native-release-styles' => array( 'wp-element', 'wp-components', 'wp-block-editor', 'wp-i18n', 'mds-rm-color-control' ),
+				'native-release-styles' => array( 'wp-element', 'wp-components', 'wp-block-editor', 'wp-i18n', 'mds-rs-color-control' ),
 			) as $script => $dependencies
 		) {
 			$file = "blocks/{$script}.js";
-			wp_register_script( "mds-rm-{$script}", MDS_RM_URL . $file, $dependencies, filemtime( MDS_RM_PATH . $file ), true );
-			wp_set_script_translations( "mds-rm-{$script}", 'mds-release-manager', MDS_RM_PATH . 'languages' );
+			wp_register_script( "mds-rs-{$script}", MDS_RS_URL . $file, $dependencies, filemtime( MDS_RS_PATH . $file ), true );
+			wp_set_script_translations( "mds-rs-{$script}", 'mds-release-studio', MDS_RS_PATH . 'languages' );
 		}
 		wp_add_inline_script(
-			'mds-rm-release-picker',
-			'window.mdsRmDebug = ' . wp_json_encode( defined( 'WP_DEBUG' ) && WP_DEBUG ) . '; window.mdsRmCatalog = ' . wp_json_encode( \MDS\ReleaseManager\Core\ReleaseSearch::editor_catalog() ) . ';',
+			'mds-rs-release-picker',
+			'window.mdsRsDebug = ' . wp_json_encode( defined( 'WP_DEBUG' ) && WP_DEBUG ) . '; window.mdsRsCatalog = ' . wp_json_encode( \MDS\ReleaseStudio\Core\ReleaseSearch::editor_catalog() ) . ';',
 			'before'
 		);
 		$edit_script    = 'blocks/artist-discography/edit.js';
 		$table_controls = 'blocks/artist-discography/table-controls.js';
 		wp_register_script(
-			'mds-rm-discography-table-controls',
-			MDS_RM_URL . $table_controls,
-			array( 'wp-element', 'wp-components', 'wp-block-editor', 'wp-i18n', 'mds-rm-color-control', 'mds-rm-native-release-styles' ),
-			filemtime( MDS_RM_PATH . $table_controls ),
+			'mds-rs-discography-table-controls',
+			MDS_RS_URL . $table_controls,
+			array( 'wp-element', 'wp-components', 'wp-block-editor', 'wp-i18n', 'mds-rs-color-control', 'mds-rs-native-release-styles' ),
+			filemtime( MDS_RS_PATH . $table_controls ),
 			true
 		);
 		wp_register_script(
-			'mds-rm-artist-discography-editor',
-			MDS_RM_URL . $edit_script,
-			array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-server-side-render', 'wp-block-editor', 'wp-api-fetch', 'wp-url', 'wp-html-entities', 'wp-i18n', 'mds-rm-discography-table-controls' ),
-			filemtime( MDS_RM_PATH . $edit_script ),
+			'mds-rs-artist-discography-editor',
+			MDS_RS_URL . $edit_script,
+			array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-server-side-render', 'wp-block-editor', 'wp-api-fetch', 'wp-url', 'wp-html-entities', 'wp-i18n', 'mds-rs-discography-table-controls' ),
+			filemtime( MDS_RS_PATH . $edit_script ),
 			true
 		);
-		wp_set_script_translations( 'mds-rm-discography-table-controls', 'mds-release-manager', MDS_RM_PATH . 'languages' );
-		wp_set_script_translations( 'mds-rm-artist-discography-editor', 'mds-release-manager', MDS_RM_PATH . 'languages' );
+		wp_set_script_translations( 'mds-rs-discography-table-controls', 'mds-release-studio', MDS_RS_PATH . 'languages' );
+		wp_set_script_translations( 'mds-rs-artist-discography-editor', 'mds-release-studio', MDS_RS_PATH . 'languages' );
 
 		$table_style = 'blocks/artist-discography/style.css';
-		wp_register_style( 'mds-rm-discography-block', MDS_RM_URL . $table_style, array(), filemtime( MDS_RM_PATH . $table_style ) );
+		wp_register_style( 'mds-rs-discography-block', MDS_RS_URL . $table_style, array(), filemtime( MDS_RS_PATH . $table_style ) );
 		register_block_type(
-			MDS_RM_PATH . 'blocks/artist-discography',
+			MDS_RS_PATH . 'blocks/artist-discography',
 			array(
-				'render_callback' => array( \MDS\ReleaseManager\Frontend\Discography::class, 'render_block' ),
+				'render_callback' => array( \MDS\ReleaseStudio\Frontend\Discography::class, 'render_block' ),
 			)
 		);
 		self::register_release_block( 'release-meta', 'render_gutenberg_release_meta' );
 		self::register_release_block( 'release-links', 'render_gutenberg_release_links' );
-
-		$player_script = 'blocks/release-player/edit.js';
-		if ( file_exists( MDS_RM_PATH . $player_script ) ) {
-			wp_register_script(
-				'mds-rm-release-player-editor',
-				MDS_RM_URL . $player_script,
-				array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-server-side-render', 'wp-i18n', 'mds-rm-release-picker', 'mds-rm-color-control', 'mds-rm-native-release-styles' ),
-				filemtime( MDS_RM_PATH . $player_script ),
-				true
-			);
-			wp_set_script_translations( 'mds-rm-release-player-editor', 'mds-release-manager', MDS_RM_PATH . 'languages' );
-		}
-		$player_style = 'css/release-player.css';
-		if ( file_exists( MDS_RM_PATH . $player_style ) ) {
-			wp_register_style( 'mds-rm-release-player', MDS_RM_URL . $player_style, array(), filemtime( MDS_RM_PATH . $player_style ) );
-			wp_add_inline_style( 'mds-rm-release-player', \MDS\ReleaseManager\Frontend\ThemeScheme::css_variables() );
-		}
-		register_block_type(
-			MDS_RM_PATH . 'blocks/release-player',
-			array(
-				'render_callback' => array( self::class, 'render_gutenberg_release_player' ),
-			)
-		);
-
-		$catalog_edit = 'blocks/catalog-explorer/edit.js';
-		if ( file_exists( MDS_RM_PATH . $catalog_edit ) ) {
-			wp_register_script(
-				'mds-rm-catalog-explorer-editor',
-				MDS_RM_URL . $catalog_edit,
-				array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-server-side-render', 'wp-i18n' ),
-				(string) filemtime( MDS_RM_PATH . $catalog_edit ),
-				true
-			);
-			wp_set_script_translations( 'mds-rm-catalog-explorer-editor', 'mds-release-manager', MDS_RM_PATH . 'languages' );
-		}
-		$catalog_css = 'css/catalog-explorer.css';
-		if ( file_exists( MDS_RM_PATH . $catalog_css ) ) {
-			wp_register_style(
-				'mds-rm-catalog-explorer',
-				MDS_RM_URL . $catalog_css,
-				array(),
-				(string) filemtime( MDS_RM_PATH . $catalog_css )
-			);
-			wp_add_inline_style( 'mds-rm-catalog-explorer', \MDS\ReleaseManager\Frontend\ThemeScheme::css_variables() );
-		}
-		register_block_type(
-			MDS_RM_PATH . 'blocks/catalog-explorer',
-			array(
-				'render_callback' => array( CatalogExplorer::class, 'render' ),
-			)
-		);
-	}
-
-	/**
-	 * Renders the Release Player block in its post context.
-	 *
-	 * @since 1.2.0
-	 *
-	 * @param array<string, mixed> $attributes Block attributes.
-	 * @param string               $_content   Block content required by the render callback.
-	 * @param \WP_Block|null       $block      Current block instance.
-	 * @return string Rendered HTML.
-	 */
-	public static function render_gutenberg_release_player( array $attributes, string $_content = '', ?\WP_Block $block = null ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundInExtendedClassAfterLastUsed, Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- WordPress render_callback signature.
-		return ReleasePlayer::render( $attributes, $block );
 	}
 
 	/**
@@ -366,34 +267,34 @@ final class GutenbergBlocks {
 		$edit_script = "blocks/{$slug}/edit.js";
 		$controls    = "blocks/{$slug}/controls.js";
 		$style       = "css/{$slug}.css";
-		wp_register_style( "mds-rm-{$slug}-editor-style", MDS_RM_URL . $style, array( 'dashicons' ), filemtime( MDS_RM_PATH . $style ) );
+		wp_register_style( "mds-rs-{$slug}-editor-style", MDS_RS_URL . $style, array( 'dashicons' ), filemtime( MDS_RS_PATH . $style ) );
 		if ( 'release-meta' === $slug ) {
-			wp_add_inline_style( "mds-rm-{$slug}-editor-style", \MDS\ReleaseManager\Frontend\ThemeScheme::css_variables() );
+			wp_add_inline_style( "mds-rs-{$slug}-editor-style", \MDS\ReleaseStudio\Frontend\ThemeScheme::css_variables() );
 		}
 		$icon_picker_script = 'js/icon-picker.js';
-		if ( ! wp_script_is( 'mds-rm-icon-picker', 'registered' ) ) {
+		if ( ! wp_script_is( 'mds-rs-icon-picker', 'registered' ) ) {
 			wp_register_script(
-				'mds-rm-icon-picker',
-				MDS_RM_URL . $icon_picker_script,
+				'mds-rs-icon-picker',
+				MDS_RS_URL . $icon_picker_script,
 				array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-a11y' ),
-				filemtime( MDS_RM_PATH . $icon_picker_script ),
+				filemtime( MDS_RS_PATH . $icon_picker_script ),
 				true
 			);
-			wp_set_script_translations( 'mds-rm-icon-picker', 'mds-release-manager', MDS_RM_PATH . 'languages' );
+			wp_set_script_translations( 'mds-rs-icon-picker', 'mds-release-studio', MDS_RS_PATH . 'languages' );
 		}
 
-		wp_register_script( "mds-rm-{$slug}-controls", MDS_RM_URL . $controls, array( 'mds-rm-native-release-styles' ), filemtime( MDS_RM_PATH . $controls ), true );
+		wp_register_script( "mds-rs-{$slug}-controls", MDS_RS_URL . $controls, array( 'mds-rs-native-release-styles' ), filemtime( MDS_RS_PATH . $controls ), true );
 		wp_register_script(
-			"mds-rm-{$slug}-editor",
-			MDS_RM_URL . $edit_script,
-			array( 'wp-blocks', 'wp-server-side-render', 'mds-rm-icon-picker', 'mds-rm-release-picker', 'mds-rm-release-items', "mds-rm-{$slug}-controls" ),
-			filemtime( MDS_RM_PATH . $edit_script ),
+			"mds-rs-{$slug}-editor",
+			MDS_RS_URL . $edit_script,
+			array( 'wp-blocks', 'wp-server-side-render', 'mds-rs-icon-picker', 'mds-rs-release-picker', 'mds-rs-release-items', "mds-rs-{$slug}-controls" ),
+			filemtime( MDS_RS_PATH . $edit_script ),
 			true
 		);
-		wp_set_script_translations( "mds-rm-{$slug}-editor", 'mds-release-manager', MDS_RM_PATH . 'languages' );
-		wp_set_script_translations( "mds-rm-{$slug}-controls", 'mds-release-manager', MDS_RM_PATH . 'languages' );
+		wp_set_script_translations( "mds-rs-{$slug}-editor", 'mds-release-studio', MDS_RS_PATH . 'languages' );
+		wp_set_script_translations( "mds-rs-{$slug}-controls", 'mds-release-studio', MDS_RS_PATH . 'languages' );
 
-		$directory = MDS_RM_PATH . 'blocks/' . $slug;
+		$directory = MDS_RS_PATH . 'blocks/' . $slug;
 		$metadata  = wp_json_file_decode( $directory . '/block.json', array( 'associative' => true ) );
 		if ( ! is_array( $metadata ) ) {
 			return;
@@ -497,13 +398,13 @@ final class GutenbergBlocks {
 			$links    = json_decode( (string) $json, true );
 			$val      = is_array( $links ) && isset( $links[ $provider ] ) ? $links[ $provider ] : '';
 		} elseif ( 'buy_now_link' === $meta_field ) {
-			$val = \MDS\ReleaseManager\Core\ReleaseModel::get_primary_buy_now_url( (int) $post_id );
+			$val = \MDS\ReleaseStudio\Core\ReleaseModel::get_primary_buy_now_url( (int) $post_id );
 		} elseif ( 'featured_image_url' === $meta_field ) {
 			$val = get_post_meta( $post_id, $meta_field, true );
 		} elseif ( 'release_type' === $meta_field || 'release_format' === $meta_field ) {
-			$val = \MDS\ReleaseManager\Core\ReleaseModel::format_name( $post_id );
+			$val = \MDS\ReleaseStudio\Core\ReleaseModel::format_name( $post_id );
 			if ( is_wp_error( $val ) ) {
-				\MDS\ReleaseManager\Core\Logger::report_failure( 'Release ' . $post_id . ': ' . $val->get_error_message() );
+				\MDS\ReleaseStudio\Core\Logger::report_failure( 'Release ' . $post_id . ': ' . $val->get_error_message() );
 				return '';
 			}
 		} elseif ( 'release_media_format' === $meta_field ) {

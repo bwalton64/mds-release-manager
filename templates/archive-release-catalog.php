@@ -6,7 +6,7 @@
  * Honors the Designated Archive Page's title and optional intro content as well
  * as all Release Archive styling controls configured in Default Templates.
  *
- * @package   MDS\ReleaseManager
+ * @package   MDS\ReleaseStudio
  * @copyright 2026 Musty Dungeon Studios (Walton International Business Group LLC)
  * @license   GPL-3.0-or-later
  */
@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$mds_archive         = \MDS\ReleaseManager\Frontend\TemplateDefaults::get( 'archive' );
-$mds_archive_style   = \MDS\ReleaseManager\Frontend\TemplateDefaults::get_archive_style_attribute();
-$mds_archive_page_id = \MDS\ReleaseManager\Frontend\TemplateDefaults::get_archive_page_id();
+$mds_archive         = \MDS\ReleaseStudio\Frontend\TemplateDefaults::get( 'archive' );
+$mds_archive_style   = \MDS\ReleaseStudio\Frontend\TemplateDefaults::get_archive_style_attribute();
+$mds_archive_page_id = \MDS\ReleaseStudio\Frontend\TemplateDefaults::get_archive_page_id();
 $mds_archive_title   = post_type_archive_title( '', false );
 $mds_archive_intro   = '';
 
@@ -36,22 +36,29 @@ if ( $mds_archive_page_id > 0 && 'publish' === get_post_status( $mds_archive_pag
 	}
 }
 
-$mds_archive_html = \MDS\ReleaseManager\Blocks\CatalogExplorer::render(
-	array(
-		'perPage'          => (int) ( $mds_archive['per_page'] ?? 12 ),
-		'columns'          => (int) ( $mds_archive['columns'] ?? 3 ),
-		'defaultSort'      => (string) ( $mds_archive['default_sort'] ?? 'date_desc' ),
-		'pagination'       => (string) ( $mds_archive['pagination'] ?? 'numbered' ),
-		'showSearch'       => ! empty( $mds_archive['show_search'] ),
-		'showArtistFilter' => ! empty( $mds_archive['show_artist_filter'] ),
-		'showTypeFilter'   => ! empty( $mds_archive['show_type_filter'] ),
-		'showFormatFilter' => ! empty( $mds_archive['show_format_filter'] ),
-		'showYearFilter'   => ! empty( $mds_archive['show_year_filter'] ),
-		'showSort'         => ! empty( $mds_archive['show_sort'] ),
-		'showAudio'        => ! empty( $mds_archive['show_audio'] ),
-		'showLinks'        => ! empty( $mds_archive['show_links'] ),
-	)
-);
+ob_start();
+if ( have_posts() ) :
+	?>
+	<div class="mds-release-archive">
+		<?php while ( have_posts() ) : ?>
+			<?php the_post(); ?>
+			<article id="post-<?php the_ID(); ?>" <?php post_class( 'mds-release-archive__item' ); ?>>
+				<?php if ( has_post_thumbnail() ) : ?>
+					<a href="<?php the_permalink(); ?>"><?php the_post_thumbnail( 'medium_large' ); ?></a>
+				<?php endif; ?>
+				<h2><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
+				<?php the_excerpt(); ?>
+			</article>
+		<?php endwhile; ?>
+	</div>
+	<?php
+	the_posts_pagination();
+else :
+	?>
+	<p><?php esc_html_e( 'No releases found.', 'mds-release-studio' ); ?></p>
+	<?php
+endif;
+$mds_archive_html = (string) ob_get_clean();
 
 $mds_hover_class = ! empty( $mds_archive['hover_lift'] ) ? ' mds-archive--hover-lift' : '';
 
@@ -64,7 +71,7 @@ get_header();
 	<?php if ( '' !== $mds_archive_intro ) : ?>
 		<div class="mds-catalog-archive-intro"><?php echo wp_kses_post( $mds_archive_intro ); ?></div>
 	<?php endif; ?>
-	<?php echo $mds_archive_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside CatalogExplorer::render(). ?>
+	<?php echo $mds_archive_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered with WordPress template functions. ?>
 </main>
 <?php
 get_footer();

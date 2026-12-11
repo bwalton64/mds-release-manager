@@ -9,13 +9,13 @@ const test = base.extend({
 		try {
 			await use(fixture);
 		} finally {
-			runWpCli(['eval-file', script, 'cleanup'], { MDS_RM_FIXTURE_STATE: JSON.stringify(fixture.state) });
+			runWpCli(['eval-file', script, 'cleanup'], { MDS_RS_FIXTURE_STATE: JSON.stringify(fixture.state) });
 		}
 	}, { timeout: 30_000 }],
 });
 
 async function allowLocalRequests(page) {
-	const origin = new URL(process.env.MDS_RM_TEST_URL).origin;
+	const origin = new URL(process.env.MDS_RS_TEST_URL).origin;
 	await page.route('**/*', (route) => new URL(route.request().url()).origin === origin
 		? route.continue()
 		: route.abort());
@@ -73,7 +73,7 @@ async function trackLookupRequests(page) {
 test('clipboard denial is handled and shown to the user', async ({ page }) => {
 	await allowLocalRequests(page);
 	await page.goto('/');
-	await page.setContent('<span class="mds-shortcode-copy">[release-meta]</span>');
+	await page.setContent('<span class="mds-shortcode-copy">mds-rs/release-meta</span>');
 	await page.addScriptTag({ url: '/wp-includes/js/jquery/jquery.js' });
 	await page.evaluate(() => {
 		window.__phaseOneUnhandled = [];
@@ -100,10 +100,10 @@ test('editor lookup requests abort when their blocks unmount', async ({ page, fi
 	await trackLookupRequests(page);
 
 	await page.evaluate(() => {
-		window.mdsRmCatalog = { preloaded: false, releases: [] };
+		window.mdsRsCatalog = { preloaded: false, releases: [] };
 		const blocks = [
-			wp.blocks.createBlock('mds-rm/release-links'),
-			wp.blocks.createBlock('mds-rm/artist-discography'),
+			wp.blocks.createBlock('mds-rs/release-links'),
+			wp.blocks.createBlock('mds-rs/artist-discography'),
 		];
 		wp.data.dispatch('core/block-editor').insertBlocks(blocks);
 		wp.data.dispatch('core/block-editor').selectBlock(blocks[0].clientId);
@@ -111,7 +111,7 @@ test('editor lookup requests abort when their blocks unmount', async ({ page, fi
 	await expect.poll(() => page.evaluate(() => window.__phaseOneLookupCalls.some((call) => call.path.includes('/mds/v1/release-links-choices')))).toBe(true);
 	await page.evaluate(() => {
 		const blocks = wp.data.select('core/block-editor').getBlocks();
-		const disco = blocks.find((b) => b.name === 'mds-rm/artist-discography');
+		const disco = blocks.find((b) => b.name === 'mds-rs/artist-discography');
 		if (disco) wp.data.dispatch('core/block-editor').selectBlock(disco.clientId);
 	});
 	await expect.poll(() => page.evaluate(() => window.__phaseOneLookupCalls.some((call) => call.path.startsWith('/wp/v2/artist')))).toBe(true);
@@ -133,9 +133,9 @@ test('editor lookup requests time out and surface an error', async ({ page, fixt
 	await trackLookupRequests(page);
 
 	await page.evaluate(() => {
-		window.mdsRmLookupTimeoutMs = 400;
-		window.mdsRmCatalog = { preloaded: false, releases: [] };
-		const block = wp.blocks.createBlock('mds-rm/release-links');
+		window.mdsRsLookupTimeoutMs = 400;
+		window.mdsRsCatalog = { preloaded: false, releases: [] };
+		const block = wp.blocks.createBlock('mds-rs/release-links');
 		wp.data.dispatch('core/block-editor').insertBlocks(block);
 		wp.data.dispatch('core/block-editor').selectBlock(block.clientId);
 	});

@@ -13,7 +13,7 @@ class WP_Error {
 		$this->code = $code;
 	}
 }
-class MDS_RM_Logger {
+class MDS_RS_Logger {
 	public static function diagnostic( $message ) {}
 }
 function __( $message, $domain ) {
@@ -29,11 +29,11 @@ function sanitize_hex_color( $value ) {
 	return preg_match( '/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i', $value ) ? $value : '';
 }
 function get_option( $name, $fallback = false ) {
-	return 'mds_rm_block_defaults' === $name ? $GLOBALS['defaults'] : $fallback;
+	return 'mds_rs_block_defaults' === $name ? $GLOBALS['defaults'] : $fallback;
 }
 
 require __DIR__ . '/../vendor/autoload.php';
-use MDS\ReleaseManager\Blocks\BlockDefaults;
+use MDS\ReleaseStudio\Blocks\BlockDefaults;
 
 function check_defaults( $condition, $message ) {
 	if ( ! $condition ) {
@@ -50,14 +50,6 @@ $GLOBALS['defaults'] = array(
 		),
 	),
 	'release-links' => array( 'newTab' => false ),
-	'release-player' => array(
-		'provider'        => 'local',
-		'showArtwork'     => false,
-		'previewSeconds'  => 20,
-		'backgroundColor' => '#111827',
-		'shadow'          => 'elevated',
-		'maxWidth'        => '480px',
-	),
 	'artist-discography' => array(
 		'tableStyles' => array( 'striped' => true, 'body-color' => '#123456' ),
 		'style'       => array( 'color' => array( 'text' => '#123456', 'background' => '#ffffff' ), 'spacing' => array( 'padding' => '10px' ) ),
@@ -73,10 +65,8 @@ $result = BlockDefaults::resolve(
 		'itemOrder'     => array( 'upc_ean', 'record_label' ),
 	)
 );
-check_defaults( '#ffffff' === $result['metaStyles']['color'], 'Explicit style must win.' );
-check_defaults( ! isset( $result['metaStyles']['gap'] ), 'Saved legacy desktop styles must win.' );
-check_defaults( array( 'top' => '3px', 'right' => '10px', 'bottom' => '10px', 'left' => '10px' ) === $result['metaStyles']['padding'], 'Spacing sides must inherit independently.' );
-check_defaults( null === BlockDefaults::resolve( 'release-meta', array( 'metaStyles' => array( 'color' => null ) ) )['metaStyles']['color'], 'A block must be able to ignore an individual site default.' );
+check_defaults( ! isset( $result['metaStyles'] ) && ! isset( $result['styles'] ), 'Legacy MDS visual styles must be ignored at render time.' );
+check_defaults( ! isset( BlockDefaults::resolve( 'release-meta', array( 'metaStyles' => array( 'color' => null ) ) )['metaStyles'] ), 'Legacy visual null overrides must be ignored.' );
 check_defaults( 'upc_ean' === $result['items'][0]['field'] && false === $result['items'][1]['enabled'], 'Field order and individual overrides must be applied.' );
 $legacy = array( array( 'field' => 'upc_ean', 'enabled' => false ) );
 $result = BlockDefaults::resolve( 'release-meta', array( 'items' => $legacy ) );
@@ -86,18 +76,15 @@ check_defaults( true === $result['newTab'], 'Explicit boolean values must win.' 
 $result = BlockDefaults::resolve( 'release-links', array() );
 check_defaults( false === $result['newTab'], 'Missing boolean values must inherit.' );
 $result = BlockDefaults::resolve( 'release-links', array( 'itemOrder' => array( 'Spotify', 'Bandcamp' ) ) );
-check_defaults( array( 'Spotify', 'Bandcamp' ) === array_column( $result['items'], 'name' ), 'Explicit link order must work without a site-wide list.' );
+check_defaults( ! isset( $result['items'] ) && ! isset( $result['itemOrder'] ), 'Global provider identity owns Release Links order and appearance.' );
 $result = BlockDefaults::resolve( 'artist-discography', array( 'tableStyles' => array( 'striped' => false ) ) );
-check_defaults( false === $result['tableStyles']['striped'] && '#123456' === $result['tableStyles']['body-color'], 'Discography values must inherit independently.' );
+check_defaults( ! isset( $result['tableStyles'] ), 'Legacy MDS discography table styles must be ignored.' );
 $result = BlockDefaults::resolve( 'artist-discography', array( 'textColor' => 'accent' ) );
-check_defaults( ! isset( $result['style']['color']['text'] ) && '#ffffff' === $result['style']['color']['background'], 'A saved WordPress color preset must override its site default.' );
+check_defaults( 'accent' === $result['textColor'] && ! isset( $result['style'] ), 'Native WordPress color presets must remain untouched.' );
 $result = BlockDefaults::resolve( 'artist-discography', array( 'style' => array( 'spacing' => array( 'padding' => array( 'top' => '3px' ) ) ) ) );
-check_defaults( array( 'top' => '3px', 'right' => '10px', 'bottom' => '10px', 'left' => '10px' ) === $result['style']['spacing']['padding'], 'Native wrapper spacing sides must inherit independently.' );
+check_defaults( array( 'top' => '3px' ) === $result['style']['spacing']['padding'], 'Native wrapper spacing must not inherit legacy site values.' );
 $invalid = array( 'release-meta' => array( 'metaStyles' => array( 'color' => 'red;display:none' ) ) );
 check_defaults( BlockDefaults::validate( $invalid ) instanceof WP_Error, 'Invalid style values must be rejected.' );
 check_defaults( BlockDefaults::validate( array( 'release-links' => array( 'newTab' => 'false' ) ) ) instanceof WP_Error, 'Invalid boolean values must be rejected.' );
-$player = BlockDefaults::resolve( 'release-player', array( 'showArtwork' => true, 'backgroundColor' => '' ) );
-check_defaults( true === $player['showArtwork'] && '#111827' === $player['backgroundColor'] && 20 === $player['previewSeconds'] && 'elevated' === $player['shadow'], 'Release Player defaults must merge with explicit block overrides.' );
-check_defaults( BlockDefaults::validate( array( 'release-player' => array( 'shadow' => 'invalid' ) ) ) instanceof WP_Error, 'Invalid Release Player shadow must be rejected.' );
-check_defaults( BlockDefaults::validate( array( 'release-player' => array( 'previewSeconds' => 999 ) ) ) instanceof WP_Error, 'Out-of-range Release Player previewSeconds must be rejected.' );
+check_defaults( BlockDefaults::validate( array( 'release-player' => array() ) ) instanceof WP_Error, 'Enhanced Release Player defaults must be client-owned.' );
 echo "Block defaults checks passed.\n";

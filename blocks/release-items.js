@@ -1,5 +1,5 @@
 (function () {
-	window.mdsRmReleaseItems = {
+	window.mdsRsReleaseItems = {
 		resolve: function (defaults, attributes, key) {
 			if (Array.isArray(attributes.items)) return attributes.items.map((item) => ({ ...item }));
 			const patches = attributes.itemOverrides || {};

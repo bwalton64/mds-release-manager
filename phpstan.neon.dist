@@ -7,7 +7,7 @@ parameters:
     bootstrapFiles:
         - tests/phpstan-bootstrap.php
     paths:
-        - mds-release-manager.php
+        - mds-release-studio.php
         - src
     excludePaths:
         - vendor
