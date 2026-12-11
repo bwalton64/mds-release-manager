@@ -344,7 +344,7 @@ final class ArtistOnboarding {
 			'canImport'      => current_user_can( 'manage_options' ) && \MDS\ReleaseManager\Core\Sync::is_hub(),
 			'artistEditUrl'  => $artist_id > 0 ? (string) get_edit_post_link( $artist_id, 'raw' ) : '',
 			'releaseEditUrl' => $release_id > 0 ? (string) get_edit_post_link( $release_id, 'raw' ) : '',
-			'importUrl'      => admin_url( 'admin.php?page=mds-release-csv' ),
+			'importUrl'      => ImportExportHandler::transfer_admin_url(),
 		);
 	}
 }

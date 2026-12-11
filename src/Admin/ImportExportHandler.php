@@ -27,7 +27,55 @@ final class ImportExportHandler {
 	 */
 	public static function register_hooks(): void {
 		add_action( 'admin_menu', array( self::class, 'register_csv_page' ) );
+		add_action( 'admin_init', array( self::class, 'redirect_enhanced_transfer_page' ) );
 		add_action( 'rest_api_init', array( self::class, 'register_rest_routes' ) );
+	}
+
+	/**
+	 * Redirect the baseline transfer page to System Manager's injected host tab.
+	 *
+	 * The standalone page remains available when Release Studio runs alone.
+	 *
+	 * @return void
+	 */
+	public static function redirect_enhanced_transfer_page(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation redirect.
+		$page = isset( $_GET['page'] ) ? sanitize_key( (string) wp_unslash( $_GET['page'] ) ) : '';
+		if (
+			'mds-release-csv' !== $page
+			|| ! class_exists( \MDS\SystemManager\Hub\Admin\SystemManagerSettingsPage::class )
+		) {
+			return;
+		}
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'   => 'mds-release-settings',
+					'subtab' => 'system-manager-transfer',
+				),
+				admin_url( 'admin.php' )
+			)
+		);
+		exit;
+	}
+
+	/**
+	 * Return the canonical transfer URL for the current host set.
+	 *
+	 * @return string
+	 */
+	public static function transfer_admin_url(): string {
+		if ( class_exists( \MDS\SystemManager\Hub\Admin\SystemManagerSettingsPage::class ) ) {
+			return add_query_arg(
+				array(
+					'page'   => 'mds-release-settings',
+					'subtab' => 'system-manager-transfer',
+				),
+				admin_url( 'admin.php' )
+			);
+		}
+		return admin_url( 'admin.php?page=mds-release-csv' );
 	}
 
 	/**
@@ -1167,6 +1215,10 @@ final class ImportExportHandler {
 	 * @since 0.9.0
 	 */
 	public static function register_csv_page(): void {
+		if ( class_exists( \MDS\SystemManager\Hub\Admin\SystemManagerSettingsPage::class ) ) {
+			return;
+		}
+
 		add_submenu_page(
 			Dashboard::MENU_SLUG,
 			__( 'Import/Export', 'mds-release-manager' ),
@@ -2041,7 +2093,7 @@ final class ImportExportHandler {
 			add_query_arg(
 				'settings-updated',
 				'true',
-				admin_url( 'admin.php?page=mds-release-csv' )
+				self::transfer_admin_url()
 			)
 		);
 		exit;
