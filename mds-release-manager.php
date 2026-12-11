@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: MDS Release Manager
+ * Plugin Name: Release Studio
  * Plugin URI: https://mustydungeon.com
  * Description: Comprehensive Artist Release Manager.
  * Version: 3.2.1
