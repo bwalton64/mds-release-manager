@@ -90,6 +90,6 @@ Key extension surfaces include:
 
 - Release context: `mds_rs_release_context_post` and `mds_rs_release_meta_context_upc`
 - Settings and UI: `mds_rs_dashboard_enqueue`, `mds_rs_settings_enqueue`, `mds_rs_cpt_enqueue`, `mds_rs_site_settings_tabs`, and `mds_rs_dynamic_block_context_attrs`
-- Audio and synchronization: `mds_rs_audio_providers`, `mds_rs_audio_manifest`, `mds_rs_sync_target_sites`, `mds_rs_spoke_protected_meta_keys`, `mds_rs_after_shadow_sync`, and `mds_rs_purge_cache`
+- Synchronization: `mds_rs_sync_target_sites`, `mds_rs_spoke_protected_meta_keys`, `mds_rs_after_shadow_sync`, and `mds_rs_purge_cache`
 
 See the user manual for workflows that do not require internal extension details.

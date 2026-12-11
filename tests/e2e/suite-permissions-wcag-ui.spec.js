@@ -33,7 +33,7 @@ test.describe('Multi-Role Permissions, Console Hygiene & WCAG 2.2 AA / UI Rules 
 			{ method: 'get', url: 'http://bgw-dev.local/wp-json/mds-backstage/v1/dashboard' },
 			{ method: 'post', url: 'http://bgw-dev.local/wp-json/mds-bs/v1/health-doctor/diagnose' },
 			{ method: 'post', url: 'http://bgw-dev.local/wp-json/mds-bs/v1/ai/launch-autopilot', data: { post_id: 92 } },
-			{ method: 'post', url: 'http://store.bgw-dev.local/wp-json/mds-spoke/v1/system/update' },
+			{ method: 'post', url: 'http://store.bgw-dev.local/wp-json/mds-system-manager/spoke/v1/system/update' },
 			{ method: 'get', url: 'http://api.bgw-dev.local/wp-json/mds-gw/v1/admin/settings' },
 		]) {
 			const res = await anonCtx.request[protectedEp.method](protectedEp.url, protectedEp.data ? { data: protectedEp.data } : {});

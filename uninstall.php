@@ -18,8 +18,6 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	$options = array(
 		'mds_rs_fa_support',
 		'mds_rs_widget_bg_color',
-		'mds_rs_shortcode_gap',
-		'mds_rs_shortcode_align',
 		'mds_rs_links_icon_bg',
 		'mds_rs_links_color',
 		'mds_rs_links_bg',
@@ -40,11 +38,6 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 		'mds_rs_woo_meta_color',
 		'mds_rs_woo_meta_gap',
 		'mds_rs_woo_meta_align',
-		'mds_rs_audio_players',
-		'mds_rs_audio_player_settings',
-		'mds_rs_audio_provider_priority',
-		'mds_rs_audio_disabled_providers',
-		'mds_rs_bandcamp_template',
 		'mds_rs_providers',
 		'mds_rs_global_redirect',
 		'mds_rs_block_defaults',
@@ -53,8 +46,6 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 		'mds_rs_cache_settings',
 		'mds_rs_network_sync_job',
 		'mds_rs_network_sync_lock',
-		'mds_rs_secret_vault',
-		'mds_rs_secret_audit',
 		'mds_rs_release_type_migrated',
 		'mds_rs_seeded_media_formats_hash',
 		'mds_rs_media_formats_seeded',
@@ -87,16 +78,12 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 		global $wpdb;
 		if ( isset( $wpdb ) && is_object( $wpdb ) && method_exists( $wpdb, 'query' ) ) {
-			$like_audio_val     = $wpdb->esc_like( '_transient_mds_rs_audio_' ) . '%';
-			$like_audio_timeout = $wpdb->esc_like( '_transient_timeout_mds_rs_audio_' ) . '%';
 			$like_facet_val     = $wpdb->esc_like( '_transient_mds_rs_catalog_facets_' ) . '%';
 			$like_facet_timeout = $wpdb->esc_like( '_transient_timeout_mds_rs_catalog_facets_' ) . '%';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Targeted uninstall cleanup of Release Studio transients.
 			$wpdb->query(
 				$wpdb->prepare(
-					"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
-					$like_audio_val,
-					$like_audio_timeout,
+					"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
 					$like_facet_val,
 					$like_facet_timeout
 				)

@@ -218,7 +218,7 @@ if ( ! class_exists( __NAMESPACE__ . '\QueryMonitorBridge', false ) ) {
 			return array(
 				'sdk_version'        => class_exists( '\\MDS\\SuiteSdk\\SuiteSdkLoader' ) ? \MDS\SuiteSdk\SuiteSdkLoader::active_version() : 'unknown',
 				'entitlement_health' => $health,
-				'backstage_debug'    => DebugFlags::get_state( 'backstage' ),
+				'system_manager_debug'    => DebugFlags::get_state( 'system-manager' ),
 				'gateway_debug'      => DebugFlags::get_state( 'gateway' ),
 				'rpcs'               => self::$rpcs,
 				'entitlement_checks' => self::$entitlement_checks,
@@ -321,7 +321,7 @@ if ( ! class_exists( __NAMESPACE__ . '\QueryMonitorBridge', false ) ) {
 					$health = is_array( $data['entitlement_health'] ?? null ) ? $data['entitlement_health'] : array();
 					echo '<tr><td>' . esc_html__( 'Suite SDK Version', 'mds-backstage' ) . '</td><td><code>' . esc_html( (string) ( $data['sdk_version'] ?? '' ) ) . '</code></td></tr>';
 					echo '<tr><td>' . esc_html__( 'Entitlement Authority', 'mds-backstage' ) . '</td><td><code>' . esc_html( (string) ( $health['source'] ?? 'unseeded' ) ) . '</code></td></tr>';
-					echo '<tr><td>' . esc_html__( 'Active Debug Overrides (Backstage / Gateway)', 'mds-backstage' ) . '</td><td>' . esc_html( (int) ( $data['backstage_debug']['active_count'] ?? 0 ) . ' / ' . (int) ( $data['gateway_debug']['active_count'] ?? 0 ) ) . '</td></tr>';
+					echo '<tr><td>' . esc_html__( 'Active Debug Overrides (Backstage / Gateway)', 'mds-backstage' ) . '</td><td>' . esc_html( (int) ( $data['system_manager_debug']['active_count'] ?? 0 ) . ' / ' . (int) ( $data['gateway_debug']['active_count'] ?? 0 ) ) . '</td></tr>';
 					echo '<tr><td>' . esc_html__( 'Multisite Blog Switches', 'mds-backstage' ) . '</td><td>' . esc_html( count( (array) ( $data['blog_switches'] ?? array() ) ) . ' (' . ( ! empty( $data['blog_balanced'] ) ? 'balanced' : 'UNBALANCED!' ) . ')' ) . '</td></tr>';
 					echo '<tr><td>' . esc_html__( 'Gateway / Spoke RPC Calls', 'mds-backstage' ) . '</td><td>' . esc_html( (string) count( (array) ( $data['rpcs'] ?? array() ) ) ) . '</td></tr>';
 					echo '<tr><td>' . esc_html__( 'Queue Dispatches', 'mds-backstage' ) . '</td><td>' . esc_html( (string) count( (array) ( $data['queue_dispatches'] ?? array() ) ) ) . '</td></tr>';

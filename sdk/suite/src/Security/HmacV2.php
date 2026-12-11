@@ -43,7 +43,7 @@ if ( ! class_exists( __NAMESPACE__ . '\HmacV2', false ) ) {
 		/**
 		 * Normalize a REST route or URL path to its canonical `/namespace/path` form.
 		 *
-		 * @param string $route_or_path REST route (e.g. `/mds-spoke/v1/system/health`) or full `/wp-json/...` path.
+		 * @param string $route_or_path REST route (e.g. `/mds-system-manager/spoke/v1/system/health`) or full `/wp-json/...` path.
 		 * @return string
 		 */
 		public static function normalize_route( string $route_or_path ): string {

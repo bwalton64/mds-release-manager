@@ -4,7 +4,7 @@
  *
  * Manages unified debug checkboxes for both:
  *   - `gateway` (`mds_cg_debug_flags` in `mds-cloud-gateway`)
- *   - `backstage` (`mds_bs_debug_flags` in `mds-backstage` & companion plugins)
+ *   - `system-manager` (`mds_sm_debug_flags` in `mds-backstage` & companion plugins)
  *
  * Enforces non-production defaults, time-limited production arming, an impossible-to-miss
  * WP Admin Bar active-override pill, a per-session non-prod Tier Simulator, and a native
@@ -36,8 +36,8 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 	final class DebugFlags {
 
 		public const OPTION_GATEWAY   = 'mds_cg_debug_flags';
-		public const OPTION_BACKSTAGE = 'mds_bs_debug_flags';
-		public const USER_META_TIER   = '_mds_bs_sim_tier';
+		public const OPTION_SYSTEM_MANAGER = 'mds_sm_debug_flags';
+		public const USER_META_TIER   = '_mds_sm_sim_tier';
 
 		/**
 		 * Valid simulated tiers for non-production admin preview.
@@ -63,11 +63,11 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 		/**
 		 * Register WP Admin Bar override pill and Site Health `debug_information` hooks.
 		 *
-		 * @param string $scope Either `'gateway'` or `'backstage'`.
+		 * @param string $scope Either `'gateway'` or `'system-manager'`.
 		 * @return void
 		 */
 		public static function register_hooks( string $scope ): void {
-			$scope = 'gateway' === $scope ? 'gateway' : 'backstage';
+			$scope = 'gateway' === $scope ? 'gateway' : 'system-manager';
 			if ( ! empty( self::$hooked_scopes[ $scope ] ) ) {
 				return;
 			}
@@ -82,9 +82,9 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 		}
 
 		/**
-		 * Return the schema/defaults for a given scope (`gateway` or `backstage`).
+		 * Return the schema/defaults for a given scope (`gateway` or `system-manager`).
 		 *
-		 * @param string $scope Either `'gateway'` or `'backstage'`.
+		 * @param string $scope Either `'gateway'` or `'system-manager'`.
 		 * @return array<string, array<string, mixed>>
 		 */
 		public static function schema( string $scope ): array {
@@ -178,17 +178,17 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 		/**
 		 * Return the option name for a scope.
 		 *
-		 * @param string $scope Either `'gateway'` or `'backstage'`.
+		 * @param string $scope Either `'gateway'` or `'system-manager'`.
 		 * @return string
 		 */
 		public static function option_name( string $scope ): string {
-			return 'gateway' === $scope ? self::OPTION_GATEWAY : self::OPTION_BACKSTAGE;
+			return 'gateway' === $scope ? self::OPTION_GATEWAY : self::OPTION_SYSTEM_MANAGER;
 		}
 
 		/**
 		 * Read the raw stored configuration for a scope, merged with defaults.
 		 *
-		 * @param string $scope Either `'gateway'` or `'backstage'`.
+		 * @param string $scope Either `'gateway'` or `'system-manager'`.
 		 * @return array<string, mixed>
 		 */
 		public static function get_state( string $scope ): array {
@@ -214,7 +214,7 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 				'active_count' => self::count_non_default( $scope, $flags, $armed ),
 				'schema'       => $schema,
 				'qm_active'    => class_exists( 'QM_Collectors', false ) || defined( 'QM_VERSION' ),
-				'sim_tier'     => 'backstage' === $scope ? self::get_simulated_tier() : '',
+				'sim_tier'     => 'system-manager' === $scope ? self::get_simulated_tier() : '',
 			);
 		}
 
@@ -225,10 +225,10 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 		 * safe default unless a timed debug window (`_armed_until`) or `MDS_DEBUG_PANEL` is active.
 		 *
 		 * @param string $flag  Flag key from `schema()`.
-		 * @param string $scope Either `'gateway'` or `'backstage'`.
+		 * @param string $scope Either `'gateway'` or `'system-manager'`.
 		 * @return bool
 		 */
-		public static function is_enabled( string $flag, string $scope = 'backstage' ): bool {
+		public static function is_enabled( string $flag, string $scope = 'system-manager' ): bool {
 			$schema = self::schema( $scope );
 			if ( ! isset( $schema[ $flag ] ) ) {
 				return false;
@@ -246,7 +246,7 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 		/**
 		 * Persist updated debug flags for a scope.
 		 *
-		 * @param string               $scope  Either `'gateway'` or `'backstage'`.
+		 * @param string               $scope  Either `'gateway'` or `'system-manager'`.
 		 * @param array<string, mixed> $input  Submitted flag values.
 		 * @return array<string, mixed> Updated state.
 		 */
@@ -265,7 +265,7 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 
 			update_option( self::option_name( $scope ), $raw, false );
 
-			if ( 'backstage' === $scope && array_key_exists( 'sim_tier', $input ) ) {
+			if ( 'system-manager' === $scope && array_key_exists( 'sim_tier', $input ) ) {
 				self::set_simulated_tier( (string) $input['sim_tier'] );
 			}
 
@@ -275,7 +275,7 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 		/**
 		 * Arm a time-limited production debug window (1..168 hours) or disarm (`0`).
 		 *
-		 * @param string $scope Either `'gateway'` or `'backstage'`.
+		 * @param string $scope Either `'gateway'` or `'system-manager'`.
 		 * @param int    $hours Duration in hours (`0` to disarm).
 		 * @return array<string, mixed> Updated state.
 		 */
@@ -293,7 +293,7 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 		/**
 		 * Reset all debug flags in a scope back to their safe defaults and clear tier simulation.
 		 *
-		 * @param string $scope Either `'gateway'` or `'backstage'`.
+		 * @param string $scope Either `'gateway'` or `'system-manager'`.
 		 * @return array<string, mixed> Reset state.
 		 */
 		public static function reset( string $scope ): array {
@@ -304,7 +304,7 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 			}
 			update_option( self::option_name( $scope ), $clean, false );
 
-			if ( 'backstage' === $scope ) {
+			if ( 'system-manager' === $scope ) {
 				self::set_simulated_tier( '' );
 			}
 
@@ -373,7 +373,7 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 					++$count;
 				}
 			}
-			if ( 'backstage' === $scope && '' !== self::get_simulated_tier() ) {
+			if ( 'system-manager' === $scope && '' !== self::get_simulated_tier() ) {
 				++$count;
 			}
 			return $count;
@@ -395,14 +395,14 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 				? admin_url( 'options-general.php?page=mds-system-manager&tab=system' )
 				: admin_url( 'admin.php?page=mds-backstage' );
 
-			if ( ! empty( self::$hooked_scopes['backstage'] ) ) {
-				$bs_state = self::get_state( 'backstage' );
+			if ( ! empty( self::$hooked_scopes['system-manager'] ) ) {
+				$bs_state = self::get_state( 'system-manager' );
 				$total   += (int) $bs_state['active_count'];
 			}
 			if ( ! empty( self::$hooked_scopes['gateway'] ) ) {
 				$gw_state = self::get_state( 'gateway' );
 				$total   += (int) $gw_state['active_count'];
-				if ( empty( self::$hooked_scopes['backstage'] ) ) {
+				if ( empty( self::$hooked_scopes['system-manager'] ) ) {
 					$href = admin_url( 'admin.php?page=mds-cloud-gateway' );
 				}
 			}
@@ -433,13 +433,13 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 		}
 
 		/**
-		 * Register the "MDS Backstage Suite" section under Tools -> Site Health -> Info.
+		 * Register the "MDS System Manager Suite" section under Tools -> Site Health -> Info.
 		 *
 		 * @param array<string, mixed> $info Existing Site Health debug information sections.
 		 * @return array<string, mixed>
 		 */
 		public static function register_site_health_info( array $info ): array {
-			$bs_state = self::get_state( 'backstage' );
+			$bs_state = self::get_state( 'system-manager' );
 			$gw_state = self::get_state( 'gateway' );
 			$health   = class_exists( EntitlementResolver::class ) && method_exists( EntitlementResolver::class, 'get_health_state' ) ? EntitlementResolver::get_health_state() : array();
 
@@ -460,8 +460,8 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 					'label' => __( 'Entitlement Authority', 'mds-backstage' ),
 					'value' => (string) ( $health['source'] ?? 'unseeded' ),
 				),
-				'backstage_overrides' => array(
-					'label' => __( 'Active Backstage Debug Overrides', 'mds-backstage' ),
+				'system_manager_overrides' => array(
+					'label' => __( 'Active System Manager Debug Overrides', 'mds-backstage' ),
 					'value' => (string) (int) $bs_state['active_count'],
 				),
 				'gateway_overrides'   => array(
@@ -474,8 +474,8 @@ if ( ! class_exists( __NAMESPACE__ . '\DebugFlags', false ) ) {
 				),
 			);
 
-			$info['mds-backstage-suite'] = array(
-				'label'  => __( 'MDS Backstage Suite', 'mds-backstage' ),
+			$info['mds-system-manager-suite'] = array(
+				'label'  => __( 'MDS System Manager Suite', 'mds-backstage' ),
 				'fields' => $fields,
 			);
 

@@ -2,9 +2,8 @@
 /**
  * Public Catalog / Discography query engine and cached facet provider.
  *
- * Powers the `mds-rs/catalog-explorer` block, `[catalog-explorer]` shortcode,
- * and `GET /mds/v1/catalog` REST endpoint with indexed taxonomy/date filters,
- * Artist/UPC search, sorting, pagination, and cache-friendly transient facets.
+ * Provides indexed taxonomy/date filters, Artist/UPC search, sorting, pagination,
+ * and cache-friendly facets to the neutral catalog REST endpoint and Frontstage.
  *
  * @package MDS\ReleaseStudio
  */

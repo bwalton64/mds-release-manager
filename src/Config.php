@@ -27,12 +27,8 @@ final class Config {
 	public const OPTION_TEMPLATE_DEFAULTS        = 'mds_rs_template_defaults';
 	public const OPTION_CACHE_SETTINGS           = 'mds_rs_cache_settings';
 	public const OPTION_PROVIDERS                = 'mds_rs_providers';
-	public const OPTION_AUDIO_PROVIDER_PRIORITY  = 'mds_rs_audio_provider_priority';
-	public const OPTION_AUDIO_DISABLED_PROVIDERS = 'mds_rs_audio_disabled_providers';
 	public const OPTION_FA_SUPPORT               = 'mds_rs_fa_support';
 	public const OPTION_NETWORK_SYNC_JOB         = 'mds_rs_network_sync_job';
-	public const OPTION_SECRET_VAULT             = 'mds_rs_secret_vault';
-	public const OPTION_SECRET_AUDIT             = 'mds_rs_secret_audit';
 
 	/**
 	 * Multisite network-level option keys.

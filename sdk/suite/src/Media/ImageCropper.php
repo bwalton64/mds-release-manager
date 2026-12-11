@@ -2,7 +2,7 @@
 /**
  * Unified Deterministic Image Preset Cropper (`MDS\SuiteSdk\Media\ImageCropper`).
  *
- * Uses WordPress native `wp_get_image_editor()` to generate cached platfors-ready crops
+ * Uses WordPress native `wp_get_image_editor()` to generate cached platform-ready crops
  * (social covers, press photos, Spotify/Bandcamp banners, promo assets) across MDS plugins.
  *
  * @package   MDS\SuiteSdk
