@@ -110,7 +110,6 @@ test('Read-Only Deep Visual & Console Audit of Every MDS Admin UI', async ({ bro
 				'Dashboard',
 				'Topology & Sync',
 				'Spoke Management',
-				'Import & Export',
 				'Catalog & Rights',
 				'Catalog Health & Bulk Enrich',
 				'ISRC / UPC Pools',

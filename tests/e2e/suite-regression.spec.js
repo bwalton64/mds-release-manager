@@ -120,8 +120,8 @@ test('Full 7-Plugin UI E2E Regression (Enterprise -> Pro -> Free)', async ({ bro
 				page,
 				'http://bgw-dev.local/wp-admin/admin.php?page=mds-backstage',
 				tier,
-				'Backstage SPA (7 tabs)',
-				['Dashboard', 'Topology & Sync', 'Spoke Management', 'Import & Export', 'Catalog & Rights', 'White-Label Studio', 'Settings']
+				'Backstage SPA (6 tabs)',
+				['Dashboard', 'Topology & Sync', 'Spoke Management', 'Catalog & Rights', 'White-Label Studio', 'Settings']
 			));
 
 			// 4. MDS Release Studio Settings SPA (hosts Frontstage, Commerce, Promote AddOn sub-tabs)

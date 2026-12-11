@@ -115,11 +115,11 @@ test.describe('Multi-Role Permissions, Console Hygiene & WCAG 2.2 AA / UI Rules 
 			await auditSurface(`RM Settings -> ${label.trim()}`);
 		}
 
-		// 2. MDS Backstage SPA (all 7 tabs + Settings sub-tabs)
+		// 2. MDS Backstage SPA (all 6 tabs + Settings sub-tabs)
 		await page.goto('http://bgw-dev.local/wp-admin/admin.php?page=mds-backstage', { waitUntil: 'domcontentloaded' });
 		await page.locator('.mds-ui-tabs .mds-ui-tab').first().waitFor({ state: 'visible' });
 		await auditSurface('Backstage -> Dashboard');
-		for (const tabLabel of ['Network Sync', 'Site Manager', 'Import & Export', 'Rights Manager', 'Design Studio', 'Settings']) {
+		for (const tabLabel of ['Network Sync', 'Site Manager', 'Rights Manager', 'Design Studio', 'Settings']) {
 			await page.locator('.mds-ui-tabs .mds-ui-tab').filter({ hasText: tabLabel }).first().click();
 			await page.waitForTimeout(450);
 			await auditSurface(`Backstage -> ${tabLabel}`);
