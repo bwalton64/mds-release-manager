@@ -153,7 +153,7 @@ test.describe('Multi-Role Permissions, Console Hygiene & WCAG 2.2 AA / UI Rules 
 			// Verify focus stays inside modal on Tab and Escape returns focus cleanly.
 			await page.keyboard.press('Tab');
 			const activeInModal = await page.evaluate(() => !!document.activeElement?.closest('.mds-ui-app-modal-frame'));
-			expect(activeInModal, `${studio} keyboard Tab stays inside AppModalShell`).toBe(true);
+			expect(activeInModal, `${studio} keyboard Tab stays inside StudioModalShell`).toBe(true);
 
 			await auditSurface(`Release 92 -> ${studio} (Initial)`, '.mds-ui-app-modal-frame');
 			const navBtns = await frame.locator('.mds-ui-app-modal-nav-btn').allInnerTexts();

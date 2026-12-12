@@ -33,7 +33,7 @@ async function verifyUnifiedStudio(page, postTitle, minGroups = 3, minNavItems =
 		await expect(frame, `Backstage Toolkit opens unified ${postTitle}`).toBeVisible({ timeout: 8000 });
 		await expect(frame.locator('.mds-ui-app-modal-title'), 'Unified Toolkit title').toHaveText('Backstage Toolkit');
 
-		// 1. Flush-docked sidebar exists inside AppModalShell, and NO nested legacy sidebar inside <main>
+		// 1. Flush-docked sidebar exists inside StudioModalShell, and NO nested legacy sidebar inside <main>
 		const dockedNavCount = await frame.locator('.mds-ui-app-modal-body > nav.mds-ui-app-modal-nav').count();
 		const nestedSidebarCount = await frame.locator('.mds-ui-app-modal-main .mds-cr-app-sidebar, .mds-ui-app-modal-main .mds-cm-app-sidebar').count();
 		const navBtnCount = await frame.locator('.mds-ui-app-modal-nav .mds-ui-app-modal-nav-btn').count();
@@ -49,7 +49,7 @@ async function verifyUnifiedStudio(page, postTitle, minGroups = 3, minNavItems =
 
 		console.log(`[TOOLKIT] ${postTitle}: dockedNav=${dockedNavCount}, nestedSidebar=${nestedSidebarCount}, navGroups=${navGroupCount}, navBtns=${navBtnCount}, navIcons=${navIconCount}, overview=${hasDashboard}, httpErrs=${httpErrors.length}, consoleErrs=${consoleErrors.length}`);
 
-		expect(dockedNavCount, `${postTitle} has flush-docked AppModalShell sidebar`).toBe(1);
+		expect(dockedNavCount, `${postTitle} has flush-docked StudioModalShell sidebar`).toBe(1);
 		expect(nestedSidebarCount, `${postTitle} has zero disconnected nested sidebars`).toBe(0);
 		expect(navGroupCount, `${postTitle} groups all installed workflows`).toBeGreaterThanOrEqual(minGroups);
 		expect(navBtnCount, `${postTitle} sidebar has nav items`).toBeGreaterThanOrEqual(minNavItems);

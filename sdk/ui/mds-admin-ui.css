@@ -137,6 +137,17 @@
 	min-width: 0;
 }
 
+.mds-ui-settings-shell.is-workspace {
+	padding: 0;
+}
+
+.mds-ui-settings-shell.is-form .mds-ui-settings-content,
+.mds-ui-settings-shell.is-deck .mds-ui-settings-content,
+.mds-ui-settings-shell.is-workspace .mds-ui-settings-content,
+.mds-ui-settings-shell.is-custom .mds-ui-settings-content {
+	min-width: 0;
+}
+
 .mds-ui-header-meta {
 	display: flex;
 	align-items: center;
@@ -2659,6 +2670,19 @@ body.post-type-artist .wrap > a.page-title-action {
 	min-width: 0;
 }
 
+.mds-ui-app-modal-nav-group-brand {
+	display: inline-flex;
+	width: 18px;
+	height: 18px;
+	flex: 0 0 18px;
+}
+
+.mds-ui-app-modal-nav-group-brand svg {
+	width: 100%;
+	height: 100%;
+	fill: currentColor;
+}
+
 .mds-ui-app-modal-nav-group-name {
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -2749,6 +2773,9 @@ body.post-type-artist .wrap > a.page-title-action {
 	background: var(--mds-ui-surface, #fff);
 	box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
 	color: var(--mds-ui-text, #1d2327);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
 	text-decoration: none;
 	transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }

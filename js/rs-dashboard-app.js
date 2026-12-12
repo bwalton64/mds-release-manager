@@ -20,7 +20,7 @@
 		DashboardDeck,
 		DashboardFrame,
 		InfoBox,
-		StudioHomeShell,
+		ArtistHomeView,
 	} = window.MdsAdminUi;
 	const cfg = window.mdsRsDashboardConfig;
 	const ext = window.MdsExtensionRegistry;
@@ -776,7 +776,7 @@
 					kpiClassName: mode === 'artist' ? 'mds-ui-studio-catalog-summary' : '',
 				},
 				! data && ! error && el( 'div', { className: 'mds-ui-card' }, el( 'p', { role: 'status' }, 'Loading Release Studio…' ) ),
-				data && mode === 'artist' && el( 'div', { 'data-mode': 'artist' }, el( StudioHomeShell, {
+				data && mode === 'artist' && el( 'div', { 'data-mode': 'artist' }, el( ArtistHomeView, {
 					artistOptions: artists,
 					artistId,
 					onArtistChange: setArtistId,

@@ -124,7 +124,7 @@ async function runAdminUiAndWcagCheck(page, scopeSelector = '#wpbody-content', o
 		const rawSparkle = (text.match(/\u2728/g) || []).length;
 		const objectLeak = text.includes('[object Object]') || /\bNaN\b/.test(text);
 
-		// Check wp-admin-ui.md header rules inside PageShell / AppModalShell.
+		// Check wp-admin-ui.md header rules inside PageShell / StudioModalShell.
 		const blueHeaderButtons = Array.from(
 			document.querySelectorAll('.mds-ui-header .button, .mds-ui-app-modal-header .button, .mds-cg-header .button')
 		).filter((el) => {

@@ -4,8 +4,7 @@
  * Organized into clear, layman-friendly sub-tabs with appropriate controls,
  * InfoBoxes, (?) FieldLabel tooltips, and ImpactBoxes:
  *   - General
- *   - + Dynamic Extension Settings Sub-Tabs injected via `window.MdsRsSettingsRegistry`
- *     (zero separate extension settings pages).
+ *   - A reusable core settings panel for Backstage Toolkit embedding.
  */
 ( function ( wp ) {
 	'use strict';
@@ -18,14 +17,6 @@
 	const { PageShell, SubTabs, InfoBox, ImpactBox, FieldLabel, SaveBar, SettingsShell, SettingsDeck } = window.MdsAdminUi;
 	const ToggleControl = wp.components && wp.components.ToggleControl;
 	const cfg = window.mdsRsSettingsConfig;
-
-	const ext = window.MdsExtensionRegistry;
-	// Backwards-compatible alias delegating to canonical window.MdsExtensionRegistry.
-	window.MdsRsSettingsRegistry = {
-		registerSubTab: ( tab ) => ext.registerSettingsTab( 'release-studio', tab ),
-		getSubTabs: () => ext.getSettingsTabs( 'release-studio' ),
-		subscribe: ( fn ) => ext.subscribe( () => fn( ext.getSettingsTabs( 'release-studio' ) ) ),
-	};
 
 	function ToggleRow( { label, tip, checked, onChange, help } ) {
 		return el(
@@ -43,18 +34,15 @@
 		);
 	}
 
-	function SettingsApp() {
+	function SettingsApp( { embedded = false } = {} ) {
 		const params = new URLSearchParams( window.location.search );
 		const requestedTab = params.get( 'subtab' ) || 'general';
 		const [ activeTab, setActiveTab ] = useState(
 			[ 'templates', 'tdm', 'plugins' ].includes( requestedTab ) ? 'general' : requestedTab
 		);
-		const [ injectedTabs, setInjectedTabs ] = useState( () => window.MdsRsSettingsRegistry.getSubTabs() );
 		const [ settings, setSettings ] = useState( null );
 		const [ saving, setSaving ] = useState( false );
 		const [ notice, setNotice ] = useState( null );
-
-		useEffect( () => window.MdsRsSettingsRegistry.subscribe( setInjectedTabs ), [] );
 
 		useEffect( () => {
 			let active = true;
@@ -77,7 +65,7 @@
 		const coreTabs = [
 			{ id: 'general', label: 'General' },
 		];
-		const allTabs = coreTabs.concat( injectedTabs.map( ( t ) => ( { id: t.id, label: t.label } ) ) );
+		const allTabs = coreTabs;
 
 		const updateSection = ( section, key, value ) => {
 			setSettings( ( prev ) => ( {
@@ -120,18 +108,17 @@
 				.finally( () => setSaving( false ) );
 		};
 
-		const activeAddon = injectedTabs.find( ( t ) => t.id === activeTab );
-
 		const topTabs = [
 			{ id: 'dashboard', label: 'Dashboard' },
 			{ id: 'settings', label: 'Settings' },
 		];
 
-		return el(
-			PageShell,
-			{
+		const Shell = embedded ? 'div' : PageShell;
+		const shellProps = embedded
+			? { className: 'mds-rs-settings-embedded' }
+			: {
 				title: 'Release Studio',
-				subtitle: 'Configure your music catalog core and all active AddOns from one unified screen',
+				subtitle: 'Configure your music catalog core',
 				version: cfg.version,
 				env: cfg.env,
 				iconSvg: cfg.iconSvg,
@@ -142,7 +129,11 @@
 						window.location.href = 'admin.php?page=mds-release-studio';
 					}
 				},
-			},
+			};
+
+		return el(
+			Shell,
+			shellProps,
 			notice && el(
 				'div',
 				{
@@ -154,11 +145,12 @@
 			el(
 				SettingsShell,
 				{
+					mode: 'deck',
 					tabs: allTabs,
 					activeTab,
 					onTabChange: setActiveTab,
 				},
-				! settings && ! activeAddon && el( 'p', { role: 'status', 'aria-live': 'polite', style: { color: '#50575e' } }, 'Loading settings…' ),
+				! settings && el( 'p', { role: 'status', 'aria-live': 'polite', style: { color: '#50575e' } }, 'Loading settings…' ),
 				settings && 'general' === activeTab && el(
 					'div',
 					null,
@@ -289,10 +281,13 @@
 				} ),
 				el( SaveBar, { saving, onSave: handleSave, label: 'Save General Settings' } )
 			),
-			activeAddon && typeof activeAddon.render === 'function' && activeAddon.render( { settings } )
 			)
 		);
 	}
+
+	window.MdsReleaseStudioSettings = {
+		CoreSettings: SettingsApp,
+	};
 
 	function mount() {
 		const root = document.getElementById( 'mds-rs-settings-root' );

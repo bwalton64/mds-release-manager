@@ -820,10 +820,18 @@
 		);
 	}
 
-	function SettingsShell( { tabs, activeTab, onTabChange, intro, children, className = '' } ) {
+	function SettingsShell( { tabs, activeTab, onTabChange, intro, mode = 'form', children, className = '' } ) {
+		const validModes = [ 'form', 'deck', 'workspace', 'custom' ];
+		const resolvedMode = validModes.includes( mode ) ? mode : 'custom';
+		if ( mode && resolvedMode !== mode && 'undefined' !== typeof console && console.warn ) {
+			console.warn( 'MdsAdminUi.SettingsShell received unsupported mode "' + mode + '". Falling back to custom.' );
+		}
 		return el(
 			'section',
-			{ className: 'mds-ui-settings-shell' + ( className ? ' ' + className : '' ) },
+			{
+				className: 'mds-ui-settings-shell is-' + resolvedMode + ( className ? ' ' + className : '' ),
+				'data-settings-mode': resolvedMode,
+			},
 			Array.isArray( tabs ) && tabs.length > 0 && el( SubTabs, { tabs, activeTab, onChange: onTabChange } ),
 			intro && el( InfoBox, intro ),
 			el( 'div', { className: 'mds-ui-settings-content' }, children )
@@ -3222,7 +3230,7 @@
 	 * `window.MdsExtensionRegistry.registerBackplaneTab( { id, label, order, render } )`
 	 * (e.g. `mds-docs`), syncing the active tab with `?tab=<id>`.
 	 */
-	function BackplaneSettingsShell( {
+	function BackplanePageShell( {
 		title = 'System Manager',
 		subtitle = '',
 		version = '',
@@ -3362,6 +3370,14 @@
 		checklist:     { fa: 'fa-solid fa-list-check', viewBox: '0 0 512 512', path: 'M152.1 38.2c9.9 8.9 10.7 24 1.8 33.9l-72 80c-4.4 4.9-10.6 7.8-17.2 7.9s-12.9-2.4-17.6-7L7 113C-2.3 103.6-2.3 88.4 7 79s24.6-9.4 33.9 0l22.1 22.1 55.1-61.2c8.9-9.9 24-10.7 33.9-1.8zm0 160c9.9 8.9 10.7 24 1.8 33.9l-72 80c-4.4 4.9-10.6 7.8-17.2 7.9s-12.9-2.4-17.6-7L7 273c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l22.1 22.1 55.1-61.2c8.9-9.9 24-10.7 33.9-1.8zM224 96c0-17.7 14.3-32 32-32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H256c-17.7 0-32-14.3-32-32zm0 160c0-17.7 14.3-32 32-32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H256c-17.7 0-32-14.3-32-32zM160 416c0-17.7 14.3-32 32-32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H192c-17.7 0-32-14.3-32-32zM48 368a48 48 0 1 1 0 96 48 48 0 1 1 0-96z' },
 		search:        { fa: 'fa-solid fa-magnifying-glass', viewBox: '0 0 512 512', path: 'M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z' },
 	};
+	STUDIO_ICONS.sliders = STUDIO_ICONS.backstage;
+	STUDIO_ICONS['scale-balanced'] = STUDIO_ICONS.rights;
+	STUDIO_ICONS['list-check'] = STUDIO_ICONS.checklist;
+	STUDIO_ICONS['layer-group'] = STUDIO_ICONS.catalog;
+	STUDIO_ICONS.store = STUDIO_ICONS.commerce;
+	STUDIO_ICONS.bullhorn = STUDIO_ICONS.promote;
+	STUDIO_ICONS.globe = STUDIO_ICONS.frontstage;
+	STUDIO_ICONS.display = STUDIO_ICONS.frontstage;
 
 	function StudioIcon( { name, size, style } ) {
 		const def = STUDIO_ICONS[ String( name || '' ).toLowerCase() ];
@@ -3389,7 +3405,7 @@
 	}
 
 	/**
-	 * Canonical Accessible Goals + Progress Bar Card (shared across all 3 Core Dashboards & StudioDashboard).
+	 * Canonical Accessible Goals + Progress Bar Card (shared across all 3 Core Dashboards & StudioOverview).
 	 * Complies with WCAG 2.2 AA (role="progressbar", aria-label, aria-valuetext, >=4.5:1 contrast, never color alone).
 	 */
 	function GoalsCard( { title, subtitle, goals, impactText, style } ) {
@@ -3653,7 +3669,7 @@
 		);
 	}
 
-	function StudioHomeShell( {
+	function ArtistHomeView( {
 		artistOptions = [],
 		artistId = 0,
 		onArtistChange,
@@ -3818,7 +3834,7 @@
 		);
 	}
 
-	function ControlCenterShell( {
+	function ControlCenterView( {
 		health = [],
 		problems = [],
 		affected = [],
@@ -3888,7 +3904,7 @@
 	 * Instant-Render Studio Modal Dashboard (zero blocking "Loading..." screen, zero external plugin widget hooks).
 	 * Provides immediate KPI overview, prioritized next-step Goals checklist, and 1-click jump actions.
 	 */
-	function StudioDashboard( { title, subtitle, refreshing, kpis, goals, impactText, children } ) {
+	function StudioOverview( { title, subtitle, refreshing, kpis, goals, impactText, children } ) {
 		const goalList = Array.isArray( goals ) ? goals : [];
 		const doneCount = goalList.filter( ( g ) => !! g.done ).length;
 		const pct = goalList.length > 0 ? Math.round( ( doneCount / goalList.length ) * 100 ) : 100;
@@ -4083,7 +4099,9 @@
 							el(
 								'span',
 								{ className: 'mds-ui-app-modal-nav-group-identity' },
-								group.faIcon && el( StudioIcon, { name: group.faIcon, size: 17 } ),
+								group.brandIconSvg
+									? el( 'span', { className: 'mds-ui-app-modal-nav-group-brand', 'aria-hidden': 'true', dangerouslySetInnerHTML: { __html: group.brandIconSvg } } )
+									: ( group.faIcon && el( StudioIcon, { name: group.faIcon, size: 17 } ) ),
 								el( 'span', { className: 'mds-ui-app-modal-nav-group-name' }, group.heading || group.group )
 							),
 							el( 'span', { className: 'mds-ui-app-modal-nav-group-count', 'aria-label': ( group.items || [] ).length + ' items' }, String( ( group.items || [] ).length ) )
@@ -4129,7 +4147,7 @@
 		);
 	}
 
-	function AppModalShell( {
+	function StudioModalShell( {
 		isOpen,
 		onClose,
 		title,
@@ -4696,6 +4714,7 @@
 			id: group.id,
 			heading: group.heading,
 			faIcon: group.contributions[0] && group.contributions[0].faIcon,
+			brandIconSvg: group.contributions[0] && group.contributions[0].brandIconSvg,
 			items: group.items,
 			collapsed: preferenceState.prefs.collapsed.includes( group.id ),
 			dragging: draggingGroup === group.id,
@@ -4752,7 +4771,7 @@
 				toolkitTriggerLabel
 			),
 			isOpen && el(
-				AppModalShell,
+				StudioModalShell,
 				Object.assign( {
 					isOpen: true,
 					onClose: () => {
@@ -6045,7 +6064,7 @@
 	}
 
 	window.MdsAdminUi = {
-		version: '2.24.0',
+		version: '2.26.0',
 		ScreenMetaTray,
 		screenMetaTrays,
 		registerScreenMetaTray: screenMetaTrays.registerImperative,
@@ -6061,20 +6080,20 @@
 		AiStudioDrawer,
 		STUDIO_ICONS,
 		StudioIcon,
-		StudioDashboard,
+		StudioOverview,
 		GoalsCard,
 		MiniKpiRow,
 		DashboardWidgetCard,
-		StudioHomeShell,
-		ControlCenterShell,
+		ArtistHomeView,
+		ControlCenterView,
 		NextActionCard,
 		PortalQueue,
 		HealthyCompletedSection,
 		PageShell,
-		BackplaneSettingsShell,
+		BackplanePageShell,
 		SubTabs,
 		NavRail,
-		AppModalShell,
+		StudioModalShell,
 		ToolkitNavigation,
 		ToolkitOverview,
 		RecordToolkit,
