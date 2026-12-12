@@ -2667,7 +2667,6 @@
 		footerRight,
 		style,
 		density = 'comfortable',
-		connectedContent = false,
 		contentClassName = '',
 		aiContext,
 		aiContextLabel,
@@ -2702,7 +2701,7 @@
 		return el(
 			'div',
 			{
-				className: 'mds-ui-wrap' + ( connectedContent ? ' has-connected-content' : '' ),
+				className: 'mds-ui-wrap has-connected-content',
 				style: style || undefined,
 				'data-mds-density': 'compact' === density ? 'compact' : 'comfortable',
 			},
@@ -3992,6 +3991,18 @@
 		return next;
 	}
 
+	function isToolkitSettingsItem( item ) {
+		return /settings|configuration|preferences/i.test( String( ( item && item.id ) || '' ) + ' ' + String( ( item && item.label ) || '' ) );
+	}
+
+	function sortToolkitItems( left, right ) {
+		const leftSettings = isToolkitSettingsItem( left );
+		const rightSettings = isToolkitSettingsItem( right );
+		return leftSettings === rightSettings
+			? String( left.label || '' ).localeCompare( String( right.label || '' ), undefined, { sensitivity: 'base' } )
+			: ( leftSettings ? 1 : -1 );
+	}
+
 	function ToolkitNavigation( { title = 'Toolkit', navItems = [], navGroups = [], activeNav, onNavChange } ) {
 		const hasItems = Array.isArray( navItems ) && navItems.length > 0;
 		const hasGroups = Array.isArray( navGroups ) && navGroups.length > 0;
@@ -4524,7 +4535,8 @@
 					tier: undefined,
 					tierLabel: undefined,
 					unlocked: true,
-				} ) );
+				} ) )
+				.sort( sortToolkitItems );
 			if ( 0 === items.length ) {
 				return;
 			}
@@ -4537,7 +4549,7 @@
 		} );
 		const defaultGroups = Array.from( grouped.values() )
 			.map( ( group ) => Object.assign( {}, group, {
-				items: group.items.sort( ( left, right ) => String( left.label || '' ).localeCompare( String( right.label || '' ), undefined, { sensitivity: 'base' } ) ),
+				items: group.items.sort( sortToolkitItems ),
 			} ) )
 			.sort( ( left, right ) => left.heading.localeCompare( right.heading, undefined, { sensitivity: 'base' } ) );
 		const groupIds = defaultGroups.map( ( group ) => group.id );
@@ -6068,6 +6080,7 @@
 		RecordToolkit,
 		normalizeToolkitGroupOrder,
 		moveToolkitGroupOrder,
+		sortToolkitItems,
 		DetectedPluginsTable,
 		ExtensionRegistry: window.MdsExtensionRegistry,
 		InfoBox,

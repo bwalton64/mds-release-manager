@@ -728,7 +728,6 @@
 				version: cfg.version,
 				env: cfg.env,
 				iconSvg: cfg.iconSvg,
-				connectedContent: true,
 				tabs: [
 					{ id: 'home', label: 'Dashboard' },
 					{ id: 'settings', label: 'Settings' },
