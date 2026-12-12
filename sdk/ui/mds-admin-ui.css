@@ -226,6 +226,186 @@
 	margin: 0;
 }
 
+.mds-ui-integration-provider-card {
+	display: flex;
+	min-width: 0;
+	min-height: 150px;
+	flex-direction: column;
+	gap: var(--mds-ui-space-2);
+	padding: var(--mds-ui-space-3);
+	background: var(--mds-ui-surface);
+	border: 1px solid var(--mds-ui-border);
+	border-radius: 8px;
+}
+
+.mds-ui-integration-provider-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 10px;
+}
+
+.mds-ui-integration-provider-head,
+.mds-ui-integration-provider-actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--mds-ui-space-2);
+}
+
+.mds-ui-integration-provider-name {
+	font-size: 13px;
+}
+
+.mds-ui-integration-provider-status {
+	flex: 0 0 auto;
+	color: var(--mds-ui-muted);
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.mds-ui-integration-provider-status.is-success {
+	color: var(--mds-ui-success);
+}
+
+.mds-ui-integration-provider-status.is-warn {
+	color: var(--mds-ui-warning);
+}
+
+.mds-ui-integration-provider-status.is-error {
+	color: var(--mds-ui-error);
+}
+
+.mds-ui-integration-provider-scope,
+.mds-ui-integration-provider-card .description {
+	margin: 0;
+	font-size: 11px;
+	line-height: 1.45;
+}
+
+.mds-ui-integration-provider-scope {
+	color: var(--mds-ui-muted);
+}
+
+.mds-ui-integration-provider-notice {
+	margin: 0;
+	padding: 6px 8px;
+	background: #fcf9e8;
+	border-left: 3px solid #dba617;
+	color: #5b4200;
+	font-size: 11px;
+	line-height: 1.35;
+}
+
+.mds-ui-integration-provider-extra {
+	min-width: 0;
+}
+
+.mds-ui-integration-provider-actions {
+	justify-content: flex-start;
+	margin-top: auto;
+}
+
+.mds-ui-integration-provider-modal .components-modal__content,
+.mds-ui-integration-provider-modal-fallback {
+	min-width: min(620px, calc(100vw - 40px));
+}
+
+.mds-ui-integration-provider-endpoint {
+	margin: 0 0 10px;
+	color: var(--mds-ui-muted);
+	font-size: 11px;
+}
+
+.mds-ui-integration-provider-impact {
+	margin: 0 0 12px;
+	padding: 10px 12px;
+	background: #f0f6fc;
+	border-left: 4px solid #2271b1;
+	font-size: 13px;
+}
+
+.mds-ui-integration-provider-steps {
+	margin: 0 0 12px 18px;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.mds-ui-integration-provider-urls {
+	display: grid;
+	gap: 6px;
+	margin-bottom: 12px;
+	padding: 10px 12px;
+	background: var(--mds-ui-surface-alt);
+	border: 1px solid var(--mds-ui-border);
+	border-radius: 6px;
+	font-size: 12px;
+}
+
+.mds-ui-integration-provider-result {
+	margin-bottom: 12px;
+	padding: 10px 12px;
+	border: 1px solid;
+	border-radius: 6px;
+	font-size: 12px;
+}
+
+.mds-ui-integration-provider-result.is-success {
+	background: #edfaef;
+	border-color: var(--mds-ui-success);
+	color: var(--mds-ui-success);
+}
+
+.mds-ui-integration-provider-result.is-error {
+	background: #fcf0f1;
+	border-color: var(--mds-ui-error);
+	color: var(--mds-ui-error);
+}
+
+.mds-ui-integration-provider-modal-actions {
+	display: flex;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: var(--mds-ui-space-2);
+	margin-top: var(--mds-ui-space-3);
+}
+
+.mds-ui-integration-provider-fields {
+	display: grid;
+	gap: 10px;
+	margin: 12px 0;
+	padding-top: 12px;
+	border-top: 1px solid var(--mds-ui-border);
+}
+
+.mds-ui-integration-provider-field {
+	display: grid;
+	gap: 5px;
+}
+
+.mds-ui-integration-provider-field label {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--mds-ui-space-2);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.mds-ui-integration-provider-field label span:last-child:not(:first-child) {
+	color: var(--mds-ui-success);
+	font-weight: 400;
+}
+
+.mds-ui-integration-provider-field input,
+.mds-ui-integration-provider-field textarea {
+	width: 100%;
+	max-width: 100%;
+}
+
+.mds-ui-integration-provider-field textarea {
+	font-family: monospace;
+	font-size: 11px;
+}
+
 .mds-ui-settings-shell.is-workspace {
 	padding: 0;
 }

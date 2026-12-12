@@ -819,6 +819,92 @@
 		);
 	}
 
+	function IntegrationProviderCard( {
+		provider = {},
+		statusLabel = '',
+		statusTone = 'neutral',
+		actionLabel = 'Configure',
+		onAction = null,
+		children = null,
+	} ) {
+		const scopes = Array.isArray( provider.scopes ) ? provider.scopes : [];
+		const formattedScopes = scopes.map( ( scope ) => scope.charAt( 0 ).toUpperCase() + scope.slice( 1 ) );
+		const scopeLabel = provider.scope || ( formattedScopes.length === 2 ? formattedScopes.join( ' & ' ) : formattedScopes.join( ', ' ) ) || 'Release';
+		return el(
+			'article',
+			{ className: 'mds-ui-integration-provider-card', 'data-provider-id': provider.id || provider.slug || '' },
+			el(
+				'div',
+				{ className: 'mds-ui-integration-provider-head' },
+				el( 'strong', { className: 'mds-ui-integration-provider-name' }, provider.label || provider.id || provider.slug || 'Provider' ),
+				statusLabel && el( 'span', { className: 'mds-ui-integration-provider-status is-' + statusTone }, statusLabel )
+			),
+			el( 'p', { className: 'mds-ui-integration-provider-scope' }, 'Used in: ', el( 'strong', null, scopeLabel ) ),
+			( provider.impact || provider.description ) && el( 'p', { className: 'description' }, provider.impact || provider.description ),
+			provider.notice && el( 'p', { role: 'note', className: 'mds-ui-integration-provider-notice' }, provider.notice ),
+			children && el( 'div', { className: 'mds-ui-integration-provider-extra' }, children ),
+			onAction && el(
+				'div',
+				{ className: 'mds-ui-integration-provider-actions' },
+				el( 'button', { type: 'button', className: 'button button-small', onClick: onAction }, actionLabel )
+			)
+		);
+	}
+
+	function IntegrationProviderModal( {
+		provider = {},
+		title = '',
+		result = null,
+		onClose = null,
+		applyLabel = '',
+		children = null,
+		actions = null,
+	} ) {
+		const Modal = wp.components && wp.components.Modal;
+		const steps = Array.isArray( provider.steps ) ? provider.steps : [];
+		const appUrls = Array.isArray( provider.app_urls ) ? provider.app_urls : [];
+		const applyUrl = provider.apply_url || provider.applyUrl || '';
+		return el(
+			Modal || 'div',
+			Modal ? {
+				title: title || ( provider.label || provider.id || provider.slug || 'Provider' ) + ' — Guided Setup & Connection Test',
+				onRequestClose: onClose,
+				className: 'mds-ui-integration-provider-modal',
+				size: 'medium',
+			} : {
+				role: 'dialog',
+				'aria-modal': 'true',
+				className: 'mds-ui-integration-provider-modal-fallback',
+			},
+			provider.endpoint && el( 'p', { className: 'mds-ui-integration-provider-endpoint' }, el( 'strong', null, 'API Endpoint: ' ), el( 'code', null, provider.endpoint ) ),
+			( provider.impact || provider.description ) && el( 'p', { className: 'mds-ui-integration-provider-impact' }, provider.impact || provider.description ),
+			provider.notice && el( 'div', { role: 'note', className: 'notice notice-warning inline' }, el( 'p', null, provider.notice ) ),
+			steps.length > 0 && el( 'ol', { className: 'mds-ui-integration-provider-steps' }, steps.map( ( step, index ) => el( 'li', { key: index }, step ) ) ),
+			appUrls.length > 0 && el(
+				'div',
+				{ className: 'mds-ui-integration-provider-urls' },
+				el( 'strong', null, 'Required App Registration URLs' ),
+				appUrls.map( ( item, index ) => el( 'div', { key: index }, el( 'span', null, item.label + ': ', el( 'code', null, item.value ) ) ) )
+			),
+			applyUrl && el(
+				'p',
+				null,
+				el( 'a', { className: 'button', href: applyUrl, target: '_blank', rel: 'noopener noreferrer' }, applyLabel || 'Open Provider Portal ↗' )
+			),
+			result && el(
+				'div',
+				{
+					className: 'mds-ui-integration-provider-result is-' + ( result.ok ? 'success' : 'error' ),
+					role: result.ok ? 'status' : 'alert',
+				},
+				el( 'strong', null, result.ok ? '✓ Verified Active: ' : '✗ Connection Test Failed: ' ),
+				result.message || ''
+			),
+			children,
+			actions && el( 'div', { className: 'mds-ui-integration-provider-modal-actions' }, actions )
+		);
+	}
+
 	function SubTabs( { tabs, activeTab, onChange } ) {
 		const list = tabs || [];
 		const handleKeyDown = ( e, index ) => {
@@ -6187,6 +6273,8 @@
 		WorkspaceShell,
 		StandardCard,
 		DataViewWorkspace,
+		IntegrationProviderCard,
+		IntegrationProviderModal,
 		SettingsSection,
 		FieldGroup,
 		SettingsNotice,
