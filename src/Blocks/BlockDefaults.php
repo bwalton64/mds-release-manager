@@ -80,6 +80,7 @@ final class BlockDefaults {
 		$keys = array(
 			'release-meta'       => array( 'metaStyles', 'items' ),
 			'release-links'      => array( 'linkStyles', 'items', 'newTab', 'buyNowMode' ),
+			'release-player'     => array( 'showArtwork', 'showMeta' ),
 			'artist-discography' => array( 'tableStyles', 'style', 'view', 'perPage' ),
 		);
 		foreach ( $all as $slug => $settings ) {
@@ -89,6 +90,12 @@ final class BlockDefaults {
 			foreach ( $settings as $key => $value ) {
 				if ( ! in_array( $key, $keys[ $slug ], true ) ) {
 					return self::invalid();
+				}
+				if ( 'release-player' === $slug ) {
+					if ( ! is_bool( $value ) ) {
+						return self::invalid();
+					}
+					continue;
 				}
 				if ( 'newTab' === $key ) {
 					if ( ! is_bool( $value ) ) {
@@ -274,6 +281,7 @@ final class BlockDefaults {
 		$names = array(
 			'mds-rs/release-meta'       => 'release-meta',
 			'mds-rs/release-links'      => 'release-links',
+			'mds-rs/release-player'     => 'release-player',
 			'mds-rs/artist-discography' => 'artist-discography',
 		);
 		$name  = $block['blockName'] ?? '';
@@ -293,6 +301,9 @@ final class BlockDefaults {
 	 */
 	public static function resolve( string $slug, array $attributes ): array {
 		$defaults = self::get( $slug );
+		if ( 'release-player' === $slug ) {
+			return array_merge( $defaults, array_filter( $attributes, static fn( $value ) => null !== $value && '' !== $value ) );
+		}
 		if ( 'release-meta' === $slug ) {
 			unset( $attributes['metaStyles'], $attributes['styles'] );
 		} elseif ( 'release-links' === $slug ) {

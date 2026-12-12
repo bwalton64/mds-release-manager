@@ -173,12 +173,13 @@ final class SettingsApi {
 		$screen = sanitize_key( (string) ( $params['screen'] ?? $request->get_param( 'screen' ) ) );
 		$input  = isset( $params['preferences'] ) && is_array( $params['preferences'] ) ? $params['preferences'] : array();
 		$layout = array(
-			'columns'   => 1 === absint( $input['columns'] ?? 2 ) ? 1 : 2,
-			'order'     => self::sanitize_layout_ids( $input['order'] ?? array() ),
-			'collapsed' => self::sanitize_layout_ids( $input['collapsed'] ?? array() ),
+			'columns'    => 1 === absint( $input['columns'] ?? 2 ) ? 1 : 2,
+			'order'      => self::sanitize_layout_ids( $input['order'] ?? array() ),
+			'groupOrder' => self::sanitize_layout_ids( $input['groupOrder'] ?? array() ),
+			'collapsed'  => self::sanitize_layout_ids( $input['collapsed'] ?? array() ),
 		);
 
-		if ( '' === $screen || empty( $layout['order'] ) ) {
+		if ( '' === $screen || ( empty( $layout['order'] ) && empty( $layout['groupOrder'] ) ) ) {
 			return new WP_REST_Response(
 				array( 'message' => __( 'A valid screen and layout are required.', 'mds-release-studio' ) ),
 				400
@@ -208,9 +209,10 @@ final class SettingsApi {
 			return array();
 		}
 		return array(
-			'columns'   => 1 === absint( $stored['columns'] ?? 2 ) ? 1 : 2,
-			'order'     => self::sanitize_layout_ids( $stored['order'] ?? array() ),
-			'collapsed' => self::sanitize_layout_ids( $stored['collapsed'] ?? array() ),
+			'columns'    => 1 === absint( $stored['columns'] ?? 2 ) ? 1 : 2,
+			'order'      => self::sanitize_layout_ids( $stored['order'] ?? array() ),
+			'groupOrder' => self::sanitize_layout_ids( $stored['groupOrder'] ?? array() ),
+			'collapsed'  => self::sanitize_layout_ids( $stored['collapsed'] ?? array() ),
 		);
 	}
 
@@ -533,14 +535,15 @@ final class SettingsApi {
 					'mds-rs-cpt-host',
 					'mdsRsCptHost',
 					array(
-						'postId'    => $post_id,
-						'postType'  => (string) $screen->post_type,
-						'postTitle' => $post_title,
-						'upc'       => $upc,
-						'version'   => MDS_RS_VERSION,
-						'env'       => self::detect_env(),
-						'iconSvg'   => BrandIcon::svg(),
-						'overview'  => array( 'readiness' => $readiness ),
+						'postId'         => $post_id,
+						'postType'       => (string) $screen->post_type,
+						'postTitle'      => $post_title,
+						'upc'            => $upc,
+						'version'        => MDS_RS_VERSION,
+						'env'            => self::detect_env(),
+						'iconSvg'        => BrandIcon::svg(),
+						'overview'       => array( 'readiness' => $readiness ),
+						'preferencePath' => '/mds/v1/settings-layout',
 					)
 				);
 				do_action( 'mds_rs_cpt_enqueue', (string) $screen->post_type, $post_id, 'mds-rs-cpt-host' );

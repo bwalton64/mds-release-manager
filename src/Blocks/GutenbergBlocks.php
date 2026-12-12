@@ -254,6 +254,44 @@ final class GutenbergBlocks {
 		);
 		self::register_release_block( 'release-meta', 'render_gutenberg_release_meta' );
 		self::register_release_block( 'release-links', 'render_gutenberg_release_links' );
+
+		$player_edit = MDS_RS_PATH . 'blocks/release-player/edit.js';
+		$player_style = MDS_RS_PATH . 'css/release-player.css';
+		if ( file_exists( $player_edit ) ) {
+			wp_register_script(
+				'mds-rs-release-player-editor',
+				MDS_RS_URL . 'blocks/release-player/edit.js',
+				array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-server-side-render', 'wp-i18n' ),
+				(string) filemtime( $player_edit ),
+				true
+			);
+		}
+		if ( file_exists( $player_style ) ) {
+			wp_register_style(
+				'mds-rs-release-player',
+				MDS_RS_URL . 'css/release-player.css',
+				array(),
+				(string) filemtime( $player_style )
+			);
+		}
+		register_block_type(
+			MDS_RS_PATH . 'blocks/release-player',
+			array(
+				'render_callback' => array( self::class, 'render_gutenberg_release_player' ),
+			)
+		);
+	}
+
+	/**
+	 * Render the baseline Release Player.
+	 *
+	 * @param array<string, mixed> $attributes Block attributes.
+	 * @param string               $_content   Saved block content.
+	 * @param \WP_Block|null       $block      Current block.
+	 * @return string
+	 */
+	public static function render_gutenberg_release_player( array $attributes, string $_content = '', ?\WP_Block $block = null ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed, Generic.CodeAnalysis.UnusedFunctionParameter.FoundInExtendedClassAfterLastUsed -- WordPress callback signature.
+		return ReleasePlayer::render( $attributes, $block );
 	}
 
 	/**

@@ -412,7 +412,7 @@ final class Assets {
 						array_merge(
 							$release_types,
 							array_map(
-								static fn( $term ): string => (string) $ters->name,
+								static fn( $term ): string => (string) $term->name,
 								$terms
 							)
 						)

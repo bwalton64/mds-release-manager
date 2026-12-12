@@ -757,12 +757,12 @@ final class AdminInterface {
 		$release_types = array();
 		if ( is_array( $args['all_formats'] ) ) {
 			foreach ( $args['all_formats'] as $term ) {
-				if ( 0 !== (int) $ters->parent || ! in_array( $ters->name, \MDS\ReleaseStudio\Core\ReleaseModel::MDS_RS_FORMATS, true ) ) {
+				if ( 0 !== (int) $term->parent || ! in_array( $term->name, \MDS\ReleaseStudio\Core\ReleaseModel::MDS_RS_FORMATS, true ) ) {
 					continue;
 				}
 				$release_types[] = array(
-					'id'   => (int) $ters->term_id,
-					'name' => (string) $ters->name,
+					'id'   => (int) $term->term_id,
+					'name' => (string) $term->name,
 				);
 			}
 		}
@@ -775,8 +775,8 @@ final class AdminInterface {
 		$media_formats = array();
 		foreach ( (array) $args['all_media_formats'] as $term ) {
 			$media_formats[] = array(
-				'slug' => (string) $ters->slug,
-				'name' => (string) $ters->name,
+				'slug' => (string) $term->slug,
+				'name' => (string) $term->name,
 			);
 		}
 

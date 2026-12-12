@@ -117,8 +117,8 @@
 	flex-direction: column;
 	overflow: hidden;
 	border: 1px solid var(--mds-theme-border, rgba(0, 0, 0, .16));
-	border-radius: 10px;
-	background: var(--mds-theme-surface, #fff);
+	border-radius: var(--mds-discography-card-radius, 10px);
+	background: var(--mds-discography-card-background, var(--mds-theme-surface, #fff));
 	box-shadow: 0 4px 18px rgba(0, 0, 0, .08);
 }
 .mds-discography__card-cover {

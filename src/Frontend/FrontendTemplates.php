@@ -241,7 +241,7 @@ final class FrontendTemplates {
 				'component_order' => TemplateDefaults::normalize_release_component_order( $tpl['component_order'] ?? null ),
 				'style'           => TemplateDefaults::get_release_style_attribute(),
 				'meta_html'       => ( ! empty( $tpl['show_meta'] ) && ! $has_meta ) ? self::render_fallback_block( 'mds-rs/release-meta', array( 'releaseId' => $post->ID ) ) : '',
-				'player_html'     => ( ! empty( $tpl['show_player'] ) && ! $has_player ) ? self::render_basic_audio( $post->ID ) : '',
+				'player_html'     => ( ! empty( $tpl['show_player'] ) && ! $has_player ) ? self::render_fallback_block( 'mds-rs/release-player', array( 'releaseId' => $post->ID ) ) : '',
 				'links_html'      => ( ! empty( $tpl['show_links'] ) && ! $has_links ) ? self::render_fallback_block( 'mds-rs/release-links', array( 'releaseId' => $post->ID ) ) : '',
 			);
 
@@ -267,23 +267,6 @@ final class FrontendTemplates {
 				'innerHTML'    => '',
 				'innerContent' => array(),
 			)
-		);
-	}
-
-	/**
-	 * Render the baseline WordPress-native audio preview.
-	 *
-	 * @param int $post_id Release post ID.
-	 * @return string
-	 */
-	private static function render_basic_audio( int $post_id ): string {
-		$audio_url = esc_url( (string) get_post_meta( $post_id, 'audio_preview_url', true ) );
-		if ( '' === $audio_url ) {
-			return '';
-		}
-		return sprintf(
-			'<audio class="mds-release-audio" controls preload="metadata" src="%s"></audio>',
-			$audio_url
 		);
 	}
 

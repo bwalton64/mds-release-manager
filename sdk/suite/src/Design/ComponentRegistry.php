@@ -61,6 +61,13 @@ final class ComponentRegistry {
 	public static function all(): array {
 		$components = apply_filters( 'mds_design_studio_components', self::$components );
 		$components = is_array( $components ) ? $components : array();
+		$managed_blocks = array();
+		foreach ( $components as $component ) {
+			$block_name = (string) ( $component['block_name'] ?? '' );
+			if ( ! empty( $component['managed'] ) && '' !== $block_name ) {
+				$managed_blocks[ $block_name ] = true;
+			}
+		}
 
 		$registry = class_exists( '\WP_Block_Type_Registry' )
 			? \WP_Block_Type_Registry::get_instance()
@@ -71,12 +78,17 @@ final class ComponentRegistry {
 				if ( ! preg_match( '/^mds(?:-|\/)/', $name ) || ! is_object( $block_type ) ) {
 					continue;
 				}
+				$slug = substr( (string) strrchr( $name, '/' ), 1 );
+				if ( isset( $managed_blocks[ $name ] ) || $slug && self::has_managed_block_slug( $components, $slug ) ) {
+					continue;
+				}
 				$id = sanitize_key( str_replace( '/', '-', $name ) );
 				if ( isset( $components[ $id ] ) ) {
 					continue;
 				}
 				$namespace = explode( '/', $name, 2 )[0];
 				$title     = isset( $block_type->title ) ? (string) $block_type->title : self::humanize( $name );
+				$excluded  = 'mds-docs' === $namespace;
 				$components[ $id ] = array(
 					'id'          => $id,
 					'block_name'  => $name,
@@ -86,14 +98,50 @@ final class ComponentRegistry {
 					'type'        => 'block',
 					'managed'     => false,
 					'discovered'  => true,
+					'excluded'    => $excluded,
+					'availability'=> $excluded ? 'excluded' : 'pending',
 					'description' => 'Discovered from an active MDS companion block.',
 					'fields'      => array(),
 				);
 			}
 		}
 
+		$components = self::deduplicate( $components );
 		ksort( $components );
 		return $components;
+	}
+
+	/**
+	 * Collapse duplicate registrations for the same Gutenberg block.
+	 *
+	 * Managed registrations take precedence over active-block discovery.
+	 * Template and service components remain keyed by their stable ID.
+	 *
+	 * @param array<string, array<string, mixed>> $components Registered and discovered components.
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function deduplicate( array $components ): array {
+		$unique = array();
+		$blocks = array();
+		foreach ( $components as $id => $component ) {
+			$block_name = (string) ( $component['block_name'] ?? '' );
+			$key        = '' !== $block_name ? 'block:' . $block_name : 'id:' . (string) $id;
+			$managed    = ! empty( $component['managed'] );
+			$existing   = $unique[ $key ] ?? null;
+
+			if ( ! is_array( $existing ) || ( $managed && empty( $existing['managed'] ) ) ) {
+				$unique[ $key ] = $component;
+			}
+		}
+
+		foreach ( $unique as $component ) {
+			$id = sanitize_key( (string) ( $component['id'] ?? '' ) );
+			if ( '' !== $id ) {
+				$blocks[ $id ] = $component;
+			}
+		}
+
+		return $blocks;
 	}
 
 	/**
@@ -105,6 +153,9 @@ final class ComponentRegistry {
 		$result = array();
 		foreach ( self::all() as $definition ) {
 			$public = $definition;
+			$public['availability'] = ! empty( $definition['managed'] )
+				? 'managed'
+				: (string) ( $definition['availability'] ?? 'pending' );
 			foreach ( array( 'get_callback', 'save_callback', 'preview_callback', 'sanitize_callback' ) as $callback ) {
 				unset( $public[ $callback ] );
 			}
@@ -153,5 +204,22 @@ final class ComponentRegistry {
 	private static function humanize( string $value ): string {
 		$value = preg_replace( '/^mds[-_]/', '', $value, 1 );
 		return ucwords( trim( (string) preg_replace( '/[-_\\/]+/', ' ', $value ) ) );
+	}
+
+	/**
+	 * Determine whether a managed component already owns a legacy block slug.
+	 *
+	 * @param array<string, array<string, mixed>> $components Registered components.
+	 * @param string                              $slug       Block slug.
+	 * @return bool
+	 */
+	private static function has_managed_block_slug( array $components, string $slug ): bool {
+		foreach ( $components as $component ) {
+			$block_name = (string) ( $component['block_name'] ?? '' );
+			if ( ! empty( $component['managed'] ) && $block_name && substr( (string) strrchr( $block_name, '/' ), 1 ) === $slug ) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

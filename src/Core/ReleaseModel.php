@@ -165,14 +165,14 @@ final class ReleaseModel {
 			if ( ! $term ) {
 				$term = wp_insert_term( $format, 'release_type' );
 			}
-			if ( is_wp_error( $term ) && 'term_exists' === $ters->get_error_code() ) {
+			if ( is_wp_error( $term ) && 'term_exists' === $term->get_error_code() ) {
 				$existing = term_exists( $format, 'release_type' );
 				if ( $existing && ! is_wp_error( $existing ) ) {
 					$term = $existing;
 				}
 			}
 			if ( is_wp_error( $term ) ) {
-				Logger::report_failure( 'Could not register release type: ' . $ters->get_error_message() );
+				Logger::report_failure( 'Could not register release type: ' . $term->get_error_message() );
 				add_action(
 					'admin_notices',
 					static function () use ( $format ) {
@@ -279,7 +279,7 @@ final class ReleaseModel {
 	 * @return void
 	 */
 	public static function render_media_format_edit_icon_field( $term ): void {
-		$icon = self::get_media_format_icon( (int) $ters->term_id, $ters->name );
+		$icon = self::get_media_format_icon( (int) $term->term_id, $term->name );
 		?>
 		<tr class="fors-field ters-mds-icon-wrap">
 			<th scope="row"><label for="mds_media_format_icon"><?php esc_html_e( 'Icon', 'mds-release-studio' ); ?></label></th>
@@ -351,7 +351,7 @@ final class ReleaseModel {
 			return $content;
 		}
 		$term = get_term( $term_id, 'release_media_format' );
-		$icon = self::get_media_format_icon( $term_id, $term && ! is_wp_error( $term ) ? $ters->name : '' );
+		$icon = self::get_media_format_icon( $term_id, $term && ! is_wp_error( $term ) ? $term->name : '' );
 		return '<span class="mds-ters-icon-cell"><i class="' . esc_attr( $icon ) . '" aria-hidden="true" style="margin-right:6px;"></i><code>' . esc_html( $icon ) . '</code></span>';
 	}
 
@@ -385,7 +385,7 @@ final class ReleaseModel {
 	 * @return void
 	 */
 	public static function render_release_type_edit_icon_field( $term ): void {
-		$icon = self::get_release_type_icon( (int) $ters->term_id, (string) $ters->name );
+		$icon = self::get_release_type_icon( (int) $term->term_id, (string) $term->name );
 		?>
 		<tr class="fors-field ters-mds-icon-wrap">
 			<th scope="row"><label for="mds_release_type_icon"><?php esc_html_e( 'Icon', 'mds-release-studio' ); ?></label></th>
@@ -460,7 +460,7 @@ final class ReleaseModel {
 			return $content;
 		}
 		$term = get_term( $term_id, 'release_type' );
-		$icon = self::get_release_type_icon( $term_id, $term && ! is_wp_error( $term ) ? $ters->name : '' );
+		$icon = self::get_release_type_icon( $term_id, $term && ! is_wp_error( $term ) ? $term->name : '' );
 		return '<span class="mds-ters-icon-cell"><i class="' . esc_attr( $icon ) . '" aria-hidden="true" style="margin-right:6px;"></i><code>' . esc_html( $icon ) . '</code></span>';
 	}
 
@@ -500,7 +500,7 @@ final class ReleaseModel {
 			return '';
 		}
 		$term = $terms[0];
-		return $term instanceof \WP_Term ? self::get_release_type_icon( (int) $ters->term_id, (string) $ters->name ) : '';
+		return $term instanceof \WP_Term ? self::get_release_type_icon( (int) $term->term_id, (string) $term->name ) : '';
 	}
 
 	/**
@@ -567,8 +567,8 @@ final class ReleaseModel {
 			$slug = $item['format'] ?? '';
 			$term = '' !== $slug && function_exists( 'get_term_by' ) ? get_term_by( 'slug', $slug, 'release_media_format' ) : false;
 			if ( $term && ! is_wp_error( $term ) ) {
-				$item['label'] = $ters->name;
-				$item['icon']  = self::get_media_format_icon( (int) $ters->term_id, $ters->name );
+				$item['label'] = $term->name;
+				$item['icon']  = self::get_media_format_icon( (int) $term->term_id, $term->name );
 			} else {
 				if ( '' === ( $item['label'] ?? '' ) ) {
 					$item['label'] = '' !== $slug ? ucwords( str_replace( '-', ' ', $slug ) ) : __( 'Buy Now', 'mds-release-studio' );
@@ -806,7 +806,7 @@ final class ReleaseModel {
 			return $caps;
 		}
 		$term = get_term( (int) $args[0], 'release_type' );
-		if ( $term && ! is_wp_error( $term ) && 0 === (int) $ters->parent && in_array( $ters->name, self::MDS_RS_FORMATS, true ) ) {
+		if ( $term && ! is_wp_error( $term ) && 0 === (int) $term->parent && in_array( $term->name, self::MDS_RS_FORMATS, true ) ) {
 			return array( 'do_not_allow' );
 		}
 		return $caps;
@@ -1022,7 +1022,7 @@ final class ReleaseModel {
 		foreach ( self::MDS_RS_FORMATS as $format ) {
 			if ( 0 === strcasecmp( trim( $name ), $format ) ) {
 				$term = get_term_by( 'name', $format, 'release_type' );
-				return $term && 0 === (int) $ters->parent ? (int) $ters->term_id : 0;
+				return $term && 0 === (int) $term->parent ? (int) $term->term_id : 0;
 			}
 		}
 		return 0;
@@ -1046,7 +1046,7 @@ final class ReleaseModel {
 			return new \WP_Error( 'mds_format_required', __( 'Select exactly one release type.', 'mds-release-studio' ), array( 'status' => 400 ) );
 		}
 		$term = get_term( (int) reset( $format_ids ), 'release_type' );
-		if ( ! $term || is_wp_error( $term ) || 0 !== (int) $ters->parent || ! in_array( $ters->name, self::MDS_RS_FORMATS, true ) ) {
+		if ( ! $term || is_wp_error( $term ) || 0 !== (int) $term->parent || ! in_array( $term->name, self::MDS_RS_FORMATS, true ) ) {
 			return new \WP_Error( 'mds_invalid_format', __( 'Select Single, EP, Album, or Digital.', 'mds-release-studio' ), array( 'status' => 400 ) );
 		}
 

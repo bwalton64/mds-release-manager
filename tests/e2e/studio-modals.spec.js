@@ -24,14 +24,14 @@ async function verifyUnifiedStudio(page, postTitle, minGroups = 3, minNavItems =
 
 	try {
 		const btn = page.locator('.mds-ui-toolkit-trigger').first();
-		await expect(btn, 'MDS Toolkit trigger visible').toBeVisible({ timeout: 10000 });
+		await expect(btn, 'Backstage Toolkit trigger visible').toBeVisible({ timeout: 10000 });
 		const hasTriggerIcon = (await btn.locator('.mds-ui-toolkit-trigger-logo svg').count()) > 0;
-		expect(hasTriggerIcon, 'MDS Toolkit trigger has the brand logo').toBe(true);
+		expect(hasTriggerIcon, 'Backstage Toolkit trigger has the brand logo').toBe(true);
 
 		await btn.click();
 		const frame = page.locator('.mds-ui-app-modal-frame').first();
-		await expect(frame, `MDS Toolkit opens unified ${postTitle}`).toBeVisible({ timeout: 8000 });
-		await expect(frame.locator('.mds-ui-app-modal-title'), 'Unified Toolkit title').toHaveText('MDS Toolkit');
+		await expect(frame, `Backstage Toolkit opens unified ${postTitle}`).toBeVisible({ timeout: 8000 });
+		await expect(frame.locator('.mds-ui-app-modal-title'), 'Unified Toolkit title').toHaveText('Backstage Toolkit');
 
 		// 1. Flush-docked sidebar exists inside AppModalShell, and NO nested legacy sidebar inside <main>
 		const dockedNavCount = await frame.locator('.mds-ui-app-modal-body > nav.mds-ui-app-modal-nav').count();

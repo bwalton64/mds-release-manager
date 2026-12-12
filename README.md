@@ -1,4 +1,4 @@
-# Release Studio
+# MDS Release Studio
 
 Rudimentary WordPress catalog core for Artists, Releases, basic discography, streaming links, and standard audio previews. The visible workspace and backend identity are both **Release Studio** (`mds-release-studio`).
 

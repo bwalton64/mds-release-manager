@@ -86,5 +86,5 @@ check_defaults( array( 'top' => '3px' ) === $result['style']['spacing']['padding
 $invalid = array( 'release-meta' => array( 'metaStyles' => array( 'color' => 'red;display:none' ) ) );
 check_defaults( BlockDefaults::validate( $invalid ) instanceof WP_Error, 'Invalid style values must be rejected.' );
 check_defaults( BlockDefaults::validate( array( 'release-links' => array( 'newTab' => 'false' ) ) ) instanceof WP_Error, 'Invalid boolean values must be rejected.' );
-check_defaults( BlockDefaults::validate( array( 'release-player' => array() ) ) instanceof WP_Error, 'Enhanced Release Player defaults must be client-owned.' );
+check_defaults( true === BlockDefaults::validate( array( 'release-player' => array( 'showArtwork' => true, 'showMeta' => false ) ) ), 'Baseline Release Player behavior defaults validate.' );
 echo "Block defaults checks passed.\n";

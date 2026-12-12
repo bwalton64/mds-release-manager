@@ -14,9 +14,20 @@
 	const { createElement: el } = wp.element;
 	const cfg = window.mdsRsCptHost;
 	const RecordToolkit = window.MdsAdminUi.RecordToolkit;
+	const registry = window.MdsExtensionRegistry;
+	let root;
+	let unsubscribe;
+
+	function toolkitConfig() {
+		const registered = registry && typeof registry.getToolkitConfig === 'function'
+			? registry.getToolkitConfig( 'release-studio' )
+			: null;
+		return registered && Object.keys( registered ).length ? registered : null;
+	}
 
 	function mount() {
-		if ( ! RecordToolkit ) {
+		const toolkit = toolkitConfig();
+		if ( ! RecordToolkit || ! toolkit ) {
 			return;
 		}
 		const anchor = document.querySelector( '.wrap .page-title-action' ) || document.querySelector( '.wrap h1' );
@@ -24,19 +35,29 @@
 			const host = document.createElement( 'span' );
 			host.id = 'mds-rs-cpt-host-mount';
 			anchor.insertAdjacentElement( 'afterend', host );
+			root = wp.element.createRoot ? wp.element.createRoot( host ) : null;
+		}
+		if ( root || document.getElementById( 'mds-rs-cpt-host-mount' ) ) {
 			const app = el( RecordToolkit, {
 				hostNamespaces: Array.isArray( cfg.modalHosts ) && cfg.modalHosts.length
 					? cfg.modalHosts
 					: [ 'release-studio' ],
+				mode: 'modal',
 				postId: cfg.postId,
 				postType: cfg.postType,
 				postTitle: cfg.postTitle,
 				upc: cfg.upc,
-				iconSvg: cfg.iconSvg,
+				iconSvg: toolkit.iconSvg || '',
 				overview: cfg.overview,
-				triggerLabel: 'MDS Toolkit',
+				triggerLabel: toolkit.triggerLabel || toolkit.title || 'Toolkit',
+				screenId: ( toolkit.id || 'toolkit' ) + '-' + cfg.postType,
+				preferencePath: toolkit.preferencePath || cfg.preferencePath || '',
 			} );
-			wp.element.createRoot ? wp.element.createRoot( host ).render( app ) : wp.element.render( app, host );
+			if ( root ) {
+				root.render( app );
+			} else {
+				wp.element.render( app, document.getElementById( 'mds-rs-cpt-host-mount' ) );
+			}
 		}
 
 		const moveChecklistInline = () => {
@@ -58,7 +79,7 @@
 					Panel,
 					{
 						name: 'mds-rs-studio-panel',
-						title: 'MDS Toolkit',
+						title: toolkit.triggerLabel || toolkit.title || 'Toolkit',
 						className: 'mds-rs-studio-doc-panel',
 					},
 					el( RecordToolkit, {
@@ -67,14 +88,27 @@
 						postType: cfg.postType,
 						postTitle: cfg.postTitle,
 						upc: cfg.upc,
-						iconSvg: cfg.iconSvg,
+						iconSvg: toolkit.iconSvg || '',
 						overview: cfg.overview,
-						triggerLabel: 'MDS Toolkit',
+						triggerLabel: toolkit.triggerLabel || toolkit.title || 'Toolkit',
+						screenId: ( toolkit.id || 'toolkit' ) + '-' + cfg.postType,
+						preferencePath: toolkit.preferencePath || cfg.preferencePath || '',
 					} )
 				),
 			} );
 		}
 	}
 
-	'loading' === document.readyState ? document.addEventListener( 'DOMContentLoaded', mount ) : mount();
+	const boot = () => {
+		mount();
+		if ( ! toolkitConfig() && registry && typeof registry.subscribe === 'function' ) {
+			unsubscribe = registry.subscribe( () => {
+				if ( toolkitConfig() ) {
+					unsubscribe && unsubscribe();
+					mount();
+				}
+			} );
+		}
+	};
+	'loading' === document.readyState ? document.addEventListener( 'DOMContentLoaded', boot ) : boot();
 } )( window.wp );

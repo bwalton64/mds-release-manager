@@ -1,4 +1,4 @@
-=== Release Studio ===
+=== MDS Release Studio ===
 Contributors: bwalton64
 Tags: music, discography, artists, releases, streaming
 Requires at least: 7.0

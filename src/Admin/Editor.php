@@ -161,7 +161,7 @@ final class Editor {
 
 		if ( in_array( $cap, array( 'edit_term', 'delete_term', 'assign_term' ), true ) && isset( $args[0] ) ) {
 			$term = get_term( (int) $args[0] );
-			if ( $term && ! is_wp_error( $term ) && in_array( $ters->taxonomy, self::SPOKE_READONLY_TAXONOMIES, true ) ) {
+			if ( $term && ! is_wp_error( $term ) && in_array( $term->taxonomy, self::SPOKE_READONLY_TAXONOMIES, true ) ) {
 				return array( 'do_not_allow' );
 			}
 		}

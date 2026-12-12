@@ -175,7 +175,7 @@
 		// Clean Light (6)
 		{ id: 'clean-light', group: 'Clean Light', label: 'Clean Light', header_bg: '#f8fafc', header_text: '#0f172a', accent_color: '#1d4ed8', accent_hover: '#1e40af', surface_bg: '#ffffff', border_color: '#cbd5e1', border_radius: '12px' },
 		{ id: 'paper-ink', group: 'Clean Light', label: 'Paper & Ink', header_bg: '#f5f5f4', header_text: '#1c1917', accent_color: '#292524', accent_hover: '#0c0a09', surface_bg: '#ffffff', border_color: '#d6d3d1', border_radius: '4px' },
-		{ id: 'wars-parchment', group: 'Clean Light', label: 'Warm Parchment', header_bg: '#fef9c3', header_text: '#422006', accent_color: '#854d0e', accent_hover: '#713f12', surface_bg: '#fffdf7', border_color: '#e7dcc6', border_radius: '6px' },
+		{ id: 'warm-parchment', group: 'Clean Light', label: 'Warm Parchment', header_bg: '#fef9c3', header_text: '#422006', accent_color: '#854d0e', accent_hover: '#713f12', surface_bg: '#fffdf7', border_color: '#e7dcc6', border_radius: '6px' },
 		{ id: 'studio-frost', group: 'Clean Light', label: 'Studio Frost', header_bg: '#e0f2fe', header_text: '#0c4a6e', accent_color: '#0369a1', accent_hover: '#075985', surface_bg: '#ffffff', border_color: '#bae6fd', border_radius: '12px' },
 		{ id: 'mint-editorial', group: 'Clean Light', label: 'Mint Editorial', header_bg: '#ecfdf5', header_text: '#064e3b', accent_color: '#047857', accent_hover: '#065f46', surface_bg: '#ffffff', border_color: '#a7f3d0', border_radius: '6px' },
 		{ id: 'rose-quartz', group: 'Clean Light', label: 'Rose Quartz', header_bg: '#fff1f2', header_text: '#4c0519', accent_color: '#9f1239', accent_hover: '#881337', surface_bg: '#ffffff', border_color: '#fecdd3', border_radius: '12px' },
@@ -2506,12 +2506,14 @@
 	 * Canonical methods:
 	 * - `registerDashboardWidget( core, { id, title, icon, order, render } )`
 	 * - `registerSettingsTab( core, { id, label, order, render } )`
-	 * - `registerCptModal( core, { id, label, icon, order, postTypes, render } )`
+	 * - `registerCptModal( core, { id, label, icon, order, postTypes, group, render } )`
+	 * - `registerToolkitConfig( core, { title, triggerLabel, iconSvg, contexts } )`
+	 * - `getToolkitConfig( core )`
 	 * - `registerEditorTab( core, { id, label, title, order, priority, postTypes, render } )`
 	 * - `getEditorTabs( core, postType )`
 	 * - `subscribeEditorTabs( core, postType, fn )`
 	 */
-	const extStore = { dashboard: {}, settings: {}, cpt: {}, editor: {}, notices: {}, contributions: {} };
+	const extStore = { dashboard: {}, settings: {}, cpt: {}, editor: {}, notices: {}, contributions: {}, toolkit: {} };
 	const extListeners = new Set();
 	function notifyExt() {
 		extListeners.forEach( ( fn ) => fn() );
@@ -2535,6 +2537,23 @@
 	}
 	function readExt( bucket, core ) {
 		return ( extStore[ bucket ][ core ] || [] ).slice();
+	}
+
+	function registerToolkitConfig( core, config ) {
+		if ( ! core || ! config || 'object' !== typeof config ) {
+			return;
+		}
+		extStore.toolkit[ String( core ) ] = Object.assign( {}, extStore.toolkit[ String( core ) ] || {}, config, {
+			contexts: Array.isArray( config.contexts )
+				? config.contexts.slice()
+				: ( config.contexts && 'object' === typeof config.contexts ? Object.assign( {}, config.contexts ) : {} ),
+		} );
+		notifyExt();
+	}
+
+	function getToolkitConfig( core ) {
+		const config = extStore.toolkit[ String( core || '' ) ] || null;
+		return config ? Object.assign( {}, config ) : {};
 	}
 
 	function normalizeContribution( contribution ) {
@@ -2641,6 +2660,8 @@
 		getBackplaneTabs: () => readExt( 'settings', 'system-manager' ),
 		registerCptModal: ( core, modal ) => upsertExt( 'cpt', core, modal ),
 		getCptModals: ( core, postType ) => readExt( 'cpt', core ).filter( ( m ) => ! postType || ! Array.isArray( m.postTypes ) || m.postTypes.includes( postType ) ),
+		registerToolkitConfig,
+		getToolkitConfig,
 		registerEditorTab,
 		getEditorTabs,
 		subscribeEditorTabs,
@@ -3494,6 +3515,144 @@
 	 * - SemVer version badge, WCAG AA environment pill, approved tier pill, ghost header actions
 	 * - Built-in WCAG 2.4.7 Tab/Shift+Tab focus trap, Escape close, and return-focus on close
 	 */
+	function normalizeToolkitGroupOrder( groupIds, requestedOrder = [] ) {
+		const available = Array.from( new Set( ( Array.isArray( groupIds ) ? groupIds : [] ).filter( Boolean ).map( String ) ) );
+		const requested = Array.isArray( requestedOrder ) ? requestedOrder.map( String ) : [];
+		return requested.filter( ( id, index ) => available.includes( id ) && requested.indexOf( id ) === index )
+			.concat( available.filter( ( id ) => ! requested.includes( id ) ) );
+	}
+
+	function moveToolkitGroupOrder( order, groupId, targetOrDirection ) {
+		const next = ( Array.isArray( order ) ? order : [] ).slice();
+		const from = next.indexOf( groupId );
+		if ( from < 0 ) {
+			return next;
+		}
+		let to = typeof targetOrDirection === 'number'
+			? Math.max( 0, Math.min( next.length - 1, from + targetOrDirection ) )
+			: next.indexOf( String( targetOrDirection ) );
+		if ( 'home' === targetOrDirection ) {
+			to = 0;
+		} else if ( 'end' === targetOrDirection ) {
+			to = next.length - 1;
+		}
+		if ( to < 0 || to === from ) {
+			return next;
+		}
+		next.splice( from, 1 );
+		next.splice( to, 0, groupId );
+		return next;
+	}
+
+	function ToolkitNavigation( { title = 'Toolkit', navItems = [], navGroups = [], activeNav, onNavChange } ) {
+		const hasItems = Array.isArray( navItems ) && navItems.length > 0;
+		const hasGroups = Array.isArray( navGroups ) && navGroups.length > 0;
+		if ( ! hasItems && ! hasGroups ) {
+			return null;
+		}
+		const renderNavButton = ( item ) => el(
+			'button',
+			{
+				key: item.id,
+				type: 'button',
+				role: 'tab',
+				'aria-selected': activeNav === item.id ? 'true' : 'false',
+				className: 'mds-ui-app-modal-nav-btn' + ( activeNav === item.id ? ' is-active' : '' ),
+				onClick: () => onNavChange && onNavChange( item.id ),
+			},
+			item.ai && el( AiIcon, { size: 15 } ),
+			! item.ai && item.faIcon && el( StudioIcon, { name: item.faIcon, size: 15 } ),
+			! item.ai && ! item.faIcon && item.icon && el( 'span', { className: 'dashicons ' + item.icon, 'aria-hidden': 'true', style: { fontSize: '15px', width: '15px', height: '15px' } } ),
+			el( 'span', { style: { flex: 1 } }, item.label ),
+			item.badge && el( 'span', { className: 'mds-ui-nav-count' }, item.badge ),
+			item.tier && el( TierBadge, { tier: item.tier, unlocked: item.unlocked } )
+		);
+		return el(
+			'nav',
+			{
+				className: 'mds-ui-app-modal-nav',
+				role: 'tablist',
+				'aria-orientation': 'vertical',
+				'aria-label': title + ' sections',
+			},
+			navItems.map( renderNavButton ),
+			navGroups.map( ( group ) => {
+				const id = group.id || group.heading || 'group';
+				const collapsed = !! group.collapsed;
+				return el(
+					'section',
+					{
+						key: id,
+						className: 'mds-ui-app-modal-nav-group-wrap' + ( group.dragging ? ' is-dragging' : '' ),
+						'data-group-id': id,
+						onDragOver: ( event ) => {
+							if ( group.onDrop ) {
+								event.preventDefault();
+							}
+						},
+						onDrop: ( event ) => {
+							event.preventDefault();
+							const source = event.dataTransfer && event.dataTransfer.getData( 'text/plain' );
+							if ( source && group.onDrop ) {
+								group.onDrop( source, id );
+							}
+						},
+					},
+					el(
+						'div',
+						{ className: 'mds-ui-app-modal-nav-group' },
+						el(
+							'button',
+							{
+								type: 'button',
+								className: 'mds-ui-app-modal-nav-group-toggle',
+								'aria-expanded': collapsed ? 'false' : 'true',
+								'aria-controls': 'toolkit-group-' + id,
+								onClick: () => group.onToggle && group.onToggle( id ),
+							},
+							el( 'span', { 'aria-hidden': 'true' }, collapsed ? '▸' : '▾' ),
+							group.heading || group.group
+						),
+						el(
+							'button',
+							{
+								type: 'button',
+								className: 'mds-ui-app-modal-nav-group-handle',
+								draggable: true,
+								'aria-label': 'Move ' + ( group.heading || group.group || 'group' ) + '. Use Up and Down arrow keys or drag.',
+								onDragStart: ( event ) => {
+									if ( event.dataTransfer ) {
+										event.dataTransfer.effectAllowed = 'move';
+										event.dataTransfer.setData( 'text/plain', id );
+									}
+									if ( group.onDragStart ) {
+										group.onDragStart( id );
+									}
+								},
+								onDragEnd: () => group.onDragEnd && group.onDragEnd(),
+								onKeyDown: ( event ) => {
+									if ( ! group.onMove ) {
+										return;
+									}
+									if ( 'ArrowUp' === event.key || 'ArrowDown' === event.key || 'Home' === event.key || 'End' === event.key ) {
+										event.preventDefault();
+										group.onMove( id, 'ArrowUp' === event.key ? -1 : ( 'ArrowDown' === event.key ? 1 : ( 'Home' === event.key ? 'home' : 'end' ) ) );
+									}
+								},
+							},
+							'⠿'
+						)
+					),
+					! collapsed && el(
+						'div',
+						{ id: 'toolkit-group-' + id, className: 'mds-ui-app-modal-nav-group-items' },
+						( group.items || [] ).map( renderNavButton )
+					)
+				);
+			} )
+		);
+	}
+
 	function AppModalShell( {
 		isOpen,
 		onClose,
@@ -3588,23 +3747,6 @@
 		const verText = version ? ( String( version ).startsWith( 'v' ) ? String( version ) : 'v' + String( version ) ) : '';
 		const hasGroups = Array.isArray( navGroups ) && navGroups.length > 0;
 		const hasNav = hasGroups || ( Array.isArray( navItems ) && navItems.length > 0 );
-		const renderNavButton = ( item ) => el(
-			'button',
-			{
-				key: item.id,
-				type: 'button',
-				role: 'tab',
-				'aria-selected': activeNav === item.id ? 'true' : 'false',
-				className: 'mds-ui-app-modal-nav-btn' + ( activeNav === item.id ? ' is-active' : '' ),
-				onClick: () => onNavChange && onNavChange( item.id ),
-			},
-			item.ai && el( AiIcon, { size: 15 } ),
-			! item.ai && item.faIcon && el( StudioIcon, { name: item.faIcon, size: 15 } ),
-			! item.ai && ! item.faIcon && item.icon && el( 'span', { className: 'dashicons ' + item.icon, 'aria-hidden': 'true', style: { fontSize: '15px', width: '15px', height: '15px' } } ),
-			el( 'span', { style: { flex: 1 } }, item.label ),
-			item.badge && el( 'span', { className: 'mds-ui-nav-count' }, item.badge ),
-			item.tier && el( TierBadge, { tier: item.tier, unlocked: item.unlocked } )
-		);
 
 		return el(
 			'div',
@@ -3665,18 +3807,13 @@
 				el(
 					'div',
 					{ className: 'mds-ui-app-modal-body' },
-					hasNav && el(
-						'nav',
-						{ className: 'mds-ui-app-modal-nav', role: 'tablist', 'aria-orientation': 'vertical', 'aria-label': ( title || 'Studio' ) + ' sections' },
-						hasGroups
-							? navGroups.map( ( grp ) => el(
-								wp.element.Fragment,
-								{ key: grp.heading || grp.group || 'grp' },
-								( grp.heading || grp.group ) && el( 'div', { className: 'mds-ui-app-modal-nav-group' }, grp.heading || grp.group ),
-								( grp.items || [] ).map( renderNavButton )
-							) )
-							: navItems.map( renderNavButton )
-					),
+					hasNav && el( ToolkitNavigation, {
+						title: title || 'Studio',
+						navItems,
+						navGroups,
+						activeNav,
+						onNavChange,
+					} ),
 					el(
 						'div',
 						{ className: 'mds-ui-app-modal-main', role: 'tabpanel' },
@@ -3790,24 +3927,65 @@
 	}
 
 	/**
-	 * Reusable Release/Artist record Toolkit host.
+	 * Reusable modal/page Toolkit host for global and record contexts.
 	 */
 	function RecordToolkit( {
 		hostNamespaces = [ 'release-studio' ],
+		mode = 'modal',
 		postId,
-		postType,
+		postType = 'global',
 		postTitle,
 		upc,
+		context = {},
+		title = '',
+		triggerLabel = '',
 		iconSvg,
 		overview = null,
 		initialSection = 'overview',
-		triggerLabel = __( 'MDS Toolkit', 'mds-admin-ui' ),
+		screenId = '',
+		storageKey = '',
+		preferencePath = '',
+		preferenceGetPath = '',
+		preferenceSavePath = '',
 	} ) {
 		const [ revision, setRevision ] = useState( 0 );
 		const [ isOpen, setIsOpen ] = useState( false );
-		const storageKey = 'mds-toolkit-active-' + ( postType || 'record' ) + '-' + ( postId || 0 );
+		const [ draggingGroup, setDraggingGroup ] = useState( '' );
+		const namespaces = Array.isArray( hostNamespaces ) ? hostNamespaces : [ hostNamespaces ];
+		const activeStorageKey = storageKey || 'mds-toolkit-active-' + ( postType || 'global' ) + '-' + ( postId || 0 );
+		const preferenceScreenId = screenId || activeStorageKey;
 		const [ activeNav, setActiveNav ] = useState( initialSection || '' );
 		const triggerRef = useRef( null );
+		const renderMode = 'page' === mode ? 'page' : 'modal';
+
+		const toolkitConfig = namespaces.reduce( ( found, namespace ) => {
+			if ( found ) {
+				return found;
+			}
+			const candidate = window.MdsExtensionRegistry && typeof window.MdsExtensionRegistry.getToolkitConfig === 'function'
+				? window.MdsExtensionRegistry.getToolkitConfig( namespace )
+				: {};
+			return candidate && Object.keys( candidate ).length > 0 ? candidate : null;
+		}, null ) || {};
+		const contextConfigs = toolkitConfig.contexts || {};
+		const contextConfig = Array.isArray( contextConfigs )
+			? ( contextConfigs.find( ( item ) => item && ( item.id === postType || item.postType === postType || item.type === postType ) ) || {} )
+			: ( contextConfigs[ postType ] || {} );
+		const toolkitTitle = title || contextConfig.title || toolkitConfig.title || 'Toolkit';
+		const toolkitTriggerLabel = triggerLabel || contextConfig.triggerLabel || toolkitConfig.triggerLabel || toolkitTitle;
+		const toolkitIconSvg = iconSvg || contextConfig.iconSvg || toolkitConfig.iconSvg || '';
+		const toolkitPreferencePath = preferencePath || toolkitConfig.preferencePath || '';
+		const toolkitPreferenceGetPath = preferenceGetPath || toolkitConfig.preferenceGetPath || '';
+		const toolkitPreferenceSavePath = preferenceSavePath || toolkitConfig.preferenceSavePath || '';
+		const toolkitContext = Object.assign( {}, context, {
+			mode: renderMode,
+			contextType: postType || 'global',
+			contextId: postId || context.id || 0,
+			postId: postId || 0,
+			postType: postType || 'global',
+			postTitle: postTitle || '',
+			upc: upc || '',
+		} );
 
 		useEffect( () => {
 			const unsubscribe = [];
@@ -3820,13 +3998,13 @@
 			return () => unsubscribe.forEach( ( fn ) => fn && fn() );
 		}, [] );
 
-		const modals = ( Array.isArray( hostNamespaces ) ? hostNamespaces : [ hostNamespaces ] ).reduce( ( list, namespace ) => {
+		const modals = namespaces.reduce( ( list, namespace ) => {
 			const registered = window.MdsExtensionRegistry
 				? window.MdsExtensionRegistry.getCptModals( namespace, postType )
 				: [];
 			return list.concat( registered || [] );
 		}, [] );
-		const legacySections = ( window.MdsStudioRegistry ? window.MdsStudioRegistry.getSections( postType ) : [] )
+		const legacySections = ( 'global' !== postType && window.MdsStudioRegistry ? window.MdsStudioRegistry.getSections( postType ) : [] )
 			.filter( ( section ) => {
 				const group = String( section.group || section.label || '' ).toLowerCase();
 				return ! modals.some( ( modal ) => {
@@ -3856,30 +4034,80 @@
 			} )
 			.sort( ( a, b ) => ( Number( a.priority || a.order ) || 50 ) - ( Number( b.priority || b.order ) || 50 ) );
 
-		const context = { postId, postType, postTitle, upc };
-		const contributionNav = contributions.map( ( contribution ) => {
+		const grouped = new Map();
+		let overviewContribution = null;
+		contributions.forEach( ( contribution ) => {
 			const rawItems = 'function' === typeof contribution.getNavItems
-				? contribution.getNavItems( context )
+				? contribution.getNavItems( toolkitContext )
 				: ( Array.isArray( contribution.navItems ) ? contribution.navItems : [] );
 			const items = rawItems
+				.filter( ( item ) => {
+					if ( [ 'dashboard', 'overview', 'artist-dashboard' ].includes( item.id ) ) {
+						if ( ! overviewContribution ) {
+							overviewContribution = {
+								contribution,
+								item: Object.assign( {}, item, { id: 'overview' } ),
+							};
+						}
+						return false;
+					}
+					return true;
+				} )
 				.map( ( item ) => Object.assign( {}, item, {
 					id: contribution.id + ':' + item.id,
-					label: [ 'dashboard', 'overview', 'artist-dashboard' ].includes( item.id )
-						? __( 'Overview', 'mds-admin-ui' )
-						: item.label,
+					label: item.label,
 					tier: undefined,
 					tierLabel: undefined,
 					unlocked: true,
 				} ) );
-			return { contribution, items };
-		} ).filter( ( group ) => group.items.length > 0 );
-		const allNavItems = contributionNav.reduce( ( items, group ) => items.concat( group.items ), [] );
-		const defaultNav = ( allNavItems[ 0 ] && allNavItems[ 0 ].id ) || 'overview';
+			if ( 0 === items.length ) {
+				return;
+			}
+			const groupId = String( contribution.groupId || contribution.group || contribution.id );
+			const heading = String( contribution.groupLabel || contribution.group || contribution.label || groupId );
+			const current = grouped.get( groupId ) || { id: groupId, heading, items: [], contributions: [] };
+			current.items = current.items.concat( items );
+			current.contributions.push( contribution );
+			grouped.set( groupId, current );
+		} );
+		const defaultGroups = Array.from( grouped.values() )
+			.map( ( group ) => Object.assign( {}, group, {
+				items: group.items.sort( ( left, right ) => String( left.label || '' ).localeCompare( String( right.label || '' ), undefined, { sensitivity: 'base' } ) ),
+			} ) )
+			.sort( ( left, right ) => left.heading.localeCompare( right.heading, undefined, { sensitivity: 'base' } ) );
+		const groupIds = defaultGroups.map( ( group ) => group.id );
+		const normalizePreferences = ( raw ) => {
+			const input = raw && 'object' === typeof raw ? raw : {};
+			return {
+				groupOrder: normalizeToolkitGroupOrder( groupIds, input.groupOrder ),
+				collapsed: Array.from( new Set( ( Array.isArray( input.collapsed ) ? input.collapsed : [] ).map( String ) ) )
+					.filter( ( id ) => groupIds.includes( id ) ),
+			};
+		};
+		const defaultPreferences = normalizePreferences( { groupOrder: groupIds, collapsed: [] } );
+		const preferenceState = useDeckPreferences( {
+			screenId: preferenceScreenId,
+			storageKey: toolkitPreferencePath || toolkitPreferenceGetPath ? '' : activeStorageKey + '-layout',
+			preferencePath: toolkitPreferencePath,
+			preferenceGetPath: toolkitPreferenceGetPath,
+			preferenceSavePath: toolkitPreferenceSavePath,
+			normalize: normalizePreferences,
+			defaults: defaultPreferences,
+			loadError: __( 'Could not load Toolkit navigation preferences.', 'mds-admin-ui' ),
+			saveError: __( 'Could not save Toolkit navigation preferences.', 'mds-admin-ui' ),
+		} );
+		const orderedGroupIds = normalizeToolkitGroupOrder( groupIds, preferenceState.prefs.groupOrder );
+		const orderedGroups = orderedGroupIds
+			.map( ( id ) => defaultGroups.find( ( group ) => group.id === id ) )
+			.filter( Boolean );
+		const overviewItem = { id: 'overview', label: __( 'Overview', 'mds-admin-ui' ), faIcon: 'overview' };
+		const allNavItems = [ overviewItem ].concat( orderedGroups.reduce( ( items, group ) => items.concat( group.items ), [] ) );
+		const defaultNav = 'overview';
 		const validNav = new Set( allNavItems.map( ( item ) => item.id ) );
 		const openToolkit = () => {
 			let saved = initialSection || defaultNav;
 			try {
-				saved = window.localStorage && window.localStorage.getItem( storageKey ) ? window.localStorage.getItem( storageKey ) : saved;
+				saved = window.localStorage && window.localStorage.getItem( activeStorageKey ) ? window.localStorage.getItem( activeStorageKey ) : saved;
 			} catch ( error ) {
 				saved = initialSection || defaultNav;
 			}
@@ -3893,21 +4121,55 @@
 			setActiveNav( id );
 			try {
 				if ( window.localStorage ) {
-					window.localStorage.setItem( storageKey, id );
+					window.localStorage.setItem( activeStorageKey, id );
 				}
 			} catch ( error ) {
 				// Keep navigation usable when storage is unavailable.
 			}
 		};
-		const activeGroup = contributionNav.find( ( group ) => group.items.some( ( item ) => item.id === activeNav ) );
+		const activeGroup = orderedGroups.find( ( group ) => group.items.some( ( item ) => item.id === activeNav ) );
 		const activeItem = activeGroup && activeGroup.items.find( ( item ) => item.id === activeNav );
-		const activeContribution = activeGroup ? activeGroup.contribution : null;
+		const activeContribution = activeGroup
+			? activeGroup.contributions.find( ( contribution ) => contribution.id + ':' === activeItem.id.slice( 0, contribution.id.length + 1 ) ) || activeGroup.contributions[ 0 ]
+			: null;
 		const renderContribution = () => {
+			if ( 'overview' === activeNav ) {
+				const overviewContext = Object.assign( {}, toolkitContext, {
+					contributions: contributions.map( ( contribution ) => ( {
+						id: contribution.id,
+						label: contribution.label,
+						firstItem: contribution.navItems && contribution.navItems[ 0 ],
+					} ) ),
+					onNavigate: navigate,
+				} );
+				if ( 'function' === typeof overview ) {
+					return overview( overviewContext );
+				}
+				if ( overview && wp.element.isValidElement && wp.element.isValidElement( overview ) ) {
+					return overview;
+				}
+				if ( overviewContribution && 'function' === typeof overviewContribution.item.legacyRender ) {
+					return overviewContribution.item.legacyRender( toolkitContext );
+				}
+				if ( overviewContribution && 'function' === typeof overviewContribution.contribution.render ) {
+					return overviewContribution.contribution.render( Object.assign( {}, toolkitContext, {
+						activeNav: 'overview',
+						onNavChange: ( id ) => navigate( overviewContribution.contribution.id + ':' + id ),
+						close: () => setIsOpen( false ),
+					} ) );
+				}
+				return el( ToolkitOverview, Object.assign( {
+					postType,
+					postTitle,
+					onNavigate: navigate,
+					contributions: overviewContext.contributions,
+				}, overview && 'object' === typeof overview ? overview : {} ) );
+			}
 			if ( activeItem && 'function' === typeof activeItem.legacyRender ) {
-				return activeItem.legacyRender( context );
+				return activeItem.legacyRender( toolkitContext );
 			}
 			if ( activeContribution && 'function' === typeof activeContribution.render ) {
-				return activeContribution.render( Object.assign( {}, context, {
+				return activeContribution.render( Object.assign( {}, toolkitContext, {
 					activeNav: activeItem ? activeItem.id.split( ':' ).slice( 1 ).join( ':' ) : 'overview',
 					onNavChange: ( id ) => navigate( activeContribution.id + ':' + id ),
 					close: () => setIsOpen( false ),
@@ -3917,7 +4179,7 @@
 		};
 		const recent = [];
 		try {
-			const recentRaw = window.localStorage && window.localStorage.getItem( storageKey + '-recent' );
+			const recentRaw = window.localStorage && window.localStorage.getItem( activeStorageKey + '-recent' );
 			const parsed = recentRaw ? JSON.parse( recentRaw ) : [];
 			recent.push.apply( recent, Array.isArray( parsed ) ? parsed : [] );
 		} catch ( error ) {
@@ -3927,7 +4189,7 @@
 			if ( ! isOpen || ! validNav.has( activeNav ) ) {
 				return;
 			}
-			const item = contributionNav.reduce( ( found, group ) => found || group.items.find( ( candidate ) => candidate.id === activeNav ), null );
+			const item = allNavItems.find( ( candidate ) => candidate.id === activeNav );
 			if ( ! item ) {
 				return;
 			}
@@ -3936,7 +4198,7 @@
 				.slice( 0, 5 );
 			try {
 				if ( window.localStorage ) {
-					window.localStorage.setItem( storageKey + '-recent', JSON.stringify( next ) );
+					window.localStorage.setItem( activeStorageKey + '-recent', JSON.stringify( next ) );
 				}
 			} catch ( error ) {
 				// Navigation remains usable without recent history.
@@ -3946,10 +4208,56 @@
 		if ( 0 === contributions.length ) {
 			return null;
 		}
-		const navGroups = contributionNav.map( ( group ) => ( {
-			heading: group.contribution.label,
+		const moveGroup = ( id, target ) => {
+			const nextOrder = moveToolkitGroupOrder( orderedGroupIds, id, target );
+			if ( nextOrder.join( '|' ) === orderedGroupIds.join( '|' ) ) {
+				return;
+			}
+			preferenceState.persist( Object.assign( {}, preferenceState.prefs, { groupOrder: nextOrder } ), __( 'Toolkit group order saved.', 'mds-admin-ui' ) );
+		};
+		const navGroups = orderedGroups.map( ( group ) => ( {
+			id: group.id,
+			heading: group.heading,
 			items: group.items,
+			collapsed: preferenceState.prefs.collapsed.includes( group.id ),
+			dragging: draggingGroup === group.id,
+			onToggle: ( id ) => {
+				const collapsed = preferenceState.prefs.collapsed;
+				preferenceState.persist( Object.assign( {}, preferenceState.prefs, {
+					collapsed: collapsed.includes( id ) ? collapsed.filter( ( value ) => value !== id ) : collapsed.concat( id ),
+				} ), __( 'Toolkit group visibility saved.', 'mds-admin-ui' ) );
+			},
+			onMove: moveGroup,
+			onDragStart: setDraggingGroup,
+			onDragEnd: () => setDraggingGroup( '' ),
+			onDrop: ( source, target ) => {
+				moveGroup( source, target );
+				setDraggingGroup( '' );
+			},
 		} ) );
+		const content = renderContribution();
+		const navigation = {
+			title: toolkitTitle,
+			navItems: [ overviewItem ],
+			navGroups,
+			activeNav,
+			onNavChange: navigate,
+		};
+
+		if ( 'page' === renderMode ) {
+			return el(
+				'div',
+				{ className: 'mds-ui-toolkit-page' },
+				el( ToolkitNavigation, navigation ),
+				el(
+					'main',
+					{ className: 'mds-ui-toolkit-page-main', role: 'tabpanel' },
+					preferenceState.persistenceError && el( SettingsNotice, { status: 'error' }, preferenceState.persistenceError ),
+					content
+				)
+			);
+		}
+
 		return el(
 			Fragment,
 			null,
@@ -3962,12 +4270,12 @@
 					'aria-expanded': isOpen ? 'true' : 'false',
 					onClick: openToolkit,
 				},
-				iconSvg && el( 'span', { className: 'mds-ui-toolkit-trigger-logo', 'aria-hidden': 'true', dangerouslySetInnerHTML: { __html: iconSvg } } ),
-				triggerLabel
+				toolkitIconSvg && el( 'span', { className: 'mds-ui-toolkit-trigger-logo', 'aria-hidden': 'true', dangerouslySetInnerHTML: { __html: toolkitIconSvg } } ),
+				toolkitTriggerLabel
 			),
 			isOpen && el(
 				AppModalShell,
-				{
+				Object.assign( {
 					isOpen: true,
 					onClose: () => {
 						setIsOpen( false );
@@ -3975,18 +4283,14 @@
 							triggerRef.current.focus();
 						}
 					},
-					title: triggerLabel,
+					title: toolkitTitle,
 					recordTitle: postTitle,
 					upc,
-					iconSvg,
-					navItems: null,
-					navGroups,
-					activeNav,
-					onNavChange: navigate,
-					footerLeft: '',
+					iconSvg: toolkitIconSvg,
+					footerLeft: preferenceState.persistenceError,
 					footerRight: '',
-				},
-				renderContribution()
+				}, navigation ),
+				content
 			)
 		);
 	}
@@ -5263,7 +5567,7 @@
 	}
 
 	window.MdsAdminUi = {
-		version: '2.16.0',
+		version: '2.24.0',
 		ScreenMetaTray,
 		screenMetaTrays,
 		registerScreenMetaTray: screenMetaTrays.registerImperative,
@@ -5293,8 +5597,11 @@
 		SubTabs,
 		NavRail,
 		AppModalShell,
+		ToolkitNavigation,
 		ToolkitOverview,
 		RecordToolkit,
+		normalizeToolkitGroupOrder,
+		moveToolkitGroupOrder,
 		DetectedPluginsTable,
 		ExtensionRegistry: window.MdsExtensionRegistry,
 		InfoBox,
@@ -5310,6 +5617,7 @@
 		DeckSectionCard,
 		SettingsSectionCard,
 		SettingsDeck,
+		useDeckPreferences,
 		DashboardDeck,
 		DashboardNoticeCenter,
 		EditorTabs,

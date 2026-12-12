@@ -453,8 +453,8 @@ final class CatalogQuery {
 			$out = array();
 			foreach ( $terms as $term ) {
 				$out[] = array(
-					'value' => (string) $ters->slug,
-					'label' => (string) $ters->name,
+					'value' => (string) $term->slug,
+					'label' => (string) $term->name,
 				);
 			}
 			return $out;

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "mds-rs/release-player",
+  "title": "Release Player",
+  "category": "mds-release-studio",
+  "description": "Baseline native audio preview player. Frontstage enhances this block when active.",
+  "textdomain": "mds-release-studio",
+  "usesContext": [ "postId", "postType" ],
+  "editorScript": "mds-rs-release-player-editor",
+  "style": "mds-rs-release-player",
+  "supports": {
+    "html": false,
+    "align": [ "wide", "full" ]
+  },
+  "attributes": {
+    "releaseId": { "type": "integer", "default": 0 },
+    "upcOverride": { "type": "string", "default": "" },
+    "showArtwork": { "type": "boolean" },
+    "showMeta": { "type": "boolean" }
+  }
+}

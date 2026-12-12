@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Release Studio
+ * Plugin Name: MDS Release Studio
  * Plugin URI: https://mustydungeon.com
  * Description: Rudimentary WordPress Artist and Release Studio.
  * Version: 3.2.1

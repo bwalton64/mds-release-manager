@@ -16,9 +16,17 @@ class WP_Error {
 }
 class WP_REST_Response {
 	public $data;
-	public function __construct( $data ) {
+	public $status;
+	public function __construct( $data, $status = 200 ) {
 		$this->data = $data;
+		$this->status = $status;
 	}
+}
+class WP_REST_Request {
+	private $params;
+	public function __construct( array $params = array() ) { $this->params = $params; }
+	public function get_json_params() { return $this->params; }
+	public function get_param( $key ) { return $this->params[ $key ] ?? null; }
 }
 class MDS_RS_Sync {
 	public static function purge_cache() {}
@@ -55,9 +63,14 @@ function update_option( $key, $value ) { $GLOBALS['updates'][ $key ] = $value; }
 function apply_filters( $hook, $value ) { return $GLOBALS['filters'][ $hook ] ?? $value; }
 function esc_attr( $value ) { return (string) $value; }
 function rest_ensure_response( $value ) { return new WP_REST_Response( $value ); }
+function absint( $value ) { return abs( (int) $value ); }
+function get_current_user_id() { return 7; }
+function get_user_meta( $user_id, $key, $single = true ) { return $GLOBALS['user_meta'][ $user_id ][ $key ] ?? array(); }
+function update_user_meta( $user_id, $key, $value ) { $GLOBALS['user_meta'][ $user_id ][ $key ] = $value; return true; }
 
 require __DIR__ . '/../vendor/autoload.php';
 use MDS\ReleaseStudio\Api\RestApi;
+use MDS\ReleaseStudio\Admin\SettingsApi;
 use MDS\ReleaseStudio\Frontend\Assets;
 class_alias( 'MDS_RS_Sync', 'MDS\\ReleaseStudio\\Core\\Sync' );
 class_alias( 'MDS_RS_Release_Meta', 'MDS\\ReleaseStudio\\Blocks\\ReleaseMeta' );
@@ -67,6 +80,7 @@ class_alias( 'MDS_RS_Discography', 'MDS\\ReleaseStudio\\Frontend\\Discography' )
 class_alias( 'MDS_RS_Logger', 'MDS\\ReleaseStudio\\Core\\Logger' );
 
 $GLOBALS['updates'] = array();
+$GLOBALS['user_meta'] = array();
 $defaults = array( 'release-links' => array( 'newTab' => false ) );
 $result = RestApi::save_settings_api(
 	new Fake_Request(
@@ -142,5 +156,18 @@ $tag = Assets::filter_font_awesome_tag(
 );
 if ( ! str_contains( $tag, 'integrity="' . Assets::FA_CDN_INTEGRITY . '"' ) || ! str_contains( $tag, 'crossorigin="anonymous"' ) ) {
 	throw new RuntimeException( 'Default cdnjs Font Awesome link tag must include SRI integrity and crossorigin attributes.' );
+}
+$layout_request = new WP_REST_Request(
+	array(
+		'screen'      => 'backstage-toolkit-global',
+		'preferences' => array(
+			'groupOrder' => array( 'backstage', 'commerce', 'promote' ),
+			'collapsed'  => array( 'promote' ),
+		),
+	)
+);
+$layout_result = SettingsApi::save_settings_layout( $layout_request );
+if ( ! $layout_result instanceof WP_REST_Response || array( 'backstage', 'commerce', 'promote' ) !== $GLOBALS['user_meta'][7]['mds_rs_settings_layout_backstage-toolkit-global']['groupOrder'] ) {
+	throw new RuntimeException( 'Toolkit group order must persist through the generic settings-layout endpoint.' );
 }
 echo "Settings save checks passed.\n";

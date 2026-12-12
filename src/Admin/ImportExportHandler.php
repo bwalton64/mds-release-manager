@@ -2138,8 +2138,8 @@ final class ImportExportHandler {
 		if ( is_array( $type_terms ) ) {
 			foreach ( $type_terms as $term ) {
 				$type_options[] = array(
-					'id'   => (int) $ters->term_id,
-					'name' => (string) $ters->name,
+					'id'   => (int) $term->term_id,
+					'name' => (string) $term->name,
 				);
 			}
 		}
