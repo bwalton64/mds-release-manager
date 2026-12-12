@@ -746,6 +746,79 @@
 		);
 	}
 
+	/**
+	 * Standard single-component card. Use instead of a one-section SettingsDeck.
+	 */
+	function StandardCard( {
+		title = '',
+		subtitle = '',
+		icon = '',
+		actions = null,
+		tone = 'default',
+		className = '',
+		children,
+	} ) {
+		return el(
+			'section',
+			{ className: 'mds-ui-standard-card is-' + normalizeKpiTone( tone ) + ( className ? ' ' + className : '' ) },
+			( title || subtitle || icon || actions ) && el(
+				'header',
+				{ className: 'mds-ui-standard-card-head' },
+				el(
+					'div',
+					{ className: 'mds-ui-standard-card-title' },
+					icon && el( StudioIcon, { name: icon, size: 16 } ),
+					el(
+						'div',
+						null,
+						title && el( 'h2', null, title ),
+						subtitle && el( 'p', null, subtitle )
+					)
+				),
+				actions && el( 'div', { className: 'mds-ui-standard-card-actions' }, actions )
+			),
+			el( 'div', { className: 'mds-ui-standard-card-body' }, children )
+		);
+	}
+
+	/**
+	 * Dense administrator data workspace. Existing tables/DataViews render in the
+	 * body while title, filters, actions, and feedback share one stable frame.
+	 */
+	function DataViewWorkspace( {
+		title = '',
+		subtitle = '',
+		icon = '',
+		toolbar = null,
+		actions = null,
+		status = null,
+		className = '',
+		children,
+	} ) {
+		return el(
+			'section',
+			{ className: 'mds-ui-data-view-workspace' + ( className ? ' ' + className : '' ) },
+			( title || subtitle || icon || actions || toolbar ) && el(
+				'header',
+				{ className: 'mds-ui-data-view-workspace-head' },
+				el(
+					'div',
+					{ className: 'mds-ui-data-view-workspace-title' },
+					icon && el( StudioIcon, { name: icon, size: 17 } ),
+					el(
+						'div',
+						null,
+						title && el( 'h2', null, title ),
+						subtitle && el( 'p', null, subtitle )
+					)
+				),
+				( actions || toolbar ) && el( 'div', { className: 'mds-ui-data-view-workspace-tools' }, toolbar, actions )
+			),
+			status && el( 'div', { className: 'mds-ui-data-view-workspace-status', role: 'status' }, status ),
+			el( 'div', { className: 'mds-ui-data-view-workspace-body' }, children )
+		);
+	}
+
 	function SubTabs( { tabs, activeTab, onChange } ) {
 		const list = tabs || [];
 		const handleKeyDown = ( e, index ) => {
@@ -3378,6 +3451,10 @@
 	STUDIO_ICONS.bullhorn = STUDIO_ICONS.promote;
 	STUDIO_ICONS.globe = STUDIO_ICONS.frontstage;
 	STUDIO_ICONS.display = STUDIO_ICONS.frontstage;
+	STUDIO_ICONS.settings = STUDIO_ICONS.sliders;
+	STUDIO_ICONS.artist = STUDIO_ICONS.frontstage;
+	STUDIO_ICONS.release = STUDIO_ICONS.catalog;
+	STUDIO_ICONS.transfer = STUDIO_ICONS.import_export;
 
 	function StudioIcon( { name, size, style } ) {
 		const def = STUDIO_ICONS[ String( name || '' ).toLowerCase() ];
@@ -6108,6 +6185,8 @@
 		SaveBar,
 		SettingsShell,
 		WorkspaceShell,
+		StandardCard,
+		DataViewWorkspace,
 		SettingsSection,
 		FieldGroup,
 		SettingsNotice,

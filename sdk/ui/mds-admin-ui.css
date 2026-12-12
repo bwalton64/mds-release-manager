@@ -137,6 +137,95 @@
 	min-width: 0;
 }
 
+.mds-ui-standard-card,
+.mds-ui-data-view-workspace {
+	min-width: 0;
+	background: var(--mds-ui-surface);
+	border: 1px solid var(--mds-ui-border);
+	border-radius: var(--mds-ui-radius);
+	box-shadow: var(--mds-ui-shadow-sm);
+}
+
+.mds-ui-standard-card.is-success,
+.mds-ui-data-view-workspace.is-success {
+	border-top-color: var(--mds-ui-success);
+}
+
+.mds-ui-standard-card.is-warn,
+.mds-ui-data-view-workspace.is-warn {
+	border-top-color: var(--mds-ui-warning);
+}
+
+.mds-ui-standard-card.is-error,
+.mds-ui-data-view-workspace.is-error {
+	border-top-color: var(--mds-ui-error);
+}
+
+.mds-ui-standard-card-head,
+.mds-ui-data-view-workspace-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--mds-ui-space-4);
+	padding: var(--mds-ui-space-3) var(--mds-ui-space-4);
+	background: color-mix(in srgb, var(--mds-ui-header-bg) 7%, var(--mds-ui-surface));
+	border-bottom: 1px solid var(--mds-ui-border);
+}
+
+.mds-ui-standard-card-title,
+.mds-ui-data-view-workspace-title {
+	display: flex;
+	align-items: flex-start;
+	min-width: 0;
+	gap: var(--mds-ui-space-2);
+}
+
+.mds-ui-standard-card-title h2,
+.mds-ui-data-view-workspace-title h2 {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.35;
+}
+
+.mds-ui-standard-card-title p,
+.mds-ui-data-view-workspace-title p {
+	margin: 2px 0 0;
+	color: var(--mds-ui-muted);
+	font-size: 12px;
+}
+
+.mds-ui-standard-card-actions,
+.mds-ui-data-view-workspace-tools {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: var(--mds-ui-space-2);
+}
+
+.mds-ui-standard-card-body {
+	padding: var(--mds-ui-space-4);
+}
+
+.mds-ui-data-view-workspace-status {
+	padding: var(--mds-ui-space-2) var(--mds-ui-space-4);
+	background: var(--mds-ui-surface-alt);
+	border-bottom: 1px solid var(--mds-ui-border);
+	color: var(--mds-ui-muted);
+	font-size: 12px;
+}
+
+.mds-ui-data-view-workspace-body {
+	overflow-x: auto;
+	padding: var(--mds-ui-space-4);
+}
+
+.mds-ui-data-view-workspace-body > table,
+.mds-ui-data-view-workspace-body > .widefat {
+	width: 100%;
+	margin: 0;
+}
+
 .mds-ui-settings-shell.is-workspace {
 	padding: 0;
 }
@@ -1269,6 +1358,18 @@
 }
 
 @media (max-width: 782px) {
+	.mds-ui-standard-card-head,
+	.mds-ui-data-view-workspace-head {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.mds-ui-standard-card-actions,
+	.mds-ui-data-view-workspace-tools {
+		justify-content: flex-start;
+		width: 100%;
+	}
+
 	.mds-ui-accordion-card-toggle {
 		align-items: flex-start;
 		flex-wrap: wrap;
