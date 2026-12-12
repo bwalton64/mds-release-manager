@@ -151,7 +151,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	<div id="mds-csv-import-source" hidden>
 	<div id="mds-import-section" class="mds-panel">
-		<h2><?php esc_html_e( 'Import Catalog & Purge Tools', 'mds-release-studio' ); ?></h2>
 		<div class="mds-section-info">
 			<span class="dashicons dashicons-upload mds-section-info__icon" aria-hidden="true"></span>
 			<div class="mds-section-info__body">

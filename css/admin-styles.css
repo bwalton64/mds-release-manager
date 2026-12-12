@@ -1686,15 +1686,19 @@ dialog.mds-preview-dialog::backdrop {
 	padding-bottom: 10px;
 	border-bottom: 1px solid #e2e4e7;
 }
-.mds-csv-export-deck-content .mds-panel {
+
+.mds-csv-workspace {
+	display: grid;
+	gap: 20px;
+}
+
+.mds-csv-export-card-content .mds-panel,
+.mds-csv-import-card-content .mds-panel {
 	margin: 0;
 	padding: 0;
 	border: 0;
 	background: transparent;
 	box-shadow: none;
-}
-.mds-csv-import-surface {
-	margin-top: 20px;
 }
 .mds-csv-fors-table {
 	margin-top: 0;

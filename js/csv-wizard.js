@@ -62,40 +62,38 @@
 	function CsvPageApp() {
 		var ui = window.MdsAdminUi || {};
 		var PageShell = ui.PageShell;
-		var SettingsDeck = ui.SettingsDeck;
+		var StandardCard = ui.StandardCard;
 		if (!PageShell) {
 			return null;
 		}
 
 		var content = el(
-			Fragment,
-			null,
-			SettingsDeck && el(SettingsDeck, {
-				screenId: 'release-import-export',
-				preferencePath: '/mds/v1/settings-layout',
-				columns: 1,
-				sections: [
-					{
-						id: 'export-catalog',
-						title: __('Export Catalog', 'mds-release-studio'),
-						span: 'full',
-						render: function () {
-							return el(SourceSlot, {
-								sourceId: 'mds-csv-export-source',
-								className: 'mds-csv-export-deck-content',
-							});
-						},
-					},
-				],
-			}),
-			!SettingsDeck && el(SourceSlot, {
-				sourceId: 'mds-csv-export-source',
-				className: 'mds-csv-export-fallback',
-			}),
-			el(SourceSlot, {
-				sourceId: 'mds-csv-import-source',
-				className: 'mds-csv-import-surface',
-			})
+			'div',
+			{ className: 'mds-csv-workspace' },
+			el(
+				StandardCard || 'section',
+				StandardCard ? {
+					title: __('Export Catalog', 'mds-release-studio'),
+					icon: 'transfer',
+					className: 'mds-csv-export-card',
+				} : { className: 'mds-panel mds-csv-export-card' },
+				el(SourceSlot, {
+					sourceId: 'mds-csv-export-source',
+					className: 'mds-csv-export-card-content',
+				})
+			),
+			el(
+				StandardCard || 'section',
+				StandardCard ? {
+					title: __('Import Catalog & Purge Tools', 'mds-release-studio'),
+					icon: 'import_export',
+					className: 'mds-csv-import-card',
+				} : { className: 'mds-panel mds-csv-import-card' },
+				el(SourceSlot, {
+					sourceId: 'mds-csv-import-source',
+					className: 'mds-csv-import-card-content',
+				})
+			)
 		);
 
 		return el(
