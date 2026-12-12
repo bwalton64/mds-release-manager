@@ -12,6 +12,8 @@ Build and manage a rudimentary WordPress music catalog in Release Studio, with A
 
 == Description ==
 
+MDS Release Studio is a standalone WordPress.org-pristine host with no required plugin. It owns baseline Release/Artist records, native presentation, core settings, and neutral extension contracts. Enhanced client features live in companion plugins.
+
 **Release Studio** adds dedicated **Releases** (`release`) and **Artists** (`artist`) content types to WordPress. Its visible administrative workspace is **Release Studio**; the installed plugin slug and backend compatibility names remain `mds-release-studio`. Organize the catalog with **Release Types** (`release_type`), **Media Formats** (`release_media_format`), and **Release Tags** (`release_tag`), and manage UPC/EAN barcodes, record labels, distributors, streaming links, multi-format Buy Now links, local audio previews, registry IDs, structured data, and content-protection signals.
 
 Release Studio has two modes. **Artist** mode provides a draft-first onboarding runway, next actions, active work, upcoming dates, roster filtering, and catalog attention items. Administrators can switch to **Label** mode for a private, searchable Release pipeline with status, stage, and Artist filters; readiness scoring; pagination; sorting; and per-user saved views.

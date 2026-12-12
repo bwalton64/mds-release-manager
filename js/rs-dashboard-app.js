@@ -15,11 +15,10 @@
 	const { createElement: el, useState, useEffect } = wp.element;
 	const {
 		PageShell,
-		KpiGrid,
 		GoalsCard,
 		DashboardWidgetCard,
 		DashboardDeck,
-		DashboardNoticeCenter,
+		DashboardFrame,
 		InfoBox,
 		StudioHomeShell,
 	} = window.MdsAdminUi;
@@ -31,6 +30,8 @@
 	window.MdsRsDashboardRegistry = {
 		registerWidget: ( widget ) => ext.registerDashboardWidget( 'release-studio', widget ),
 		getWidgets: () => ext.getDashboardWidgets( 'release-studio' ),
+		registerAction: ( action ) => ext.registerDashboardAction( 'release-studio', action ),
+		getActions: () => ext.getDashboardActions( 'release-studio' ),
 		subscribe: ( fn ) => ext.subscribe( () => fn( ext.getDashboardWidgets( 'release-studio' ) ) ),
 	};
 
@@ -500,6 +501,7 @@
 		const [ artistId, setArtistId ] = useState( 0 );
 		const [ mode, setMode ] = useState( 'artist' );
 		const [ addonWidgets, setAddonWidgets ] = useState( () => ext.getDashboardWidgets( 'release-studio' ) );
+		const [ addonActions, setAddonActions ] = useState( () => ext.getDashboardActions( 'release-studio' ) );
 		const [ contributions, setContributions ] = useState( () => ext.getPortalContributions
 			? ext.getPortalContributions( 'release-studio' )
 			: [] );
@@ -507,6 +509,7 @@
 
 		useEffect( () => ext.subscribe( () => {
 			setAddonWidgets( ext.getDashboardWidgets( 'release-studio' ) );
+			setAddonActions( ext.getDashboardActions( 'release-studio' ) );
 			setContributions( ext.getPortalContributions ? ext.getPortalContributions( 'release-studio' ) : [] );
 		} ), [] );
 
@@ -725,6 +728,7 @@
 				version: cfg.version,
 				env: cfg.env,
 				iconSvg: cfg.iconSvg,
+				connectedContent: true,
 				tabs: [
 					{ id: 'home', label: 'Dashboard' },
 					{ id: 'settings', label: 'Settings' },
@@ -739,32 +743,41 @@
 					'div',
 					{ style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
 					modeSwitch,
+					addonActions.map( ( action ) => 'function' === typeof action.render
+						? el( 'span', { key: action.id }, action.render() )
+						: el( 'a', {
+							key: action.id,
+							href: action.href || '#',
+							className: action.className || 'mds-ui-ghost-btn',
+						}, action.label ) ),
 					el( 'a', { href: cfg.adminUrls.addRelease, className: 'mds-ui-ghost-btn' }, '+ Add Release' ),
 					el( 'a', { href: cfg.adminUrls.addArtist, className: 'mds-ui-ghost-btn' }, '+ Add Artist' )
 				),
 			},
-			el( DashboardNoticeCenter, {
-				notices: error ? [ {
-					id: 'release-studio-load-error',
-					status: 'error',
-					title: 'Release Studio could not finish loading.',
-					message: error,
-					dismissible: false,
-				} ] : [],
-			} ),
-			! data && ! error && el( 'div', { className: 'mds-ui-card' }, el( 'p', { role: 'status' }, 'Loading Release Studio…' ) ),
-			data && mode === 'artist' && el(
-				'div',
-				{ 'data-mode': 'artist' },
-				KpiGrid && el( KpiGrid, {
-					className: 'mds-ui-studio-catalog-summary',
-					items: [
+			el(
+				DashboardFrame,
+				{
+					notices: error ? [ {
+						id: 'release-studio-load-error',
+						status: 'error',
+						title: 'Release Studio could not finish loading.',
+						message: error,
+						dismissible: false,
+					} ] : [],
+					kpis: data && mode === 'artist' ? [
 						{ id: 'released', label: 'Released Catalog', value: String( counts.releaseCatalog || 0 ), tone: 'success' },
 						{ id: 'preparing', label: 'In Preparation', value: String( counts.releasesPreparing || 0 ), tone: Number( counts.releasesPreparing || 0 ) > 0 ? 'warn' : 'default' },
 						{ id: 'upcoming', label: 'Upcoming', value: String( counts.releasesUpcoming || 0 ), tone: 'default' },
-					],
-				} ),
-				el( StudioHomeShell, {
+					] : data && mode === 'label' ? [
+						{ label: 'Published Releases', value: String( counts.releasesPublished || 0 ), sub: ( counts.releasesDraft || 0 ) + ' drafts' },
+						{ label: 'Published Artists', value: String( counts.artistsPublished || 0 ), sub: 'Active catalog roster' },
+						{ label: 'Catalog Readiness', value: String( comp.score || 0 ) + '%', sub: totalPublished === 0 ? 'Add your first release to start' : 'Artwork, UPC & Artist checks' },
+						{ label: 'Releases In Progress', value: String( counts.releasesDraft || 0 ), sub: 'Drafts & upcoming drops' },
+					] : [],
+					kpiClassName: mode === 'artist' ? 'mds-ui-studio-catalog-summary' : '',
+				},
+				! data && ! error && el( 'div', { className: 'mds-ui-card' }, el( 'p', { role: 'status' }, 'Loading Release Studio…' ) ),
+				data && mode === 'artist' && el( 'div', { 'data-mode': 'artist' }, el( StudioHomeShell, {
 					artistOptions: artists,
 					artistId,
 					onArtistChange: setArtistId,
@@ -791,35 +804,27 @@
 							onChange: ( next ) => setOnboarding( next ),
 						} ),
 					} ] : [],
-				} )
-			),
-			data && mode === 'label' && el(
-				'div',
-				{ 'data-mode': 'label' },
-				KpiGrid && el( KpiGrid, {
-					items: [
-						{ label: 'Published Releases', value: String( counts.releasesPublished || 0 ), sub: ( counts.releasesDraft || 0 ) + ' drafts' },
-						{ label: 'Published Artists', value: String( counts.artistsPublished || 0 ), sub: 'Active catalog roster' },
-						{ label: 'Catalog Readiness', value: String( comp.score || 0 ) + '%', sub: totalPublished === 0 ? 'Add your first release to start' : 'Artwork, UPC & Artist checks' },
-						{ label: 'Releases In Progress', value: String( counts.releasesDraft || 0 ), sub: 'Drafts & upcoming drops' },
-					],
-				} ),
-				el( InfoBox, {
+				} ) ),
+				data && mode === 'label' && el(
+					'div',
+					{ 'data-mode': 'label' },
+					el( InfoBox, {
 						title: 'Label Catalog Reporting',
 						text: 'Monitor catalog completeness and review live metrics from Release Studio and active companion extensions.',
-				} ),
-				el( DashboardDeck, {
-					screenId: 'release-dashboard-label',
-					storageKey: 'release-studio-label',
-					columns: 2,
-					maxColumns: 4,
-					sections: [ {
-						id: 'release-pipeline',
-						title: 'Release Pipeline',
-						span: 'full',
-						render: () => el( LabelReleasePipeline ),
-					} ].concat( dashboardWidgets ),
-				} )
+					} ),
+					el( DashboardDeck, {
+						screenId: 'release-dashboard-label',
+						storageKey: 'release-studio-label',
+						columns: 2,
+						maxColumns: 4,
+						sections: [ {
+							id: 'release-pipeline',
+							title: 'Release Pipeline',
+							span: 'full',
+							render: () => el( LabelReleasePipeline ),
+						} ].concat( dashboardWidgets ),
+					} )
+				)
 			)
 		);
 	}

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MDS Release Studio
  * Plugin URI: https://mustydungeon.com
- * Description: Rudimentary WordPress Artist and Release Studio.
+ * Description: Standalone WordPress.org-pristine Artist and Release baseline with catalog editing, native presentation, and extension contracts.
  * Version: 3.2.1
  * Requires at least: 7.0
  * Requires PHP: 8.0

@@ -29,7 +29,7 @@ if ( ! class_exists( __NAMESPACE__ . '\AdminUiLoader', false ) ) {
 	 */
 	final class AdminUiLoader {
 
-		public const VERSION             = '2.24.0';
+		public const VERSION             = '2.25.0';
 		public const STYLE_HANDLE        = 'mds-admin-ui-css';
 		public const SCRIPT_HANDLE       = 'mds-admin-ui-js';
 		public const ENTITLEMENTS_HANDLE = 'mds-entitlements-js';
@@ -93,7 +93,7 @@ if ( ! class_exists( __NAMESPACE__ . '\AdminUiLoader', false ) ) {
 			}
 
 			$ent_file = self::$best_path . 'mds-entitlements.js';
-			$ui_deps  = array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-a11y' );
+			$ui_deps  = array( 'wp-element', 'wp-components', 'wp-i18n', 'wp-a11y', 'jquery-ui-sortable' );
 			if ( file_exists( $ent_file ) ) {
 				wp_enqueue_script(
 					self::ENTITLEMENTS_HANDLE,

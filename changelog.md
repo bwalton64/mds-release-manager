@@ -9,6 +9,7 @@
 - Added the administrator-only Label Release pipeline with status, stage, Artist, and text filters; readiness scoring; sortable pagination; and up to 20 private saved views per user.
 
 ### Changed
+- Documented Release Studio as the standalone WordPress.org-pristine host for baseline Release/Artist records and native presentation, with client enhancements supplied only through companion extension contracts.
 - Release Studio uninstall and configuration no longer reference client-owned audio/provider, shortcode, or credential storage; System Manager and Frontstage own those capabilities independently.
 - Renamed the complete product identity from Release Studio's legacy `mds-release-manager` backend slug and `MDS\ReleaseManager` namespace to `mds-release-studio` and `MDS\ReleaseStudio`, with matching plugin, repository, hook, route, block, text-domain, package, and constant identifiers.
 - Reduced Release Studio to its approved rudimentary WordPress.org baseline: basic CPT templates, metadata, discography, streaming links, and standard audio playback. Enhanced player, shortcode, normalization, Catalog Explorer, and builder implementations now belong to Frontstage.

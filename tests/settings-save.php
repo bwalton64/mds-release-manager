@@ -163,11 +163,30 @@ $layout_request = new WP_REST_Request(
 		'preferences' => array(
 			'groupOrder' => array( 'backstage', 'commerce', 'promote' ),
 			'collapsed'  => array( 'promote' ),
+			'columnOrder' => array(
+				array( 'catalog-behavior', 'archive-routing' ),
+				array( 'crawler-protection', 'licensing-policy' ),
+			),
+			'fullOrder'  => array( 'ai-impact' ),
+			'myLayout'   => array(
+				'columns'     => 2,
+				'columnOrder' => array( array( 'catalog-behavior' ), array( 'crawler-protection' ) ),
+				'fullOrder'   => array(),
+				'collapsed'   => array( 'crawler-protection' ),
+				'hidden'      => array(),
+			),
 		),
 	)
 );
 $layout_result = SettingsApi::save_settings_layout( $layout_request );
 if ( ! $layout_result instanceof WP_REST_Response || array( 'backstage', 'commerce', 'promote' ) !== $GLOBALS['user_meta'][7]['mds_rs_settings_layout_backstage-toolkit-global']['groupOrder'] ) {
 	throw new RuntimeException( 'Toolkit group order must persist through the generic settings-layout endpoint.' );
+}
+$saved_layout = $GLOBALS['user_meta'][7]['mds_rs_settings_layout_backstage-toolkit-global'];
+if ( $saved_layout['columnOrder'] !== array( array( 'catalog-behavior', 'archive-routing' ), array( 'crawler-protection', 'licensing-policy' ) ) || array( 'ai-impact' ) !== $saved_layout['fullOrder'] ) {
+	throw new RuntimeException( 'Deck column and full-width order must persist through the generic settings-layout endpoint.' );
+}
+if ( array( array( 'catalog-behavior' ), array( 'crawler-protection' ) ) !== $saved_layout['myLayout']['columnOrder'] || ! in_array( 'crawler-protection', $saved_layout['myLayout']['collapsed'], true ) ) {
+	throw new RuntimeException( 'Saved personal layouts must persist with column and collapse state.' );
 }
 echo "Settings save checks passed.\n";

@@ -2,6 +2,11 @@
 
 Rudimentary WordPress catalog core for Artists, Releases, basic discography, streaming links, and standard audio previews. The visible workspace and backend identity are both **Release Studio** (`mds-release-studio`).
 
+- **Product class:** Standalone WordPress.org-pristine host.
+- **Required hosts:** None.
+- **Package tier:** Free.
+- **Ownership:** Release/Artist CPTs, baseline catalog/editor behavior, native presentation, core settings, and neutral client extension contracts.
+
 - **Version:** `3.2.1` (Extension API `3.0.0`)
 - **Requirements:** WordPress `7.0+` (Tested up to `7.x`) · PHP `8.0+`
 - **Author:** Musty Dungeon Studios (a wholly owned subsidiary of Walton International Business Group LLC)

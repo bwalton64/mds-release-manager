@@ -7,6 +7,8 @@
 
 ### What Release Studio Does
 
+MDS Release Studio is the standalone WordPress.org-pristine host. It owns Release and Artist records, baseline metadata/editor/catalog behavior, native presentation, core settings, and neutral extension contracts. It contains no enhanced shortcodes, enhanced player, page-builder adapters, or licensing client.
+
 **Release Studio** turns WordPress into a music catalog for Artists and Releases. The plugin calls its visible workspace **Release Studio**. From Release Studio you can create Artist profiles, prepare and publish Releases, track catalog readiness, and display discographies, streaming links, and audio previews.
 
 Release Studio remains usable by itself. Optional companion plugins may contribute extra tools inside the same workspace, but catalog creation, public displays, Release management, and core reporting do not require them.

@@ -30,7 +30,7 @@ if ( ! class_exists( __NAMESPACE__ . '\HostRequirements', false ) ) {
 			$hosts = is_array( $hosts ) ? $hosts : array( $hosts );
 			$out   = array();
 			foreach ( $hosts as $host ) {
-				$slug = sanitize_key( (string) $host );
+				$slug = self::canonicalize( (string) $host );
 				if ( '' !== $slug && ! in_array( $slug, $out, true ) ) {
 					$out[] = $slug;
 				}
@@ -60,7 +60,7 @@ if ( ! class_exists( __NAMESPACE__ . '\HostRequirements', false ) ) {
 		 * @return bool
 		 */
 		public static function is_active( string $slug ): bool {
-			$slug = sanitize_key( $slug );
+			$slug = self::canonicalize( $slug );
 			if ( '' === $slug ) {
 				return false;
 			}
@@ -89,7 +89,7 @@ if ( ! class_exists( __NAMESPACE__ . '\HostRequirements', false ) ) {
 		 * @return string
 		 */
 		public static function plugin_file( string $slug ): string {
-			$slug = sanitize_key( $slug );
+			$slug = self::canonicalize( $slug );
 			if ( ! defined( 'WP_PLUGIN_DIR' ) ) {
 				return '';
 			}
@@ -173,10 +173,22 @@ if ( ! class_exists( __NAMESPACE__ . '\HostRequirements', false ) ) {
 		 */
 		public static function label( string $slug ): string {
 			$labels = array(
-				'mds-system-manager'  => 'System Manager',
+				'mds-system-manager' => 'System Manager',
 				'mds-release-studio' => 'Release Studio',
 			);
-			return $labels[ sanitize_key( $slug ) ] ?? ucwords( str_replace( '-', ' ', sanitize_key( $slug ) ) );
+			$slug   = self::canonicalize( $slug );
+			return $labels[ $slug ] ?? ucwords( str_replace( '-', ' ', $slug ) );
+		}
+
+		/**
+		 * Resolve retired package slugs to their canonical host.
+		 *
+		 * @param string $slug Raw host slug.
+		 * @return string
+		 */
+		private static function canonicalize( string $slug ): string {
+			$slug = sanitize_key( $slug );
+			return 'mds-release-manager' === $slug ? 'mds-release-studio' : $slug;
 		}
 	}
 }

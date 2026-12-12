@@ -173,10 +173,14 @@ final class SettingsApi {
 		$screen = sanitize_key( (string) ( $params['screen'] ?? $request->get_param( 'screen' ) ) );
 		$input  = isset( $params['preferences'] ) && is_array( $params['preferences'] ) ? $params['preferences'] : array();
 		$layout = array(
-			'columns'    => 1 === absint( $input['columns'] ?? 2 ) ? 1 : 2,
-			'order'      => self::sanitize_layout_ids( $input['order'] ?? array() ),
-			'groupOrder' => self::sanitize_layout_ids( $input['groupOrder'] ?? array() ),
-			'collapsed'  => self::sanitize_layout_ids( $input['collapsed'] ?? array() ),
+			'columns'     => 1 === absint( $input['columns'] ?? 2 ) ? 1 : 2,
+			'order'       => self::sanitize_layout_ids( $input['order'] ?? array() ),
+			'columnOrder' => self::sanitize_layout_columns( $input['columnOrder'] ?? array() ),
+			'fullOrder'   => self::sanitize_layout_ids( $input['fullOrder'] ?? array() ),
+			'groupOrder'  => self::sanitize_layout_ids( $input['groupOrder'] ?? array() ),
+			'collapsed'   => self::sanitize_layout_ids( $input['collapsed'] ?? array() ),
+			'hidden'      => self::sanitize_layout_ids( $input['hidden'] ?? array() ),
+			'myLayout'    => self::sanitize_saved_layout( $input['myLayout'] ?? array() ),
 		);
 
 		if ( '' === $screen || ( empty( $layout['order'] ) && empty( $layout['groupOrder'] ) ) ) {
@@ -209,10 +213,52 @@ final class SettingsApi {
 			return array();
 		}
 		return array(
-			'columns'    => 1 === absint( $stored['columns'] ?? 2 ) ? 1 : 2,
-			'order'      => self::sanitize_layout_ids( $stored['order'] ?? array() ),
-			'groupOrder' => self::sanitize_layout_ids( $stored['groupOrder'] ?? array() ),
-			'collapsed'  => self::sanitize_layout_ids( $stored['collapsed'] ?? array() ),
+			'columns'     => 1 === absint( $stored['columns'] ?? 2 ) ? 1 : 2,
+			'order'       => self::sanitize_layout_ids( $stored['order'] ?? array() ),
+			'columnOrder' => self::sanitize_layout_columns( $stored['columnOrder'] ?? array() ),
+			'fullOrder'   => self::sanitize_layout_ids( $stored['fullOrder'] ?? array() ),
+			'groupOrder'  => self::sanitize_layout_ids( $stored['groupOrder'] ?? array() ),
+			'collapsed'   => self::sanitize_layout_ids( $stored['collapsed'] ?? array() ),
+			'hidden'      => self::sanitize_layout_ids( $stored['hidden'] ?? array() ),
+			'myLayout'    => self::sanitize_saved_layout( $stored['myLayout'] ?? array() ),
+		);
+	}
+
+	/**
+	 * Sanitize a personally saved deck layout.
+	 *
+	 * @param mixed $layout Candidate saved layout.
+	 * @return array<string, mixed>
+	 */
+	private static function sanitize_saved_layout( $layout ): array {
+		if ( ! is_array( $layout ) ) {
+			return array();
+		}
+		return array(
+			'columns'     => 1 === absint( $layout['columns'] ?? 2 ) ? 1 : 2,
+			'order'       => self::sanitize_layout_ids( $layout['order'] ?? array() ),
+			'columnOrder' => self::sanitize_layout_columns( $layout['columnOrder'] ?? array() ),
+			'fullOrder'   => self::sanitize_layout_ids( $layout['fullOrder'] ?? array() ),
+			'collapsed'   => self::sanitize_layout_ids( $layout['collapsed'] ?? array() ),
+			'hidden'      => self::sanitize_layout_ids( $layout['hidden'] ?? array() ),
+		);
+	}
+
+	/**
+	 * Sanitize column-specific section order.
+	 *
+	 * @param mixed $columns Candidate column arrays.
+	 * @return array<int, array<int, string>>
+	 */
+	private static function sanitize_layout_columns( $columns ): array {
+		if ( ! is_array( $columns ) ) {
+			return array();
+		}
+		return array_values(
+			array_map(
+				array( self::class, 'sanitize_layout_ids' ),
+				array_slice( $columns, 0, 4 )
+			)
 		);
 	}
 
@@ -398,6 +444,15 @@ final class SettingsApi {
 
 		if ( ! $is_dashboard && ! $is_settings && ! $is_cpt_edit ) {
 			return;
+		}
+		if ( $screen ) {
+			$screen->add_option(
+				'layout_columns',
+				array(
+					'max'     => $is_dashboard ? 4 : 2,
+					'default' => 2,
+				)
+			);
 		}
 
 		$ui_loader = MDS_RS_PATH . 'sdk/ui/AdminUiLoader.php';
