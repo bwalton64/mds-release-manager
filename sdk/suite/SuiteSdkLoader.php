@@ -29,7 +29,7 @@ if ( ! class_exists( __NAMESPACE__ . '\SuiteSdkLoader', false ) ) {
 	 */
 	final class SuiteSdkLoader {
 
-		public const VERSION = '1.7.0';
+		public const VERSION = '1.9.0';
 
 		/**
 		 * Highest registered SemVer string.
@@ -46,6 +46,19 @@ if ( ! class_exists( __NAMESPACE__ . '\SuiteSdkLoader', false ) ) {
 		private static string $best_src_path = '';
 
 		/**
+		 * Absolute active SDK base path.
+		 *
+		 * @var string
+		 */
+		private static string $best_base_path = '';
+		/**
+		 * Public active SDK base URL.
+		 *
+		 * @var string
+		 */
+		private static string $best_base_url = '';
+
+		/**
 		 * Whether the SPL autoloader has been registered.
 		 *
 		 * @var bool
@@ -57,13 +70,16 @@ if ( ! class_exists( __NAMESPACE__ . '\SuiteSdkLoader', false ) ) {
 		 *
 		 * @param string $version  SemVer string of this copy (e.g. `1.0.0`).
 		 * @param string $base_dir Absolute path to the SDK root directory containing `src/`.
+		 * @param string $base_url Public URL ending at the SDK root.
 		 * @return void
 		 */
-		public static function register( string $version, string $base_dir ): void {
+		public static function register( string $version, string $base_dir, string $base_url = '' ): void {
 			$src_dir = rtrim( str_replace( '\\', '/', $base_dir ), '/' ) . '/src/';
 			if ( '' === self::$best_version || version_compare( $version, self::$best_version, '>' ) ) {
-				self::$best_version  = $version;
-				self::$best_src_path = $src_dir;
+				self::$best_version   = $version;
+				self::$best_src_path  = $src_dir;
+				self::$best_base_path = rtrim( str_replace( '\\', '/', $base_dir ), '/' ) . '/';
+				self::$best_base_url  = '' !== $base_url ? trailingslashit( $base_url ) : '';
 			}
 
 			if ( ! self::$autoloader_registered ) {
@@ -79,6 +95,41 @@ if ( ! class_exists( __NAMESPACE__ . '\SuiteSdkLoader', false ) ) {
 		 */
 		public static function active_version(): string {
 			return self::$best_version;
+		}
+
+		/**
+		 * Associate a public URL with the active SDK copy.
+		 *
+		 * @param string $base_url Public URL ending at the SDK root.
+		 * @return void
+		 */
+		public static function register_asset_url( string $base_url ): void {
+			$url = trailingslashit( $base_url );
+			if ( '' !== $url ) {
+				self::$best_base_url = $url;
+			}
+		}
+
+		/**
+		 * Resolve an active SDK asset URL.
+		 *
+		 * @param string $relative Relative asset path.
+		 * @return string
+		 */
+		public static function asset_url( string $relative ): string {
+			$relative = ltrim( str_replace( '\\', '/', $relative ), '/' );
+			return '' !== self::$best_base_url && '' !== $relative ? self::$best_base_url . $relative : '';
+		}
+
+		/**
+		 * Resolve an active SDK asset path.
+		 *
+		 * @param string $relative Relative asset path.
+		 * @return string
+		 */
+		public static function asset_path( string $relative ): string {
+			$relative = ltrim( str_replace( '\\', '/', $relative ), '/' );
+			return '' !== self::$best_base_path && '' !== $relative ? self::$best_base_path . $relative : '';
 		}
 
 		/**

@@ -12,19 +12,21 @@ Build and manage a rudimentary WordPress music catalog in Release Studio, with A
 
 == Description ==
 
-MDS Release Studio is a standalone WordPress.org-pristine host with no required plugin. It owns baseline Release/Artist records, native presentation, core settings, and neutral extension contracts. Enhanced client features live in companion plugins.
+MDS Release Studio is a standalone WordPress.org-pristine host with no required plugin. It owns baseline Release/Artist records, native presentation, core settings, and neutral extension contracts. It hosts the shared Suite SDK Release Presentation runtime: the SDK owns Release Meta, Release Links, and Release Player blocks and shortcodes; optional clients only enhance their behavior.
 
 **Release Studio** adds dedicated **Releases** (`release`) and **Artists** (`artist`) content types to WordPress. Its visible administrative workspace is **Release Studio**; the installed plugin slug and backend compatibility names remain `mds-release-studio`. Organize the catalog with **Release Types** (`release_type`), **Media Formats** (`release_media_format`), and **Release Tags** (`release_tag`), and manage UPC/EAN barcodes, record labels, distributors, streaming links, multi-format Buy Now links, local audio previews, registry IDs, structured data, and content-protection signals.
 
 Release Studio has two modes. **Artist** mode provides a draft-first onboarding runway, next actions, active work, upcoming dates, roster filtering, and catalog attention items. Administrators can switch to **Label** mode for a private, searchable Release pipeline with status, stage, and Artist filters; readiness scoring; pagination; sorting; and per-user saved views.
 
-Three baseline Gutenberg blocks display catalog data:
+The shared Suite SDK atomically registers three canonical Release blocks and matching shortcodes:
 
 * **Release Meta** (`mds-rs/release-meta`) — Release year, label, distributor, UPC/EAN, format, and tags.
 * **Release Links** (`mds-rs/release-links`) — Streaming service buttons and multi-format Buy Now modal or direct link.
-* **Artist Discography** (`mds-rs/artist-discography`) — Responsive discography block.
+* **Release Player** (`mds-rs/release-player`) — Canonical Release audio presentation.
 
-Audio previews use the standard WordPress/HTML5 player. Enhanced players, shortcodes, normalization tools, Catalog Explorer, Elementor, and Bricks capabilities are supplied by installed client plugins such as Frontstage.
+Release Studio separately retains the **Artist Discography** (`mds-rs/artist-discography`) block.
+
+Audio previews use the canonical SDK Release Player with a standard WordPress/HTML5 baseline. Frontstage can enhance provider, design, and page-builder behavior but no longer owns the core Release Meta, Release Links, or Release Player surfaces.
 
 Release and Artist pages automatically render clean, theme-aware layouts configurable under **Release Studio → Settings → Fallback Templates & Routing**. On WordPress Multisite, catalog synchronization and Hub-and-Spoke topology auto-detect across sites where `mds-release-studio` is active, with built-in coalesced cache purging and CSV/JSON/XML catalog transfer.
 
@@ -58,7 +60,7 @@ No. The standalone plugin manages canonical WordPress catalog data and exposes n
 
 = Are enhanced shortcodes and players included? =
 
-No. Release Studio intentionally provides only the baseline WordPress-native experience. Frontstage supplies enhanced shortcodes, player presentation, normalization, Catalog Explorer, Elementor, and Bricks integrations.
+No. The shared SDK supplies the three canonical Release blocks and shortcodes as part of Release Studio's pristine baseline. Frontstage remains optional for enhanced provider, design, Catalog Explorer, Elementor, and Bricks behavior; it does not own the core three surfaces.
 
 = How are icons loaded? =
 

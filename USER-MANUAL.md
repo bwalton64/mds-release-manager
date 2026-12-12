@@ -7,7 +7,7 @@
 
 ### What Release Studio Does
 
-MDS Release Studio is the standalone WordPress.org-pristine host. It owns Release and Artist records, baseline metadata/editor/catalog behavior, native presentation, core settings, and neutral extension contracts. It contains no enhanced shortcodes, enhanced player, page-builder adapters, or licensing client.
+MDS Release Studio is the standalone WordPress.org-pristine host. It owns Release and Artist records, baseline metadata/editor/catalog behavior, native presentation, core settings, and neutral extension contracts. The shared Suite SDK atomically owns Release Meta, Release Links, and Release Player blocks and shortcodes, using the v1 Release snapshot and policy.
 
 **Release Studio** turns WordPress into a music catalog for Artists and Releases. The plugin calls its visible workspace **Release Studio**. From Release Studio you can create Artist profiles, prepare and publish Releases, track catalog readiness, and display discographies, streaming links, and audio previews.
 
@@ -108,7 +108,7 @@ A Release can be marked as released in the catalog by its UPC/EAN even while its
 
 Public Release pages prioritize linked Artist and Release identity, visible Listen-provider buttons, and a primary Buy action. Tracklists are shown when available. If a preview cannot be resolved, Release Studio hides playback controls and displays an unavailable message instead of a zero-duration player.
 
-Release Links block defaults apply to the baseline Gutenberg output. Enhanced player, shortcode, Elementor, and Bricks settings are owned by Frontstage.
+The shared SDK owns Release Meta, Release Links, and Release Player output and their matching shortcodes. Frontstage may enhance provider, styling, and builder behavior, but it no longer owns those core surfaces.
 
 ### Managing Artist Release Routing
 
@@ -145,11 +145,11 @@ Open the Block Editor and search for the **Release Studio** block category:
 
 1. Add **Release Meta** for catalog details.
 2. Add **Release Links** for streaming and Buy Now options.
-3. Add an audio preview URL for standard WordPress playback, or install Frontstage for an enhanced player.
+3. Add **Release Player** for the canonical audio component; Release Studio supplies the standard WordPress playback baseline and Frontstage can add optional provider enhancements.
 4. Add **Artist Discography** for a Release table.
 5. Add **Catalog / Discography Explorer** for search, filters, sorting, and pagination.
 
-Baseline blocks detect the current Release or Artist automatically. On another page, select a specific record in the block settings. Matching shortcodes and advanced presentation workflows are supplied by Frontstage.
+Baseline blocks detect the current Release or Artist automatically. On another page, select a specific record in the block settings. Matching `[release-meta]`, `[release-links]`, and `[release-player]` shortcodes are supplied by the shared SDK. Frontstage remains optional for advanced provider and page-builder behavior.
 
 ## Settings & Customization
 

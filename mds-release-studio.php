@@ -59,7 +59,9 @@ if ( is_readable( $mds_rs_suite_loader ) ) {
 	if ( class_exists( '\MDS\SuiteSdk\SuiteSdkLoader' ) ) {
 		$mds_rs_sdk_version_file = $mds_rs_suite_sdk . '/version.php';
 		$mds_rs_sdk_version      = is_readable( $mds_rs_sdk_version_file ) ? (string) require $mds_rs_sdk_version_file : '1.0.0';
-		\MDS\SuiteSdk\SuiteSdkLoader::register( $mds_rs_sdk_version, $mds_rs_suite_sdk );
+		$mds_rs_suite_url        = MDS_RS_URL . 'sdk/suite/';
+		\MDS\SuiteSdk\SuiteSdkLoader::register( $mds_rs_sdk_version, $mds_rs_suite_sdk, $mds_rs_suite_url );
+		\MDS\SuiteSdk\SuiteSdkLoader::register_asset_url( $mds_rs_suite_url );
 	}
 }
 

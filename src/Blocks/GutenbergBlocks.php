@@ -252,10 +252,10 @@ final class GutenbergBlocks {
 				'render_callback' => array( \MDS\ReleaseStudio\Frontend\Discography::class, 'render_block' ),
 			)
 		);
-		self::register_release_block( 'release-meta', 'render_gutenberg_release_meta' );
-		self::register_release_block( 'release-links', 'render_gutenberg_release_links' );
+		self::register_release_editor_assets( 'release-meta' );
+		self::register_release_editor_assets( 'release-links' );
 
-		$player_edit = MDS_RS_PATH . 'blocks/release-player/edit.js';
+		$player_edit  = MDS_RS_PATH . 'blocks/release-player/edit.js';
 		$player_style = MDS_RS_PATH . 'css/release-player.css';
 		if ( file_exists( $player_edit ) ) {
 			wp_register_script(
@@ -274,34 +274,15 @@ final class GutenbergBlocks {
 				(string) filemtime( $player_style )
 			);
 		}
-		register_block_type(
-			MDS_RS_PATH . 'blocks/release-player',
-			array(
-				'render_callback' => array( self::class, 'render_gutenberg_release_player' ),
-			)
-		);
 	}
 
 	/**
-	 * Render the baseline Release Player.
+	 * Registers Release block editor assets without owning server registration.
 	 *
-	 * @param array<string, mixed> $attributes Block attributes.
-	 * @param string               $_content   Saved block content.
-	 * @param \WP_Block|null       $block      Current block.
-	 * @return string
+	 * @param string $slug Block slug and directory name.
+	 * @return void
 	 */
-	public static function render_gutenberg_release_player( array $attributes, string $_content = '', ?\WP_Block $block = null ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed, Generic.CodeAnalysis.UnusedFunctionParameter.FoundInExtendedClassAfterLastUsed -- WordPress callback signature.
-		return ReleasePlayer::render( $attributes, $block );
-	}
-
-	/**
-	 * Registers a release block and its editor script.
-	 *
-	 * @param string $slug     Block slug and directory name.
-	 * @param string $callback Renderer method on this class.
-	 * @param array  $defaults Attribute defaults supplied by PHP.
-	 */
-	private static function register_release_block( string $slug, string $callback, array $defaults = array() ): void {
+	private static function register_release_editor_assets( string $slug ): void {
 		$edit_script = "blocks/{$slug}/edit.js";
 		$controls    = "blocks/{$slug}/controls.js";
 		$style       = "css/{$slug}.css";
@@ -331,61 +312,6 @@ final class GutenbergBlocks {
 		);
 		wp_set_script_translations( "mds-rs-{$slug}-editor", 'mds-release-studio', MDS_RS_PATH . 'languages' );
 		wp_set_script_translations( "mds-rs-{$slug}-controls", 'mds-release-studio', MDS_RS_PATH . 'languages' );
-
-		$directory = MDS_RS_PATH . 'blocks/' . $slug;
-		$metadata  = wp_json_file_decode( $directory . '/block.json', array( 'associative' => true ) );
-		if ( ! is_array( $metadata ) ) {
-			return;
-		}
-		$attributes = $metadata['attributes'];
-		foreach ( $defaults as $name => $default ) {
-			$attributes[ $name ]['default'] = $default;
-		}
-		// Associative JSON decoding turns the empty object into an array.
-		$attributes['styles']['default'] = (object) $attributes['styles']['default'];
-		register_block_type(
-			$directory,
-			array(
-				'attributes'      => $attributes,
-				'render_callback' => array( self::class, $callback ),
-			)
-		);
-	}
-
-	/**
-	 * Renders the Release Links block in its post context.
-	 *
-	 * @param array     $attributes Block attributes.
-	 * @param string    $_content   Block content required by the render callback.
-	 * @param \WP_Block $block      The parsed block.
-	 * @return string The rendered release links.
-	 */
-	public static function render_gutenberg_release_links( $attributes, $_content, $block ): string {
-		return ReleaseLinksBlock::render( $attributes, $_content, $block );
-	}
-
-	/**
-	 * Renders the Release Meta Block.
-	 *
-	 * @since 0.9.0
-	 * @param array     $attributes Block attributes.
-	 * @param string    $_content   Block content required by the render callback.
-	 * @param \WP_Block $block      The parsed block.
-	 * @return string The rendered metadata.
-	 */
-	public static function render_gutenberg_release_meta( $attributes, $_content, $block ): string {
-		$post = ReleaseLinksBlock::resolve_block_source( $attributes, $block );
-		if ( ! $post ) {
-			return '';
-		}
-		$fields                   = ReleaseMeta::style_fields();
-		$fields['font_size']      = array( 'type' => 'font_size' );
-		$fields['font_style']     = array( 'type' => 'font_style' );
-		$fields['text_align']     = array( 'type' => 'text_align' );
-		$fields['letter_spacing'] = array( 'type' => 'length' );
-		$wrapper                  = ReleaseLinksBlock::native_style_wrapper( $attributes, 'metaStyles', $fields, 'meta' );
-		$content                  = ReleaseMeta::render_post( $post, $attributes );
-		return $content ? '<div ' . get_block_wrapper_attributes( $wrapper ) . '>' . $content . '</div>' : '';
 	}
 
 	/**

@@ -89,13 +89,13 @@ $result = RestApi::save_settings_api(
 		)
 	)
 );
-if ( ! $result instanceof WP_REST_Response || $GLOBALS['updates']['mds_rs_block_defaults'] !== $defaults ) {
-	throw new RuntimeException( 'Valid block defaults were not saved.' );
+if ( ! $result instanceof WP_REST_Response || isset( $GLOBALS['updates']['mds_rs_block_defaults'] ) ) {
+	throw new RuntimeException( 'Obsolete block defaults must not be saved by Release Studio.' );
 }
 $GLOBALS['updates'] = array();
 $result = RestApi::save_settings_api( new Fake_Request( array( 'mds_rs_block_defaults' => '{"release-links":{"newTab":"false"}}' ) ) );
-if ( ! $result instanceof WP_Error || 'mds_rs_invalid_block_defaults' !== $result->code || $GLOBALS['updates'] ) {
-	throw new RuntimeException( 'Invalid defaults must be rejected before any option is changed.' );
+if ( ! $result instanceof WP_REST_Response || $GLOBALS['updates'] ) {
+	throw new RuntimeException( 'Obsolete block defaults must be ignored atomically.' );
 }
 $GLOBALS['updates'] = array();
 $result = RestApi::save_settings_api( new Fake_Request( array() ) );

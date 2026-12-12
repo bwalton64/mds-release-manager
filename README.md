@@ -5,7 +5,7 @@ Rudimentary WordPress catalog core for Artists, Releases, basic discography, str
 - **Product class:** Standalone WordPress.org-pristine host.
 - **Required hosts:** None.
 - **Package tier:** Free.
-- **Ownership:** Release/Artist CPTs, baseline catalog/editor behavior, native presentation, core settings, and neutral client extension contracts.
+- **Ownership:** Release/Artist CPTs, baseline catalog/editor behavior, native presentation, core settings, and neutral client extension contracts. Release Studio remains the WordPress.org-pristine host for the shared SDK; the SDK owns the three core Release blocks and shortcodes.
 
 - **Version:** `3.2.1` (Extension API `3.0.0`)
 - **Requirements:** WordPress `7.0+` (Tested up to `7.x`) · PHP `8.0+`
@@ -20,9 +20,9 @@ Rudimentary WordPress catalog core for Artists, Releases, basic discography, str
 - **Release Studio dashboard:** A shared dashboard shell with **Artist** and **Label** modes. Artist mode provides first-run runway onboarding, next actions, active work, upcoming releases, roster filtering, attention items, recent work, and catalog completeness. Label mode adds a private, filterable Release pipeline with search, status, stage, Artist, sorting, pagination, readiness scoring, and per-user saved views.
 - **Artist onboarding:** Create a draft Artist, then start a Release manually, start it with a UPC/EAN, or hand off to the existing catalog importer. Import is available only to administrators on the Hub site. The wizard can be paused and resumed without publishing drafts.
 - **Releases and Artists:** Dedicated `release` and `artist` post types with `release_type`, `release_media_format`, and `release_tag` taxonomies, UPC/EAN normalization, copyright notices, registry IDs, artwork, streaming links, multi-format purchase links, routing, and audio previews.
-- **Three baseline Gutenberg blocks:** Release Meta, Release Links, and Artist Discography.
-- **WordPress-native public displays:** Basic Release, Artist, and Release Archive templates, standard audio preview playback, native blocks, and theme-aware baseline presentation.
-- **Client-owned enhancements:** Frontstage supplies enhanced players, blocks, shortcodes, normalization, Elementor, and Bricks; Backstage supplies commercial-domain enhancements.
+- **Canonical SDK surfaces:** Release Meta, Release Links, and Release Player blocks and matching shortcodes are registered and rendered atomically by the shared Suite SDK. Release Studio provides its local context and editor metadata; Artist Discography remains a core host block.
+- **WordPress-native public displays:** Basic Release, Artist, and Release Archive templates, standard audio preview playback, the SDK-owned core Release components, Artist Discography, and theme-aware baseline presentation.
+- **Optional enhancements:** Frontstage can enrich provider, design, audio, Elementor, and Bricks behavior but does not own the core three blocks or shortcodes; Backstage supplies separate commercial-domain enhancements.
 - **Hub-and-Spoke Multisite:** Auto-detected Hub ownership, read-only Spoke copies, asynchronous synchronization, lifecycle mirroring, VirtualMedia, and cache purging.
 - **Catalog operations:** CSV, JSON, and XML import/export, duplicate handling, Hub-only catalog purge, content-protection settings, WordPress Abilities, REST access, and structured data.
 
@@ -39,9 +39,9 @@ Canonical Release state is distinct from WordPress editorial visibility:
 
 Release Studio is the standalone catalog core:
 
-- It owns catalog content, rudimentary public displays, core settings, onboarding, Studio reporting, and neutral extension contracts.
+- It owns catalog content, rudimentary public displays, core settings, onboarding, Studio reporting, and neutral extension contracts, and hosts the shared Release Presentation SDK adapter. The SDK owns Release Meta, Release Links, and Release Player registration/rendering under a v1 snapshot and policy.
 - Technical credentials belong to System Manager; enhanced presentation belongs to client plugins.
-- It does not require Catalog Studio, Platform Manager, Backstage, Store Studio, Frontstage, or Marketing Studio for core catalog workflows.
+- It does not require Catalog Studio, Platform Manager, Backstage, Commerce, Frontstage, or Promote for core catalog workflows.
 - It does not poll third-party catalog providers, own provider snapshots, or make a provider-backed release decision.
 - Companion-only UI and services are contributed at runtime through extension hooks, registries, and the versioned Extension API. When a companion is absent, standalone Release Studio shows no dead controls or companion-specific dependency.
 - Backend slugs such as `mds-release-studio`, `release`, `artist`, `mds-rs`, `mds/v1`, and existing `mds_rs_*` hooks remain unchanged even though the visible admin title is **Release Studio**.

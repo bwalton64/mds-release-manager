@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace MDS\ReleaseStudio\Api;
 
-use MDS\ReleaseStudio\Blocks\ReleaseLinks;
 use MDS\ReleaseStudio\Blocks\ReleaseMeta;
 use MDS\ReleaseStudio\Core\BrandIcon;
 use MDS\ReleaseStudio\Core\Cache;
@@ -22,6 +21,7 @@ use MDS\ReleaseStudio\Core\ReleaseSearch;
 use MDS\ReleaseStudio\Core\Sync;
 use MDS\ReleaseStudio\Frontend\Assets;
 use MDS\ReleaseStudio\Frontend\ThemeScheme;
+use MDS\ReleaseStudio\Presentation\RuntimeAdapter;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -176,7 +176,7 @@ final class ExtensionApi {
 	 * @return \WP_Post|null Resolved readable Release post, or null.
 	 */
 	public static function resolve_release( array $attributes = array(), ?\WP_Block $block = null, int|string $context_post_id = 0 ): ?\WP_Post {
-		return ReleaseMeta::resolve_release( $attributes, $block, $context_post_id );
+		return RuntimeAdapter::resolve_post( $attributes, $block, absint( $context_post_id ) );
 	}
 
 	/**
@@ -189,7 +189,7 @@ final class ExtensionApi {
 	 * @return \WP_Post|null Resolved readable Release post, or null.
 	 */
 	public static function resolve_post( string $upc = '', int|string $context_post_id = 0 ): ?\WP_Post {
-		return ReleaseMeta::resolve_post( $upc, $context_post_id );
+		return RuntimeAdapter::resolve_post( array( 'upc' => $upc ), null, absint( $context_post_id ) );
 	}
 
 	/**
@@ -206,7 +206,7 @@ final class ExtensionApi {
 			return null;
 		}
 
-		return ReleaseMeta::resolve_post( $normalized, 0 );
+		return RuntimeAdapter::resolve_post( array( 'upc' => $normalized ) );
 	}
 
 	/**
@@ -335,7 +335,7 @@ final class ExtensionApi {
 	 * @return string Rendered HTML.
 	 */
 	public static function render_release_meta( array $attributes = array(), int $context_post_id = 0 ): string {
-		return (string) ReleaseMeta::render( $attributes, $context_post_id );
+		return RuntimeAdapter::render( 'release-meta', $attributes, $context_post_id );
 	}
 
 	/**
@@ -348,7 +348,7 @@ final class ExtensionApi {
 	 * @return string Rendered HTML.
 	 */
 	public static function render_release_links( array $attributes = array(), int $context_post_id = 0 ): string {
-		return ReleaseLinks::render( $attributes, $context_post_id );
+		return RuntimeAdapter::render( 'release-links', $attributes, $context_post_id );
 	}
 
 	/**

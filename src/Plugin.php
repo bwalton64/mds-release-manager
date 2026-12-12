@@ -38,6 +38,7 @@ final class Plugin {
 
 	/** Registers the hooks for each plugin component (v3.0 WP.org Pristine Catalog Data Engine). */
 	public static function init(): void {
+		\MDS\ReleaseStudio\Presentation\RuntimeAdapter::register();
 		\MDS\ReleaseStudio\Core\Cache::register_hooks();
 		\MDS\ReleaseStudio\Frontend\ThemeScheme::register_hooks();
 		\MDS\ReleaseStudio\Frontend\Assets::register_hooks();
@@ -56,7 +57,6 @@ final class Plugin {
 		\MDS\ReleaseStudio\Admin\StudioHost::register_hooks();
 		\MDS\ReleaseStudio\Frontend\FrontendTemplates::register_hooks();
 		\MDS\ReleaseStudio\Frontend\BlockTemplates::register_hooks();
-		\MDS\ReleaseStudio\Blocks\BlockDefaults::register_hooks();
 		\MDS\ReleaseStudio\Blocks\GutenbergBlocks::register_hooks();
 		\MDS\ReleaseStudio\Frontend\ArtistRouting::register_hooks();
 		\MDS\ReleaseStudio\Api\RestApi::register_hooks();

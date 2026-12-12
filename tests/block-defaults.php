@@ -29,6 +29,12 @@ function sanitize_hex_color( $value ) {
 	return preg_match( '/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i', $value ) ? $value : '';
 }
 function get_option( $name, $fallback = false ) {
+	if ( 'mds_sm_presentation_policy' === $name ) {
+		return array(
+			'schema'     => 'mds-release-presentation-policy/v1',
+			'components' => $GLOBALS['defaults'],
+		);
+	}
 	return 'mds_rs_block_defaults' === $name ? $GLOBALS['defaults'] : $fallback;
 }
 

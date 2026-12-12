@@ -63,6 +63,10 @@ final class BlockDefaults {
 	 * @return array Defaults.
 	 */
 	public static function get( string $slug ): array {
+		if ( in_array( $slug, array( 'release-meta', 'release-links', 'release-player' ), true ) ) {
+			$policy = get_option( 'mds_sm_presentation_policy', array() );
+			return is_array( $policy['components'][ $slug ] ?? null ) ? $policy['components'][ $slug ] : array();
+		}
 		$all = get_option( 'mds_rs_block_defaults', array() );
 		return is_array( $all ) && isset( $all[ $slug ] ) && is_array( $all[ $slug ] ) ? $all[ $slug ] : array();
 	}
@@ -279,9 +283,6 @@ final class BlockDefaults {
 	 */
 	public static function apply_to_block( array $block ): array {
 		$names = array(
-			'mds-rs/release-meta'       => 'release-meta',
-			'mds-rs/release-links'      => 'release-links',
-			'mds-rs/release-player'     => 'release-player',
 			'mds-rs/artist-discography' => 'artist-discography',
 		);
 		$name  = $block['blockName'] ?? '';

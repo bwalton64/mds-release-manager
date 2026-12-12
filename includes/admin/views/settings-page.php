@@ -78,7 +78,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<div class="mds-spa-body">
 	<form id="mds-settings-form">
-		<input type="hidden" name="mds_rs_block_defaults" id="mds-rs-block-defaults" value="<?php echo esc_attr( wp_json_encode( $args['block_defaults'] ) ); ?>" />
 		<input type="hidden" name="mds_rs_template_defaults" id="mds-rs-template-defaults" value="<?php echo esc_attr( wp_json_encode( $args['template_defaults'] ) ); ?>" />
 		<div id="mds-provider-fields">
 			<?php foreach ( $args['providers'] as $provider ) : ?>

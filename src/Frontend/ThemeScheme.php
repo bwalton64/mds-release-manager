@@ -397,35 +397,6 @@ final class ThemeScheme {
 			}
 			update_option( TemplateDefaults::OPTION_NAME, $tpl );
 		}
-
-		// 2. Clear color overrides in Block Defaults (`mds_rs_block_defaults`).
-		$blocks = get_option( 'mds_rs_block_defaults', null );
-		if ( is_array( $blocks ) ) {
-			$meta_color_keys   = array( 'background', 'color', 'icon_color', 'border_color' );
-			$links_color_keys  = array( 'background', 'color', 'border_color', 'button_background', 'button_color', 'button_border_color' );
-			$table_color_keys  = array( 'header-background', 'header-color', 'body-background', 'body-color', 'stripe-background', 'cell-border-color', 'link-color' );
-
-			if ( isset( $blocks['release-meta']['metaStyles'] ) && is_array( $blocks['release-meta']['metaStyles'] ) ) {
-				foreach ( $meta_color_keys as $k ) {
-					unset( $blocks['release-meta']['metaStyles'][ $k ] );
-				}
-			}
-			if ( isset( $blocks['release-links']['linkStyles'] ) && is_array( $blocks['release-links']['linkStyles'] ) ) {
-				foreach ( $links_color_keys as $k ) {
-					unset( $blocks['release-links']['linkStyles'][ $k ] );
-				}
-			}
-			if ( isset( $blocks['artist-discography']['tableStyles'] ) && is_array( $blocks['artist-discography']['tableStyles'] ) ) {
-				foreach ( $table_color_keys as $k ) {
-					unset( $blocks['artist-discography']['tableStyles'][ $k ] );
-				}
-			}
-			if ( isset( $blocks['artist-discography']['style']['color'] ) ) {
-				unset( $blocks['artist-discography']['style']['color'] );
-			}
-
-			update_option( 'mds_rs_block_defaults', $blocks );
-		}
 	}
 
 	/**

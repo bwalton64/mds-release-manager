@@ -1,6 +1,6 @@
 <?php
 /**
- * Shared rendering and configuration for the Release Meta Block.
+ * Shared resolution and configuration for the Release Meta Block.
  *
  * @package MDS\ReleaseStudio
  */
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Registers and renders release metadata for blocks and integrations. */
+/** Resolves Release sources and supplies metadata configuration. */
 final class ReleaseMeta {
 	/**
 	 * Lists the supported metadata fields.
@@ -421,63 +421,6 @@ final class ReleaseMeta {
 	}
 
 	/**
-	 * Reads one supported metadata field.
-	 *
-	 * @param string  $field Metadata field name.
-	 * @param WP_Post $post  The release.
-	 * @return mixed The field value before display validation.
-	 */
-	private static function value( $field, $post ) {
-		switch ( $field ) {
-			case 'release_year':
-				return '0000-00-00 00:00:00' !== $post->post_date ? substr( $post->post_date, 0, 4 ) : '';
-			case 'release_date':
-				return '0000-00-00 00:00:00' !== $post->post_date ? mysql2date( get_option( 'date_format' ), $post->post_date ) : '';
-			case 'release_title':
-				return get_the_title( $post );
-			case 'release_type':
-			case 'release_format':
-				$value = \MDS\ReleaseStudio\Core\ReleaseModel::format_name( $post->ID );
-				if ( is_wp_error( $value ) ) {
-					\MDS\ReleaseStudio\Core\Logger::report_failure( 'Release ' . $post->ID . ': ' . $value->get_error_message() );
-					return '';
-				}
-				return $value;
-			case 'release_media_format':
-				$terms = wp_get_post_terms( $post->ID, 'release_media_format', array( 'fields' => 'names' ) );
-				if ( is_wp_error( $terms ) ) {
-					\MDS\ReleaseStudio\Core\Logger::report_failure( 'Release ' . $post->ID . ': ' . $terms->get_error_message() );
-					return '';
-				}
-				return $terms ? implode( ', ', $terms ) : '';
-			case 'release_tags':
-				$terms = wp_get_post_terms( $post->ID, 'release_tag', array( 'fields' => 'names' ) );
-				if ( is_wp_error( $terms ) ) {
-					\MDS\ReleaseStudio\Core\Logger::report_failure( 'Release ' . $post->ID . ': ' . $terms->get_error_message() );
-					return '';
-				}
-				return $terms ? implode( ', ', $terms ) : get_post_meta( $post->ID, 'release_tags', true );
-			case 'artist':
-				$uuid = get_post_meta( $post->ID, 'artist_id', true );
-				if ( ! $uuid ) {
-					return '';
-				}
-				$artists = get_posts(
-					array(
-						'post_type'      => 'artist',
-						'post_status'    => 'publish',
-						'posts_per_page' => 1,
-						'meta_key'       => '_mds_artist_uuid', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Releases store the Artist UUID, not a local Artist post ID.
-						'meta_value'     => $uuid, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
-					)
-				);
-				return $artists ? get_the_title( $artists[0] ) : '';
-			default:
-				return get_post_meta( $post->ID, $field, true );
-		}
-	}
-
-	/**
 	 * Validates a CSS value against the configured control type.
 	 *
 	 * @param mixed  $value Submitted style value.
@@ -579,104 +522,5 @@ final class ReleaseMeta {
 			}
 		}
 		return implode( ';', $declarations );
-	}
-
-	/**
-	 * Render one release. Empty values are omitted.
-	 *
-	 * @param array      $attributes      Field and style overrides.
-	 * @param int|string $context_post_id Post ID to use when no UPC is supplied.
-	 * @return string The release metadata markup, or an empty string.
-	 */
-	public static function render( $attributes = array(), $context_post_id = 0 ) {
-		$upc        = isset( $attributes['upc'] ) ? $attributes['upc'] : '';
-		$release_id = isset( $attributes['release_id'] ) ? $attributes['release_id'] : ( isset( $attributes['releaseId'] ) ? $attributes['releaseId'] : 0 );
-		$post       = self::resolve_source( $release_id, $upc, $context_post_id );
-		return $post ? self::render_post( $post, $attributes ) : '';
-	}
-
-	/**
-	 * Renders fields for an already resolved, readable Release.
-	 *
-	 * @param WP_Post $post       Resolved Release.
-	 * @param array   $attributes Field and style overrides.
-	 * @param array   $style_fields Optional style definitions.
-	 * @return string Rendered metadata.
-	 */
-	public static function render_post( WP_Post $post, array $attributes, $style_fields = null ): string {
-		self::enqueue_assets();
-		$fields = self::fields();
-		$items  = isset( $attributes['items'] ) && is_array( $attributes['items'] ) ? $attributes['items'] : self::default_items();
-		$output = '';
-		foreach ( $items as $item ) {
-			if ( ! is_array( $item ) || empty( $item['field'] ) || ! is_string( $item['field'] ) || ! isset( $fields[ $item['field'] ] ) ) {
-				\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid Release Meta field.' );
-				continue;
-			}
-			if ( empty( $item['enabled'] ) ) {
-				continue;
-			}
-			$key   = $item['field'];
-			$value = self::value( $key, $post );
-			if ( ! is_scalar( $value ) || '' === (string) $value ) {
-				continue;
-			}
-			$title = isset( $item['title'] ) && is_string( $item['title'] ) ? $item['title'] : $fields[ $key ]['label'];
-			$icon  = isset( $item['icon'] ) && is_string( $item['icon'] ) ? trim( $item['icon'] ) : $fields[ $key ]['icon'];
-			if ( in_array( $key, array( 'release_type', 'release_format' ), true ) && $icon === $fields[ $key ]['icon'] ) {
-				$term_icon = \MDS\ReleaseStudio\Core\ReleaseModel::get_release_type_icon_for_post( $post->ID );
-				if ( '' !== $term_icon ) {
-					$icon = $term_icon;
-				}
-			}
-			if ( '' !== $icon && 'mds-brand-icon' !== $icon && ! preg_match( '/^(?:dashicons dashicons-[a-z0-9-]+|(?:fa[srbl]|fa-(?:solid|regular|brands|light)) fa-[a-z0-9-]+)$/D', $icon ) ) {
-				\MDS\ReleaseStudio\Core\Logger::diagnostic( 'Invalid Release Meta icon for ' . $key );
-				$icon = '';
-			}
-			$output .= '<span class="mds-release-meta__item mds-release-meta__item--' . esc_attr( $key ) . '"' . ( '' !== $title ? ' title="' . esc_attr( $title ) . '"' : '' ) . '>';
-			if ( '' !== $icon ) {
-				$output .= '<i class="mds-release-meta__icon ' . esc_attr( $icon ) . '" aria-hidden="true"></i>';
-			}
-			$value_html = esc_html( (string) $value );
-			if ( 'artist' === $key ) {
-				$artist_url = self::artist_permalink_for_release( $post->ID );
-				if ( '' !== $artist_url ) {
-					$value_html = '<a href="' . esc_url( $artist_url ) . '">' . $value_html . '</a>';
-				}
-			}
-			$output .= '<span class="screen-reader-text">' . esc_html( $fields[ $key ]['label'] ) . ': </span><span>' . $value_html . '</span></span>';
-		}
-		if ( '' === $output ) {
-			return '';
-		}
-		$style = self::style_attribute( isset( $attributes['styles'] ) ? $attributes['styles'] : array(), $style_fields );
-		return '<div class="mds-release-meta"' . ( $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>' . $output . '</div>';
-	}
-
-	/**
-	 * Resolves the linked Artist permalink for public Release metadata.
-	 *
-	 * @param int $release_id Release post ID.
-	 * @return string Artist permalink, or an empty string.
-	 */
-	private static function artist_permalink_for_release( int $release_id ): string {
-		$uuid = (string) get_post_meta( $release_id, 'artist_id', true );
-		if ( '' === $uuid ) {
-			return '';
-		}
-		$artists = get_posts(
-			array(
-				'post_type'              => 'artist',
-				'post_status'            => 'publish',
-				'posts_per_page'         => 1,
-				'fields'                 => 'ids',
-				'meta_key'               => '_mds_artist_uuid', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Resolve the stored Artist UUID for public output.
-				'meta_value'             => $uuid, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Exact Artist UUID lookup.
-				'no_found_rows'          => true,
-				'update_post_meta_cache' => false,
-				'update_post_term_cache' => false,
-			)
-		);
-		return $artists ? (string) get_permalink( (int) $artists[0] ) : '';
 	}
 }

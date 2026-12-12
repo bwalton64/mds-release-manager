@@ -393,18 +393,6 @@ final class RestApi {
 	public static function save_settings_api( $request ): WP_REST_Response|WP_Error {
 		$params = $request->get_body_params();
 
-		$block_defaults = null;
-		if ( isset( $params['mds_rs_block_defaults'] ) ) {
-			if ( ! is_string( $params['mds_rs_block_defaults'] ) || strlen( $params['mds_rs_block_defaults'] ) > 65536 ) {
-				return new WP_Error( 'mds_rs_invalid_block_defaults', __( 'The block defaults are invalid.', 'mds-release-studio' ), array( 'status' => 400 ) );
-			}
-			$block_defaults = json_decode( $params['mds_rs_block_defaults'], true );
-			$valid          = \MDS\ReleaseStudio\Blocks\BlockDefaults::validate( $block_defaults );
-			if ( is_wp_error( $valid ) ) {
-				return $valid;
-			}
-		}
-
 		$template_defaults = null;
 		if ( isset( $params['mds_rs_template_defaults'] ) ) {
 			$raw_tpl = $params['mds_rs_template_defaults'];
@@ -492,10 +480,6 @@ final class RestApi {
 				'mds_rs_wipe_on_uninstall',
 				! empty( $params['mds_rs_wipe_on_uninstall'] ) ? '1' : '0'
 			);
-		}
-
-		if ( null !== $block_defaults ) {
-			update_option( 'mds_rs_block_defaults', $block_defaults, true );
 		}
 
 		if ( null !== $template_defaults ) {

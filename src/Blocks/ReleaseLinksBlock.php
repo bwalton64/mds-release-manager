@@ -1,6 +1,6 @@
 <?php
 /**
- * Release Links block source selection and rendering.
+ * Release component source selection and picker REST routes.
  *
  * @package MDS\ReleaseStudio
  */
@@ -175,24 +175,6 @@ final class ReleaseLinksBlock {
 			)
 		);
 		return $posts[0] ?? null;
-	}
-
-	/**
-	 * Renders the links for the selected or contextual Release.
-	 *
-	 * @param array    $attributes Block attributes.
-	 * @param string   $_content   Saved content (none for this dynamic block).
-	 * @param WP_Block $block      Block context.
-	 * @return string Rendered block.
-	 */
-	public static function render( array $attributes, string $_content, WP_Block $block ): string {
-		$post = self::resolve_block_source( $attributes, $block );
-		if ( ! $post ) {
-			return '';
-		}
-		$wrapper = self::native_style_wrapper( $attributes, 'linkStyles', ReleaseLinks::style_fields(), 'links' );
-		$content = ReleaseLinks::render_post( $post, $attributes );
-		return $content ? '<div ' . get_block_wrapper_attributes( $wrapper ) . '>' . $content . '</div>' : '';
 	}
 
 	/**
